@@ -8,15 +8,15 @@ Cliente Git com interface gráfica para Ubuntu, com as telas organizadas no layo
 
 O Ramo é derivado do [SourceGit](https://github.com/sourcegit-org/sourcegit), de sourcegit-org, e mantém os recursos dele. O código é distribuído sob a mesma [licença MIT](LICENSE); as licenças dos componentes de terceiros estão em [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 
-O projeto não tem vínculo com o SourceGit nem com a Atlassian. Sourcetree é marca da Atlassian e nenhum nome, logotipo ou ícone dela é usado no aplicativo. Problemas do Ramo devem ser relatados [neste repositório](https://github.com/luizdeangeli/sourcetree_linux/issues), não ao SourceGit.
+O projeto não tem vínculo com o SourceGit nem com a Atlassian. Sourcetree é marca da Atlassian e nenhum nome, logotipo ou ícone dela é usado no aplicativo. Problemas do Ramo devem ser relatados [neste repositório](https://github.com/luizdeangeli/ramo/issues), não ao SourceGit.
 
 ## Instalar
 
-Os pacotes prontos ficam na página de [Releases](https://github.com/luizdeangeli/sourcetree_linux/releases/latest). Foram testados no Ubuntu 26.04, em computadores de 64 bits (amd64). Outras versões do Ubuntu e o Debian podem funcionar, mas não foram testados.
+Os pacotes prontos ficam na página de [Releases](https://github.com/luizdeangeli/ramo/releases/latest). Foram testados no Ubuntu 26.04, em computadores de 64 bits (amd64). Outras versões do Ubuntu e o Debian podem funcionar, mas não foram testados.
 
 ### Pacote .deb (recomendado)
 
-1. Na página de [Releases](https://github.com/luizdeangeli/sourcetree_linux/releases/latest), baixe o arquivo que termina em `_amd64.deb`.
+1. Na página de [Releases](https://github.com/luizdeangeli/ramo/releases/latest), baixe o arquivo que termina em `_amd64.deb`.
 2. Abra o terminal na pasta do download e instale:
 
    ```sh
@@ -68,8 +68,8 @@ Se ele não abrir por falta do FUSE, use `./Ramo-*.AppImage --appimage-extract-a
 É preciso ter o Git e o [.NET SDK 10](https://dotnet.microsoft.com/download). Baixe o código com o submódulo `depends/AvaloniaEdit` e execute:
 
 ```sh
-git clone --recurse-submodules https://github.com/luizdeangeli/sourcetree_linux.git
-cd sourcetree_linux
+git clone --recurse-submodules https://github.com/luizdeangeli/ramo.git
+cd ramo
 dotnet run --project src/SourceGit.csproj
 ```
 
