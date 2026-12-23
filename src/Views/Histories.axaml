@@ -23,8 +23,60 @@
       <ColumnDefinition Width="{Binding RightArea, Mode=TwoWay}" MinWidth="100"/>
     </v:HistoriesLayout.ColumnDefinitions>
 
-    <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3">
-      <v:HistoriesCommitList x:Name="CommitListContainer"
+    <Grid Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" RowDefinitions="Auto,*">
+      <!-- Filter & Navigation Bar -->
+      <Border Grid.Row="0"
+              Background="{DynamicResource Brush.ToolBar}"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
+              SizeChanged="OnFilterBarSizeChanged">
+        <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+          <WrapPanel Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3" Margin="6,0" ItemHeight="32" ItemSpacing="12" Orientation="Horizontal" HorizontalAlignment="Left">
+            <ComboBox Width="170" Height="24"
+                      Padding="8,0"
+                      SelectedIndex="{Binding Repository.FocusOnCurrentBranch, Mode=TwoWay, Converter={x:Static c:BoolConverters.ToSelectedIndex}}">
+              <ComboBoxItem Content="{DynamicResource Text.Histories.BranchFilter.All}"/>
+              <ComboBoxItem Content="{DynamicResource Text.Histories.BranchFilter.CurrentBranch}"/>
+            </ComboBox>
+
+            <CheckBox Content="{DynamicResource Text.Histories.ShowRemoteBranches}"
+                      IsChecked="{Binding ShowRemoteBranches, Mode=TwoWay}"/>
+
+            <ComboBox Width="140" Height="24"
+                      Padding="8,0"
+                      SelectedIndex="{Binding EnableTopoOrder, Mode=TwoWay, Converter={x:Static c:BoolConverters.ToSelectedIndex}}">
+              <ComboBoxItem Content="{DynamicResource Text.Histories.Order.ByDate}"/>
+              <ComboBoxItem Content="{DynamicResource Text.Histories.Order.Topo}"/>
+            </ComboBox>
+          </WrapPanel>
+
+          <StackPanel x:Name="NavigationArea" Grid.Row="0" Grid.Column="2" Height="32" Margin="6,0" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+            <TextBlock Text="{DynamicResource Text.Histories.JumpTo}" VerticalAlignment="Center"/>
+
+            <v:JumpToRevisionBox Width="180" VerticalAlignment="Center"/>
+
+            <ToggleButton Classes="line_path" Width="24" Height="24" IsChecked="{Binding IsSearchingCommits, Mode=TwoWay}">
+              <ToolTip.Tip>
+                <TextBlock>
+                  <Run Text="{DynamicResource Text.Repository.Search.ToolTip}" Foreground="{DynamicResource Brush.FG1}"/>
+                  <Run Text=" "/>
+                  <Run Text="{OnPlatform Ctrl+Shift+F, macOS=⌘+⇧+F}" FontSize="11" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
+                </TextBlock>
+              </ToolTip.Tip>
+              <Path Width="14" Height="14" Data="{StaticResource Icons.Search}"/>
+            </ToggleButton>
+
+            <Button Classes="icon_button"
+                    Width="24" Height="24"
+                    Click="OnOpenAdvancedOptions"
+                    ToolTip.Tip="{DynamicResource Text.Histories.AdvancedOptions}">
+              <Path Width="13" Height="13" Data="{StaticResource Icons.Settings2}"/>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <v:HistoriesCommitList Grid.Row="1"
+                             x:Name="CommitListContainer"
                              Classes="static_scrollbar"
                              ScrollViewer.AllowAutoHide="False"
                              Background="Transparent"
@@ -32,10 +84,18 @@
                              TotalCommits="{Binding Commits.Count, Mode=OneWay}"
                              SelectedCommits="{Binding SelectedCommits, Mode=TwoWay}"
                              ColumnHeaderHeight="24"
-                             RowHeight="26"
+                             RowHeight="24"
                              LayoutUpdated="OnCommitListLayoutUpdated"
                              ContextRequested="OnCommitListContextRequested"
                              DoubleTapped="OnCommitListDoubleTapped">
+        <DataGrid.Resources>
+          <!-- Keep the text and the graph readable in selected rows -->
+          <x:Double x:Key="DataGridRowSelectedBackgroundOpacity">0.35</x:Double>
+          <x:Double x:Key="DataGridRowSelectedHoveredBackgroundOpacity">0.45</x:Double>
+          <x:Double x:Key="DataGridRowSelectedUnfocusedBackgroundOpacity">0.25</x:Double>
+          <x:Double x:Key="DataGridRowSelectedHoveredUnfocusedBackgroundOpacity">0.35</x:Double>
+        </DataGrid.Resources>
+
         <DataGrid.Styles>
           <Style Selector="DataGrid.static_scrollbar">
             <Style Selector="^ /template/ DataGridRowsPresenter#PART_RowsPresenter">
@@ -81,7 +141,7 @@
               </ControlTemplate>
             </Setter>
 
-            <Style Selector="^:nth-child(5)">
+            <Style Selector="^:nth-child(6)">
               <Setter Property="AreSeparatorsVisible" Value="False"/>
             </Style>
           </Style>
@@ -103,16 +163,27 @@
         </DataGrid.Styles>
 
         <DataGrid.Columns>
-          <DataGridTemplateColumn Width="*" IsReadOnly="True">
+          <DataGridTemplateColumn IsReadOnly="True">
             <DataGridTemplateColumn.Header>
-              <Border Padding="48,0">
-                <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.GraphAndSubject}" HorizontalAlignment="Center"/>
-              </Border>
+              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.Graph}" HorizontalAlignment="Center"/>
+            </DataGridTemplateColumn.Header>
+
+            <!-- Drawn by the CommitGraph overlay below -->
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="m:Commit">
+                <Border Background="Transparent"/>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn Width="*" MinWidth="120" IsReadOnly="True">
+            <DataGridTemplateColumn.Header>
+              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.Description}" HorizontalAlignment="Center"/>
             </DataGridTemplateColumn.Header>
 
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate DataType="m:Commit">
-                <Border Padding="{Binding LeftMargin, Converter={x:Static c:DoubleConverters.ToLeftMargin}}" ClipToBounds="True" Background="Transparent">
+                <Border Padding="4,0,0,0" ClipToBounds="True" Background="Transparent">
                   <Grid ColumnDefinitions="Auto,Auto,Auto,*" Margin="2,0,4,0" ClipToBounds="True">
                     <v:CommitStatusIndicator Grid.Column="0"
                                              CurrentBranch="{Binding $parent[v:Histories].CurrentBranch}"
@@ -137,7 +208,7 @@
                                            HasSingleRemote="{Binding $parent[v:Histories].HasSingleRemote}"/>
 
                     <v:CommitSubjectPresenter Grid.Column="3"
-                                              Height="26"
+                                              Height="24"
                                               FontFamily="{DynamicResource Fonts.Default}"
                                               FontSize="{Binding Source={x:Static vm:Preferences.Instance}, Path=DefaultFontSize}"
                                               CodeFontFamily="{DynamicResource Fonts.Monospace}"
@@ -150,51 +221,6 @@
                                               FontWeight="{Binding IsCurrentHead, Converter={x:Static c:BoolConverters.IsBoldToFontWeight}}"
                                               Opacity="{Binding IsMerged, Converter={x:Static c:BoolConverters.IsMergedToOpacity}}"/>
                   </Grid>
-                </Border>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-
-          <DataGridTemplateColumn MinWidth="80" IsReadOnly="True" IsVisible="{Binding IsAuthorColumnVisible, Mode=OneWay}">
-            <DataGridTemplateColumn.Header>
-              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.Author}" HorizontalAlignment="Center"/>
-            </DataGridTemplateColumn.Header>
-
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="m:Commit">
-                <Grid ColumnDefinitions="20,*" Background="Transparent">
-                  <v:Avatar Grid.Column="0"
-                            Width="16" Height="16"
-                            Margin="4,0,0,0"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Center"
-                            User="{Binding Author}"
-                            Opacity="{Binding IsMerged, Converter={x:Static c:BoolConverters.IsMergedToOpacity}}"
-                            IsHitTestVisible="False"/>
-
-                  <Border Grid.Column="1" Padding="8,0" ClipToBounds="True">
-                    <TextBlock Text="{Binding Author.Name}"
-                               FontWeight="{Binding IsCurrentHead, Converter={x:Static c:BoolConverters.IsBoldToFontWeight}}"
-                               Opacity="{Binding IsMerged, Converter={x:Static c:BoolConverters.IsMergedToOpacity}}"
-                               HorizontalAlignment="Left"/>
-                  </Border>
-                </Grid>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-
-          <DataGridTemplateColumn MinWidth="100" IsReadOnly="True" IsVisible="{Binding IsSHAColumnVisible, Mode=OneWay}">
-            <DataGridTemplateColumn.Header>
-              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.SHA}" HorizontalAlignment="Center"/>
-            </DataGridTemplateColumn.Header>
-
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="m:Commit">
-                <Border Padding="8,0,0,0" Background="Transparent" ClipToBounds="True">
-                  <TextBlock Text="{Binding SHA, Converter={x:Static c:StringConverters.ToShortSHA}}"
-                             FontFamily="{DynamicResource Fonts.Monospace}"
-                             FontWeight="{Binding IsCurrentHead, Converter={x:Static c:BoolConverters.IsBoldToFontWeight}}"
-                             Opacity="{Binding IsMerged, Converter={x:Static c:BoolConverters.IsMergedToOpacity}}"/>
                 </Border>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
@@ -239,43 +265,55 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn MinWidth="80" IsReadOnly="True" IsVisible="{Binding IsAuthorColumnVisible, Mode=OneWay}">
+            <DataGridTemplateColumn.Header>
+              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.Author}" HorizontalAlignment="Center"/>
+            </DataGridTemplateColumn.Header>
+
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="m:Commit">
+                <Border Padding="8,0" Background="Transparent" ClipToBounds="True" ToolTip.Tip="{Binding Author}">
+                  <TextBlock Text="{Binding Author}"
+                             FontWeight="{Binding IsCurrentHead, Converter={x:Static c:BoolConverters.IsBoldToFontWeight}}"
+                             Opacity="{Binding IsMerged, Converter={x:Static c:BoolConverters.IsMergedToOpacity}}"
+                             TextTrimming="CharacterEllipsis"
+                             HorizontalAlignment="Left"/>
+                </Border>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+
+          <DataGridTemplateColumn MinWidth="80" IsReadOnly="True" IsVisible="{Binding IsSHAColumnVisible, Mode=OneWay}">
+            <DataGridTemplateColumn.Header>
+              <TextBlock Classes="table_header" Text="{DynamicResource Text.Histories.Header.SHA}" HorizontalAlignment="Center"/>
+            </DataGridTemplateColumn.Header>
+
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate DataType="m:Commit">
+                <Border Padding="8,0" Background="Transparent" ClipToBounds="True">
+                  <TextBlock Text="{Binding SHA, Converter={x:Static c:StringConverters.ToAbbreviatedSHA}}"
+                             FontFamily="{DynamicResource Fonts.Monospace}"
+                             FontWeight="{Binding IsCurrentHead, Converter={x:Static c:BoolConverters.IsBoldToFontWeight}}"
+                             Opacity="{Binding IsMerged, Converter={x:Static c:BoolConverters.IsMergedToOpacity}}"/>
+                </Border>
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
         </DataGrid.Columns>
       </v:HistoriesCommitList>
 
-      <Border Background="Transparent"
+      <!-- Resize handles for columns -->
+      <Border Grid.Row="1"
+              Background="Transparent"
               Height="24"
               HorizontalAlignment="Stretch" VerticalAlignment="Top"
               PointerMoved="OnCommitListHeaderPointerMoved"
               PointerPressed="OnCommitListHeaderPointerPressed"
-              PointerReleased="OnCommitListHeaderPointerReleased">
-        <StackPanel Orientation="Horizontal"
-                    Height="18"
-                    Margin="4,0,0,0"
-                    VerticalAlignment="Center"
-                    Spacing="6">
-          <ToggleButton Classes="line_path" Width="18" IsChecked="{Binding IsSearchingCommits, Mode=TwoWay}">
-            <ToolTip.Tip>
-              <TextBlock>
-                <Run Text="{DynamicResource Text.Repository.Search.ToolTip}" Foreground="{DynamicResource Brush.FG1}"/>
-                <Run Text=" "/>
-                <Run Text="{OnPlatform Ctrl+Shift+F, macOS=⌘+⇧+F}" FontSize="11" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
-              </TextBlock>
-            </ToolTip.Tip>
-            <Path Width="14" Height="14" Data="{StaticResource Icons.Search}"/>
-          </ToggleButton>
-          
-          <Button Classes="icon_button"
-                  Width="18" Height="18"
-                  HorizontalAlignment="Left" VerticalAlignment="Center"
-                  Click="OnOpenAdvancedOptions"
-                  ToolTip.Tip="{DynamicResource Text.Histories.AdvancedOptions}">
-            <Path Width="12" Height="12"
-                  Data="{StaticResource Icons.Settings2}"/>
-          </Button>
-        </StackPanel>
-      </Border>
+              PointerReleased="OnCommitListHeaderPointerReleased"/>
 
-      <v:CommitGraph x:Name="CommitGraph"
+      <v:CommitGraph Grid.Row="1"
+                     x:Name="CommitGraph"
                      Margin="0,24,0,0"
                      Graph="{Binding Graph}"
                      DotBrush="{DynamicResource Brush.Contents}"
@@ -284,7 +322,8 @@
                      ClipToBounds="True"
                      Loaded="OnCommitGraphLoaded"/>
 
-      <Border Width="28" Height="28"
+      <Border Grid.Row="1"
+              Width="28" Height="28"
               Margin="0,0,16,8"
               CornerRadius="14"
               Background="{DynamicResource Brush.Popup}"
@@ -298,7 +337,13 @@
               Opacity=".8"/>
       </Border>
 
-      <v:LoadingIcon Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
+      <v:LoadingIcon Grid.Row="1" Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
+
+      <!-- Search page. It covers the list; the details of the selected result are shown in the panel below. -->
+      <v:CommitSearchView Grid.Row="0" Grid.RowSpan="2"
+                          Background="{DynamicResource Brush.Window}"
+                          DataContext="{Binding SearchCommitContext}"
+                          IsVisible="{Binding #ThisControl.((vm:Histories)DataContext).IsSearchingCommits}"/>
     </Grid>
 
     <GridSplitter Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
@@ -317,7 +362,7 @@
                 <TabItem>
                   <TabItem.Header>
                     <Border Background="Transparent" PointerPressed="OnTabHeaderPointerPressed">
-                      <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Info}"/>
+                      <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Changes}"/>
                     </Border>
                   </TabItem.Header>
 
@@ -338,12 +383,6 @@
 
                 <TabItem IsEnabled="False">
                   <TabItem.Header>
-                    <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Changes}"/>
-                  </TabItem.Header>
-                </TabItem>
-
-                <TabItem IsEnabled="False">
-                  <TabItem.Header>
                     <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Files}"/>
                   </TabItem.Header>
                 </TabItem>
@@ -355,13 +394,7 @@
           </DataTemplate>
 
           <DataTemplate DataType="vm:RevisionCompare">
-            <TabControl SelectedIndex="1" Padding="0">
-              <TabItem IsEnabled="False">
-                <TabItem.Header>
-                  <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Info}"/>
-                </TabItem.Header>
-              </TabItem>
-
+            <TabControl Padding="0">
               <TabItem>
                 <TabItem.Header>
                   <Border Background="Transparent" PointerPressed="OnTabHeaderPointerPressed">
@@ -385,7 +418,7 @@
               <TabItem>
                 <TabItem.Header>
                   <Border Background="Transparent" PointerPressed="OnTabHeaderPointerPressed">
-                    <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Info}"/>
+                    <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Changes}"/>
                   </Border>
                 </TabItem.Header>
 
@@ -404,12 +437,6 @@
                              Foreground="{DynamicResource Brush.FG2}"
                              Text="{Binding Value, Converter={x:Static c:StringConverters.FormatByResourceKey}, ConverterParameter='Histories.Selected'}"/>
                 </StackPanel>
-              </TabItem>
-
-              <TabItem IsEnabled="False">
-                <TabItem.Header>
-                  <TextBlock Classes="tab_header" Text="{DynamicResource Text.CommitDetail.Changes}"/>
-                </TabItem.Header>
               </TabItem>
 
               <TabItem IsEnabled="False">

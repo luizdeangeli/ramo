@@ -9,8 +9,9 @@
     <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
     <InvariantGlobalization>false</InvariantGlobalization>
 
-    <Product>SourceGit</Product>
-    <Description>OpenSource GIT client</Description>
+    <!-- Nome do produto: único lugar a alterar (ver Brand.cs e build/scripts/package.ramo.sh) -->
+    <Product>Ramo</Product>
+    <Description>Cliente Git para Linux, derivado do SourceGit</Description>
     <Company>sourcegit-org</Company>
     <Copyright>Copyright © $([System.DateTime]::Now.Year) sourcegit-org.</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -29,7 +30,8 @@
     <SupportedOSPlatformVersion>13.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(DisableUpdateDetection)' == 'true'">
+  <!-- A checagem de atualização consulta as versões do SourceGit, não as deste produto -->
+  <PropertyGroup Condition="'$(DisableUpdateDetection)' != 'false'">
     <DefineConstants>$(DefineConstants);DISABLE_UPDATE_DETECTION</DefineConstants>
   </PropertyGroup>
 

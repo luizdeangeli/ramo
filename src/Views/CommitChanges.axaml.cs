@@ -16,6 +16,12 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        private void OnViewSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            // Always keep some space for the diff view, e.g. when the horizontal layout is used.
+            RootLayout.ColumnDefinitions[0].MaxWidth = Math.Max(200, e.NewSize.Width * 0.6);
+        }
+
         private void OnChangeContextRequested(object sender, ContextRequestedEventArgs e)
         {
             e.Handled = true;
@@ -61,6 +67,13 @@ namespace SourceGit.Views
                 }
 
                 await this.CopyTextAsync(builder.ToString());
+                e.Handled = true;
+            }
+            else if (e.Key == Key.D && e.KeyModifiers == (cmdKey | KeyModifiers.Shift))
+            {
+                if (selection is { HasFolder: false, Changes: { Count: 1 } changes })
+                    vm.OpenChangeInMergeTool(changes[0]);
+
                 e.Handled = true;
             }
             else if (e.Key == Key.F && e.KeyModifiers == cmdKey)

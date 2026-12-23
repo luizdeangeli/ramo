@@ -374,6 +374,11 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        public void FocusCommitList()
+        {
+            CommitListContainer.Focus(NavigationMethod.Directional);
+        }
+
         public async Task GotoParent()
         {
             if (DataContext is not ViewModels.Histories vm)
@@ -465,7 +470,16 @@ namespace SourceGit.Views
             base.OnDataContextChanged(e);
 
             if (DataContext is ViewModels.Histories vm)
-                CommitListContainer.Columns[1].Width = new(vm.AuthorColumnWidth, DataGridLengthUnitType.Pixel);
+            {
+                CommitListContainer.Columns[GRAPH_COLUMN].Width = new(vm.GraphColumnWidth, DataGridLengthUnitType.Pixel);
+                CommitListContainer.Columns[AUTHOR_COLUMN].Width = new(vm.AuthorColumnWidth, DataGridLengthUnitType.Pixel);
+            }
+        }
+
+        private void OnFilterBarSizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            // Move the navigation controls to the second line when there's not enough space.
+            NavigationArea.SetValue(Grid.RowProperty, e.NewSize.Width < 780 ? 1 : 0);
         }
 
         private void OnCommitListHeaderPointerMoved(object sender, PointerEventArgs e)
@@ -473,31 +487,33 @@ namespace SourceGit.Views
             if (sender is not Border border)
                 return;
 
-            if (DataContext is not ViewModels.Histories { IsAuthorColumnVisible: true } vm)
+            if (DataContext is not ViewModels.Histories vm)
                 return;
 
             var pos = e.GetPosition(border);
-            if (_resizingAuthorColumn)
+            if (_resizingColumn >= 0)
             {
-                var posX = CommitListContainer.Columns[0].ActualWidth;
-                var maxW = posX + CommitListContainer.Columns[1].ActualWidth - 100;
-                var delta = posX - pos.X;
-                var w = Math.Max(Math.Min(vm.AuthorColumnWidth + delta, maxW), 80);
-                CommitListContainer.Columns[1].Width = new(w, DataGridLengthUnitType.Pixel);
-                vm.AuthorColumnWidth = w;
+                // The graph column is resized by its right edge and the author column by its left edge.
+                var columns = CommitListContainer.Columns;
+                var delta = _resizingColumn == GRAPH_COLUMN ? pos.X - _resizingStartX : _resizingStartX - pos.X;
+                var minW = _resizingColumn == GRAPH_COLUMN ? 40 : 80;
+                var maxW = columns[_resizingColumn].ActualWidth + columns[DESCRIPTION_COLUMN].ActualWidth - 120;
+                var w = Math.Max(Math.Min(_resizingStartWidth + delta, maxW), minW);
+
+                columns[_resizingColumn].Width = new(w, DataGridLengthUnitType.Pixel);
+                if (_resizingColumn == GRAPH_COLUMN)
+                    vm.GraphColumnWidth = w;
+                else
+                    vm.AuthorColumnWidth = w;
             }
-            else
+            else if (GetResizableColumnAt(pos.X) >= 0)
             {
-                var dis = CommitListContainer.Columns[0].ActualWidth - 4 - pos.X;
-                if (dis < 4 && dis > -4)
-                {
-                    if (border.Cursor != _resizingCursor)
-                        border.Cursor = _resizingCursor;
-                }
-                else if (border.Cursor != Cursor.Default)
-                {
-                    border.Cursor = Cursor.Default;
-                }
+                if (border.Cursor != _resizingCursor)
+                    border.Cursor = _resizingCursor;
+            }
+            else if (border.Cursor != Cursor.Default)
+            {
+                border.Cursor = Cursor.Default;
             }
         }
 
@@ -507,20 +523,39 @@ namespace SourceGit.Views
                 return;
 
             var pos = e.GetPosition(border);
-            var dis = CommitListContainer.Columns[0].ActualWidth - 4 - pos.X;
-            if (dis > 4 || dis < -4)
+            var column = GetResizableColumnAt(pos.X);
+            if (column < 0)
                 return;
 
             if (e.GetCurrentPoint(border).Properties.IsLeftButtonPressed)
             {
-                _resizingAuthorColumn = true;
+                _resizingColumn = column;
+                _resizingStartX = pos.X;
+                _resizingStartWidth = CommitListContainer.Columns[column].ActualWidth;
                 e.Handled = true;
             }
         }
 
         private void OnCommitListHeaderPointerReleased(object sender, PointerReleasedEventArgs e)
         {
-            _resizingAuthorColumn = false;
+            _resizingColumn = -1;
+        }
+
+        private int GetResizableColumnAt(double x)
+        {
+            var edge = 0.0;
+            for (var i = 0; i < AUTHOR_COLUMN; i++)
+            {
+                var column = CommitListContainer.Columns[i];
+                if (!column.IsVisible)
+                    continue;
+
+                edge += column.ActualWidth;
+                if (i == GRAPH_COLUMN && Math.Abs(edge - 2 - x) < 4)
+                    return GRAPH_COLUMN;
+            }
+
+            return CommitListContainer.Columns[AUTHOR_COLUMN].IsVisible && Math.Abs(edge - 2 - x) < 4 ? AUTHOR_COLUMN : -1;
         }
 
         private void OnOpenAdvancedOptions(object sender, RoutedEventArgs e)
@@ -779,7 +814,7 @@ namespace SourceGit.Views
 
             IsScrollToTopVisible = startY >= rowHeight;
 
-            var clipWidth = dataGrid.Columns[0].ActualWidth - 4;
+            var clipWidth = dataGrid.Columns[GRAPH_COLUMN].ActualWidth - 4;
             var lastLayout = CommitGraph.Layout;
             if (lastLayout == null ||
                 Math.Abs(lastLayout.StartY - startY) > 0.01 ||
@@ -1994,7 +2029,13 @@ namespace SourceGit.Views
         private AvaloniaList<Models.IssueTracker> _issueTrackers = null;
         private bool _isScrollToTopVisible = false;
         private bool _isDetailsPanelExpanded = true;
-        private bool _resizingAuthorColumn = false;
+        private const int GRAPH_COLUMN = 0;
+        private const int DESCRIPTION_COLUMN = 1;
+        private const int AUTHOR_COLUMN = 4;
+
+        private int _resizingColumn = -1;
+        private double _resizingStartX = 0;
+        private double _resizingStartWidth = 0;
         private Cursor _resizingCursor = new(StandardCursorType.SizeWestEast);
     }
 }

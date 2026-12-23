@@ -2,6 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 
@@ -14,6 +15,27 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        public void SetPrompt(string prompt)
+        {
+            TxtDescription.Text = prompt;
+
+            // The same program is called for user names and for the confirmation of unknown SSH hosts, which are not secrets.
+            if (prompt.StartsWith("Username", StringComparison.OrdinalIgnoreCase) || prompt.Contains("(yes/no", StringComparison.OrdinalIgnoreCase))
+            {
+                TxtPassphrase.PasswordChar = '\0';
+                ToggleShowPassword.IsVisible = false;
+            }
+        }
+
+        protected override void OnClosing(WindowClosingEventArgs e)
+        {
+            base.OnClosing(e);
+
+            // Closing the window is the same as cancelling. Otherwise, git would take it as an empty answer.
+            if (!_isAnswered)
+                Environment.Exit(-1);
+        }
+
         protected override void OnLoaded(RoutedEventArgs e)
         {
             base.OnLoaded(e);
@@ -22,8 +44,7 @@ namespace SourceGit.Views
 
         private void CloseWindow(object _1, RoutedEventArgs _2)
         {
-            Console.Out.WriteLine("No passphrase entered.");
-            App.Quit(-1);
+            Close();
         }
 
         private void OnPassphraseLostFocus(object sender, RoutedEventArgs e)
@@ -47,7 +68,10 @@ namespace SourceGit.Views
                 CryptographicOperations.ZeroMemory(passBytes);
                 TxtPassphrase.Text = string.Empty;
             }
+            _isAnswered = true;
             App.Quit(0);
         }
+
+        private bool _isAnswered = false;
     }
 }

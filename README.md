@@ -1,304 +1,97 @@
-# SourceGit - Opensource Git GUI client.
+# Ramo
 
-[![stars](https://img.shields.io/github/stars/sourcegit-org/sourcegit.svg)](https://github.com/sourcegit-org/sourcegit/stargazers)
-[![forks](https://img.shields.io/github/forks/sourcegit-org/sourcegit.svg)](https://github.com/sourcegit-org/sourcegit/forks)
-[![license](https://img.shields.io/github/license/sourcegit-org/sourcegit.svg)](LICENSE)
-[![latest](https://img.shields.io/github/v/release/sourcegit-org/sourcegit.svg)](https://github.com/sourcegit-org/sourcegit/releases/latest)
-[![downloads](https://img.shields.io/github/downloads/sourcegit-org/sourcegit/total)](https://github.com/sourcegit-org/sourcegit/releases)
+<img src="build/resources/ramo/icon.svg" width="96" alt="Ícone do Ramo">
 
-## Screenshots
+Cliente Git com interface gráfica para Ubuntu, com as telas organizadas no layout de abas, barra de ferramentas e painel lateral conhecido de outros clientes Git de desktop. "Ramo" é um nome provisório.
 
-* Dark Theme
+## Origem
 
-  ![Theme Dark](./screenshots/theme_dark.png)
+O Ramo é derivado do [SourceGit](https://github.com/sourcegit-org/sourcegit), de sourcegit-org, e mantém os recursos dele. O código é distribuído sob a mesma [licença MIT](LICENSE); as licenças dos componentes de terceiros estão em [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 
-* Light Theme
+O projeto não tem vínculo com o SourceGit nem com a Atlassian. Sourcetree é marca da Atlassian e nenhum nome, logotipo ou ícone dela é usado no aplicativo. Problemas do Ramo devem ser relatados [neste repositório](https://github.com/luizdeangeli/sourcetree_linux/issues), não ao SourceGit.
 
-  ![Theme Light](./screenshots/theme_light.png)
+## Instalar
 
-* Custom
+Os pacotes prontos ficam na página de [Releases](https://github.com/luizdeangeli/sourcetree_linux/releases/latest). Foram testados no Ubuntu 26.04, em computadores de 64 bits (amd64). Outras versões do Ubuntu e o Debian podem funcionar, mas não foram testados.
 
-  You can find custom themes from [sourcegit-theme](https://github.com/sourcegit-org/sourcegit-theme.git). And welcome to share your own themes.
+### Pacote .deb (recomendado)
 
-## Highlights
+1. Na página de [Releases](https://github.com/luizdeangeli/sourcetree_linux/releases/latest), baixe o arquivo que termina em `_amd64.deb`.
+2. Abra o terminal na pasta do download e instale:
 
-* Supports Windows/macOS/Linux
-* Opensource/Free
-* Fast
-* Català/Deutsch/Ελληνικά/English/Español/Français/עברית/Bahasa Indonesia/Italiano/Português (Brasil)/Українська/Русский/简体中文/繁體中文/日本語/தமிழ் (Tamil)/한국어
-* Built-in light/dark themes
-* Customize theme
-* Visual commit graph
-* Supports SSH access with each remote
-* GIT commands with GUI
-  * Clone/Fetch/Pull/Push...
-  * Merge/Rebase/Reset/Revert/Cherry-pick...
-  * Amend/Reword/Squash
-  * Interactive rebase
-  * Branches
-  * Remotes
-  * Tags
-  * Stashes
-  * Submodules
-  * Worktrees
-  * Archive
-  * Diff
-  * Save as patch/apply
-  * File histories
-  * Blame
-  * Revision Diffs
-  * Branch Diff
-  * Image Diff - Side-By-Side/Swipe/Blend/Difference
-* Git command logs
-* Search commits
-* GitFlow
-* Git LFS
-* Bisect
-* Issue Link
-* Workspace
-* Custom Action
-* Create PR on GitHub/GitLab/Gitea/Gitee/Bitbucket/Azure DevOps...
-* Using AI to generate commit message
-* Built-in conventional commit message helper.
+   ```sh
+   cd ~/Downloads        # ou a pasta em que o arquivo foi salvo
+   sudo apt install ./ramo_*_amd64.deb
+   ```
 
-> [!WARNING]
-> **Linux** only tested on **Debian 12** on both **X11** & **Wayland**.
+   O `./` antes do nome é necessário: sem ele, o `apt` procura o pacote na internet. As dependências, como o Git, são instaladas junto.
+3. Abra o **Ramo** pelo menu de aplicativos ou pelo terminal:
 
-## How to Use
+   ```sh
+   ramo                      # abre o aplicativo
+   ramo ~/projetos/meu-app   # abre direto em um repositório
+   ```
 
-**To use this tool, you need to install Git(>=2.25.1) first.**
+O aviso `Download is performed unsandboxed as root` pode aparecer no fim da instalação e não é um erro.
 
-You can download the latest stable from [Releases](https://github.com/sourcegit-org/sourcegit/releases/latest) or download workflow artifacts from [GitHub Actions](https://github.com/sourcegit-org/sourcegit/actions) to try this app based on latest commits.
-
-This software creates a folder, which is platform-dependent, to store user settings, downloaded avatars and crash logs.
-
-| OS      | PATH                                                                                             |
-|---------|--------------------------------------------------------------------------------------------------|
-| Windows | `%APPDATA%\SourceGit`                                                                            |
-| Linux   | `${XDG_CONFIG_HOME}/SourceGit` (preference.json) `${XDG_CACHE_HOME}/SourceGit` (avatars & logs)  |
-| macOS   | `~/Library/Application Support/SourceGit`                                                        |
-
-> [!TIP]
-> * You can open this data storage directory from the main menu `Open Data Storage Directory`.
-> * You can create a `data` folder next to the `SourceGit` executable to force this app to store data (user settings, downloaded avatars and crash logs) into it (Portable-Mode). Only works with Windows packages and Linux AppImages.
-
-For **Windows** users:
-
-* **MSYS Git is NOT supported**. Please use official [Git for Windows](https://git-scm.com/download/win) instead.
-* You can install the latest stable by `scoop` with follow commands:
-  ```shell
-  scoop bucket add extras
-  scoop install sourcegit
-  ```
-* Pre-built binaries can be found in [Releases](https://github.com/sourcegit-org/sourcegit/releases/latest)
-
-> [!NOTE]
-> `git-flow` is no longer shipped with **Git for Windows** since `2.51.1`. You can use it by following these steps:
->  * Download [git-flow-next](https://github.com/gittower/git-flow-next/releases)
->  * Unzip & Rename the `git-flow-next` to `git-flow`
->  * Copy to `$GIT_INSTALL_DIR/cmd` or just add its path to your `PATH` directly
-
-For **macOS** users:
-
-* Thanks [@ybeapps](https://github.com/ybeapps) for making `SourceGit` available on `Homebrew`:
-  ```shell
-  brew install --cask sourcegit
-  ```
-* If you want to install `SourceGit.app` from GitHub Release manually, you need run following command to make sure it works:
-  ```shell
-  sudo xattr -cr /Applications/SourceGit.app
-  ```
-> [!NOTE]
-> macOS packages in the `Release` page of this project are all unsigned. If you are worried about potential security issues with the above command, you can download the signed package from the [distribution repository](https://github.com/ybeapps/homebrew-sourcegit/releases) provided by [@ybeapps](https://github.com/ybeapps) (there is no need to execute the above command while installing `SourceGit`).
-
-* Make sure [git-credential-manager](https://github.com/git-ecosystem/git-credential-manager/releases) is installed on your mac.
-* You can run `echo $PATH > ~/Library/Application\ Support/SourceGit/PATH` to generate a custom PATH env file to introduce `PATH` env to SourceGit.
-
-For **Linux** users:
-
-* Thanks [@aikawayataro](https://github.com/aikawayataro) for providing `rpm` and `deb` repositories, hosted on [Codeberg](https://codeberg.org/yataro/-/packages).
-
-  `deb` how to:
-  ```shell
-  sudo mkdir -p /etc/apt/keyrings
-  curl https://codeberg.org/api/packages/yataro/debian/repository.key | sudo tee /etc/apt/keyrings/sourcegit.asc
-  echo "deb [signed-by=/etc/apt/keyrings/sourcegit.asc, arch=amd64,arm64] https://codeberg.org/api/packages/yataro/debian generic main" | sudo tee /etc/apt/sources.list.d/sourcegit.list
-  sudo apt update
-  sudo apt install sourcegit
-  ```
-
-  `rpm` how to:
-  ```shell
-  curl https://codeberg.org/api/packages/yataro/rpm.repo | sed -e 's/gpgcheck=1/gpgcheck=0/' > sourcegit.repo
-
-  # Fedora 41 and newer
-  sudo dnf config-manager addrepo --from-repofile=./sourcegit.repo
-  # Fedora 40 and earlier
-  sudo dnf config-manager --add-repo ./sourcegit.repo
-
-  sudo dnf install sourcegit
-  ```
-
-  If your distribution isn't using `dnf`, please refer to the documentation of your distribution on how to add an `rpm` repository.
-
-* `AOSC OS`: In addition to AMD64 and ARM64, support for LoongArch and RISC-V has been added.
-  ```shell
-  sudo oma install sourcegit
-  ```
-  
-> [!NOTE]
-> RISC-V support is untested.
-
-* `AppImage` files can be found on [AppImage hub](https://appimage.github.io/SourceGit/), `xdg-open` (`xdg-utils`) must be installed to support open native file manager.
-* Make sure [git-credential-manager](https://github.com/git-ecosystem/git-credential-manager/releases) or [git-credential-libsecret](https://pkgs.org/search/?q=git-credential-libsecret) is installed on your Linux.
-* Maybe you need to set environment variable `AVALONIA_SCREEN_SCALE_FACTORS`. See https://github.com/AvaloniaUI/Avalonia/wiki/Configuring-X11-per-monitor-DPI.
-* If you can NOT type accented characters, such as `ê`, `ó`, try to set the environment variable `AVALONIA_IM_MODULE` to `none`.
-
-## Commandline arguments
-
-Users can also launch `SourceGit` from commandline. Usage:
-
-```
-<SOURCEGIT_EXEC> <DIR>                       // Open repository in existing `SourceGit` instance or a new one
-<SOURCEGIT_EXEC> --history <FILE_OR_DIR>     // Launch `SourceGit` to see the history of a file or dir
-<SOURCEGIT_EXEC> --blame <FILE_PATH>         // Launch `SourceGit` to blame a file (HEAD version only) 
-```
-
-## OpenAI
-
-This software supports using OpenAI or other AI service that has an OpenAI compatible HTTP API to generate commit message. You need configure the service in `Preference` window.
-
-For `OpenAI`:
-
-* `Server` must be `https://api.openai.com/v1`
-
-For `OrcaRouter`:
-
-* `Server` should be `https://api.orcarouter.ai/v1`
-* `API Key` should be an OrcaRouter API key (prefixed with `sk-orca-`)
-* A good starting `Model` is `orcarouter/auto`, which routes each request to the best available model
-
-For `Cheaper Inference`:
-
-* `Server` should be `https://api.cheaperinference.com/v1`
-* `API Key` should be a Cheaper Inference API key (prefixed with `ci_live_`)
-* A good starting `Model` is `gpt-5.4-mini`
-
-For `Opper`:
-
-* `Server` should be `https://api.opper.ai/v3/compat`
-* `API Key` should be an Opper API key, created at https://platform.opper.ai
-* A good starting `Model` is `gpt-5.4-mini`
-
-For `API Route`:
-
-* `Server` should be `https://global.api-route.com/v1`
-* `API Key` should be your API Route API key
-* `Model` can be `gpt-6.1-sol` if it is available to your key; otherwise select an available chat model from the fetched catalog
-* See the [API documentation](https://github.com/DennyHo0917/api-route/blob/main/API.md) for authentication and model discovery
-
-For other AI service:
-
-* The `Server` should fill in a URL equivalent to OpenAI's `https://api.openai.com/v1`. For example, when using `Ollama`, it should be `http://localhost:11434/v1` instead of `http://localhost:11434/api/generate`
-* The `API Key` is optional that depends on the service
-
-## External Tools
-
-This app supports open repository in external tools listed in the table below.
-
-| Tool                          | Windows | macOS | Linux |
-|-------------------------------|---------|-------|-------|
-| Visual Studio Code            | YES     | YES   | YES   |
-| Visual Studio Code - Insiders | YES     | YES   | YES   |
-| VSCodium                      | YES     | YES   | YES   |
-| Cursor                        | YES     | YES   | YES   |
-| Sublime Text                  | YES     | YES   | YES   |
-| Zed                           | YES     | YES   | YES   |
-| Visual Studio                 | YES     | NO    | NO    |
-
-> [!NOTE]
-> This app will try to find those tools based on some pre-defined or expected locations automatically. If you are using one portable version of these tools, it will not be detected by this app.  
-> To solve this problem you can add a file named `external_editors.json` in app data storage directory (config dir for Linux) and provide the path directly.  
-> User can also exclude some editors by using `external_editors.json`.
-
-The format of `external_editors.json`:
-```json
-{
-    "tools": {
-        "Visual Studio Code": "D:\\VSCode\\Code.exe"
-    },
-    "excludes": [
-        "Visual Studio Community 2019"
-    ]
-}
-```
-
-> [!NOTE]
-> This app also supports a lot of `JetBrains` IDEs, installing `JetBrains Toolbox` will help this app to find them.
-
-## Conventional Commit Helper
-
-You can define your own conventional commit types (per-repository) by following steps:
-
-1. Create a json file with your own conventional commit type definitions. For example:
-```json
-[
-  {
-    "Name": "New Feature",
-    "Type": "Feature",
-    "Description": "Adding a new feature",
-    "PrefillShortDesc": "this is a test"
-  },
-  {
-    "Name": "Bug Fixes",
-    "Type": "Fix",
-    "Description": "Fixing a bug"
-  }
-]
-```
-2. Configure the `Conventional Commit Types` in repository configuration window.  
-
-## Contributing
-
-Everyone is welcome to submit a PR. Please make sure your PR is based on the latest `develop` branch and the target branch of PR is `develop`.
-
-This project has a submodule in `depends/AvaloniaEdit` which is a custom fork of [Official AvaloniaEdit](https://github.com/AvaloniaUI/AvaloniaEdit). 
-Please make sure it is initialized - enable `--recurse-submodules` option while cloning or run `git submodule update --init` after cloned.
-
-In short, here are the commands to get started once [.NET 10 SDK is installed](https://dotnet.microsoft.com/en-us/download):
+Recursos opcionais, caso o `apt` não os tenha instalado:
 
 ```sh
-dotnet nuget add source https://api.nuget.org/v3/index.json -n nuget.org
-dotnet restore
-dotnet build
+sudo apt install git-lfs git-flow libsecret-tools
+```
+
+O `libsecret-tools` guarda no chaveiro do sistema as chaves de API do assistente de IA.
+
+### Atualizar e remover
+
+Para atualizar, feche o Ramo, baixe o `.deb` novo e repita o comando de instalação. As preferências e a lista de repositórios são mantidas. Não há atualização automática.
+
+Para remover:
+
+```sh
+sudo apt remove ramo
+```
+
+### AppImage (sem instalar)
+
+Baixe o arquivo que termina em `.AppImage`, dê permissão de execução e abra:
+
+```sh
+chmod +x Ramo-*.AppImage
+./Ramo-*.AppImage
+```
+
+Se ele não abrir por falta do FUSE, use `./Ramo-*.AppImage --appimage-extract-and-run`. O AppImage usa o Git e as bibliotecas do sistema (ICU, OpenSSL, X11 e fontconfig).
+
+## Compilar
+
+É preciso ter o Git e o [.NET SDK 10](https://dotnet.microsoft.com/download). Baixe o código com o submódulo `depends/AvaloniaEdit` e execute:
+
+```sh
+git clone --recurse-submodules https://github.com/luizdeangeli/sourcetree_linux.git
+cd sourcetree_linux
 dotnet run --project src/SourceGit.csproj
 ```
 
-Thanks to all the people who contribute.
+Para gerar o `.deb` e o AppImage em `build/dist`, sem `sudo`:
 
-[![Contributors](https://contrib.rocks/image?repo=sourcegit-org/sourcegit&columns=20)](https://github.com/sourcegit-org/sourcegit/graphs/contributors)
-
-## Translation Status
-
-You can find the current translation status in [TRANSLATION.md](https://github.com/sourcegit-org/sourcegit/blob/develop/TRANSLATION.md)
-
-### Translate Utility Script
-
-A script that assists with translations by reading the target language, comparing it with the base language, and going through missing keys one by one, so the translator can provide the translations interactively without needing to check each key manually.
-
-#### Usage
-
-Check for a given language (e.g., `pt_BR`) and optionally check for missing translations:
-
-```bash
-python translate_helper.py pt_BR [--check]
+```sh
+REVISION=3 AOT=0 build/scripts/package.ramo.sh                  # os dois
+REVISION=3 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
 ```
 
-- `pt_BR` is the target language code (change as needed), it should correspond to a file named `pt_BR.axaml` in the `src/Resources/Locales/` directory, so you can replace it with any other language code you want to translate, e.g., `de_DE`, `es_ES`, etc.
-- `--check` is an optional flag used to only check for missing keys without prompting for translations, useful for getting a list of missing translations.
+`REVISION` é o número no fim da versão do pacote. `AOT=0` gera a versão autocontida comum, a mesma dos pacotes publicados; sem essa opção, o script usa compilação nativa quando encontra o `clang`. As outras opções estão no início do script. Os demais arquivos de empacotamento em `build` são do SourceGit e não foram adaptados.
 
-The script will read the base language file (`en_US.axaml`) and the target language file (e.g., `pt_BR.axaml`), identify missing keys, and prompt you to provide translations for those keys. If the `--check` flag is used, it will only list the missing keys without prompting for translations.
+## Dados do usuário
 
-## Third-Party Components
+| Conteúdo | Local |
+|---|---|
+| Preferências | `${XDG_CONFIG_HOME:-~/.config}/Ramo` |
+| Avatares e registros de falhas | `${XDG_CACHE_HOME:-~/.cache}/Ramo` |
+| Modo portátil (AppImage) | pasta `ramo-data` ao lado do AppImage, se existir |
 
-For detailed license information, see [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+As pastas de um SourceGit instalado não são lidas nem alteradas. Dentro de cada repositório, os arquivos `.git/sourcegit.*` mantêm o nome original e são compartilhados com o SourceGit.
+
+## Trocar o nome
+
+O nome do produto está em um único lugar: a propriedade `Product` de `src/SourceGit.csproj`. Dela saem o título, as pastas de dados, a classe da janela, o serviço no chaveiro e o nome do pacote. O namespace e o nome do assembly continuam `SourceGit`, para facilitar trazer atualizações do projeto original.

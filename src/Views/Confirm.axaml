@@ -43,7 +43,7 @@
     <StackPanel Grid.Row="2" Margin="0,0,0,16" Orientation="Horizontal" HorizontalAlignment="Center">
       <Button Classes="flat"
               x:Name="BtnYes"
-              Width="80"
+              MinWidth="80"
               Height="30"
               Margin="4,0"
               Click="Sure"
@@ -53,7 +53,7 @@
 
       <Button Classes="flat primary"
               x:Name="BtnNo"
-              Width="80"
+              MinWidth="80"
               Height="30"
               Margin="4,0"
               HotKey="Escape"

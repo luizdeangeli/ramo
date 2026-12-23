@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             mc:Ignorable="d" d:DesignWidth="200" d:DesignHeight="24"
+             x:Class="SourceGit.Views.JumpToRevisionBox"
+             x:DataType="vm:Histories">
+  <Grid>
+    <TextBox x:Name="TxtRevision"
+             Height="24"
+             Padding="6,0"
+             VerticalContentAlignment="Center"
+             BorderThickness="1" BorderBrush="{DynamicResource Brush.Border1}"
+             Background="{DynamicResource Brush.Contents}"
+             CornerRadius="3"
+             Watermark="{DynamicResource Text.Histories.JumpTo.Watermark}"
+             TextChanged="OnTextChanged"
+             GotFocus="OnTextBoxGotFocus"
+             LostFocus="OnTextBoxLostFocus"/>
+
+    <Popup x:Name="SuggestionsPopup"
+           PlacementTarget="{Binding #TxtRevision}"
+           Placement="BottomEdgeAlignedLeft"
+           HorizontalOffset="-8" VerticalOffset="-6">
+      <Border Margin="8" VerticalAlignment="Top" Effect="drop-shadow(0 0 8 #80000000)">
+        <Border Padding="4"
+                CornerRadius="4"
+                Background="{DynamicResource Brush.Popup}"
+                BorderThickness="1" BorderBrush="{DynamicResource Brush.PopupBorder}">
+          <v:ListBoxEx x:Name="SuggestionsList"
+                       MinWidth="200" MaxWidth="480" MaxHeight="320"
+                       Background="Transparent"
+                       SelectionMode="Single"
+                       Focusable="False">
+            <ListBox.Styles>
+              <Style Selector="ListBoxItem">
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="MinHeight" Value="24"/>
+                <Setter Property="CornerRadius" Value="4"/>
+              </Style>
+            </ListBox.Styles>
+
+            <ListBox.ItemTemplate>
+              <DataTemplate DataType="vm:HistoriesJumpTarget">
+                <Grid Height="24" ColumnDefinitions="24,*" Background="Transparent" Tapped="OnSuggestionTapped">
+                  <Path Grid.Column="0" Width="12" Height="12" Data="{StaticResource Icons.Branch}" IsVisible="{Binding !IsTag}"/>
+                  <Path Grid.Column="0" Width="12" Height="12" Data="{StaticResource Icons.Tag}" IsVisible="{Binding IsTag}"/>
+                  <TextBlock Grid.Column="1" Margin="0,0,8,0" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </v:ListBoxEx>
+        </Border>
+      </Border>
+    </Popup>
+  </Grid>
+</UserControl>

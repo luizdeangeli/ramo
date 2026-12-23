@@ -7,6 +7,13 @@
         Tree,
     }
 
+    public enum ChangeSortMode
+    {
+        Path = 0,
+        FileName,
+        Status,
+    }
+
     public enum ChangeState
     {
         None,
@@ -50,10 +57,10 @@
 
         public bool IsConflicted => WorkTree == ChangeState.Conflicted;
         public string ConflictMarker => CONFLICT_MARKERS[(int)ConflictReason];
-        public string ConflictDesc => CONFLICT_DESCS[(int)ConflictReason];
+        public string ConflictDesc => App.Translate(CONFLICT_DESCS[(int)ConflictReason]);
 
-        public string WorkTreeDesc => TYPE_DESCS[(int)WorkTree];
-        public string IndexDesc => TYPE_DESCS[(int)Index];
+        public string WorkTreeDesc => App.Translate(TYPE_DESCS[(int)WorkTree]);
+        public string IndexDesc => App.Translate(TYPE_DESCS[(int)Index]);
 
         public static ChangeState ParseState(char ch)
         {

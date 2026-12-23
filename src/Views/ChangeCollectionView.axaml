@@ -26,6 +26,10 @@
       <Setter Property="Margin" Value="0"/>
       <Setter Property="Padding" Value="0"/>
     </Style>
+
+    <Style Selector="v|ChangeStageCheckBox /template/ Border#Border">
+      <Setter Property="Background" Value="{DynamicResource Brush.Contents}"/>
+    </Style>
   </UserControl.Styles>
 
   <UserControl.DataTemplates>
@@ -50,6 +54,14 @@
                                               IsChecked="{Binding IsExpanded, Mode=OneWay}"
                                               IsVisible="{Binding IsFolder}"/>
               </Border>
+
+              <v:ChangeStageCheckBox Width="16" Height="16"
+                                      MinWidth="0" MinHeight="0"
+                                      Margin="1,0,4,0"
+                                      Padding="0"
+                                      Focusable="False"
+                                      IsChecked="{Binding !#ThisControl.IsUnstagedChange, Mode=OneWay}"
+                                      IsVisible="{Binding #ThisControl.ShowStageCheckBox}"/>
 
               <ToggleButton Classes="folder"
                             Focusable="False"
@@ -92,6 +104,14 @@
                         Background="Transparent"
                         DoubleTapped="OnRowDoubleTapped"
                         DataContextChanged="OnRowDataContextChanged">
+              <v:ChangeStageCheckBox Width="16" Height="16"
+                                      MinWidth="0" MinHeight="0"
+                                      Margin="4,0,0,0"
+                                      Padding="0"
+                                      Focusable="False"
+                                      IsChecked="{Binding !#ThisControl.IsUnstagedChange, Mode=OneWay}"
+                                      IsVisible="{Binding #ThisControl.ShowStageCheckBox}"/>
+
               <v:ChangeStatusIcon Width="14" Height="14"
                                   Margin="4,0,0,0"
                                   IsUnstagedChange="{Binding #ThisControl.IsUnstagedChange}"
@@ -127,6 +147,14 @@
                         Background="Transparent"
                         DoubleTapped="OnRowDoubleTapped"
                         DataContextChanged="OnRowDataContextChanged">
+              <v:ChangeStageCheckBox Width="16" Height="16"
+                                      MinWidth="0" MinHeight="0"
+                                      Margin="4,0,0,0"
+                                      Padding="0"
+                                      Focusable="False"
+                                      IsChecked="{Binding !#ThisControl.IsUnstagedChange, Mode=OneWay}"
+                                      IsVisible="{Binding #ThisControl.ShowStageCheckBox}"/>
+
               <v:ChangeStatusIcon Width="14" Height="14"
                                   Margin="4,0,0,0"
                                   IsUnstagedChange="{Binding #ThisControl.IsUnstagedChange}"

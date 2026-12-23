@@ -17,12 +17,7 @@ namespace SourceGit.ViewModels
         {
             get;
             set;
-        }
-
-        public CommitDetailSharedData()
-        {
-            ActiveTabIndex = Preferences.Instance.ShowChangesInCommitDetailByDefault ? 1 : 0;
-        }
+        } = 0;
     }
 
     public partial class CommitDetail : ObservableObject
@@ -464,6 +459,9 @@ namespace SourceGit.ViewModels
             RevisionFileSearchSuggestion = null;
             ScrollOffset = Vector.Zero;
 
+            if (_cancellationSource is { IsCancellationRequested: false })
+                _cancellationSource.Cancel();
+
             if (_commit == null)
             {
                 Changes = [];
@@ -472,15 +470,21 @@ namespace SourceGit.ViewModels
                 return;
             }
 
-            if (_cancellationSource is { IsCancellationRequested: false })
-                _cancellationSource.Cancel();
-
             _cancellationSource = new CancellationTokenSource();
             var token = _cancellationSource.Token;
+            var commit = _commit;
+
+            // The first change is always loaded immediately. When commits are changing continuously (e.g. holding
+            // the arrow key in histories), wait for a short pause so that git is not launched for each passing commit.
+            var now = Environment.TickCount64;
+            var delay = now - _lastRefreshTime < 250 ? 120 : 0;
+            _lastRefreshTime = now;
 
             Task.Run(async () =>
             {
-                var message = await new Commands.QueryCommitFullMessage(_repo.FullPath, _commit.SHA)
+                await Task.Delay(delay, token).ConfigureAwait(false);
+
+                var message = await new Commands.QueryCommitFullMessage(_repo.FullPath, commit.SHA)
                     .GetResultAsync()
                     .ConfigureAwait(false);
                 var inlines = await ParseInlinesInMessageAsync(message).ConfigureAwait(false);
@@ -498,7 +502,9 @@ namespace SourceGit.ViewModels
 
             Task.Run(async () =>
             {
-                var signInfo = await new Commands.QueryCommitSignInfo(_repo.FullPath, _commit.SHA, !_repo.HasAllowedSignersFile)
+                await Task.Delay(delay, token).ConfigureAwait(false);
+
+                var signInfo = await new Commands.QueryCommitSignInfo(_repo.FullPath, commit.SHA, !_repo.HasAllowedSignersFile)
                     .GetResultAsync()
                     .ConfigureAwait(false);
 
@@ -508,7 +514,9 @@ namespace SourceGit.ViewModels
 
             Task.Run(async () =>
             {
-                var changes = await new Commands.CompareRevisions(_repo.FullPath, _commit.FirstParentToCompare, _commit.SHA)
+                await Task.Delay(delay, token).ConfigureAwait(false);
+
+                var changes = await new Commands.CompareRevisions(_repo.FullPath, commit.FirstParentToCompare, commit.SHA)
                     .ReadAsync()
                     .ConfigureAwait(false);
 
@@ -541,7 +549,7 @@ namespace SourceGit.ViewModels
 
         private void UpdateDetails()
         {
-            if (ActiveTabIndex == 1 && _changeSelection is { Count: 1, HasFolder: false })
+            if (ActiveTabIndex == 0 && _changeSelection is { Count: 1, HasFolder: false })
                 DiffContext = new DiffContext(_repo.FullPath, new Models.DiffOption(_commit, _changeSelection.Changes[0]), _diffContext);
             else
                 DiffContext = null;
@@ -731,6 +739,7 @@ namespace SourceGit.ViewModels
         private Repository _repo = null;
         private CommitDetailSharedData _sharedData = null;
         private Models.Commit _commit = null;
+        private long _lastRefreshTime = 0;
         private Models.CommitFullMessage _fullMessage = null;
         private Models.CommitSignInfo _signInfo = null;
         private List<Models.Change> _changes = [];

@@ -1,0 +1,16 @@
+Package: @ID@
+Version: @VERSION@
+Architecture: @ARCH@
+Section: vcs
+Priority: optional
+Maintainer: @MAINTAINER@
+Installed-Size: @SIZE@
+Depends: libc6 (>= @GLIBC@), libgcc-s1, libstdc++6, zlib1g, libssl3t64 | libssl3, libicu78 | libicu76 | libicu74 | libicu72 | libicu70, libx11-6, libice6, libsm6, libxext6, libxrandr2, libxi6, libxcursor1, libfontconfig1, git (>= 1:2.25.1), xdg-utils
+Recommends: git-lfs, git-flow, libsecret-tools, openssh-client, ca-certificates, libgl1, libegl1
+Description: Cliente Git com interface gráfica
+ Interface gráfica para repositórios Git: histórico em grafo, preparação de
+ arquivos por bloco e linha, branches, tags, stashes, submódulos, worktrees,
+ Git LFS e git-flow.
+ .
+ Derivado do SourceGit (https://github.com/sourcegit-org/sourcegit), sob a
+ licença MIT.

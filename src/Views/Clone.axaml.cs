@@ -22,6 +22,10 @@ namespace SourceGit.Views
             if (DataContext is not ViewModels.Clone vm)
                 return;
 
+            // Keep the URL given by caller (e.g. remote page of the welcome tab).
+            if (!string.IsNullOrEmpty(vm.Remote))
+                return;
+
             var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
             if (clipboard != null)
             {

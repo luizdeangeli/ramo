@@ -35,11 +35,11 @@ namespace SourceGit.Views
         public Launcher()
         {
             if (OperatingSystem.IsMacOS())
-                CaptionHeight = new GridLength(34);
+                CaptionHeight = new GridLength(60);
             else if (UseSystemWindowFrame)
-                CaptionHeight = new GridLength(30);
+                CaptionHeight = new GridLength(60);
             else
-                CaptionHeight = new GridLength(38);
+                CaptionHeight = new GridLength(64);
 
             InitializeComponent();
             PositionChanged += OnPositionChanged;
@@ -95,7 +95,7 @@ namespace SourceGit.Views
                 _lastWindowState = (WindowState)change.OldValue!;
 
                 if (!OperatingSystem.IsMacOS() && !UseSystemWindowFrame)
-                    CaptionHeight = new GridLength(state == WindowState.Maximized ? 30 : 38);
+                    CaptionHeight = new GridLength(state == WindowState.Maximized ? 60 : 64);
 
                 ViewModels.Preferences.Instance.Layout.LauncherWindowState = state;
             }
@@ -256,15 +256,19 @@ namespace SourceGit.Views
                     switch (e.Key)
                     {
                         case Key.D1 or Key.NumPad1:
-                            repo.SelectedViewIndex = 0;
+                            repo.OpenPage(ViewModels.RepositoryPage.FileStatus);
                             e.Handled = true;
                             return;
                         case Key.D2 or Key.NumPad2:
-                            repo.SelectedViewIndex = 1;
+                            repo.OpenPage(ViewModels.RepositoryPage.History);
                             e.Handled = true;
                             return;
                         case Key.D3 or Key.NumPad3:
-                            repo.SelectedViewIndex = 2;
+                            repo.OpenPage(ViewModels.RepositoryPage.Search);
+                            e.Handled = true;
+                            return;
+                        case Key.D4 or Key.NumPad4:
+                            repo.OpenPage(ViewModels.RepositoryPage.Stashes);
                             e.Handled = true;
                             return;
                         case Key.P when e.KeyModifiers.HasFlag(KeyModifiers.Shift):

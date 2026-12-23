@@ -9,6 +9,8 @@ namespace SourceGit.ViewModels
 {
     public class SearchCommitContext : ObservableObject
     {
+        public event Action FocusRequested;
+
         public int Method
         {
             get => _method;
@@ -81,6 +83,11 @@ namespace SourceGit.ViewModels
             Filter = string.Empty;
             Selected = null;
             Results = null;
+        }
+
+        public void RequestFocus()
+        {
+            FocusRequested?.Invoke();
         }
 
         public void ClearSuggestions()

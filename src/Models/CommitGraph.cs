@@ -430,15 +430,15 @@ namespace SourceGit.Models
         private static Pen[] s_pens = [];
         private static readonly Pen s_fallbackPen = new Pen(Brushes.Gray, 2);
         private static readonly List<Color> s_defaultPenColors = [
+            Color.FromRgb(0x2B, 0x7B, 0xC4),
+            Color.FromRgb(0xF0, 0x55, 0x70),
+            Color.FromRgb(0x5F, 0xA8, 0x45),
             Colors.Orange,
-            Colors.ForestGreen,
-            Colors.Turquoise,
-            Colors.Olive,
+            Colors.MediumPurple,
+            Colors.LightSeaGreen,
             Colors.Magenta,
+            Colors.Olive,
             Colors.Red,
-            Colors.Khaki,
-            Colors.Lime,
-            Colors.RoyalBlue,
             Colors.Teal,
         ];
     }

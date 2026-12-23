@@ -115,6 +115,13 @@ namespace SourceGit
 
             app.Resources.MergedDictionaries.Add(targetLocale);
             app._activeLocale = targetLocale;
+
+            // The upstream texts carry the original product name. Override them here so that no locale file has to be changed.
+            foreach (var key in _brandedTexts)
+            {
+                if (targetLocale.TryGetResource(key, null, out var value) && value is string text)
+                    app.Resources[key] = text.Replace(Brand.UpstreamName, Brand.Name, StringComparison.Ordinal);
+            }
         }
 
         public static void SetTheme(string theme, string themeOverridesFile)
@@ -220,6 +227,26 @@ namespace SourceGit
                 return fmt;
 
             return string.Format(fmt, args);
+        }
+
+        /// <summary>
+        ///     Translates the fixed English messages of the code (validations, notifications and options), which have no key of their
+        ///     own. The locale files hold the translation under `Msg.<English text without the final dots or exclamation marks>`.
+        ///     For messages such as "Failed to save: <reason>", only the part before the colon is translated.
+        /// </summary>
+        public static string Translate(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return text;
+
+            if (Current?.FindResource($"Msg.{text.TrimEnd('!', '.', ' ')}") is string translated)
+                return translated;
+
+            var sep = text.IndexOf(": ", StringComparison.Ordinal);
+            if (sep > 0 && Current?.FindResource($"Msg.{text[..sep].TrimEnd()}") is string prefix)
+                return prefix + text[sep..];
+
+            return text;
         }
 
         public static ViewModels.Launcher GetLauncher()
@@ -447,7 +474,7 @@ namespace SourceGit
             if (args?.Length > 0)
             {
                 var askpass = new Views.Askpass();
-                askpass.TxtDescription.Text = args[0];
+                askpass.SetPrompt(args[0]);
                 desktop.MainWindow = askpass;
                 return true;
             }
@@ -495,6 +522,7 @@ namespace SourceGit
 
             var pref = ViewModels.Preferences.Instance;
             pref.SetCanModify();
+            pref.SaveIfNotExists();
 
             _launcher = new ViewModels.Launcher(startupRepo);
             desktop.MainWindow = new Views.Launcher() { DataContext = _launcher };
@@ -595,6 +623,15 @@ namespace SourceGit
             }
         }
         #endregion
+
+        private static readonly string[] _brandedTexts =
+        [
+            "Text.About.Menu",
+            "Text.App.Hide",
+            "Text.Askpass",
+            "Text.Configure.OpenAI.Preferred.Tip",
+            "Text.Statistics.Tips",
+        ];
 
         private Models.IpcChannel _ipcChannel = null;
         private ViewModels.Launcher _launcher = null;

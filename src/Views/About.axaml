@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:s="using:SourceGit"
                     xmlns:v="using:SourceGit.Views"
                     mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="230"
                     x:Class="SourceGit.Views.About"
@@ -44,14 +45,11 @@
 
       <StackPanel Orientation="Vertical" Margin="4,18,24,18">
         <StackPanel Height="40" Orientation="Horizontal">
-          <TextBlock Classes="bold" Text="SourceGit" FontSize="32" />
+          <TextBlock Classes="bold" Text="{x:Static s:Brand.Name}" FontSize="32" />
           <Border Margin="12,0,0,0" Height="20"
                   CornerRadius="10"
                   Background="{DynamicResource Brush.Accent}"
-                  Effect="drop-shadow(0 0 6 #40000000)"
-                  Cursor="Hand"
-                  PointerPressed="OnVisitReleaseNotes"
-                  ToolTip.Tip="{DynamicResource Text.About.ReleaseNotes}">
+                  Effect="drop-shadow(0 0 6 #40000000)">
             <TextBlock x:Name="TxtVersion" Margin="8,0" FontSize="12" Foreground="White"/>
           </Border>
         </StackPanel>
@@ -60,18 +58,17 @@
           <TextBlock Text="{DynamicResource Text.About.SubTitle}" FontSize="16" TextWrapping="Wrap"/>
         </Border>
 
-        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-          <Button Width="18" Height="18" Classes="icon_button" Click="OnVisitWebsite" ToolTip.Tip="https://sourcegit-org.github.io/">
-            <Path Width="16" Height="16" Data="{StaticResource Icons.Remotes}"/>
-          </Button>
+        <TextBlock x:Name="TxtReleaseDate" Margin="0,6,0,0" Foreground="{DynamicResource Brush.FG2}"/>
 
-          <Button Width="18" Height="18" Margin="8,0,0,0" Classes="icon_button" Click="OnVisitSourceCode" ToolTip.Tip="https://github.com/sourcegit-org/sourcegit">
+        <!-- Credit to the original project (required by its license) -->
+        <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+          <TextBlock Text="{DynamicResource Text.About.DerivedFrom}" VerticalAlignment="Center"/>
+          <Button Width="18" Height="18" Margin="8,0,0,0" Classes="icon_button" Click="OnVisitUpstream" ToolTip.Tip="{x:Static s:Brand.UpstreamUrl}">
             <Path Width="16" Height="16" Data="{StaticResource Icons.GitHub}"/>
           </Button>
         </StackPanel>
-
-        <TextBlock x:Name="TxtReleaseDate" Margin="0,28,0,0" Foreground="{DynamicResource Brush.FG2}"/>
-        <TextBlock x:Name="TxtCopyright" Margin="0,2,0,0" Foreground="{DynamicResource Brush.FG2}"/>
+        <TextBlock x:Name="TxtCopyright" Margin="0,4,0,0" Foreground="{DynamicResource Brush.FG2}"/>
+        <TextBlock Margin="0,2,0,0" Text="{DynamicResource Text.About.License}" Foreground="{DynamicResource Brush.FG2}"/>
       </StackPanel>
     </StackPanel>
   </StackPanel>

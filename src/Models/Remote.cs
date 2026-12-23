@@ -13,7 +13,7 @@ namespace SourceGit.Models
         [GeneratedRegex(@"^git://[^/]+/.+[^/\.]$")]
         private static partial Regex REG_GIT();
 
-        [GeneratedRegex(@"^[\w\-]+@[\w\.\-]+(\:[0-9]+)?:([a-zA-z0-9~%][\w\-\./~%]*)?[a-zA-Z0-9](\.git)?$")]
+        [GeneratedRegex(@"^[\w\-]+@[\w\.\-]+(\:[0-9]+)?:/?([a-zA-z0-9~%][\w\-\./~%]*)?[a-zA-Z0-9](\.git)?$")]
         private static partial Regex REG_SSH1();
 
         [GeneratedRegex(@"^ssh://([\w\-]+@)?[\w\.\-]+(\:[0-9]+)?/([a-zA-z0-9~%][\w\-\./~%]*)?[a-zA-Z0-9](\.git)?$")]
@@ -21,6 +21,9 @@ namespace SourceGit.Models
 
         [GeneratedRegex(@"^git@([\w\.\-]+):([\w\.\-/~%]+/[\w\-\.%]+)\.git$")]
         private static partial Regex REG_TO_VISIT_URL_CAPTURE();
+
+        [GeneratedRegex(@"^([a-zA-Z][a-zA-Z0-9+.\-]*://[^/@:]*):[^/@]*@")]
+        private static partial Regex REG_URL_PASSWORD();
 
         private static readonly Regex[] URL_FORMATS = [
             REG_HTTPS(),
@@ -34,6 +37,14 @@ namespace SourceGit.Models
         public string PushURL { get; set; }
         public string PrivateSSHKey { get; set; }
         public bool DisableAutoFetch { get; set; }
+
+        /// <summary>
+        ///     Removes the password from an URL such as `https://user:password@host/path`, to show it on screen.
+        /// </summary>
+        public static string HidePassword(string url)
+        {
+            return string.IsNullOrEmpty(url) ? url : REG_URL_PASSWORD().Replace(url, "$1@");
+        }
 
         public static bool IsSSH(string url)
         {

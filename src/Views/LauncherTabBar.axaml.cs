@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
-using Avalonia.Styling;
 
 namespace SourceGit.Views
 {
@@ -73,92 +72,24 @@ namespace SourceGit.Views
                 return;
 
             var startX = LauncherTabsScroller.Offset.X;
-            var endX = startX + LauncherTabsScroller.Viewport.Width;
-            var height = LauncherTabsScroller.Viewport.Height;
-
-            var selectedIdx = LauncherTabsList.SelectedIndex;
-            var count = LauncherTabsList.ItemCount;
-            var separatorPen = new Pen(new SolidColorBrush(ActualThemeVariant == ThemeVariant.Dark ? Colors.White : Colors.Black, 0.2));
-            var separatorY = (height - 18) * 0.5 + 1;
-
-            if (!_isScrollButtonVisible && selectedIdx > 0)
-            {
-                var container = LauncherTabsList.ContainerFromIndex(0);
-                if (container != null)
-                {
-                    var x = container.Bounds.Left - startX + LauncherTabsScroller.Bounds.X - 0.5;
-                    context.DrawLine(separatorPen, new Point(x, separatorY), new Point(x, separatorY + 18));
-                }
-            }
-
-            for (var i = 0; i < count; i++)
-            {
-                if (i == selectedIdx || i == selectedIdx - 1)
-                    continue;
-
-                var container = LauncherTabsList.ContainerFromIndex(i);
-                if (container == null)
-                    continue;
-
-                var containerEndX = container.Bounds.Right;
-                if (containerEndX < startX || containerEndX > endX)
-                    continue;
-
-                if (_isScrollButtonVisible && i == count - 1)
-                    break;
-
-                var separatorX = containerEndX - startX + LauncherTabsScroller.Bounds.X - 0.5;
-                context.DrawLine(separatorPen, new Point(separatorX, separatorY), new Point(separatorX, separatorY + 18));
-            }
-
-            var selected = LauncherTabsList.ContainerFromIndex(selectedIdx);
-            if (selected == null)
-                return;
-
-            var activeStartX = selected.Bounds.X;
-            var activeEndX = activeStartX + selected.Bounds.Width;
-            if (activeStartX > endX + 5 || activeEndX < startX - 5)
-                return;
-
-            var geo = new StreamGeometry();
-            const double angle = Math.PI / 2;
-            var bottom = height + 0.5;
-            var cornerSize = new Size(5, 5);
-
-            using (var ctx = geo.Open())
-            {
-                var drawLeftX = activeStartX - startX + LauncherTabsScroller.Bounds.X;
-                if (drawLeftX < LauncherTabsScroller.Bounds.X)
-                {
-                    ctx.BeginFigure(new Point(LauncherTabsScroller.Bounds.X - 0.5, bottom), true);
-                    ctx.LineTo(new Point(LauncherTabsScroller.Bounds.X - 0.5, 0.5));
-                }
-                else
-                {
-                    ctx.BeginFigure(new Point(drawLeftX - 5.5, bottom), true);
-                    ctx.ArcTo(new Point(drawLeftX - 0.5, bottom - 5), cornerSize, angle, false, SweepDirection.CounterClockwise);
-                    ctx.LineTo(new Point(drawLeftX - 0.5, 5.5));
-                    ctx.ArcTo(new Point(drawLeftX + 4.5, 0.5), cornerSize, angle, false, SweepDirection.Clockwise);
-                }
-
-                var drawRightX = activeEndX - startX + LauncherTabsScroller.Bounds.X;
-                if (drawRightX <= LauncherTabsScroller.Bounds.Right)
-                {
-                    ctx.LineTo(new Point(drawRightX - 5.5, 0.5));
-                    ctx.ArcTo(new Point(drawRightX - 0.5, 5.5), cornerSize, angle, false, SweepDirection.Clockwise);
-                    ctx.LineTo(new Point(drawRightX - 0.5, bottom - 5));
-                    ctx.ArcTo(new Point(drawRightX + 4.5, bottom), cornerSize, angle, false, SweepDirection.CounterClockwise);
-                }
-                else
-                {
-                    ctx.LineTo(new Point(LauncherTabsScroller.Bounds.Right - 0.5, 0.5));
-                    ctx.LineTo(new Point(LauncherTabsScroller.Bounds.Right - 0.5, bottom));
-                }
-            }
-
+            var viewport = new Rect(LauncherTabsScroller.Bounds.X, 0, LauncherTabsScroller.Viewport.Width, Bounds.Height);
             var fill = this.FindResource("Brush.ToolBar") as IBrush;
-            var stroke = new Pen(this.FindResource("Brush.Border0") as IBrush);
-            context.DrawGeometry(fill, stroke, geo);
+
+            using (context.PushClip(viewport))
+            {
+                for (var i = 0; i < LauncherTabsList.ItemCount; i++)
+                {
+                    if (LauncherTabsList.ContainerFromIndex(i) is not { } container)
+                        continue;
+
+                    var x = container.Bounds.X - startX + LauncherTabsScroller.Bounds.X;
+                    var isActive = i == LauncherTabsList.SelectedIndex;
+                    var top = isActive ? 2 : 4;
+                    var rect = new Rect(x + 1, top, Math.Max(0, container.Bounds.Width - 2), Bounds.Height - top + 4);
+                    using (context.PushOpacity(isActive ? 1 : 0.72))
+                        context.DrawRectangle(fill, null, rect, 3, 3);
+                }
+            }
         }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

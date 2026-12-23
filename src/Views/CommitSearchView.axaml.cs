@@ -1,3 +1,5 @@
+using System;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -17,7 +19,25 @@ namespace SourceGit.Views
             base.OnPropertyChanged(change);
 
             if (change.Property == IsVisibleProperty && IsVisible)
-                Dispatcher.UIThread.Post(() => TxtSearchCommitsBox.Focus(NavigationMethod.Directional), DispatcherPriority.Background);
+                FocusSearchBox();
+        }
+
+        protected override void OnDataContextChanged(EventArgs e)
+        {
+            base.OnDataContextChanged(e);
+
+            if (_context != null)
+                _context.FocusRequested -= FocusSearchBox;
+
+            _context = DataContext as ViewModels.SearchCommitContext;
+
+            if (_context != null)
+                _context.FocusRequested += FocusSearchBox;
+        }
+
+        private void FocusSearchBox()
+        {
+            Dispatcher.UIThread.Post(() => TxtSearchCommitsBox.Focus(NavigationMethod.Directional), DispatcherPriority.Background);
         }
 
         private void OnSearchBoxKeyDown(object _, KeyEventArgs e)
@@ -101,5 +121,7 @@ namespace SourceGit.Views
             ctx.StartSearch();
             e.Handled = true;
         }
+
+        private ViewModels.SearchCommitContext _context = null;
     }
 }

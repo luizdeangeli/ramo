@@ -610,6 +610,9 @@
   <Style Selector="DataValidationErrors">
     <Setter Property="Theme" Value="{DynamicResource TooltipDataValidationErrors}" />
   </Style>
+  <Style Selector="TextBox, ComboBox, AutoCompleteBox">
+    <Setter Property="DataValidationErrors.ErrorConverter" Value="{x:Static c:StringConverters.TranslateError}"/>
+  </Style>
   <Style Selector="DataValidationErrors Path">
     <Setter Property="Fill" Value="Transparent" />
     <Setter Property="Stroke" Value="Red"/>

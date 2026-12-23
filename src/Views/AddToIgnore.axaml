@@ -18,7 +18,7 @@
                  Text="{DynamicResource Text.AddToIgnore}"/>
     </StackPanel>
 
-    <Grid Margin="0,16,0,0" RowDefinitions="32,32" ColumnDefinitions="120,*">
+    <Grid Margin="0,16,0,0" RowDefinitions="32,32" ColumnDefinitions="150,*">
       <TextBlock Grid.Row="0" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
@@ -58,7 +58,7 @@
                       Background="Gray"
                       HorizontalAlignment="Left" VerticalAlignment="Center"
                       IsVisible="{Binding IsLocalOnly}">
-                <TextBlock Text="LOCAL ONLY" Margin="6,0" FontSize="10" Foreground="White"/>
+                <TextBlock Text="{DynamicResource Text.AddToIgnore.LocalOnly}" Margin="6,0" FontSize="10" Foreground="White"/>
               </Border>
             </StackPanel>
           </DataTemplate>

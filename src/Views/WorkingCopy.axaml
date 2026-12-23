@@ -5,41 +5,70 @@
              xmlns:vm="using:SourceGit.ViewModels"
              xmlns:v="using:SourceGit.Views"
              xmlns:c="using:SourceGit.Converters"
+             xmlns:m="using:SourceGit.Models"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="600"
              x:Class="SourceGit.Views.WorkingCopy"
              x:DataType="vm:WorkingCopy">
-  <Grid SizeChanged="OnMainLayoutSizeChanged" Background="{DynamicResource Brush.SubPanel}">
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyLeftWidth, Mode=TwoWay}" MinWidth="300"/>
-      <ColumnDefinition Width="4"/>
-      <ColumnDefinition Width="*" MinWidth="470"/>
-    </Grid.ColumnDefinitions>
+  <UserControl.Styles>
+    <Style Selector="Button.header_action">
+      <Setter Property="Height" Value="20"/>
+      <Setter Property="Margin" Value="0,0,4,0"/>
+      <Setter Property="Padding" Value="6,0"/>
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="FontWeight" Value="Normal"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.header_action:disabled">
+      <Setter Property="Opacity" Value=".5"/>
+    </Style>
+    <Style Selector="CheckBox.push_immediately:disabled">
+      <Setter Property="Opacity" Value=".5"/>
+    </Style>
+    <Style Selector="StackPanel.commit_flags > TextBlock">
+      <Setter Property="Margin" Value="0,0,8,0"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.FG1}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </UserControl.Styles>
 
-    <!-- Left -->
-    <Grid Grid.Column="0" Background="{DynamicResource Brush.Window}">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="36" MinHeight="36" MaxHeight="36"/>
-        <RowDefinition Height="*" MinHeight="100"/>
-        <RowDefinition Height="1"/>
-        <RowDefinition Height="*" MinHeight="100"/>
-      </Grid.RowDefinitions>
+  <Grid Background="{DynamicResource Brush.Window}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="34"/>
+      <RowDefinition Height="*" MinHeight="200"/>
+      <RowDefinition Height="4"/>
+      <RowDefinition Height="176" MinHeight="148"/>
+    </Grid.RowDefinitions>
 
-      <!-- Search Filter -->
-      <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
-        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-          <ToggleButton Grid.Column="0"
-                        Classes="sidebar_expander"
-                        Width="32"
-                        VerticalAlignment="Center"
-                        IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInLocalChanges, Mode=OneWay}"
-                        IsChecked="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.IsSidebarCollapsedInLocalChanges, Mode=TwoWay}"/>
-          
-          <TextBox Grid.Column="1"
+    <!-- Toolbar -->
+    <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+
+          <ComboBox Grid.Column="1"
+                    Height="24"
+                    Width="190"
+                    Margin="8,0,4,0"
+                    Padding="8,0"
+                    SelectedIndex="{Binding SortModeIndex, Mode=TwoWay}"
+                    IsEnabled="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter={x:Static m:ChangeViewMode.Tree}}">
+            <ComboBoxItem Content="{DynamicResource Text.WorkingCopy.SortByPath}"/>
+            <ComboBoxItem Content="{DynamicResource Text.WorkingCopy.SortByFileName}"/>
+            <ComboBoxItem Content="{DynamicResource Text.WorkingCopy.SortByStatus}"/>
+          </ComboBox>
+
+          <v:ChangeViewModeSwitcher Grid.Column="2"
+                                    Width="26"
+                                    VerticalAlignment="Center"
+                                    ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode, Mode=TwoWay}"/>
+
+          <TextBox Grid.Column="4"
                    x:Name="LocalChangesSearchBox"
                    Height="24"
+                   Width="240"
                    Margin="4,0"
                    BorderThickness="1"
-                   CornerRadius="12"
+                   CornerRadius="3"
                    Text="{Binding Filter, Mode=TwoWay}"
                    BorderBrush="{DynamicResource Brush.Border2}"
                    Watermark="{DynamicResource Text.WorkingCopy.FilterChanges}"
@@ -67,47 +96,134 @@
             </TextBox.InnerRightContent>
           </TextBox>
 
-          <Button Grid.Column="2"
+          <Button Grid.Column="5"
                   Classes="icon_button"
-                  VerticalAlignment="Center"
-                  Command="{Binding DiscardAllChanges}"
-                  ToolTip.Tip="{DynamicResource Text.WorkingCopy.DiscardAll}">
-            <Path Width="14" Height="14" Data="{StaticResource Icons.Undo}"/>
+                  Width="40"
+                  Margin="0,0,4,0"
+                  ToolTip.Tip="{DynamicResource Text.WorkingCopy.Options}">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight">
+                <MenuItem Header="{DynamicResource Text.WorkingCopy.IncludeUntracked}"
+                          ToggleType="CheckBox"
+                          IsChecked="{Binding IncludeUntracked, Mode=TwoWay}">
+                  <MenuItem.Icon>
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Check}" IsVisible="{Binding IncludeUntracked}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Text.WorkingCopy.Unstaged.ViewAssumeUnchanged}" Click="OnOpenAssumeUnchanged">
+                  <MenuItem.Icon>
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.File.Ignore}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="-"/>
+                <MenuItem Header="{DynamicResource Text.WorkingCopy.DiscardAll}" Command="{Binding DiscardAllChanges}">
+                  <MenuItem.Icon>
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Undo}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+              </MenuFlyout>
+            </Button.Flyout>
+            <StackPanel Orientation="Horizontal">
+              <Path Width="14" Height="14" Data="{StaticResource Icons.Settings}"/>
+              <Path Width="8" Height="8" Margin="4,2,0,0" Data="{StaticResource Icons.Down}"/>
+            </StackPanel>
           </Button>
-          
-          <v:ChangeViewModeSwitcher Grid.Column="3"
-                                    Width="26"
-                                    VerticalAlignment="Center"
-                                    ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode, Mode=TwoWay}"/>
-        </Grid>
-      </Border>
+      </Grid>
+    </Border>
+
+    <!-- Files & Diff -->
+    <Grid Grid.Row="1" SizeChanged="OnMainLayoutSizeChanged">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="{Binding Source={x:Static vm:Preferences.Instance}, Path=Layout.WorkingCopyLeftWidth, Mode=TwoWay}" MinWidth="300"/>
+        <ColumnDefinition Width="4"/>
+        <ColumnDefinition Width="*" MinWidth="300"/>
+      </Grid.ColumnDefinitions>
+
+    <!-- Left -->
+    <Grid Grid.Column="0">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" MinHeight="80"/>
+        <RowDefinition Height="1"/>
+        <RowDefinition Height="*" MinHeight="80"/>
+      </Grid.RowDefinitions>
+
+      <!-- Staged -->
+      <Grid Grid.Row="0" RowDefinitions="28,*">
+        <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Column="0" Margin="8,0,4,0" FontWeight="Bold" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+              <Run Text="{DynamicResource Text.WorkingCopy.StagedFiles}"/>
+              <Run Text="{Binding StagedCountInfo, Mode=OneWay}"/>
+            </TextBlock>
+            <v:LoadingIcon Grid.Column="1" Width="14" Height="14" Margin="0,0,6,0" IsVisible="{Binding IsUnstaging}"/>
+            <Button Grid.Column="3"
+                    Classes="flat header_action"
+                    Content="{DynamicResource Text.WorkingCopy.StagedFiles.UnstageAll}"
+                    HotKey="{OnPlatform Ctrl+Shift+U, macOS=⌘+Shift+U}"
+                    Click="OnUnstageAllButtonClicked"
+                    IsEnabled="{Binding VisibleStaged.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+              <ToolTip.Tip>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Text="{DynamicResource Text.WorkingCopy.Staged.UnstageAll}" VerticalAlignment="Center"/>
+                  <TextBlock Margin="16,0,0,0"
+                             Text="{OnPlatform Ctrl+Shift+U, macOS=⌘+⇧+U}"
+                             Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
+                             FontSize="11"
+                             VerticalAlignment="Center"/>
+                </StackPanel>
+              </ToolTip.Tip>
+            </Button>
+            <Button Grid.Column="4"
+                    Classes="flat header_action"
+                    Content="{DynamicResource Text.WorkingCopy.StagedFiles.UnstageSelected}"
+                    Click="OnUnstageSelectedButtonClicked"
+                    IsEnabled="{Binding SelectedStaged.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+              <ToolTip.Tip>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Text="{DynamicResource Text.WorkingCopy.Staged.Unstage}" VerticalAlignment="Center"/>
+                  <TextBlock Margin="16,0,0,0"
+                             Text="{OnPlatform Space/Enter, macOS=␣/Enter}"
+                             Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
+                             FontSize="11"
+                             VerticalAlignment="Center"/>
+                </StackPanel>
+              </ToolTip.Tip>
+            </Button>
+          </Grid>
+        </Border>
+
+        <v:ChangeCollectionView Grid.Row="1"
+                                x:Name="StagedChangesView"
+                                IsUnstagedChange="False"
+                                ShowStageCheckBox="True"
+                                StageToggled="OnStagedStageToggled"
+                                Background="{DynamicResource Brush.Contents}"
+                                ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode}"
+                                EnableCompactFolders="{Binding Source={x:Static vm:Preferences.Instance}, Path=EnableCompactFoldersInChangesTree}"
+                                Changes="{Binding VisibleStaged}"
+                                Selection="{Binding SelectedStaged, Mode=TwoWay}"
+                                ContextRequested="OnStagedContextRequested"
+                                ChangeDoubleTapped="OnStagedChangeDoubleTapped"
+                                KeyDown="OnStagedKeyDown"/>
+      </Grid>
+
+      <!-- Splitter -->
+      <GridSplitter Grid.Row="1"
+                    MinHeight="1"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Background="{DynamicResource Brush.Border0}"
+                    Focusable="False"/>
 
       <!-- Unstaged -->
-      <Grid Grid.Row="1" RowDefinitions="28,*">
-        <!-- Unstaged Toolbar -->
+      <Grid Grid.Row="2" RowDefinitions="28,*">
         <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
-          <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto,Auto,Auto,Auto">
-            <Path Grid.Column="0" Margin="8,0,0,0" Width="14" Height="14" Fill="{DynamicResource Brush.FG2}" Data="{StaticResource Icons.Changes}"/>
-            <TextBlock Grid.Column="1" Foreground="{DynamicResource Brush.FG2}" FontWeight="Bold" Margin="4,0,0,0">
-              <Run Text="{DynamicResource Text.WorkingCopy.Unstaged}"/>
+          <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Column="0" Margin="8,0,4,0" FontWeight="Bold" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+              <Run Text="{DynamicResource Text.WorkingCopy.UnstagedFiles}"/>
               <Run Text="{Binding UnstagedCountInfo, Mode=OneWay}"/>
             </TextBlock>
-            <v:LoadingIcon Grid.Column="2" Width="14" Height="14" Margin="8,0,0,0" IsVisible="{Binding IsStaging}"/>
-
-            <Button Grid.Column="4"
-                    Classes="icon_button"
-                    Width="26" Height="14"
-                    Padding="0"
-                    ToolTip.Tip="{DynamicResource Text.WorkingCopy.Unstaged.ViewAssumeUnchanged}"
-                    Click="OnOpenAssumeUnchanged">
-              <Path Width="14" Height="14" Data="{StaticResource Icons.File.Ignore}"/>
-            </Button>
-            <ToggleButton Grid.Column="5"
-                          Classes="toggle_untracked"
-                          Width="26" Height="14"
-                          ToolTip.Tip="{DynamicResource Text.WorkingCopy.IncludeUntracked}"
-                          IsChecked="{Binding IncludeUntracked, Mode=TwoWay}"/>
-            <Button Grid.Column="6"
+            <v:LoadingIcon Grid.Column="1" Width="14" Height="14" Margin="0,0,6,0" IsVisible="{Binding IsStaging}"/>
+            <Button Grid.Column="2"
                     Classes="icon_button"
                     Width="26" Height="14"
                     Padding="0"
@@ -116,29 +232,12 @@
                     Click="OnOpenExternalMergeToolAllConflicts">
               <Path Width="14" Height="14" Data="{StaticResource Icons.Conflict}"/>
             </Button>
-            <Button Grid.Column="7"
-                    Classes="icon_button"
-                    Width="26" Height="14"
-                    Padding="0"
-                    Click="OnStageSelectedButtonClicked">
-              <ToolTip.Tip>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="{DynamicResource Text.WorkingCopy.Unstaged.Stage}" VerticalAlignment="Center"/>
-                  <TextBlock Margin="16,0,0,0"
-                             Text="{OnPlatform Space/Enter, macOS=␣/Enter}"
-                             Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
-                             FontSize="11"
-                             VerticalAlignment="Center"/>
-                </StackPanel>
-              </ToolTip.Tip>
-              <Path Width="14" Height="14" Margin="0,6,0,0" Data="{StaticResource Icons.Down}"/>
-            </Button>
-            <Button Grid.Column="8"
-                    Classes="icon_button"
-                    Width="26" Height="14"
-                    Padding="0"
+            <Button Grid.Column="3"
+                    Classes="flat header_action"
+                    Content="{DynamicResource Text.WorkingCopy.UnstagedFiles.StageAll}"
                     HotKey="{OnPlatform Ctrl+Shift+S, macOS=⌘+Shift+S}"
-                    Click="OnStageAllButtonClicked">
+                    Click="OnStageAllButtonClicked"
+                    IsEnabled="{Binding VisibleUnstaged.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
               <ToolTip.Tip>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock Text="{DynamicResource Text.WorkingCopy.Unstaged.StageAll}" VerticalAlignment="Center"/>
@@ -149,15 +248,31 @@
                              VerticalAlignment="Center"/>
                 </StackPanel>
               </ToolTip.Tip>
-              <Path Width="14" Height="14" Data="{StaticResource Icons.DoubleDown}"/>
+            </Button>
+            <Button Grid.Column="4"
+                    Classes="flat header_action"
+                    Content="{DynamicResource Text.WorkingCopy.UnstagedFiles.StageSelected}"
+                    Click="OnStageSelectedButtonClicked"
+                    IsEnabled="{Binding SelectedUnstaged.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+              <ToolTip.Tip>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                  <TextBlock Text="{DynamicResource Text.WorkingCopy.Unstaged.Stage}" VerticalAlignment="Center"/>
+                  <TextBlock Margin="16,0,0,0"
+                             Text="{OnPlatform Space/Enter, macOS=␣/Enter}"
+                             Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
+                             FontSize="11"
+                             VerticalAlignment="Center"/>
+                </StackPanel>
+              </ToolTip.Tip>
             </Button>
           </Grid>
         </Border>
 
-        <!-- Unstaged Changes -->
         <v:ChangeCollectionView Grid.Row="1"
                                 x:Name="UnstagedChangesView"
                                 IsUnstagedChange="True"
+                                ShowStageCheckBox="True"
+                                StageToggled="OnUnstagedStageToggled"
                                 Background="{DynamicResource Brush.Contents}"
                                 ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode}"
                                 EnableCompactFolders="{Binding Source={x:Static vm:Preferences.Instance}, Path=EnableCompactFoldersInChangesTree}"
@@ -166,67 +281,6 @@
                                 ContextRequested="OnUnstagedContextRequested"
                                 ChangeDoubleTapped="OnUnstagedChangeDoubleTapped"
                                 KeyDown="OnUnstagedKeyDown"/>
-      </Grid>
-
-      <!-- Splitter -->
-      <GridSplitter Grid.Row="2"
-                    MinHeight="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="{DynamicResource Brush.Border0}"
-                    Focusable="False"/>
-
-      <!-- Staged -->
-      <Grid Grid.Row="3" RowDefinitions="27,*">
-        <!-- Staged Toolbar -->
-        <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
-          <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto">
-            <Path Grid.Column="0" Margin="8,0,0,0" Width="14" Height="14" Fill="{DynamicResource Brush.FG2}" Data="{StaticResource Icons.Changes}"/>
-            <TextBlock Grid.Column="1" Foreground="{DynamicResource Brush.FG2}" FontWeight="Bold" Margin="4,0,0,0">
-              <Run Text="{DynamicResource Text.WorkingCopy.Staged}"/>
-              <Run Text="{Binding StagedCountInfo, Mode=OneWay}"/>
-            </TextBlock>
-            <v:LoadingIcon Grid.Column="2" Width="14" Height="14" Margin="8,0,0,0" IsVisible="{Binding IsUnstaging}"/>
-            <Button Grid.Column="4" Classes="icon_button" Width="26" Height="14" Padding="0" Click="OnUnstageSelectedButtonClicked">
-              <ToolTip.Tip>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="{DynamicResource Text.WorkingCopy.Staged.Unstage}" VerticalAlignment="Center"/>
-                  <TextBlock Margin="16,0,0,0"
-                             Text="{OnPlatform Space/Enter, macOS=␣/Enter}"
-                             FontSize="11"
-                             VerticalAlignment="Center"
-                             Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
-                </StackPanel>
-              </ToolTip.Tip>
-              <Path Width="14" Height="14" Margin="0,6,0,0" Data="{StaticResource Icons.Up}"/>
-            </Button>
-            <Button Grid.Column="5" Classes="icon_button" Width="26" Height="14" Padding="0" HotKey="{OnPlatform Ctrl+Shift+U, macOS=⌘+Shift+U}" Click="OnUnstageAllButtonClicked">
-              <ToolTip.Tip>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="{DynamicResource Text.WorkingCopy.Staged.UnstageAll}" VerticalAlignment="Center"/>
-                  <TextBlock Margin="16,0,0,0"
-                             Text="{OnPlatform Ctrl+Shift+U, macOS=⌘+⇧+U}"
-                             FontSize="11"
-                             VerticalAlignment="Center"
-                             Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
-                </StackPanel>
-              </ToolTip.Tip>
-              <Path Width="14" Height="14" Data="{StaticResource Icons.DoubleUp}"/>
-            </Button>
-          </Grid>
-        </Border>
-
-        <!-- Staged Changes -->
-        <v:ChangeCollectionView Grid.Row="1"
-                                x:Name="StagedChangesView"
-                                IsUnstagedChange="False"
-                                Background="{DynamicResource Brush.Contents}"
-                                ViewMode="{Binding Source={x:Static vm:Preferences.Instance}, Path=ChangeViewMode}"
-                                EnableCompactFolders="{Binding Source={x:Static vm:Preferences.Instance}, Path=EnableCompactFoldersInChangesTree}"
-                                Changes="{Binding VisibleStaged}"
-                                Selection="{Binding SelectedStaged, Mode=TwoWay}"
-                                ContextRequested="OnStagedContextRequested"
-                                ChangeDoubleTapped="OnStagedChangeDoubleTapped"
-                                KeyDown="OnStagedKeyDown"/>
       </Grid>
     </Grid>
 
@@ -239,16 +293,9 @@
                   Focusable="False"/>
 
     <!-- Right -->
-    <Grid Grid.Column="2" Margin="4,4,6,0">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="*" MinHeight="100"/>
-        <RowDefinition Height="4"/>
-        <RowDefinition Height="128" MinHeight="100"/>
-        <RowDefinition Height="40"/>
-      </Grid.RowDefinitions>
-
+    <Grid Grid.Column="2" Margin="0,4,4,0">
       <!-- Select Change Detail -->
-      <Grid Grid.Row="0">
+      <Grid>
         <StackPanel Orientation="Vertical" HorizontalAlignment="Center" VerticalAlignment="Center">
           <Path Width="64" Height="64" Data="{StaticResource Icons.Diff}" Fill="{DynamicResource Brush.FG2}"/>
           <TextBlock Margin="0,16,0,0"
@@ -270,67 +317,115 @@
           </ContentControl.DataTemplates>
         </ContentControl>
       </Grid>
+    </Grid>
+    </Grid>
 
-      <!-- Splitter -->
-      <GridSplitter Grid.Row="1" MinHeight="1"
-                    HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                    Background="Transparent"
-                    Focusable="False"/>
+    <!-- Splitter -->
+    <GridSplitter Grid.Row="2"
+                  MinHeight="1"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  Background="Transparent"
+                  BorderThickness="0,1,0,0"
+                  BorderBrush="{DynamicResource Brush.Border0}"
+                  Focusable="False"/>
+
+    <!-- Commit -->
+    <Grid Grid.Row="3" Margin="8,0,8,0" RowDefinitions="28,*,40" ColumnDefinitions="Auto,*">
+      <v:Avatar Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
+                Width="36" Height="36"
+                Margin="0,4,8,0"
+                VerticalAlignment="Top"
+                User="{Binding Author}"/>
+
+      <!-- Author & Commit Options -->
+      <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="Auto,*,Auto,Auto">
+        <TextBlock Grid.Column="0"
+                   Text="{Binding Author, StringFormat={}{0}}"
+                   IsVisible="{Binding Author, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="0"
+                   Text="{DynamicResource Text.WorkingCopy.AuthorNotConfigured}"
+                   Foreground="DarkOrange"
+                   IsVisible="{Binding IsAuthorMissing}"
+                   VerticalAlignment="Center"/>
+
+        <StackPanel Grid.Column="2" Classes="commit_flags" Orientation="Horizontal">
+              <TextBlock Text="--amend" IsVisible="{Binding UseAmend}"/>
+              <TextBlock Text="--reset-author" IsVisible="{Binding ResetAuthor}"/>
+              <TextBlock Text="--signoff" IsVisible="{Binding EnableSignOff}"/>
+              <TextBlock Text="--no-verify" IsVisible="{Binding NoVerifyOnCommit}"/>
+        </StackPanel>
+
+        <Button Grid.Column="3" Classes="flat header_action" Margin="0" Height="22">
+          <Button.Flyout>
+            <MenuFlyout Placement="TopEdgeAlignedRight">
+                <MenuItem Header="{DynamicResource Text.WorkingCopy.Amend}"
+                          Tag="--amend"
+                          ToggleType="CheckBox"
+                          IsChecked="{Binding UseAmend, Mode=TwoWay}">
+                  <MenuItem.Icon>
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Check}" IsVisible="{Binding UseAmend}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Text.WorkingCopy.ResetAuthor}"
+                          Tag="--reset-author"
+                          ToggleType="CheckBox"
+                          IsChecked="{Binding ResetAuthor, Mode=TwoWay}"
+                          IsEnabled="{Binding UseAmend}">
+                  <MenuItem.Icon>
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Check}" IsVisible="{Binding ResetAuthor}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Text.WorkingCopy.SignOff}"
+                          Tag="--signoff"
+                          ToggleType="CheckBox"
+                          IsChecked="{Binding EnableSignOff, Mode=TwoWay}">
+                  <MenuItem.Icon>
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Check}" IsVisible="{Binding EnableSignOff}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="{DynamicResource Text.WorkingCopy.NoVerify}"
+                          Tag="--no-verify"
+                          ToggleType="CheckBox"
+                          IsChecked="{Binding NoVerifyOnCommit, Mode=TwoWay}">
+                  <MenuItem.Icon>
+                    <Path Width="12" Height="12" Data="{StaticResource Icons.Check}" IsVisible="{Binding NoVerifyOnCommit}"/>
+                  </MenuItem.Icon>
+                </MenuItem>
+            </MenuFlyout>
+          </Button.Flyout>
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{DynamicResource Text.WorkingCopy.CommitOptions}" VerticalAlignment="Center"/>
+            <Path Width="8" Height="8" Margin="6,2,0,0" Data="{StaticResource Icons.Down}"/>
+          </StackPanel>
+        </Button>
+      </Grid>
 
       <!-- Commit Message -->
-      <v:CommitMessageToolBox Grid.Row="2"
+      <v:CommitMessageToolBox Grid.Row="1" Grid.Column="1"
                               ShowAdvancedOptions="True"
                               CommitMessage="{Binding CommitMessage, Mode=TwoWay}"/>
 
-      <!-- Commit Options -->
-      <Grid Grid.Row="3" VerticalAlignment="Center" ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto">
+      <!-- Actions -->
+      <Grid Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
         <CheckBox Grid.Column="0"
+                  Classes="push_immediately"
                   Height="24"
                   Margin="1,0,0,0"
                   HorizontalAlignment="Left"
-                  IsChecked="{Binding EnableSignOff, Mode=TwoWay}"
-                  Content="{DynamicResource Text.WorkingCopy.SignOff}"
-                  ToolTip.Tip="--signoff"
-                  ToolTip.Placement="Top"
-                  ToolTip.VerticalOffset="0"/>
+                  IsChecked="{Binding PushImmediately, Mode=TwoWay}"
+                  IsEnabled="{Binding CanPushImmediately}">
+          <TextBlock TextTrimming="CharacterEllipsis">
+            <Run Text="{DynamicResource Text.WorkingCopy.PushImmediatelyTo}"/>
+            <Run Text="{Binding PushTarget, Mode=OneWay}"/>
+          </TextBlock>
+        </CheckBox>
 
-        <CheckBox Grid.Column="1"
-                  Height="24"
-                  Margin="12,0,0,0"
-                  HorizontalAlignment="Left"
-                  IsChecked="{Binding NoVerifyOnCommit, Mode=TwoWay}"
-                  Content="{DynamicResource Text.WorkingCopy.NoVerify}"
-                  ToolTip.Tip="--no-verify"
-                  ToolTip.Placement="Top"
-                  ToolTip.VerticalOffset="0"/>
-
-        <CheckBox Grid.Column="2"
-                  Height="24"
-                  Margin="12,0,0,0"
-                  HorizontalAlignment="Left"
-                  IsChecked="{Binding UseAmend, Mode=TwoWay}"
-                  Content="{DynamicResource Text.WorkingCopy.Amend}"
-                  ToolTip.Tip="--amend"
-                  ToolTip.Placement="Top"
-                  ToolTip.VerticalOffset="0"/>
-
-        <CheckBox Grid.Column="3"
-                  Height="24"
-                  Margin="12,0,0,0"
-                  HorizontalAlignment="Left"
-                  IsChecked="{Binding ResetAuthor, Mode=TwoWay}"
-                  IsVisible="{Binding UseAmend}"
-                  Content="{DynamicResource Text.WorkingCopy.ResetAuthor}"
-                  ToolTip.Tip="--reset-author"
-                  ToolTip.Placement="Top"
-                  ToolTip.VerticalOffset="0"/>
-
-        <v:LoadingIcon Grid.Column="4"
+        <v:LoadingIcon Grid.Column="1"
                        Width="18" Height="18"
-                       HorizontalAlignment="Right"
                        IsVisible="{Binding IsCommitting}"/>
 
-        <SplitButton Grid.Column="5"
+        <SplitButton Grid.Column="2"
                      Content="{DynamicResource Text.Repository.Continue}"
                      Height="28"
                      Margin="8,0,0,0"
@@ -408,7 +503,7 @@
           </SplitButton.Flyout>
         </SplitButton>
 
-        <Button Grid.Column="5"
+        <Button Grid.Column="2"
                 Classes="flat primary"
                 Content="{DynamicResource Text.WorkingCopy.Commit}"
                 Height="28"
@@ -429,6 +524,10 @@
                 <Run Text="{OnPlatform Ctrl+Shift+Enter, macOS=⌘+⇧+Enter}"/>
                 <Run Foreground="{DynamicResource Brush.FG2}" Text="{DynamicResource Text.WorkingCopy.CommitWithAutoStage}"/>
               </TextBlock>
+              <TextBlock TextAlignment="Left" TextWrapping="Wrap" Margin="0,4,0,0">
+                <Run Text="{OnPlatform Ctrl+Alt+Enter, macOS=⌘+⌥+Enter}"/>
+                <Run Foreground="{DynamicResource Brush.FG2}" Text="{DynamicResource Text.WorkingCopy.CommitAndPush}"/>
+              </TextBlock>
             </StackPanel>
           </ToolTip.Tip>
 
@@ -441,7 +540,7 @@
         </Button>
 
         <!-- Invisible button just to add another hotkey `Ctrl+Shift+Enter` to commit with auto-stage -->
-        <Button Grid.Column="6"
+        <Button Grid.Column="3"
                 Width="0" Height="0"
                 Background="Transparent"
                 Click="OnCommitWithAutoStage"
@@ -454,32 +553,33 @@
           </Button.IsEnabled>
         </Button>
 
-        <Button Grid.Column="7"
-                Classes="flat"
-                Content="{DynamicResource Text.WorkingCopy.CommitAndPush}"
-                Height="28"
-                Margin="8,0,0,0"
-                Padding="8,0"
+        <!-- Invisible button just to add another hotkey `Ctrl+Alt+Enter` to commit and push -->
+        <Button Grid.Column="4"
+                Width="0" Height="0"
+                Background="Transparent"
                 Click="OnCommitWithPush"
-                HotKey="{OnPlatform Ctrl+Alt+Enter, macOS=⌘+Alt+Enter}"
-                ToolTip.Tip="{OnPlatform Ctrl+Alt+Enter, macOS=⌘+⌥+Enter}"
-                ToolTip.Placement="Top"
-                ToolTip.VerticalOffset="0">
+                HotKey="{OnPlatform Ctrl+Alt+Enter, macOS=⌘+Alt+Enter}">
           <Button.IsEnabled>
             <MultiBinding Converter="{x:Static BoolConverters.And}">
               <Binding Path="IsCommitting" Converter="{x:Static BoolConverters.Not}"/>
               <Binding Path="CommitMessage" Converter="{x:Static c:StringConverters.IsNotNullOrWhitespace}"/>
-            </MultiBinding>
-          </Button.IsEnabled>
-
-          <Button.IsVisible>
-            <MultiBinding Converter="{x:Static BoolConverters.And}">
               <Binding Path="HasRemotes"/>
               <Binding Path="UseAmend" Converter="{x:Static BoolConverters.Not}"/>
               <Binding Path="InProgressContext" Converter="{x:Static ObjectConverters.IsNull}"/>
             </MultiBinding>
-          </Button.IsVisible>
+          </Button.IsEnabled>
         </Button>
+
+        <Button Grid.Column="5"
+                Classes="flat"
+                Content="{DynamicResource Text.Cancel}"
+                Height="28"
+                Margin="8,0,0,0"
+                Padding="8,0"
+                Click="OnCancel"
+                ToolTip.Tip="{DynamicResource Text.WorkingCopy.CancelTip}"
+                ToolTip.Placement="Top"
+                ToolTip.VerticalOffset="0"/>
       </Grid>
     </Grid>
   </Grid>

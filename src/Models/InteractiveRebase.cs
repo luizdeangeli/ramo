@@ -65,24 +65,24 @@ namespace SourceGit.Models
 
         public void WriteCommitMessage(string doneFile, string msgFile)
         {
+            var job = FindCurrentJob(doneFile);
+            if (job != null)
+                File.WriteAllText(msgFile, job.Message);
+        }
+
+        public InteractiveRebaseJob FindCurrentJob(string doneFile)
+        {
             var done = File.ReadAllText(doneFile).Trim().Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
             if (done.Length == 0)
-                return;
+                return null;
 
             var current = done[^1].Trim();
             var match = REG_REBASE_TODO().Match(current);
             if (!match.Success)
-                return;
+                return null;
 
             var sha = match.Groups[1].Value;
-            foreach (var job in Jobs)
-            {
-                if (job.SHA.StartsWith(sha))
-                {
-                    File.WriteAllText(msgFile, job.Message);
-                    return;
-                }
-            }
+            return Jobs.Find(x => x.SHA.StartsWith(sha, StringComparison.OrdinalIgnoreCase));
         }
 
         [GeneratedRegex(@"^[a-z]+\s+([a-fA-F0-9]{4,64})(\s+.*)?$")]

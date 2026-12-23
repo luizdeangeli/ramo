@@ -12,9 +12,11 @@ namespace SourceGit.Commands
             Context = repo;
         }
 
-        public async Task<bool> AddAsync(string url, string relativePath, bool recursive)
+        /// <param name="reuse">Reuse the local git directory of a submodule that was removed from this path before</param>
+        public async Task<bool> AddAsync(string url, string relativePath, bool recursive, bool reuse)
         {
-            Args = $"-c protocol.file.allow=always submodule add {url.Quoted()} {relativePath.Quoted()}";
+            var force = reuse ? "--force " : string.Empty;
+            Args = $"-c protocol.file.allow=always submodule add {force}{url.Quoted()} {relativePath.Quoted()}";
 
             var succ = await ExecAsync().ConfigureAwait(false);
             if (!succ)

@@ -40,26 +40,9 @@ namespace SourceGit.Views
                 TxtCopyright.Text = copyright.Copyright;
         }
 
-        private void OnVisitReleaseNotes(object _, RoutedEventArgs e)
+        private void OnVisitUpstream(object _, RoutedEventArgs e)
         {
-            var ver = TxtVersion.Text ?? string.Empty;
-            var endOfTagIdx = ver.IndexOf('-');
-            if (endOfTagIdx > 0)
-                ver = ver.Substring(0, endOfTagIdx);
-
-            Native.OS.OpenBrowser($"https://github.com/sourcegit-org/sourcegit/releases/tag/{ver}");
-            e.Handled = true;
-        }
-
-        private void OnVisitWebsite(object _, RoutedEventArgs e)
-        {
-            Native.OS.OpenBrowser("https://sourcegit-org.github.io/");
-            e.Handled = true;
-        }
-
-        private void OnVisitSourceCode(object _, RoutedEventArgs e)
-        {
-            Native.OS.OpenBrowser("https://github.com/sourcegit-org/sourcegit");
+            Native.OS.OpenBrowser(Brand.UpstreamUrl);
             e.Handled = true;
         }
 

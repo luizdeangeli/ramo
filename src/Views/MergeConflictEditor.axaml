@@ -327,7 +327,7 @@
             IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
       <StackPanel Orientation="Vertical">
         <Path Width="32" Height="32" Fill="Orange" Data="{StaticResource Icons.Error}"/>
-        <TextBlock Text="{Binding Error, Mode=OneWay}"
+        <TextBlock Text="{Binding Error, Mode=OneWay, Converter={x:Static c:StringConverters.Translate}}"
                    MaxWidth="500"
                    Margin="0,16"
                    TextWrapping="Wrap"/>
@@ -352,7 +352,7 @@
       </Button>
 
       <Button Classes="flat"
-              Width="80"
+              MinWidth="80"
               Content="{DynamicResource Text.Cancel}"
               Click="CloseWindow"
               HorizontalAlignment="Center"/>

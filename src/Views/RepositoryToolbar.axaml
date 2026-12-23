@@ -2,169 +2,217 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:m="using:SourceGit.Models"
              xmlns:vm="using:SourceGit.ViewModels"
              xmlns:c="using:SourceGit.Converters"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="1024" d:DesignHeight="60"
              x:Class="SourceGit.Views.RepositoryToolbar"
              x:DataType="vm:Repository">
-  <Grid ColumnDefinitions="*,Auto,0,*">
-    <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="4,0,0,0">
-      <Button Classes="icon_button" Width="32" Click="OpenWithExternalTools" ToolTip.Tip="{DynamicResource Text.Repository.OpenWithExternalTools}">
-        <Path Width="14" Height="14" Data="{StaticResource Icons.OpenWith}"/>
+  <UserControl.Resources>
+    <StreamGeometry x:Key="Shell.Commit">M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M12,8 V16 M8,12 H16</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Pull">M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M12,7.5 V16 M8.5,12.5 L12,16 L15.5,12.5</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Push">M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M12,16.5 V8 M8.5,11.5 L12,8 L15.5,11.5</StreamGeometry>
+    <StreamGeometry x:Key="Shell.FetchRing">M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z</StreamGeometry>
+    <StreamGeometry x:Key="Shell.FetchArrow">M12,7.5 V16 M8.5,12.5 L12,16 L15.5,12.5</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Branch">M4,5 A2,2 0 1 1 8,5 A2,2 0 1 1 4,5 ZM4,19 A2,2 0 1 1 8,19 A2,2 0 1 1 4,19 ZM16,7 A2,2 0 1 1 20,7 A2,2 0 1 1 16,7 Z M6,7 V17 M18,9 C18,14 6,11 6,17</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Merge">M4,5 A2,2 0 1 1 8,5 A2,2 0 1 1 4,5 ZM4,19 A2,2 0 1 1 8,19 A2,2 0 1 1 4,19 ZM16,17 A2,2 0 1 1 20,17 A2,2 0 1 1 16,17 Z M6,7 V17 M6,7 C6,13 18,9 18,15</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Stash">M3,5 V20 H21 V5 M10,9.5 A2,2 0 1 1 14,9.5 A2,2 0 1 1 10,9.5 ZM6.5,15 A2,2 0 1 1 10.5,15 A2,2 0 1 1 6.5,15 ZM13.5,15 A2,2 0 1 1 17.5,15 A2,2 0 1 1 13.5,15 Z</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Discard">M19,8.5 A8,8 0 1 0 20,13 M19.5,3.5 V8.5 H14.5</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Tag">M3.5,3.5 H11 L20.5,13 L13,20.5 L3.5,11 Z M6,7.5 A1.5,1.5 0 1 1 9,7.5 A1.5,1.5 0 1 1 6,7.5 Z</StreamGeometry>
+    <StreamGeometry x:Key="Shell.GitFlow">M3,5 A2,2 0 1 1 7,5 A2,2 0 1 1 3,5 ZM3,19 A2,2 0 1 1 7,19 A2,2 0 1 1 3,19 ZM17,5 A2,2 0 1 1 21,5 A2,2 0 1 1 17,5 ZM17,19 A2,2 0 1 1 21,19 A2,2 0 1 1 17,19 Z M5,7 V17 M19,7 V17 M7,19 C14,19 10,5 17,5</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Remote">M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M3,12 H21 M12,3 C7,8 7,16 12,21 M12,3 C17,8 17,16 12,21</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Terminal">M3,4.5 H21 V19.5 H3 Z M7,9 L10,12 L7,15 M12.5,15 H17</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Explorer">M3,5.5 H9.5 L11.5,8 H21 V19.5 H3 Z M3,11 H21</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Settings">M6,12 A6,6 0 1 1 18,12 A6,6 0 1 1 6,12 ZM9.5,12 A2.5,2.5 0 1 1 14.5,12 A2.5,2.5 0 1 1 9.5,12 Z M12,2.5 V6 M12,18 V21.5 M2.5,12 H6 M18,12 H21.5 M5.3,5.3 L7.8,7.8 M16.2,16.2 L18.7,18.7 M5.3,18.7 L7.8,16.2 M16.2,7.8 L18.7,5.3</StreamGeometry>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Button.tb">
+      <Setter Property="Height" Value="60"/>
+      <Setter Property="MinWidth" Value="56"/>
+      <Setter Property="Padding" Value="6,0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.tb /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.tb:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#20888888"/>
+    </Style>
+    <Style Selector="Button.tb:disabled">
+      <Setter Property="Opacity" Value=".4"/>
+    </Style>
+    <Style Selector="Path.tb_icon">
+      <Setter Property="Width" Value="24"/>
+      <Setter Property="Height" Value="24"/>
+      <Setter Property="Stretch" Value="None"/>
+      <Setter Property="Fill" Value="Transparent"/>
+      <Setter Property="Stroke" Value="{DynamicResource Brush.Shell.Icon}"/>
+      <Setter Property="StrokeThickness" Value="1.4"/>
+      <Setter Property="StrokeJoin" Value="Round"/>
+      <Setter Property="StrokeLineCap" Value="Round"/>
+    </Style>
+    <Style Selector="Path.tb_icon.gray">
+      <Setter Property="Stroke" Value="{DynamicResource Brush.FG2}"/>
+    </Style>
+    <Style Selector="TextBlock.tb_label">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Margin" Value="0,3,0,0"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.FG1}"/>
+    </Style>
+    <Style Selector="Border.tb_badge">
+      <Setter Property="Height" Value="14"/>
+      <Setter Property="Padding" Value="4,0"/>
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="HorizontalAlignment" Value="Right"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.Shell.Icon}"/>
+    </Style>
+    <Style Selector="Border.tb_badge TextBlock">
+      <Setter Property="FontSize" Value="10"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="*,Auto" Height="60">
+    <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="4,0,0,0" ClipToBounds="True">
+      <Button Classes="tb" Click="OpenFileStatus" IsVisible="{Binding !IsBare}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Commit}"/>
+            <Border Classes="tb_badge" IsVisible="{Binding LocalChangesCount, Mode=OneWay, FallbackValue=False, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+              <TextBlock Text="{Binding LocalChangesCount, Mode=OneWay, Converter={x:Static c:IntConverters.ToBadgeWithLimit}}"/>
+            </Border>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Commit}"/>
+        </StackPanel>
+      </Button>
+      <Border Width="18"/>
+      <Button Classes="tb" Tapped="Pull" IsVisible="{Binding !IsBare}" ToolTip.Tip="{DynamicResource Text.CtrlClickTip}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Pull}"/>
+            <Border Classes="tb_badge" IsVisible="{Binding CurrentBranch.Behind.Count, Mode=OneWay, FallbackValue=False, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+              <TextBlock Text="{Binding CurrentBranch.Behind.Count, Mode=OneWay, Converter={x:Static c:IntConverters.ToBadgeWithLimit}}"/>
+            </Border>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Pull}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" Tapped="Push" ToolTip.Tip="{DynamicResource Text.CtrlClickTip}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Push}"/>
+            <Border Classes="tb_badge" IsVisible="{Binding CurrentBranch.Ahead.Count, Mode=OneWay, FallbackValue=False, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+              <TextBlock Text="{Binding CurrentBranch.Ahead.Count, Mode=OneWay, Converter={x:Static c:IntConverters.ToBadgeWithLimit}}"/>
+            </Border>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Push}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" Tapped="Fetch" ToolTip.Tip="{DynamicResource Text.CtrlClickTip}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.FetchRing}" StrokeDashArray="2.2,2"/>
+            <Path Classes="tb_icon" Data="{StaticResource Shell.FetchArrow}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Fetch}"/>
+        </StackPanel>
+      </Button>
+      <Border Width="18"/>
+      <Button Classes="tb" Command="{Binding CreateNewBranch}" HotKey="{OnPlatform Ctrl+B, macOS=⌘+B}" ToolTip.Tip="{OnPlatform Ctrl+B, macOS=⌘+B}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Branch}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Branch}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" Click="OpenMerge" IsVisible="{Binding !IsBare}" IsEnabled="{Binding CurrentBranch, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Merge}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Merge}"/>
+        </StackPanel>
+      </Button>
+      <Border Width="18"/>
+      <Button Classes="tb" Tapped="StashAll" IsVisible="{Binding !IsBare}" IsEnabled="{Binding LocalChangesCount, Converter={x:Static c:IntConverters.IsGreaterThanZero}}" ToolTip.Tip="{DynamicResource Text.CtrlClickTip}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Stash}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Stash}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" Click="DiscardAll" IsVisible="{Binding !IsBare}" IsEnabled="{Binding LocalChangesCount, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Discard}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Discard}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" Command="{Binding CreateNewTag}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Tag}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Tag}"/>
+        </StackPanel>
       </Button>
 
-      <Button Classes="icon_button" Width="32" Click="OpenGitLogs" ToolTip.Tip="{DynamicResource Text.Repository.ViewLogs}">
-        <Path Width="14" Height="14" Margin="0,1,0,0" Data="{StaticResource Icons.Logs}"/>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Click="OpenStatistics" ToolTip.Tip="{DynamicResource Text.Repository.Statistics}">
-        <Path Width="13" Height="13" Margin="0,1.5,0,0" Data="{StaticResource Icons.Statistics}"/>
-      </Button>
-    </StackPanel>
-
-    <StackPanel Grid.Column="1" Orientation="Horizontal">
-      <Button Classes="icon_button" Width="32" Tapped="Fetch">
-        <ToolTip.Tip>
-          <StackPanel Orientation="Vertical">
-            <TextBlock Text="{DynamicResource Text.Fetch}"/>
-            <TextBlock Classes="small italic" Margin="0,4,0,0" Text="{DynamicResource Text.CtrlClickTip}" Foreground="{DynamicResource Brush.FG2}"/>
-          </StackPanel>
-        </ToolTip.Tip>
-
-        <Path Width="14" Height="14" Data="{StaticResource Icons.Fetch}"/>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="16,0,0,0" Tapped="Pull" IsVisible="{Binding !IsBare}" IsEnabled="{Binding !IsBare}">
-        <ToolTip.Tip>
-          <StackPanel Orientation="Vertical">
-            <TextBlock Text="{DynamicResource Text.Pull}"/>
-            <TextBlock Classes="small italic" Margin="0,4,0,0" Text="{DynamicResource Text.CtrlClickTip}" Foreground="{DynamicResource Brush.FG2}"/>
-          </StackPanel>
-        </ToolTip.Tip>
-        
-        <Grid Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Path Width="14" Height="14" Data="{StaticResource Icons.Pull}"/>
-          <Ellipse Width="8" Height="8"
-                   HorizontalAlignment="Right" VerticalAlignment="Top"
-                   Fill="Green"
-                   IsVisible="{Binding CurrentBranch?.Behind, Mode=OneWay, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}"/>
-        </Grid>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="16,0,0,0" Tapped="Push">
-        <ToolTip.Tip>
-          <StackPanel Orientation="Vertical">
-            <TextBlock Text="{DynamicResource Text.Push}"/>
-            <TextBlock Classes="small italic" Margin="0,4,0,0" Text="{DynamicResource Text.CtrlClickTip}" Foreground="{DynamicResource Brush.FG2}"/>
-          </StackPanel>
-        </ToolTip.Tip>
-
-        <Grid Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center">
-          <Path Width="14" Height="14" Data="{StaticResource Icons.Push}"/>
-          <Ellipse Width="8" Height="8"
-                   HorizontalAlignment="Right" VerticalAlignment="Top"
-                   Fill="Green"
-                   IsVisible="{Binding CurrentBranch?.Ahead, Mode=OneWay, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}"/>
-        </Grid>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="16,0,0,0" Tapped="StashAll" IsVisible="{Binding !IsBare}">
-        <ToolTip.Tip>
-          <StackPanel Orientation="Vertical">
-            <TextBlock Text="{DynamicResource Text.Stash}"/>
-            <TextBlock Classes="small italic" Margin="0,4,0,0" Text="{DynamicResource Text.CtrlClickTip}" Foreground="{DynamicResource Brush.FG2}"/>
-          </StackPanel>
-        </ToolTip.Tip>
-
-        <Path Width="14" Height="14" Data="{StaticResource Icons.Stashes.Add}"/>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="16,0,0,0" Command="{Binding ApplyPatch}" IsVisible="{Binding !IsBare}" ToolTip.Tip="{DynamicResource Text.Apply.Title}">
-        <Path Width="14" Height="14" Data="{StaticResource Icons.ApplyPatch}"/>
-      </Button>
-
-      <Rectangle Width="1" Height="16"
-                 Margin="16,0,0,0"
-                 VerticalAlignment="Center"
-                 Fill="{DynamicResource Brush.Border2}"/>
-
-      <Button Classes="icon_button" Width="32" Margin="18,0,0,0" Command="{Binding CreateNewBranch}" HotKey="{OnPlatform Ctrl+B, macOS=⌘+B}">
-        <ToolTip.Tip>
-          <TextBlock>
-            <Run Text="{DynamicResource Text.Repository.NewBranch}"/>
-            <Run Text=" "/>
-            <Run Text="{OnPlatform Ctrl+B, macOS=⌘+B}" FontSize="11" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
-          </TextBlock>
-        </ToolTip.Tip>
-        <Path Width="14" Height="14" Data="{StaticResource Icons.Branch.Add}"/>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="12,0,0,0" Click="OpenGitFlowMenu" IsVisible="{Binding !IsBare}" ToolTip.Tip="{DynamicResource Text.GitFlow}">
-        <Path Width="14" Height="14" Data="{StaticResource Icons.GitFlow}"/>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="12,0,0,0" Click="OpenGitLFSMenu" IsVisible="{Binding !IsBare}" ToolTip.Tip="{DynamicResource Text.GitLFS}">
-        <Path Width="14" Height="14" Data="{StaticResource Icons.LFS}"/>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="12,0,0,0" Click="StartBisect" IsVisible="{Binding !IsBare}" ToolTip.Tip="{DynamicResource Text.Bisect}">
-        <Path Width="14" Height="14" Data="{StaticResource Icons.Bisect}"/>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="12,0,0,0" Click="OpenCustomActionMenu" ToolTip.Tip="{DynamicResource Text.Repository.CustomActions}">
-        <Path Width="14" Height="14" Data="{StaticResource Icons.Action}"/>
-      </Button>
-
-      <Button Classes="icon_button" Width="32" Margin="12,0,0,0" Click="Cleanup" ToolTip.Tip="{DynamicResource Text.Repository.Clean}">
-        <Path Width="14" Height="14" Margin="0,1,0,0" Data="{StaticResource Icons.Clean}"/>
-      </Button>
-    </StackPanel>
-
-    <StackPanel Grid.Column="2" Orientation="Horizontal">
       <Button Width="0" Height="0" Click="PushDirectlyByHotKey" IsVisible="False" HotKey="{OnPlatform Ctrl+Shift+Up, macOS=⌘+Shift+Up}"/>
       <Button Width="0" Height="0" Click="PullDirectlyByHotKey" IsVisible="False" IsEnabled="{Binding !IsBare}" HotKey="{OnPlatform Ctrl+Shift+Down, macOS=⌘+Shift+Down}"/>
       <Button Width="0" Height="0" Click="FetchDirectlyByHotKey" IsVisible="False" HotKey="{OnPlatform Ctrl+Down, macOS=⌘+Down}"/>
     </StackPanel>
 
-    <Grid Grid.Column="3" HorizontalAlignment="Right" ColumnDefinitions="Auto,*,32,32,6">
-      <Path Grid.Column="0"
-            Width="13" Height="13"
-            Margin="18,0,0,0"
-            Data="{StaticResource Icons.Branch}"/>
-
-      <Border Grid.Column="1"
-              Margin="6,0"
-              Background="Transparent"
-              ToolTip.Tip="{Binding CurrentBranch?.Name, TargetNullValue='--', Mode=OneWay}">
-        <TextBlock Text="{Binding CurrentBranch?.Name, TargetNullValue='--', Mode=OneWay}"
-                   TextTrimming="CharacterEllipsis"/>
-      </Border>
-
-      <Button Grid.Column="2"
-              Classes="icon_button"
-              Width="32"
-              Click="NavigateToHead"
-              ToolTip.Tip="{DynamicResource Text.Repository.NavigateToCurrentHead}">
-        <Path Width="14" Height="14"
-              Margin="0,1,0,0"
-              Data="{StaticResource Icons.Target}"/>
+    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,4,0">
+      <Button Classes="tb" x:Name="BtnGitFlow" Click="OpenGitFlowMenu" IsVisible="{Binding !IsBare}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon gray" Data="{StaticResource Shell.GitFlow}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.GitFlow}"/>
+        </StackPanel>
       </Button>
-
-      <ToggleButton Grid.Column="3"
-                    Classes="line_path"
-                    Width="32"
-                    IsChecked="{Binding FocusOnCurrentBranch, Mode=TwoWay}"
-                    ToolTip.Tip="{DynamicResource Text.Repository.FocusOnCurrentBranch}">
-        <ToggleButton.Styles>
-          <Style Selector="ToolTip">
-            <Setter Property="MaxWidth" Value="400"/>
-          </Style>
-        </ToggleButton.Styles>
-        
-        <Path Width="14" Height="14"
-              Data="{StaticResource Icons.Magic}"/>
-      </ToggleButton>
-    </Grid>
+      <Button Classes="tb" Click="OpenRemote" IsEnabled="{Binding Remotes, Converter={x:Static c:ListConverters.IsNotNullOrEmpty}}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon gray" Data="{StaticResource Shell.Remote}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Remote}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" Click="OpenTerminal" ToolTip.Tip="Ctrl+`">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon gray" Data="{StaticResource Shell.Terminal}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Terminal}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" x:Name="BtnExplorer" Click="OpenExplorer" ToolTip.Tip="{OnPlatform Ctrl+E, macOS=⌘+E}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon gray" Data="{StaticResource Shell.Explorer}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Explorer}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" x:Name="BtnSettings" Click="OpenSettings">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon gray" Data="{StaticResource Shell.Settings}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Settings}"/>
+        </StackPanel>
+      </Button>
+    </StackPanel>
   </Grid>
 </UserControl>

@@ -17,7 +17,7 @@ namespace SourceGit.Views
             var title = isError ? App.Text("Launcher.Error") : App.Text("Launcher.Info");
             Title = title;
             TxtTitle.Text = title;
-            Message.Text = message;
+            Message.Text = App.Translate(message);
             await ShowDialog(owner);
         }
 

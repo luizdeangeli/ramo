@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -16,6 +17,42 @@ namespace SourceGit.Views
         public WorkingCopy()
         {
             InitializeComponent();
+        }
+
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            base.OnAttachedToVisualTree(e);
+
+            _ownerWindow = TopLevel.GetTopLevel(this) as Window;
+            if (_ownerWindow != null)
+                _ownerWindow.Activated += OnOwnerWindowActivated;
+        }
+
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+        {
+            if (_ownerWindow != null)
+                _ownerWindow.Activated -= OnOwnerWindowActivated;
+
+            _ownerWindow = null;
+            base.OnDetachedFromVisualTree(e);
+        }
+
+        protected override void OnDataContextChanged(EventArgs e)
+        {
+            base.OnDataContextChanged(e);
+            RefreshAuthor();
+        }
+
+        private void OnOwnerWindowActivated(object sender, EventArgs e)
+        {
+            // `user.name` and `user.email` may be changed by the configuration dialog or an external terminal.
+            RefreshAuthor();
+        }
+
+        private async void RefreshAuthor()
+        {
+            if (DataContext is ViewModels.WorkingCopy vm)
+                await vm.RefreshAuthorAsync();
         }
 
         private void OnMainLayoutSizeChanged(object sender, SizeChangedEventArgs e)
@@ -200,6 +237,29 @@ namespace SourceGit.Views
             }
         }
 
+        private async void OnUnstagedStageToggled(object _, ChangeStageToggledEventArgs e)
+        {
+            if (DataContext is ViewModels.WorkingCopy { IsStaging: false } vm)
+            {
+                var next = e.IsSelection ? UnstagedChangesView.GetNextChangeWithoutSelection() : GetSingleSelected(vm.SelectedUnstaged);
+                await vm.StageChangesAsync(e.Changes, next);
+            }
+        }
+
+        private async void OnStagedStageToggled(object _, ChangeStageToggledEventArgs e)
+        {
+            if (DataContext is ViewModels.WorkingCopy { IsUnstaging: false } vm)
+            {
+                var next = e.IsSelection ? StagedChangesView.GetNextChangeWithoutSelection() : GetSingleSelected(vm.SelectedStaged);
+                await vm.UnstageChangesAsync(e.Changes, next);
+            }
+        }
+
+        private static Models.Change GetSingleSelected(ViewModels.ChangeSelection selection)
+        {
+            return selection is { Count: 1 } ? selection.Changes[0] : null;
+        }
+
         private async void OnStageSelectedButtonClicked(object _, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.WorkingCopy { SelectedUnstaged: { Count: > 0 } selection } vm)
@@ -258,33 +318,52 @@ namespace SourceGit.Views
 
         private async void OnCommit(object _, RoutedEventArgs e)
         {
+            // The hotkeys are still alive when this page is hidden (e.g. showing the histories).
+            if (!IsEffectivelyVisible)
+                return;
+
             if (App.GetLauncher() is { CommandPalette: { } } launcher)
                 return;
 
             if (DataContext is ViewModels.WorkingCopy vm)
-                await vm.CommitAsync(false, false);
+                await vm.CommitAsync(false, vm.PushImmediately && vm.CanPushImmediately);
 
             e.Handled = true;
         }
 
         private async void OnCommitWithAutoStage(object _, RoutedEventArgs e)
         {
+            if (!IsEffectivelyVisible)
+                return;
+
             if (App.GetLauncher() is { CommandPalette: { } } launcher)
                 return;
 
             if (DataContext is ViewModels.WorkingCopy vm)
-                await vm.CommitAsync(true, false);
+                await vm.CommitAsync(true, vm.PushImmediately && vm.CanPushImmediately);
 
             e.Handled = true;
         }
 
         private async void OnCommitWithPush(object _, RoutedEventArgs e)
         {
+            if (!IsEffectivelyVisible)
+                return;
+
             if (App.GetLauncher() is { CommandPalette: { } } launcher)
                 return;
 
             if (DataContext is ViewModels.WorkingCopy vm)
                 await vm.CommitAsync(false, true);
+
+            e.Handled = true;
+        }
+
+        private void OnCancel(object _, RoutedEventArgs e)
+        {
+            // Just go back to the histories page. The commit message is kept.
+            if (DataContext is ViewModels.WorkingCopy vm)
+                vm.Repository.SelectedViewIndex = 0;
 
             e.Handled = true;
         }
@@ -1420,5 +1499,7 @@ namespace SourceGit.Views
             var view = new AIAssistant() { DataContext = assistant };
             view.Show(owner);
         }
+
+        private Window _ownerWindow = null;
     }
 }

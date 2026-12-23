@@ -9,45 +9,22 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="SourceGit.Views.CommitSearchView"
              x:DataType="vm:SearchCommitContext">
-  <Grid RowDefinitions="Auto,Auto,Auto,*">
-    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
-      <Button Grid.Column="0"
-              Classes="icon_button"
-              Focusable="False"
-              Width="24" Height="24"
-              Margin="0,4,0,0"
-              Command="{Binding StopSearch}">
-        <ToolTip.Tip>
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-            <TextBlock Text="{DynamicResource Text.Repository.Search.Back}" VerticalAlignment="Center"/>
-            <TextBlock Margin="16,0,0,0"
-                       Text="{OnPlatform Ctrl+Shift+F, macOS=⌘+⇧+F}"
-                       FontSize="11"
-                       Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
-                       VerticalAlignment="Center"/>
-          </StackPanel>
-        </ToolTip.Tip>
-        <Path Width="14" Height="14"
-              Fill="{DynamicResource Brush.FG1}"
-              Data="{StaticResource Icons.ArrowLeft}"/>
-      </Button>
-      <TextBlock Grid.Column="1"
-                 Margin="0,6,0,8"
-                 HorizontalAlignment="Center"
-                 Text="{DynamicResource Text.Repository.Search}"
-                 Foreground="{DynamicResource Brush.FG2}"
-                 FontWeight="Bold"/>
-      <Border Grid.Column="2" Width="24"/>
-    </Grid>
+  <Grid RowDefinitions="Auto,24,*">
+    <!-- Criteria -->
+    <Border Grid.Row="0"
+            Background="{DynamicResource Brush.ToolBar}"
+            BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
+    <Grid Height="32" Margin="6,0" ColumnDefinitions="Auto,*,Auto,Auto">
+    <TextBlock Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0" Text="{DynamicResource Text.Shell.Search}"/>
 
     <!-- Search Input Box -->
-    <Grid Grid.Row="1" Height="26">
+    <Grid Grid.Column="1" Height="26">
       <TextBox x:Name="TxtSearchCommitsBox"
                Height="24"
                BorderThickness="1"
                BorderBrush="{DynamicResource Brush.Border2}"
                Background="{DynamicResource Brush.Contents}"
-               CornerRadius="12"
+               CornerRadius="3"
                Text="{Binding Filter, Mode=TwoWay}"
                VerticalContentAlignment="Center"
                KeyDown="OnSearchBoxKeyDown">
@@ -154,20 +131,15 @@
     </Grid>
 
     <!-- Search Setting -->
-    <Grid Grid.Row="2" Margin="4,4,4,4" RowDefinitions="26,Auto" ColumnDefinitions="Auto,*">
-      <TextBlock Grid.Row="0" Grid.Column="0"
-                 Classes="group_header_label"
-                 Text="{DynamicResource Text.Repository.Search.Method}"
-                 VerticalAlignment="Center"
-                 Margin="0,0,8,0"/>
-      <ComboBox Grid.Row="0" Grid.Column="1"
-                Height="24" MinHeight="24"
-                Padding="12,0,0,0"
-                HorizontalAlignment="Stretch" VerticalAlignment="Center"
+      <ComboBox Grid.Column="2"
+                Width="170" Height="24" MinHeight="24"
+                Margin="8,0,0,0"
+                Padding="8,0"
+                VerticalAlignment="Center"
                 HorizontalContentAlignment="Left"
-                BorderBrush="{DynamicResource Brush.Border2}"
                 ItemsSource="{ReflectionBinding CommitSearchMethodLabels, Source={x:Static vm:Preferences.Instance}}"
-                SelectedIndex="{Binding Method, Mode=TwoWay}">
+                SelectedIndex="{Binding Method, Mode=TwoWay}"
+                ToolTip.Tip="{DynamicResource Text.Repository.Search.Method}">
         <ComboBox.ItemTemplate>
           <DataTemplate x:DataType="vm:LocalizedText">
             <TextBlock Text="{Binding Text}"/>
@@ -175,34 +147,42 @@
         </ComboBox.ItemTemplate>
       </ComboBox>
 
-      <CheckBox Grid.Row="1" Grid.Column="1"
+      <CheckBox Grid.Column="3"
+                Margin="8,0,0,0"
                 Height="26"
                 IsChecked="{Binding OnlySearchCurrentBranch, Mode=TwoWay}"
                 IsVisible="{Binding Method, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
         <TextBlock Text="{DynamicResource Text.Repository.Search.InCurrentBranch}"/>
       </CheckBox>
     </Grid>
+    </Border>
+
+    <!-- Columns -->
+    <Border Grid.Row="1" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
+      <Grid ColumnDefinitions="*,160,180,90">
+        <TextBlock Grid.Column="0" Classes="table_header" Text="{DynamicResource Text.Histories.Header.Description}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="1" Classes="table_header" Text="{DynamicResource Text.Histories.Header.CommitTime}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="2" Classes="table_header" Text="{DynamicResource Text.Histories.Header.Author}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <TextBlock Grid.Column="3" Classes="table_header" Text="{DynamicResource Text.Histories.Header.SHA}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Grid>
+    </Border>
 
     <!-- Search Results -->
-    <ListBox Grid.Row="3"
-             Margin="0,6"
-             Padding="4"
+    <ListBox Grid.Row="2"
+             Padding="0"
              ItemsSource="{Binding Results}"
              SelectionMode="Single"
              SelectedItem="{Binding Selected, Mode=TwoWay}"
-             BorderThickness="1"
-             BorderBrush="{DynamicResource Brush.Border2}"
+             BorderThickness="0"
              Background="{DynamicResource Brush.Contents}"
-             CornerRadius="4"
              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-             ScrollViewer.VerticalScrollBarVisibility="Auto"
-             Grid.IsSharedSizeScope="True">
+             ScrollViewer.VerticalScrollBarVisibility="Auto">
       <ListBox.Styles>
         <Style Selector="ListBoxItem">
           <Setter Property="Margin" Value="0"/>
           <Setter Property="Padding" Value="0"/>
-          <Setter Property="Height" Value="28"/>
-          <Setter Property="CornerRadius" Value="4"/>
+          <Setter Property="Height" Value="24"/>
+          <Setter Property="CornerRadius" Value="0"/>
         </Style>
       </ListBox.Styles>
 
@@ -214,30 +194,17 @@
 
       <ListBox.ItemTemplate>
         <DataTemplate DataType="m:Commit">
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="24"/>
-              <ColumnDefinition Width="*"/>
-              <ColumnDefinition Width="Auto" SharedSizeGroup="SearchCommitTimeColumn"/>
-            </Grid.ColumnDefinitions>
-            <v:Avatar Grid.Column="0" Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" User="{Binding Author}"/>
-            <Grid Grid.Column="1" ColumnDefinitions="Auto,*">
-              <Path Grid.Column="0" Width="14" Height="14" Margin="0,2,2,0" Data="{StaticResource Icons.Check}" Fill="Green" IsVisible="{Binding IsMerged, Mode=OneWay}"/>
-              <TextBlock Grid.Column="1" Text="{Binding Subject}" Margin="2,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-            </Grid>
-            <v:DateTimePresenter Grid.Column="2"
-                                 Margin="4,0"
-                                 ShowDateOnly="True"
-                                 FontFeatures="+tnum"
-                                 Timestamp="{Binding CommitterTime}"
-                                 Foreground="{DynamicResource Brush.FG2}"
-                                 HorizontalAlignment="Right" VerticalAlignment="Center"/>
+          <Grid Background="Transparent" ColumnDefinitions="*,160,180,90">
+            <TextBlock Grid.Column="0" Margin="8,0" Text="{Binding Subject}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Opacity="{Binding IsMerged, Converter={x:Static c:BoolConverters.IsMergedToOpacity}}"/>
+            <v:DateTimePresenter Grid.Column="1" Margin="8,0" FontFeatures="+tnum" Timestamp="{Binding CommitterTime}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="2" Margin="8,0" Text="{Binding Author}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Grid.Column="3" Margin="8,0" Text="{Binding SHA, Converter={x:Static c:StringConverters.ToAbbreviatedSHA}}" FontFamily="{DynamicResource Fonts.Monospace}" VerticalAlignment="Center"/>
           </Grid>
         </DataTemplate>
       </ListBox.ItemTemplate>
     </ListBox>
 
-    <Path Grid.Row="3"
+    <Path Grid.Row="2"
           HorizontalAlignment="Center" VerticalAlignment="Center"
           Width="48" Height="48"
           Data="{StaticResource Icons.Empty}"
@@ -250,7 +217,7 @@
       </Path.IsVisible>
     </Path>
 
-    <v:LoadingIcon Grid.Row="3"
+    <v:LoadingIcon Grid.Row="2"
                    Width="48" Height="48"
                    HorizontalAlignment="Center" VerticalAlignment="Center"
                    IsVisible="{Binding IsQuerying}"/>

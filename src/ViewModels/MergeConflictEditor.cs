@@ -88,10 +88,10 @@ namespace SourceGit.ViewModels
             {
                 CherryPickInProgress cherryPick => (head, cherryPick.Head),
                 RebaseInProgress rebase => (rebase.Onto, rebase.StoppedAt),
-                AmInProgress applying => (head, (object)"Patch"),
+                AmInProgress applying => (head, (object)App.Translate("Patch")),
                 RevertInProgress revert => (head, revert.Head),
                 MergeInProgress merge => (head, merge.Source),
-                _ => (head, (object)"Stash or Patch"),
+                _ => (head, (object)App.Translate("Stash or Patch")),
             };
 
             var workingCopyPath = Path.Combine(_repo.FullPath, _filePath);

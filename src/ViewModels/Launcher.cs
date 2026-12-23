@@ -313,7 +313,7 @@ namespace SourceGit.ViewModels
                 ActivePage.Notifications.Add(new Models.Notification
                 {
                     Group = node.Id,
-                    Message = "Repository does NOT exist any more. Please remove it.",
+                    Message = App.Translate("Repository does NOT exist any more. Please remove it."),
                     IsError = true,
                 });
                 return;
@@ -326,7 +326,7 @@ namespace SourceGit.ViewModels
                 ActivePage.Notifications.Add(new Models.Notification
                 {
                     Group = node.Id,
-                    Message = "Given path is not a valid git repository!",
+                    Message = App.Translate("Given path is not a valid git repository!"),
                     IsError = true,
                 });
                 return;
@@ -391,7 +391,7 @@ namespace SourceGit.ViewModels
                 ownerPage.Notifications.Add(new Models.Notification
                 {
                     Group = ownerPage.Node.Id,
-                    Message = "Repository path does NOT exist. Please check the path.",
+                    Message = App.Translate("Repository path does NOT exist. Please check the path."),
                     IsError = true,
                 });
 
@@ -405,7 +405,7 @@ namespace SourceGit.ViewModels
                 ownerPage.Notifications.Add(new Models.Notification
                 {
                     Group = ownerPage.Node.Id,
-                    Message = "Given path is not a valid git repository!",
+                    Message = App.Translate("Given path is not a valid git repository!"),
                     IsError = true,
                 });
                 return;
@@ -444,6 +444,8 @@ namespace SourceGit.ViewModels
                 Dispatcher.UIThread.Post(() => DispatchNotification(notification));
                 return;
             }
+
+            notification.Message = App.Translate(notification.Message);
 
             if (string.IsNullOrEmpty(notification.Group))
             {

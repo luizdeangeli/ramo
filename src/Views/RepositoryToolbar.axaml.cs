@@ -18,6 +18,144 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        /// <summary>
+        ///     Runs an action that has no button of its own in the toolbar (called from the main menu).
+        /// </summary>
+        public void Run(string action)
+        {
+            var args = new RoutedEventArgs();
+            switch (action)
+            {
+                case "gitflow":
+                    OpenGitFlowMenu(BtnGitFlow, args);
+                    break;
+                case "lfs":
+                    OpenGitLFSMenu(BtnSettings, args);
+                    break;
+                case "bisect":
+                    StartBisect(this, args);
+                    break;
+                case "custom":
+                    OpenCustomActionMenu(BtnSettings, args);
+                    break;
+                case "logs":
+                    OpenGitLogs(this, args);
+                    break;
+                case "statistics":
+                    OpenStatistics(this, args);
+                    break;
+                case "cleanup":
+                    Cleanup(this, args);
+                    break;
+                case "openwith":
+                    OpenWithExternalTools(BtnExplorer, args);
+                    break;
+                case "head":
+                    NavigateToHead(this, args);
+                    break;
+                case "merge":
+                    OpenMerge(this, args);
+                    break;
+                case "discard":
+                    DiscardAll(this, args);
+                    break;
+                case "settings":
+                    OpenSettings(this, args);
+                    break;
+            }
+        }
+
+        private void OpenFileStatus(object _, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository repo)
+                repo.OpenPage(ViewModels.RepositoryPage.FileStatus);
+
+            e.Handled = true;
+        }
+
+        private void OpenMerge(object _, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository { CurrentBranch: { } } repo && App.GetLauncher() is { } launcher)
+                launcher.CommandPalette = new ViewModels.MergeCommandPalette(repo);
+
+            e.Handled = true;
+        }
+
+        private void DiscardAll(object _, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository { LocalChangesCount: > 0 } repo)
+                repo.WorkingCopy.DiscardAllChanges();
+
+            e.Handled = true;
+        }
+
+        private void OpenRemote(object sender, RoutedEventArgs ev)
+        {
+            ev.Handled = true;
+
+            if (DataContext is not ViewModels.Repository repo || sender is not Control control)
+                return;
+
+            var urls = new List<(string Name, string URL)>();
+            foreach (var r in repo.Remotes)
+            {
+                if (r.TryGetVisitURL(out var visit))
+                    urls.Add((r.Name, visit));
+            }
+
+            if (urls.Count == 0)
+            {
+                repo.SendNotification(App.Text("Shell.Remote.NoWebPage"), true);
+                return;
+            }
+
+            if (urls.Count == 1)
+            {
+                Native.OS.OpenBrowser(urls[0].URL);
+                return;
+            }
+
+            var menu = new ContextMenu();
+            menu.Placement = PlacementMode.BottomEdgeAlignedLeft;
+            foreach (var (name, url) in urls)
+            {
+                var item = new MenuItem();
+                item.Header = App.Text("Repository.Visit", name);
+                item.Icon = this.CreateMenuIcon("Icons.Remotes");
+                item.Click += (_, e) =>
+                {
+                    Native.OS.OpenBrowser(url);
+                    e.Handled = true;
+                };
+                menu.Items.Add(item);
+            }
+            menu.Open(control);
+        }
+
+        private void OpenTerminal(object _, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository repo)
+                Native.OS.OpenTerminal(repo.FullPath);
+
+            e.Handled = true;
+        }
+
+        private void OpenExplorer(object _, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.Repository repo)
+                Native.OS.OpenInFileManager(repo.FullPath);
+
+            e.Handled = true;
+        }
+
+        private async void OpenSettings(object _, RoutedEventArgs e)
+        {
+            e.Handled = true;
+
+            if (DataContext is ViewModels.Repository repo)
+                await this.ShowDialogAsync(new ViewModels.RepositoryConfigure(repo));
+        }
+
         private void OpenWithExternalTools(object sender, RoutedEventArgs ev)
         {
             if (sender is Button button && DataContext is ViewModels.Repository repo)

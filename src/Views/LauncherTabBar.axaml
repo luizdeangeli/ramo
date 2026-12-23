@@ -17,7 +17,7 @@
                   Margin="0,2,0,0"
                   Click="ScrollTabsLeft"
                   IsVisible="{Binding #ThisControl.IsScrollButtonVisible}">
-      <Path Width="8" Height="14" Stretch="Fill" Data="{StaticResource Icons.TriangleLeft}"/>
+      <Path Width="8" Height="14" Stretch="Fill" Fill="White" Data="{StaticResource Icons.TriangleLeft}"/>
     </RepeatButton>
 
     <ScrollViewer Grid.Column="1"
@@ -41,11 +41,11 @@
             </Style>
             <Style Selector="ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
               <Setter Property="Background" Value="Transparent"/>
-              <Setter Property="Opacity" Value=".5"/>
+              <Setter Property="Opacity" Value=".8"/>
             </Style>
             <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
               <Setter Property="Background" Value="Transparent"/>
-              <Setter Property="Opacity" Value=".85"/>
+              <Setter Property="Opacity" Value="1"/>
             </Style>
             <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
               <Setter Property="Background" Value="Transparent"/>
@@ -146,7 +146,7 @@
 
         <Button Classes="icon_button"
                 Width="16" Height="16"
-                Margin="8,2,8,0"
+                Margin="10,2,8,0"
                 Command="{Binding AddNewTab}"
                 IsVisible="{Binding !#ThisControl.IsScrollButtonVisible}">
           <ToolTip.Tip>
@@ -160,14 +160,14 @@
             </StackPanel>
           </ToolTip.Tip>
 
-          <Path Width="12" Height="12" Data="{StaticResource Icons.Plus}"/>
+          <Path Width="12" Height="12" Data="{StaticResource Icons.Plus}" Fill="White"/>
         </Button>
       </StackPanel>
     </ScrollViewer>
 
     <StackPanel Grid.Column="2" Orientation="Horizontal" IsVisible="{Binding #ThisControl.IsScrollButtonVisible}">
       <RepeatButton Classes="icon_button" Width="18" Height="28" Margin="0,2,0,0" Click="ScrollTabsRight">
-        <Path Width="8" Height="14" Stretch="Fill" Data="{StaticResource Icons.TriangleRight}"/>
+        <Path Width="8" Height="14" Stretch="Fill" Fill="White" Data="{StaticResource Icons.TriangleRight}"/>
       </RepeatButton>
 
       <Button Classes="icon_button" Width="16" Height="28" Margin="4,2,0,0" Command="{Binding AddNewTab}">
@@ -182,7 +182,7 @@
           </StackPanel>
         </ToolTip.Tip>
 
-        <Path Width="12" Height="12" Data="{StaticResource Icons.Plus}"/>
+        <Path Width="12" Height="12" Data="{StaticResource Icons.Plus}" Fill="White"/>
       </Button>
     </StackPanel>
   </Grid>

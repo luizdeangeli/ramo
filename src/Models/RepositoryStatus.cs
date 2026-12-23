@@ -5,7 +5,10 @@
         public string CurrentBranch { get; set; } = string.Empty;
         public int Ahead { get; set; } = 0;
         public int Behind { get; set; } = 0;
-        public bool HasLocalChanges { get; set; } = false;
+        public int LocalChanges { get; set; } = 0;
+        public bool HasLocalChanges => LocalChanges > 0;
+        public bool IsAhead => Ahead > 0;
+        public bool IsBehind => Behind > 0;
 
         public bool IsTrackingStatusVisible
         {

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 using Avalonia.Collections;
@@ -10,8 +11,15 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace SourceGit.ViewModels
 {
-    public class Histories : ObservableObject
+    public record HistoriesJumpTarget(string Name, string SHA, bool IsTag);
+
+    public partial class Histories : ObservableObject
     {
+        public Repository Repository
+        {
+            get => _repo;
+        }
+
         public bool IsLoading
         {
             get => _isLoading;
@@ -28,7 +36,8 @@ namespace SourceGit.ViewModels
                 else
                     _searchCommitContext.EndSearch();
 
-                SetProperty(ref _isSearchingCommits, value);
+                if (SetProperty(ref _isSearchingCommits, value))
+                    _repo.NotifyActivePageChanged();
             }
         }
 
@@ -45,6 +54,21 @@ namespace SourceGit.ViewModels
                 if (value != _repo.UIStates.EnableTopoOrderInHistory)
                 {
                     _repo.UIStates.EnableTopoOrderInHistory = value;
+                    OnPropertyChanged();
+                    _repo.RefreshCommits();
+                }
+            }
+        }
+
+        public bool ShowRemoteBranches
+        {
+            get => _repo.UIStates.ShowRemoteBranchesInHistory;
+            set
+            {
+                if (value != _repo.UIStates.ShowRemoteBranchesInHistory)
+                {
+                    _repo.UIStates.ShowRemoteBranchesInHistory = value;
+                    OnPropertyChanged();
                     _repo.RefreshCommits();
                 }
             }
@@ -209,6 +233,12 @@ namespace SourceGit.ViewModels
             }
         }
 
+        public double GraphColumnWidth
+        {
+            get => _repo.UIStates.GraphColumnWidth;
+            set => _repo.UIStates.GraphColumnWidth = value;
+        }
+
         public double AuthorColumnWidth
         {
             get => _repo.UIStates.AuthorColumnWidth;
@@ -333,6 +363,57 @@ namespace SourceGit.ViewModels
                     _ignoreSelectionChange = false;
                 });
             });
+        }
+
+        public List<HistoriesJumpTarget> FindJumpTargets(string filter, int limit)
+        {
+            var targets = new List<HistoriesJumpTarget>();
+
+            foreach (var b in _repo.Branches)
+            {
+                if (targets.Count >= limit)
+                    return targets;
+
+                if (!b.IsDetachedHead && b.FriendlyName.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                    targets.Add(new(b.FriendlyName, b.Head, false));
+            }
+
+            foreach (var t in _repo.Tags)
+            {
+                if (targets.Count >= limit)
+                    return targets;
+
+                if (t.Name.Contains(filter, StringComparison.OrdinalIgnoreCase))
+                    targets.Add(new(t.Name, t.SHA, true));
+            }
+
+            return targets;
+        }
+
+        public async Task<bool> JumpToAsync(string revision)
+        {
+            var sha = _repo.Branches.Find(x => x.FriendlyName.Equals(revision, StringComparison.Ordinal))?.Head ??
+                _repo.Tags.Find(x => x.Name.Equals(revision, StringComparison.Ordinal))?.SHA;
+
+            // Only `HEAD` and hexadecimal text are passed to git as a revision.
+            if (sha == null && (revision.Equals("HEAD", StringComparison.Ordinal) || REG_SHA().IsMatch(revision)))
+                sha = (await GetCommitAsync(revision))?.SHA;
+
+            if (sha == null)
+            {
+                var candidates = FindJumpTargets(revision, 2);
+                if (candidates.Count == 1)
+                    sha = candidates[0].SHA;
+            }
+
+            if (sha == null)
+            {
+                _repo.SendNotification(App.Text("Histories.JumpTo.NotFound", revision), true);
+                return false;
+            }
+
+            NavigateTo(sha);
+            return true;
         }
 
         public async Task<Models.Commit> GetCommitAsync(string sha)
@@ -581,6 +662,9 @@ namespace SourceGit.ViewModels
 
             Graph = Models.CommitGraph.Generate(commits, firstParentOnly, highlighting, extraHeads);
         }
+
+        [GeneratedRegex(@"^[0-9a-fA-F]{4,64}$")]
+        private static partial Regex REG_SHA();
 
         private Repository _repo = null;
         private Models.Branch _currentBranch = null;

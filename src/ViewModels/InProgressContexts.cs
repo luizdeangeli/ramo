@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
+using System.Text.Json;
 using System.Threading.Tasks;
 
 namespace SourceGit.ViewModels
@@ -106,6 +108,14 @@ namespace SourceGit.ViewModels
             get;
         }
 
+        /// <summary>
+        ///     Stopped by an "edit" action: the commit was already created and can be amended.
+        /// </summary>
+        public bool IsStoppedToEdit
+        {
+            get => File.Exists(Path.Combine(_gitDir, "rebase-merge", "amend"));
+        }
+
         public RebaseInProgress(Repository repo)
         {
             _gitDir = repo.GitDir;
@@ -123,7 +133,8 @@ namespace SourceGit.ViewModels
             {
                 WorkingDirectory = repo.FullPath,
                 Context = repo.FullPath,
-                Args = "rebase --skip",
+                Editor = Commands.Command.EditorType.RebaseEditor,
+                Args = "-c core.commentChar=\"^\" -c core.commentString=\"±\" rebase --skip",
             };
 
             _abortCmd = new Commands.Command
@@ -151,6 +162,43 @@ namespace SourceGit.ViewModels
             var ontoSHA = File.ReadAllText(Path.Combine(repo.GitDir, "rebase-merge", "onto")).Trim();
             Onto = new Commands.QuerySingleCommit(repo.FullPath, ontoSHA).GetResult() ?? new Models.Commit() { SHA = ontoSHA };
             BaseName = Onto.GetFriendlyName();
+        }
+
+        /// <summary>
+        ///     Unlike the other operations, `git rebase --continue` takes the commit message from `rebase-merge/message` (or from
+        ///     the job file, in an interactive rebase started by this app) and ignores `MERGE_MSG`.
+        /// </summary>
+        /// <returns>True when the message is not the one git had prepared</returns>
+        public async Task<bool> UpdateCommitMessageAsync(string message)
+        {
+            var messageFile = Path.Combine(_gitDir, "rebase-merge", "message");
+            if (!File.Exists(messageFile))
+                return false;
+
+            var original = Models.ConflictsHint.Remove((await File.ReadAllTextAsync(messageFile)).Trim());
+            var isEdited = !string.IsNullOrWhiteSpace(message) && !message.Trim().Equals(original, StringComparison.Ordinal);
+            await File.WriteAllTextAsync(messageFile, isEdited ? message : original);
+
+            var jobFile = Path.Combine(_gitDir, "sourcegit.interactive_rebase");
+            var doneFile = Path.Combine(_gitDir, "rebase-merge", "done");
+            if (!isEdited || !File.Exists(jobFile) || !File.Exists(doneFile))
+                return isEdited;
+
+            try
+            {
+                var jobs = JsonSerializer.Deserialize(await File.ReadAllTextAsync(jobFile), JsonCodeGen.Default.InteractiveRebaseJobCollection);
+                if (jobs?.FindCurrentJob(doneFile) is { } current)
+                {
+                    current.Message = message;
+                    await File.WriteAllTextAsync(jobFile, JsonSerializer.Serialize(jobs, JsonCodeGen.Default.InteractiveRebaseJobCollection));
+                }
+            }
+            catch (Exception e)
+            {
+                Native.OS.LogException(e);
+            }
+
+            return true;
         }
 
         protected override void OnAborted()

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=@NAME@
+GenericName=Git Client
+GenericName[pt_BR]=Cliente Git
+Comment=Graphical Git client
+Comment[pt_BR]=Cliente gráfico para repositórios Git
+Exec=@ID@ %f
+Icon=@ID@
+Terminal=false
+Categories=Development;RevisionControl;
+Keywords=git;branch;commit;diff;merge;
+StartupWMClass=@ID@

@@ -97,8 +97,55 @@ namespace SourceGit.ViewModels
                     OnPropertyChanged(nameof(IsDashboardVisible));
                     OnPropertyChanged(nameof(IsWorkingCopyVisible));
                     OnPropertyChanged(nameof(IsStashesVisible));
+                    NotifyActivePageChanged();
                 }
             }
+        }
+
+        public bool IsHistoryPageActive
+        {
+            get => IsDashboardVisible && _histories is not { IsSearchingCommits: true };
+        }
+
+        public bool IsSearchPageActive
+        {
+            get => IsDashboardVisible && _histories is { IsSearchingCommits: true };
+        }
+
+        public void OpenPage(RepositoryPage page)
+        {
+            switch (page)
+            {
+                case RepositoryPage.FileStatus:
+                    if (!IsBare)
+                        SelectedViewIndex = 1;
+                    break;
+                case RepositoryPage.Stashes:
+                    if (!IsBare)
+                        SelectedViewIndex = 2;
+                    break;
+                case RepositoryPage.Search:
+                    _histories.IsSearchingCommits = true;
+                    _histories.SearchCommitContext.RequestFocus();
+                    break;
+                default:
+                    if (_histories.IsSearchingCommits)
+                        _histories.IsSearchingCommits = false;
+                    SelectedViewIndex = 0;
+                    break;
+            }
+        }
+
+        public void OpenStash(Models.Stash stash)
+        {
+            SelectedViewIndex = 2;
+            _stashesPage.SelectedStash = stash;
+        }
+
+        public void NotifyActivePageChanged()
+        {
+            OnPropertyChanged(nameof(IsHistoryPageActive));
+            OnPropertyChanged(nameof(IsSearchPageActive));
         }
 
         public Histories Histories
@@ -180,6 +227,8 @@ namespace SourceGit.ViewModels
 
                     if (value != null && !value.Head.Equals(oldHead, StringComparison.Ordinal) && _workingCopy is { UseAmend: true })
                         _workingCopy.UseAmend = false;
+
+                    _workingCopy?.RefreshPushTarget();
                 }
             }
         }
@@ -371,6 +420,19 @@ namespace SourceGit.ViewModels
                 if (value != _uiStates.IsWorktreeExpandedInSideBar)
                 {
                     _uiStates.IsWorktreeExpandedInSideBar = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public bool IsStashGroupExpanded
+        {
+            get => _uiStates.IsStashExpandedInSideBar;
+            set
+            {
+                if (value != _uiStates.IsStashExpandedInSideBar)
+                {
+                    _uiStates.IsStashExpandedInSideBar = value;
                     OnPropertyChanged();
                 }
             }
@@ -814,10 +876,13 @@ namespace SourceGit.ViewModels
                 return;
             }
 
+            var push = new Push(this, null);
             if (autoStart)
-                await ShowAndStartPopupAsync(new Push(this, null));
+                await ShowAndStartPopupAsync(push);
+            else if (push.SelectedRemote is { } remote && _remotes.Contains(remote))
+                ShowPopup(new PushBranches(this, remote, push.SelectedRemoteBranch?.Name));
             else
-                ShowPopup(new Push(this, null));
+                ShowPopup(push); // `branch.<name>.pushRemote` points to something that is not a configured remote.
         }
 
         public void ApplyPatch()
@@ -1535,10 +1600,11 @@ namespace SourceGit.ViewModels
                     if (token.IsCancellationRequested)
                         return;
 
+                    // Changing the list updates the layout of the sidebar, which uses this count.
+                    StashesCount = stashes.Count;
+
                     if (_stashesPage != null)
                         _stashesPage.Stashes = stashes;
-
-                    StashesCount = stashes.Count;
                 });
             }, token);
         }
@@ -2093,7 +2159,7 @@ namespace SourceGit.ViewModels
                 log = CreateLog("Auto-Fetch");
 
                 foreach (var remote in remotes)
-                    await new Commands.Fetch(FullPath, remote).Use(log).ExecAsync();
+                    await new Commands.Fetch(FullPath, remote) { AllowPrompt = false }.Use(log).ExecAsync();
 
                 _lastFetchTime = DateTime.Now;
             }

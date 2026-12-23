@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.IO;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace SourceGit.Commands
@@ -76,7 +77,7 @@ namespace SourceGit.Commands
             return await ExecAsync().ConfigureAwait(false);
         }
 
-        public async Task<bool> FinishAsync(Models.GitFlowBranchType type, string name, bool rebase, bool squash, bool keepBranch)
+        public async Task<bool> FinishAsync(Models.GitFlowBranchType type, string name, bool rebase, bool squash, bool keepBranch, string tagMessage)
         {
             var builder = new StringBuilder();
             builder.Append("flow ");
@@ -104,10 +105,26 @@ namespace SourceGit.Commands
                 builder.Append("--squash ");
             if (keepBranch)
                 builder.Append("--keep ");
+
+            // Without a message, git-flow opens the editor after the merge into the production branch, and stops there, with the job half
+            // done, if the message is left empty.
+            var messageFile = string.Empty;
+            if (type != Models.GitFlowBranchType.Feature)
+            {
+                messageFile = Path.GetTempFileName();
+                await File.WriteAllTextAsync(messageFile, tagMessage).ConfigureAwait(false);
+                builder.Append("--messagefile ").Append(messageFile.Quoted()).Append(' ');
+            }
+
             builder.Append(name);
 
             Args = builder.ToString();
-            return await ExecAsync().ConfigureAwait(false);
+            var succ = await ExecAsync().ConfigureAwait(false);
+
+            if (!string.IsNullOrEmpty(messageFile))
+                File.Delete(messageFile);
+
+            return succ;
         }
     }
 }

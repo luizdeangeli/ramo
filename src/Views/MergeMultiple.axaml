@@ -92,8 +92,8 @@
         <ComboBox.ItemTemplate>
           <DataTemplate DataType="m:MergeStrategy">
             <StackPanel Orientation="Horizontal" Height="20" VerticalAlignment="Center">
-              <TextBlock Text="{Binding Name}"/>
-              <TextBlock Text="{Binding Desc}" Margin="8,0,0,0" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
+              <TextBlock Text="{Binding Name, Converter={x:Static c:StringConverters.Translate}}"/>
+              <TextBlock Text="{Binding Desc, Converter={x:Static c:StringConverters.Translate}}" Margin="8,0,0,0" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
             </StackPanel>
           </DataTemplate>
         </ComboBox.ItemTemplate>

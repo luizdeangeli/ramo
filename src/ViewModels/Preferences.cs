@@ -655,6 +655,16 @@ namespace SourceGit.ViewModels
             File.Move(tmpfile, finalFile, true);
         }
 
+        /// <summary>
+        ///     The other processes of this app, such as the password window, are started by git with the C locale and read the language
+        ///     from this file.
+        /// </summary>
+        public void SaveIfNotExists()
+        {
+            if (!File.Exists(Path.Combine(Native.OS.BasicDirectories.ConfigDir, "preference.json")))
+                Save();
+        }
+
         private static Preferences Load()
         {
             var path = Path.Combine(Native.OS.BasicDirectories.ConfigDir, "preference.json");
@@ -670,6 +680,13 @@ namespace SourceGit.ViewModels
             {
                 return new Preferences();
             }
+        }
+
+        private static string GetSystemLocale()
+        {
+            var system = System.Globalization.CultureInfo.CurrentUICulture.Name.Replace('-', '_');
+            var supported = Models.Locale.Supported.Find(x => x.Key.Equals(system, StringComparison.OrdinalIgnoreCase));
+            return supported?.Key ?? "en_US";
         }
 
         private void PrepareGit()
@@ -827,7 +844,7 @@ namespace SourceGit.ViewModels
 
         private bool _isLoading = true;
         private bool _isReadonly = true;
-        private string _locale = "en_US";
+        private string _locale = GetSystemLocale();
         private string _theme = "Default";
         private string _themeOverrides = string.Empty;
         private string _defaultFontFamily = string.Empty;

@@ -1,5 +1,6 @@
 ﻿using Avalonia;
 using Avalonia.Data.Converters;
+using Avalonia.Media;
 
 namespace SourceGit.Converters
 {
@@ -16,6 +17,9 @@ namespace SourceGit.Converters
 
         public static readonly FuncValueConverter<int, Thickness> ToTreeMargin =
             new(v => new Thickness(v * 16, 0, 0, 0));
+
+        public static readonly FuncValueConverter<int, IBrush> ToBookmarkBrush =
+            new(v => Models.Bookmarks.Get(v));
 
         public static readonly FuncValueConverter<int, string> ToUnsolvedDesc =
             new(v => v == 0 ? App.Text("MergeConflictEditor.AllResolved") : App.Text("MergeConflictEditor.ConflictsRemaining", v));

@@ -40,7 +40,7 @@
       </Border>
 
       <Button Classes="flat primary"
-              Width="80"
+              MinWidth="80"
               Margin="0,16,0,0"
               Content="{DynamicResource Text.Sure}"
               Click="Restart"

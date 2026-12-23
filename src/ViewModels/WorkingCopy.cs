@@ -29,7 +29,11 @@ namespace SourceGit.ViewModels
         public bool HasRemotes
         {
             get => _hasRemotes;
-            set => SetProperty(ref _hasRemotes, value);
+            set
+            {
+                if (SetProperty(ref _hasRemotes, value))
+                    RefreshPushTarget();
+            }
         }
 
         public bool HasUnsolvedConflicts
@@ -47,7 +51,11 @@ namespace SourceGit.ViewModels
         public InProgressContext InProgressContext
         {
             get => _inProgressContext;
-            private set => SetProperty(ref _inProgressContext, value);
+            private set
+            {
+                if (SetProperty(ref _inProgressContext, value))
+                    OnPropertyChanged(nameof(CanPushImmediately));
+            }
         }
 
         public bool IsStaging
@@ -75,13 +83,84 @@ namespace SourceGit.ViewModels
         public bool EnableSignOff
         {
             get => _repo.UIStates.EnableSignOffForCommit;
-            set => _repo.UIStates.EnableSignOffForCommit = value;
+            set
+            {
+                if (_repo.UIStates.EnableSignOffForCommit != value)
+                {
+                    _repo.UIStates.EnableSignOffForCommit = value;
+                    OnPropertyChanged();
+                }
+            }
         }
 
         public bool NoVerifyOnCommit
         {
             get => _repo.UIStates.NoVerifyOnCommit;
-            set => _repo.UIStates.NoVerifyOnCommit = value;
+            set
+            {
+                if (_repo.UIStates.NoVerifyOnCommit != value)
+                {
+                    _repo.UIStates.NoVerifyOnCommit = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public bool PushImmediately
+        {
+            get => _repo.UIStates.PushImmediatelyAfterCommit;
+            set
+            {
+                if (_repo.UIStates.PushImmediatelyAfterCommit != value)
+                {
+                    _repo.UIStates.PushImmediatelyAfterCommit = value;
+                    _repo.UIStates.Save();
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public bool CanPushImmediately
+        {
+            get => _hasRemotes && !_useAmend && _inProgressContext == null && _repo.CurrentBranch is not { IsDetachedHead: true };
+        }
+
+        public string PushTarget
+        {
+            get => _pushTarget;
+            private set => SetProperty(ref _pushTarget, value);
+        }
+
+        public Models.User Author
+        {
+            get => _author;
+            private set => SetProperty(ref _author, value);
+        }
+
+        public bool IsAuthorMissing
+        {
+            get => _isAuthorMissing;
+            private set => SetProperty(ref _isAuthorMissing, value);
+        }
+
+        public int SortModeIndex
+        {
+            get => (int)_repo.UIStates.LocalChangesSortMode;
+            set
+            {
+                var mode = (Models.ChangeSortMode)value;
+                if (!Enum.IsDefined(mode) || _repo.UIStates.LocalChangesSortMode == mode)
+                    return;
+
+                _repo.UIStates.LocalChangesSortMode = mode;
+                _repo.UIStates.Save();
+                OnPropertyChanged();
+
+                Unstaged = SortChanges([.. _unstaged], true);
+                Staged = SortChanges([.. _staged], false);
+                VisibleUnstaged = GetVisibleChanges(_unstaged);
+                VisibleStaged = GetVisibleChanges(_staged);
+            }
         }
 
         public bool UseAmend
@@ -113,6 +192,8 @@ namespace SourceGit.ViewModels
                     Staged = GetStagedChanges(_cached);
                     VisibleStaged = GetVisibleChanges(_staged);
                     SelectedStaged = new(null);
+                    OnPropertyChanged(nameof(CanPushImmediately));
+                    _ = RefreshAuthorAsync();
                 }
             }
         }
@@ -120,7 +201,11 @@ namespace SourceGit.ViewModels
         public bool ResetAuthor
         {
             get => _resetAuthor;
-            set => SetProperty(ref _resetAuthor, value);
+            set
+            {
+                if (SetProperty(ref _resetAuthor, value))
+                    _ = RefreshAuthorAsync();
+            }
         }
 
         public string Filter
@@ -250,6 +335,43 @@ namespace SourceGit.ViewModels
             _repo = repo;
         }
 
+        public void RefreshPushTarget()
+        {
+            // Uses the same rules as the real push (upstream, `branch.<name>.pushRemote`, default remote...).
+            var target = _hasRemotes && _repo.CurrentBranch is { IsDetachedHead: false } ?
+                new Push(_repo, null).SelectedRemoteBranch :
+                null;
+
+            PushTarget = target?.FriendlyName ?? "-";
+            OnPropertyChanged(nameof(CanPushImmediately));
+        }
+
+        public async Task RefreshAuthorAsync()
+        {
+            // `git commit --amend` keeps the original author unless `--reset-author` is given.
+            var useHeadAuthor = _useAmend && !_resetAuthor;
+            Models.User author = null;
+
+            if (useHeadAuthor)
+            {
+                var head = await new Commands.QuerySingleCommit(_repo.FullPath, "HEAD").GetResultAsync();
+                author = head?.Author;
+            }
+            else
+            {
+                var name = await new Commands.Config(_repo.FullPath).GetAsync("user.name");
+                var email = await new Commands.Config(_repo.FullPath).GetAsync("user.email");
+                if (!string.IsNullOrEmpty(name) && !string.IsNullOrEmpty(email))
+                    author = Models.User.FindOrAdd($"{name}±{email}");
+            }
+
+            if (useHeadAuthor != (_useAmend && !_resetAuthor))
+                return;
+
+            Author = author;
+            IsAuthorMissing = author == null;
+        }
+
         public void SetData(List<Models.Change> changes)
         {
             if (!IsChanged(_cached, changes))
@@ -327,6 +449,9 @@ namespace SourceGit.ViewModels
 
                 canSwitchDirectly = false;
             }
+
+            SortChanges(unstaged, true);
+            SortChanges(visibleUnstaged, true);
 
             var staged = GetStagedChanges(changes);
             var visibleStaged = GetVisibleChanges(staged);
@@ -586,10 +711,23 @@ namespace SourceGit.ViewModels
                 IsCommitting = true;
 
                 var mergeMsgFile = Path.Combine(_repo.GitDir, "MERGE_MSG");
-                if (File.Exists(mergeMsgFile) && !string.IsNullOrWhiteSpace(_commitMessage))
-                    await File.WriteAllTextAsync(mergeMsgFile, _commitMessage);
+                if (File.Exists(mergeMsgFile))
+                {
+                    var message = string.IsNullOrWhiteSpace(_commitMessage)
+                        ? Models.ConflictsHint.Remove(await File.ReadAllTextAsync(mergeMsgFile))
+                        : _commitMessage;
+                    await File.WriteAllTextAsync(mergeMsgFile, message);
+                }
 
                 var log = _repo.CreateLog($"Continue {_inProgressContext.Name}");
+
+                // With nothing staged, `git rebase --continue` keeps the commit as it is, so the new message has to be amended here.
+                if (_inProgressContext is RebaseInProgress rebase &&
+                    await rebase.UpdateCommitMessageAsync(_commitMessage) &&
+                    rebase.IsStoppedToEdit &&
+                    _staged.Count == 0)
+                    await new Commands.Commit(_repo.FullPath, _commitMessage, false, true, true, false).Use(log).RunAsync();
+
                 await _inProgressContext.ContinueAsync(log);
                 log.Complete();
 
@@ -789,8 +927,7 @@ namespace SourceGit.ViewModels
             if (_useAmend)
             {
                 var changes = new Commands.QueryStagedChangesWithAmend(_repo.FullPath).GetResult();
-                changes.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
-                return changes;
+                return SortChanges(changes, false);
             }
 
             var rs = new List<Models.Change>();
@@ -799,7 +936,25 @@ namespace SourceGit.ViewModels
                 if (c.Index != Models.ChangeState.None)
                     rs.Add(c);
             }
-            return rs;
+            return SortChanges(rs, false);
+        }
+
+        private List<Models.Change> SortChanges(List<Models.Change> changes, bool isUnstaged)
+        {
+            var mode = _repo.UIStates.LocalChangesSortMode;
+            changes.Sort((l, r) =>
+            {
+                var cmp = 0;
+                if (mode == Models.ChangeSortMode.FileName)
+                    cmp = Models.NumericSort.Compare(Path.GetFileName(l.Path), Path.GetFileName(r.Path));
+                else if (mode == Models.ChangeSortMode.Status && l.IsConflicted != r.IsConflicted)
+                    cmp = l.IsConflicted ? -1 : 1;
+                else if (mode == Models.ChangeSortMode.Status)
+                    cmp = isUnstaged ? l.WorkTree.CompareTo(r.WorkTree) : l.Index.CompareTo(r.Index);
+
+                return cmp != 0 ? cmp : Models.NumericSort.Compare(l.Path, r.Path);
+            });
+            return changes;
         }
 
         private void UpdateDetail()
@@ -867,7 +1022,7 @@ namespace SourceGit.ViewModels
             if (!File.Exists(file))
                 return false;
 
-            var msg = File.ReadAllText(file).Trim();
+            var msg = Models.ConflictsHint.Remove(File.ReadAllText(file).Trim());
             if (string.IsNullOrEmpty(msg))
                 return false;
 
@@ -984,6 +1139,9 @@ namespace SourceGit.ViewModels
         private bool _useAmend = false;
         private bool _resetAuthor = false;
         private bool _hasRemotes = false;
+        private string _pushTarget = "-";
+        private Models.User _author = null;
+        private bool _isAuthorMissing = false;
         private List<Models.Change> _cached = [];
         private List<Models.Change> _unstaged = [];
         private List<Models.Change> _visibleUnstaged = [];

@@ -44,7 +44,7 @@ namespace SourceGit.Commands
 
         public async Task PushAsync(string remote)
         {
-            Args = $"lfs push {remote}";
+            Args = $"lfs push --all {remote}";
             await ExecAsync().ConfigureAwait(false);
         }
 

@@ -61,10 +61,24 @@ namespace SourceGit.ViewModels
 
             var succ = await new Commands.Submodule(_repo.FullPath)
                 .Use(log)
-                .AddAsync(_url, relativePath, Recursive);
+                .AddAsync(_url, relativePath, Recursive, await CanReuseAsync(relativePath));
 
             log.Complete();
             return succ;
+        }
+
+        /// <summary>
+        ///     Git keeps the local copy of a removed submodule and refuses to add it again without `--force`. It is only safe to do so
+        ///     if that copy came from the same URL.
+        /// </summary>
+        private async Task<bool> CanReuseAsync(string relativePath)
+        {
+            var gitDir = Path.Combine(_repo.GitDir, "modules", relativePath);
+            if (!File.Exists(Path.Combine(gitDir, "HEAD")))
+                return false;
+
+            var url = await new Commands.Config(gitDir).GetAsync("remote.origin.url");
+            return url.Equals(_url, StringComparison.Ordinal);
         }
 
         private readonly Repository _repo = null;

@@ -17,9 +17,13 @@ namespace SourceGit.Native
         [DllImport("libc", SetLastError = true)]
         private static extern int kill(int pid, int sig);
 
+        [DllImport("libc")]
+        private static extern IntPtr dlopen(string filename, int flags);
+
         public void SetupApp(AppBuilder builder)
         {
-            builder.With(new X11PlatformOptions() { EnableIme = true });
+            PreloadHarfBuzz();
+            builder.With(new X11PlatformOptions() { EnableIme = true, WmClass = Brand.Id });
         }
 
         public void SetupWindow(Window window)
@@ -48,7 +52,7 @@ namespace SourceGit.Native
             var appImage = Environment.GetEnvironmentVariable("APPIMAGE");
             if (!string.IsNullOrEmpty(appImage) && File.Exists(appImage))
             {
-                var portableDir = Path.Combine(Path.GetDirectoryName(appImage)!, "data");
+                var portableDir = Path.Combine(Path.GetDirectoryName(appImage)!, $"{Brand.Id}-data");
                 if (Directory.Exists(portableDir))
                 {
                     dirs.ConfigDir = portableDir;
@@ -58,34 +62,14 @@ namespace SourceGit.Native
             }
 
             // XDG Base Directory Specification: https://specifications.freedesktop.org/basedir/latest/
-            dirs.ConfigDir = GetXdgDirectory("XDG_CONFIG_HOME", Path.Combine(home, ".config"), "SourceGit");
-            dirs.CacheDir = GetXdgDirectory("XDG_CACHE_HOME", Path.Combine(home, ".cache"), "SourceGit");
-
-            // If the app basic dirs already exist, we can skip the migration step
-            if (Directory.Exists(dirs.ConfigDir) && Directory.Exists(dirs.CacheDir))
-                return dirs;
+            dirs.ConfigDir = GetXdgDirectory("XDG_CONFIG_HOME", Path.Combine(home, ".config"), Brand.Name);
+            dirs.CacheDir = GetXdgDirectory("XDG_CACHE_HOME", Path.Combine(home, ".cache"), Brand.Name);
 
             // Create the config and cache directories if they don't exist
             if (!Directory.Exists(dirs.ConfigDir))
                 Directory.CreateDirectory(dirs.ConfigDir);
             if (!Directory.Exists(dirs.CacheDir))
                 Directory.CreateDirectory(dirs.CacheDir);
-
-            // Migrate legacy data dir: ~/.sourcegit to XDG standard directories
-            var legacyDir = Path.Combine(home, ".sourcegit");
-            if (Directory.Exists(legacyDir))
-            {
-                try
-                {
-                    File.Copy(Path.Combine(legacyDir, "preference.json"), Path.Combine(dirs.ConfigDir, "preference.json"), true);
-                    Directory.Move(Path.Combine(legacyDir, "avatars"), Path.Combine(dirs.CacheDir, "avatars"));
-                    Directory.Delete(legacyDir, true);
-                }
-                catch
-                {
-                    // Ignore any errors during migration
-                }
-            }
 
             return dirs;
         }
@@ -219,6 +203,32 @@ namespace SourceGit.Native
             return new SecretTool(toolPath);
         }
 
+        /// <summary>
+        ///     FreeType 2.14+ may load the system HarfBuzz into the global symbol scope (when fontconfig scans new fonts).
+        ///     The bundled libHarfBuzzSharp.so would then mix both versions and abort with `free(): invalid pointer`.
+        ///     Loading it here with RTLD_DEEPBIND makes it use its own symbols. The later load by .NET gets this same instance.
+        /// </summary>
+        private static void PreloadHarfBuzz()
+        {
+            const int RTLD_NOW = 0x2;
+            const int RTLD_DEEPBIND = 0x8;
+            const string LIB = "libHarfBuzzSharp.so";
+
+            var file = Path.Combine(AppContext.BaseDirectory, LIB);
+            if (!File.Exists(file))
+                file = Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", LIB);
+
+            try
+            {
+                if (File.Exists(file))
+                    _ = dlopen(file, RTLD_NOW | RTLD_DEEPBIND);
+            }
+            catch
+            {
+                // Ignore. HarfBuzz will be loaded on demand.
+            }
+        }
+
         private string FindExecutable(string filename)
         {
             var pathVariable = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
@@ -254,12 +264,12 @@ namespace SourceGit.Native
 
         public void Store(string host, string username, string password)
         {
-            var label = $"sourcegit:{host}:{username}";
+            var label = $"{Brand.Id}:{host}:{username}";
 
             var psi = new ProcessStartInfo
             {
                 FileName = _toolPath,
-                Arguments = $"store --label={label.Quoted()} service \"sourcegit\" host {host.Quoted()} account {username.Quoted()}",
+                Arguments = $"store --label={label.Quoted()} service {Brand.Id.Quoted()} host {host.Quoted()} account {username.Quoted()}",
                 RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
@@ -288,7 +298,7 @@ namespace SourceGit.Native
             var psi = new ProcessStartInfo
             {
                 FileName = _toolPath,
-                Arguments = $"lookup service \"sourcegit\" host {host.Quoted()} account {username.Quoted()}",
+                Arguments = $"lookup service {Brand.Id.Quoted()} host {host.Quoted()} account {username.Quoted()}",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,
@@ -304,6 +314,10 @@ namespace SourceGit.Native
                 var err = proc.StandardError.ReadToEnd();
                 proc.WaitForExit();
 
+                // `secret-tool lookup` exits with 1 and no message when there is no such secret.
+                if (proc.ExitCode == 1 && string.IsNullOrWhiteSpace(err))
+                    return string.Empty;
+
                 if (proc.ExitCode != 0)
                     throw new Exception($"Credential helper exited with code {proc.ExitCode}: {err}");
 
@@ -316,7 +330,7 @@ namespace SourceGit.Native
             var psi = new ProcessStartInfo
             {
                 FileName = _toolPath,
-                Arguments = $"clear service \"sourcegit\" host {host.Quoted()} account {username.Quoted()}",
+                Arguments = $"clear service {Brand.Id.Quoted()} host {host.Quoted()} account {username.Quoted()}",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false,

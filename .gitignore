@@ -33,7 +33,9 @@ package-lock.json
 # Flatpak
 !build/resources/flatpak
 
-build/resources/
+build/resources/*
+!build/resources/ramo/
+build/dist/
 build/SourceGit/
 build/SourceGit.app/
 build/*.zip

@@ -32,6 +32,9 @@ namespace SourceGit.Commands
         public string SSHKey { get; set; } = string.Empty;
         public string Args { get; set; } = string.Empty;
 
+        // False for commands that run without an action of the user, which must not open the askpass window.
+        public bool AllowPrompt { get; set; } = true;
+
         // Only used in `ExecAsync` mode.
         public CancellationToken CancellationToken { get; set; } = CancellationToken.None;
         public bool RaiseError { get; set; } = true;
@@ -179,7 +182,7 @@ namespace SourceGit.Commands
 
             builder
                 .Append("--no-pager -c core.quotepath=off -c credential.helper=")
-                .Append(Native.OS.CredentialHelper)
+                .Append(Native.OS.GetAvailableCredentialHelper())
                 .Append(' ');
 
             switch (Editor)
@@ -218,9 +221,19 @@ namespace SourceGit.Commands
             if (!OperatingSystem.IsLinux())
                 start.Environment.Add("DISPLAY", "required");
 
+            // Commands started by a timer must fail, instead of asking for credentials out of the blue.
+            if (!AllowPrompt && !OperatingSystem.IsWindows())
+            {
+                start.Environment["SSH_ASKPASS"] = "false";
+                start.Environment["SSH_ASKPASS_REQUIRE"] = "force";
+                start.Environment["GIT_ASKPASS"] = "false";
+                start.Environment["GIT_TERMINAL_PROMPT"] = "0";
+                start.Environment["GCM_INTERACTIVE"] = "never";
+            }
+
             // If an SSH private key was provided, sets the environment.
             if (!start.Environment.ContainsKey("GIT_SSH_COMMAND") && !string.IsNullOrEmpty(SSHKey))
-                start.Environment.Add("GIT_SSH_COMMAND", $"ssh -i '{SSHKey}' -o AddKeysToAgent=yes");
+                start.Environment.Add("GIT_SSH_COMMAND", $"ssh -i '{SSHKey}' -o IdentitiesOnly=yes -o AddKeysToAgent=yes");
 
             // Force the C locale on Unix, so that git's output (including fatal errors) can always be parsed.
             if (!OperatingSystem.IsWindows())
@@ -251,9 +264,14 @@ namespace SourceGit.Commands
             // Lines to hide in error message.
             if (line.Length > 0)
             {
-                if (line.StartsWith("remote: Enumerating objects:", StringComparison.Ordinal) ||
+                if (line.StartsWith("Pushing to ", StringComparison.Ordinal) ||
+                    line.StartsWith("POST git-", StringComparison.Ordinal) ||
+                    line.StartsWith("remote: Enumerating objects:", StringComparison.Ordinal) ||
                     line.StartsWith("remote: Counting objects:", StringComparison.Ordinal) ||
                     line.StartsWith("remote: Compressing objects:", StringComparison.Ordinal) ||
+                    line.StartsWith("Enumerating objects:", StringComparison.Ordinal) ||
+                    line.StartsWith("Delta compression using", StringComparison.Ordinal) ||
+                    line.StartsWith("Total ", StringComparison.Ordinal) ||
                     line.StartsWith("Filtering content:", StringComparison.Ordinal) ||
                     line.StartsWith("hint:", StringComparison.Ordinal))
                     return;

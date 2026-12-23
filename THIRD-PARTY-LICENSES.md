@@ -2,6 +2,16 @@
 
 The project uses the following third-party libraries or assets
 
+## Original project
+
+### SourceGit
+
+This product is a derivative work of SourceGit.
+
+- **Source**: https://github.com/sourcegit-org/sourcegit
+- **License**: MIT License
+- **License Link**: https://github.com/sourcegit-org/sourcegit/blob/master/LICENSE
+
 ## Packages
 
 ### AvaloniaUI

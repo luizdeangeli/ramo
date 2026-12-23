@@ -1,4 +1,6 @@
-﻿using Avalonia.Controls;
+﻿using System.Text.Json.Serialization;
+
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace SourceGit.ViewModels
@@ -77,9 +79,35 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _commitDetailFilesLeftWidth, value);
         }
 
-        private GridLength _workingCopyLeftWidth = new GridLength(300, GridUnitType.Pixel);
+        public double CommitDetailInfoRatio
+        {
+            get;
+            set;
+        } = 1.25;
+
+        public double CommitDetailChangesRatio
+        {
+            get;
+            set;
+        } = 1;
+
+        [JsonIgnore]
+        public GridLength CommitDetailInfoHeight
+        {
+            get => new GridLength(CommitDetailInfoRatio, GridUnitType.Star);
+            set => CommitDetailInfoRatio = value.Value;
+        }
+
+        [JsonIgnore]
+        public GridLength CommitDetailChangesHeight
+        {
+            get => new GridLength(CommitDetailChangesRatio, GridUnitType.Star);
+            set => CommitDetailChangesRatio = value.Value;
+        }
+
+        private GridLength _workingCopyLeftWidth = new GridLength(400, GridUnitType.Pixel);
         private GridLength _stashesLeftWidth = new GridLength(300, GridUnitType.Pixel);
-        private GridLength _commitDetailChangesLeftWidth = new GridLength(256, GridUnitType.Pixel);
+        private GridLength _commitDetailChangesLeftWidth = new GridLength(460, GridUnitType.Pixel);
         private GridLength _commitDetailFilesLeftWidth = new GridLength(256, GridUnitType.Pixel);
         private bool _isSidebarCollapsedInLocalChanges = false;
     }

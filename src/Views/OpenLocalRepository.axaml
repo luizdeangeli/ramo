@@ -67,5 +67,32 @@
                           HorizontalAlignment="Left" VerticalAlignment="Center"
                           Bookmark="{Binding Bookmark, Mode=TwoWay}"/>
     </Grid>
+
+    <!-- The chosen folder is not a repository: ask which one to open -->
+    <StackPanel Margin="8,8,0,0" IsVisible="{Binding Candidates, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <TextBlock TextWrapping="Wrap" Text="{DynamicResource Text.OpenLocalRepository.NotARepository}"/>
+      <ListBox Margin="0,8,0,0"
+               MaxHeight="180"
+               BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}"
+               Background="{DynamicResource Brush.Contents}"
+               ItemsSource="{Binding Candidates}"
+               SelectedItem="{Binding SelectedCandidate, Mode=TwoWay}"
+               SelectionMode="AlwaysSelected">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="Height" Value="26"/>
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="vm:RepositoryCandidate">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Grid.Column="0" VerticalAlignment="Center" TextTrimming="PrefixCharacterEllipsis" Text="{Binding Path}" ToolTip.Tip="{Binding Path}"/>
+              <TextBlock Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource Brush.FG2}" Text="{DynamicResource Text.OpenLocalRepository.Container}" IsVisible="{Binding IsContainer}"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </StackPanel>
   </StackPanel>
 </UserControl>

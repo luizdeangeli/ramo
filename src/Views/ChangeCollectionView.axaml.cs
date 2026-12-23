@@ -33,6 +33,29 @@ namespace SourceGit.Views
         }
     }
 
+    public class ChangeStageToggledEventArgs(List<Models.Change> changes, bool isSelection) : EventArgs
+    {
+        public List<Models.Change> Changes { get; } = changes;
+        public bool IsSelection { get; } = isSelection;
+    }
+
+    public class ChangeStageCheckBox : CheckBox
+    {
+        protected override Type StyleKeyOverride => typeof(CheckBox);
+
+        public ChangeStageCheckBox()
+        {
+            // Avoid being treated as double-tapping the row.
+            DoubleTapped += (_, e) => e.Handled = true;
+        }
+
+        protected override void Toggle()
+        {
+            // The checked state only reflects which list this row belongs to. It never changes by itself.
+            this.FindAncestorOfType<ChangeCollectionView>()?.RaiseStageToggled(DataContext);
+        }
+    }
+
     public class ChangeCollectionContainer : ListBoxEx
     {
         protected override Type StyleKeyOverride => typeof(ListBox);
@@ -105,6 +128,20 @@ namespace SourceGit.Views
             get => _isUnstagedChange;
             set => SetAndRaise(IsUnstagedChangeProperty, ref _isUnstagedChange, value);
         }
+
+        public static readonly DirectProperty<ChangeCollectionView, bool> ShowStageCheckBoxProperty =
+            AvaloniaProperty.RegisterDirect<ChangeCollectionView, bool>(
+                nameof(ShowStageCheckBox),
+                static o => o.ShowStageCheckBox,
+                static (o, v) => o.ShowStageCheckBox = v);
+
+        public bool ShowStageCheckBox
+        {
+            get => _showStageCheckBox;
+            set => SetAndRaise(ShowStageCheckBoxProperty, ref _showStageCheckBox, value);
+        }
+
+        public event EventHandler<ChangeStageToggledEventArgs> StageToggled;
 
         public static readonly DirectProperty<ChangeCollectionView, Models.ChangeViewMode> ViewModeProperty =
             AvaloniaProperty.RegisterDirect<ChangeCollectionView, Models.ChangeViewMode>(
@@ -200,6 +237,18 @@ namespace SourceGit.Views
                     tree.Rows.RemoveRange(idx + 1, removeCount);
                 }
             }
+        }
+
+        public void RaiseStageToggled(object row)
+        {
+            var changes = new ViewModels.ChangeSelection(new List<object> { row }).Changes;
+            if (changes.Count == 0)
+                return;
+
+            // Toggling a selected row applies to the whole selection.
+            var selected = _selection?.Changes ?? [];
+            var isSelection = changes.TrueForAll(selected.Contains);
+            StageToggled?.Invoke(this, new(isSelection ? selected : changes, isSelection));
         }
 
         public Models.Change GetNextChangeWithoutSelection()
@@ -503,6 +552,7 @@ namespace SourceGit.Views
         }
 
         private bool _isUnstagedChange = false;
+        private bool _showStageCheckBox = false;
         private Models.ChangeViewMode _viewMode = Models.ChangeViewMode.Tree;
         private bool _enableCompactFolders = false;
         private List<Models.Change> _changes = null;

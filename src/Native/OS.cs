@@ -61,6 +61,7 @@ namespace SourceGit.Native
                 if (_gitExecutable != value)
                 {
                     _gitExecutable = value;
+                    _gitExecPath = null;
                     UpdateGitVersion();
                 }
             }
@@ -89,6 +90,19 @@ namespace SourceGit.Native
             get;
             set;
         } = "manager";
+
+        /// <summary>
+        ///     The helper to pass to git. On Linux, neither git-credential-manager nor git-credential-libsecret comes with git. When the
+        ///     configured one is not installed, use the helper of git that keeps the credentials in memory for some minutes, so that the
+        ///     password is not asked for on every operation. Helpers set in the git config of the user are still used.
+        /// </summary>
+        public static string GetAvailableCredentialHelper()
+        {
+            if (!OperatingSystem.IsLinux() || IsGitCommandInstalled($"credential-{CredentialHelper}"))
+                return CredentialHelper;
+
+            return "cache";
+        }
 
         public static string ShellOrTerminal
         {
@@ -353,6 +367,42 @@ namespace SourceGit.Native
             _backend.TerminateProcess(proc);
         }
 
+        private static bool IsGitCommandInstalled(string command)
+        {
+            var filename = $"git-{command}";
+            var paths = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+            foreach (var path in paths.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (File.Exists(Path.Combine(path, filename)))
+                    return true;
+            }
+
+            _gitExecPath ??= QueryGitExecPath();
+            return _gitExecPath.Length > 0 && File.Exists(Path.Combine(_gitExecPath, filename));
+        }
+
+        private static string QueryGitExecPath()
+        {
+            var start = new ProcessStartInfo();
+            start.FileName = _gitExecutable;
+            start.Arguments = "--exec-path";
+            start.UseShellExecute = false;
+            start.CreateNoWindow = true;
+            start.RedirectStandardOutput = true;
+
+            try
+            {
+                using var proc = Process.Start(start)!;
+                var rs = proc.StandardOutput.ReadToEnd();
+                proc.WaitForExit();
+                return proc.ExitCode == 0 ? rs.Trim() : string.Empty;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
         private static void UpdateGitVersion()
         {
             if (string.IsNullOrEmpty(_gitExecutable) || !File.Exists(_gitExecutable))
@@ -440,6 +490,7 @@ namespace SourceGit.Native
 
         private static IBackend _backend = null;
         private static string _gitExecutable = string.Empty;
+        private static string _gitExecPath = null;
         private static bool _enableSystemWindowFrame = false;
     }
 }

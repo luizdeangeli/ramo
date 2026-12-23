@@ -49,10 +49,10 @@ namespace SourceGit.ViewModels
                 {
                     CherryPickInProgress cherryPick => (_head, cherryPick.Head),
                     RebaseInProgress rebase => (rebase.Onto, rebase.StoppedAt),
-                    AmInProgress applying => (_head, (object)"Patch"),
+                    AmInProgress applying => (_head, (object)App.Translate("Patch")),
                     RevertInProgress revert => (_head, revert.Head),
                     MergeInProgress merge => (_head, merge.Source),
-                    _ => (_head, (object)"Stash or Patch"),
+                    _ => (_head, (object)App.Translate("Stash or Patch")),
                 };
 
                 var state = Models.ConflictFileState.Unknown;

@@ -153,7 +153,7 @@ namespace SourceGit.Views
             {
                 var w = _scrollViewer != null ? (_scrollViewer.Viewport.Width + 10) : Bounds.Width;
                 var subjectEndTip = new FormattedText(
-                    "SUBJECT END",
+                    App.Text("CommitMessageTextBox.SubjectEnd"),
                     CultureInfo.CurrentCulture,
                     FlowDirection.LeftToRight,
                     new Typeface(font, FontStyle.Italic),

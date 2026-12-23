@@ -39,11 +39,23 @@ namespace SourceGit.Models
             set;
         } = true;
 
+        public double GraphColumnWidth
+        {
+            get;
+            set;
+        } = 100;
+
         public double AuthorColumnWidth
         {
             get;
             set;
-        } = 120;
+        } = 160;
+
+        public bool ShowRemoteBranchesInHistory
+        {
+            get;
+            set;
+        } = true;
 
         public bool EnableTopoOrderInHistory
         {
@@ -115,7 +127,7 @@ namespace SourceGit.Models
         {
             get;
             set;
-        } = true;
+        } = false;
 
         public bool CheckSubmodulesOnPush
         {
@@ -139,7 +151,7 @@ namespace SourceGit.Models
         {
             get;
             set;
-        } = true;
+        } = false;
 
         public bool PushToRemoteWhenDeleteTag
         {
@@ -164,6 +176,18 @@ namespace SourceGit.Models
             get;
             set;
         } = false;
+
+        public bool PushImmediatelyAfterCommit
+        {
+            get;
+            set;
+        } = false;
+
+        public ChangeSortMode LocalChangesSortMode
+        {
+            get;
+            set;
+        } = ChangeSortMode.Path;
 
         public bool IncludeUntrackedWhenStash
         {
@@ -208,6 +232,12 @@ namespace SourceGit.Models
         } = false;
 
         public bool IsSubmodulesExpandedInSideBar
+        {
+            get;
+            set;
+        } = false;
+
+        public bool IsStashExpandedInSideBar
         {
             get;
             set;
@@ -447,13 +477,17 @@ namespace SourceGit.Models
             if (HistoryShowFlags.HasFlag(HistoryShowFlags.SimplifyByDecoration))
                 builder.Append("--simplify-by-decoration ");
 
+            var showRemotes = ShouldShowRemoteBranches();
+            if (!showRemotes)
+                builder.Append("--decorate-refs-exclude=refs/remotes ");
+
             var mode = GetHistoryFilterMode();
             if (mode == FilterMode.None)
-                builder.Append("--branches --remotes --tags HEAD");
+                builder.Append(showRemotes ? "--branches --remotes --tags HEAD" : "--branches --tags HEAD");
             else if (mode == FilterMode.Included)
-                BuildHistoryParamsForIncluded(builder);
+                BuildHistoryParamsForIncluded(builder, showRemotes);
             else
-                BuildHistoryParamsForExcluded(builder, gitDir);
+                BuildHistoryParamsForExcluded(builder, gitDir, showRemotes);
 
             return builder.ToString();
         }
@@ -473,18 +507,42 @@ namespace SourceGit.Models
             if (HistoryShowFlags.HasFlag(HistoryShowFlags.SimplifyByDecoration))
                 builder.Append("--simplify-by-decoration ");
 
+            if (!ShowRemoteBranchesInHistory)
+                builder.Append("--decorate-refs-exclude=refs/remotes ");
+
             builder.Append("HEAD ");
 
-            if (!string.IsNullOrEmpty(upstream))
+            if (ShowRemoteBranchesInHistory && !string.IsNullOrEmpty(upstream))
                 builder.Append(upstream);
 
             return builder.ToString();
         }
 
-        private void BuildHistoryParamsForIncluded(StringBuilder builder)
+        private bool ShouldShowRemoteBranches()
+        {
+            if (ShowRemoteBranchesInHistory)
+                return true;
+
+            // Filtering by remote branches only is an explicit request to show them.
+            if (GetHistoryFilterMode() != FilterMode.Included)
+                return false;
+
+            foreach (var filter in HistoryFilters)
+            {
+                if (filter.Type is not (FilterType.RemoteBranch or FilterType.RemoteBranchFolder))
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void BuildHistoryParamsForIncluded(StringBuilder builder, bool showRemotes)
         {
             foreach (var filter in HistoryFilters)
             {
+                if (!showRemotes && filter.Type is (FilterType.RemoteBranch or FilterType.RemoteBranchFolder))
+                    continue;
+
                 if (filter.Type == FilterType.LocalBranch)
                     builder.Append(filter.Pattern).Append(' ');
                 else if (filter.Type == FilterType.LocalBranchFolder)
@@ -498,7 +556,7 @@ namespace SourceGit.Models
             }
         }
 
-        private void BuildHistoryParamsForExcluded(StringBuilder builder, string gitDir)
+        private void BuildHistoryParamsForExcluded(StringBuilder builder, string gitDir, bool showRemotes)
         {
             var excludedBranches = new List<string>();
             var excludedRemotes = new List<string>();
@@ -530,10 +588,13 @@ namespace SourceGit.Models
             if (isInProgress)
                 builder.Append("HEAD ");
 
-            foreach (var r in excludedRemotes)
-                builder.Append(r);
+            if (showRemotes)
+            {
+                foreach (var r in excludedRemotes)
+                    builder.Append(r);
 
-            builder.Append("--exclude=origin/HEAD --remotes ");
+                builder.Append("--exclude=origin/HEAD --remotes ");
+            }
 
             foreach (var t in excludedTags)
                 builder.Append(t);

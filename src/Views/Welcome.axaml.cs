@@ -4,6 +4,7 @@ using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -28,20 +29,28 @@ namespace SourceGit.Views
     {
         protected override Type StyleKeyOverride => typeof(ListBox);
 
+        protected override bool NeedsContainerOverride(object item, int index, out object recycleKey)
+        {
+            // Recycled containers keep the `:pointerover` state when rows are replaced under the mouse.
+            var needs = base.NeedsContainerOverride(item, index, out recycleKey);
+            recycleKey = null;
+            return needs;
+        }
+
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (SelectedItem is ViewModels.RepositoryNode node && e.KeyModifiers == KeyModifiers.None)
             {
                 if (e.Key is Key.Left)
                 {
-                    if (node.IsExpanded)
+                    if (node.IsExpanded && node.HasSubGroups)
                         ViewModels.Welcome.Instance.ToggleNodeIsExpanded(node);
                     else if (FindParent(node) is { } parent)
                         Select(parent);
 
                     e.Handled = true;
                 }
-                else if (e.Key is Key.Right && node.SubNodes.Count > 0)
+                else if (e.Key is Key.Right && node.HasSubGroups)
                 {
                     if (!node.IsExpanded)
                         ViewModels.Welcome.Instance.ToggleNodeIsExpanded(node);
@@ -75,6 +84,10 @@ namespace SourceGit.Views
 
     public partial class Welcome : UserControl
     {
+        // Keep space for the `Add folder` button below the group list.
+        public static readonly FuncValueConverter<double, double> ReserveAddFolderHeight =
+            new(v => Math.Max(56, v - 56));
+
         public Welcome()
         {
             InitializeComponent();
@@ -91,6 +104,22 @@ namespace SourceGit.Views
         protected override void OnKeyDown(KeyEventArgs e)
         {
             base.OnKeyDown(e);
+
+            if (ViewModels.Welcome.Instance.IsRemotePage)
+                return;
+
+            if (GroupContainer.IsKeyboardFocusWithin)
+            {
+                if (!e.Handled && e is { KeyModifiers: KeyModifiers.None, Key: Key.Delete or Key.Back } &&
+                    ViewModels.Welcome.Instance.SelectedGroup is { } group &&
+                    group != ViewModels.Welcome.AllGroup)
+                {
+                    group.Delete();
+                    e.Handled = true;
+                }
+
+                return;
+            }
 
             if (!e.Handled && e.KeyModifiers == KeyModifiers.None)
             {
@@ -138,6 +167,28 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private async void OnRefreshClicked(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            await ViewModels.Welcome.Instance.UpdateStatusAsync(true, null);
+        }
+
+        private void OnToggleStatusCheckClicked(object sender, RoutedEventArgs e)
+        {
+            var pref = ViewModels.Preferences.Instance;
+            pref.CheckRepositoryStatusOnWelcome = !pref.CheckRepositoryStatusOnWelcome;
+            e.Handled = true;
+        }
+
+        private void OnRemoteURLKeyDown(object sender, KeyEventArgs e)
+        {
+            if (e is { Key: Key.Enter, KeyModifiers: KeyModifiers.None })
+            {
+                ViewModels.Welcome.Instance.CloneFromRemoteURL();
+                e.Handled = true;
+            }
+        }
+
         private void OnTreeNodeContextRequested(object sender, ContextRequestedEventArgs ev)
         {
             if (sender is Grid { DataContext: ViewModels.RepositoryNode node } grid)
@@ -180,7 +231,20 @@ namespace SourceGit.Views
                     e.Handled = true;
                 };
 
-                if (!node.IsRepository)
+                if (node == ViewModels.Welcome.AllGroup)
+                {
+                    var addRootFolder = new MenuItem();
+                    addRootFolder.Header = App.Text("Welcome.AddRootFolder");
+                    addRootFolder.Icon = this.CreateMenuIcon("Icons.Folder.Add");
+                    addRootFolder.Click += (_, e) =>
+                    {
+                        ViewModels.Welcome.Instance.AddRootNode();
+                        e.Handled = true;
+                    };
+
+                    menu.Items.Add(addRootFolder);
+                }
+                else if (!node.IsRepository)
                 {
                     if (node.SubNodes.Count > 0)
                     {
@@ -311,7 +375,8 @@ namespace SourceGit.Views
 
         private void DragOverTreeView(object sender, DragEventArgs e)
         {
-            if (e.DataTransfer.Contains(DataFormat.File) || e.DataTransfer.Contains(_dndRepoNode))
+            // Repository list is flat, so nodes can only be moved by dropping them on the group list.
+            if (e.DataTransfer.Contains(DataFormat.File) || (sender != TreeContainer && e.DataTransfer.Contains(_dndRepoNode)))
             {
                 e.DragEffects = DragDropEffects.Move;
                 e.Handled = true;
@@ -325,10 +390,19 @@ namespace SourceGit.Views
 
         private async void DropOnTreeView(object sender, DragEventArgs e)
         {
+            // Folders dropped on repository list are added to the group being shown.
+            var parent = sender == TreeContainer ? ViewModels.Welcome.Instance.SelectedGroup : null;
+            if (parent == ViewModels.Welcome.AllGroup)
+                parent = null;
+
             if (e.DataTransfer.TryGetValue(_dndRepoNode) is { Length: > 1 } nodeId)
             {
-                var moved = ViewModels.Welcome.Instance.FindNodeById(nodeId);
-                ViewModels.Welcome.Instance.MoveNode(moved, null);
+                if (sender != TreeContainer)
+                {
+                    var moved = ViewModels.Welcome.Instance.FindNodeById(nodeId);
+                    ViewModels.Welcome.Instance.MoveNode(moved, null);
+                }
+
                 e.Handled = true;
             }
             else if (e.DataTransfer.Contains(DataFormat.File))
@@ -349,6 +423,17 @@ namespace SourceGit.Views
                             continue;
                     }
 
+                    // A folder that is not a repository itself: ask which one to open instead of adding the one that contains it.
+                    if (Directory.Exists(item.Path.LocalPath) &&
+                        this.FindAncestorOfType<LauncherPage>() is { DataContext: ViewModels.LauncherPage owner } &&
+                        !await new Commands.IsRepositoryRoot(root).GetResultAsync())
+                    {
+                        var popup = new ViewModels.OpenLocalRepository(owner.Node.Id, parent, root);
+                        owner.Popup = popup;
+                        await owner.ProcessPopupAsync();
+                        break;
+                    }
+
                     var rs = await ViewModels.Welcome.Instance.GetRepositoryRootAsync(root);
                     if (!rs.IsSuccess)
                     {
@@ -358,14 +443,14 @@ namespace SourceGit.Views
                             var pageView = this.FindAncestorOfType<LauncherPage>();
                             if (pageView is { DataContext: ViewModels.LauncherPage page })
                             {
-                                page.Popup = new ViewModels.TrustRepository(page.Node.Id, root, rs.StdErr, safeDirectory, null, false, false, 0);
+                                page.Popup = new ViewModels.TrustRepository(page.Node.Id, root, rs.StdErr, safeDirectory, parent, false, false, 0);
                                 break; // Stop processing further because `SourceGit` only supports processing one popup at a time.
                             }
                         }
                     }
                     else
                     {
-                        await ViewModels.Welcome.Instance.AddRepositoryAsync(rs.StdOut.Trim(), null, true, false);
+                        await ViewModels.Welcome.Instance.AddRepositoryAsync(rs.StdOut.Trim(), parent, parent != null || sender != TreeContainer, false);
                         refresh = true;
                     }
                 }
@@ -401,8 +486,8 @@ namespace SourceGit.Views
                 return;
             }
 
-            if (to.IsRepository)
-                to = ViewModels.Welcome.Instance.FindParentGroup(to);
+            if (to == ViewModels.Welcome.AllGroup)
+                to = null;
 
             if (e.DataTransfer.TryGetValue(_dndRepoNode) is { } nodeId)
             {
@@ -428,6 +513,17 @@ namespace SourceGit.Views
                             root = Path.GetDirectoryName(root);
                         else
                             continue;
+                    }
+
+                    // A folder that is not a repository itself: ask which one to open instead of adding the one that contains it.
+                    if (Directory.Exists(item.Path.LocalPath) &&
+                        this.FindAncestorOfType<LauncherPage>() is { DataContext: ViewModels.LauncherPage owner } &&
+                        !await new Commands.IsRepositoryRoot(root).GetResultAsync())
+                    {
+                        var popup = new ViewModels.OpenLocalRepository(owner.Node.Id, to, root);
+                        owner.Popup = popup;
+                        await owner.ProcessPopupAsync();
+                        break;
                     }
 
                     var rs = await ViewModels.Welcome.Instance.GetRepositoryRootAsync(root);
@@ -465,7 +561,7 @@ namespace SourceGit.Views
             {
                 if (node.IsRepository)
                     node.Open();
-                else
+                else if (node.HasSubGroups)
                     ViewModels.Welcome.Instance.ToggleNodeIsExpanded(node);
 
                 e.Handled = true;

@@ -1,10 +1,13 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:String x:Key="Text.About" xml:space="preserve">About</x:String>
+  <x:String x:Key="Text.About.DerivedFrom" xml:space="preserve">Based on SourceGit, by sourcegit-org</x:String>
+  <x:String x:Key="Text.About.License" xml:space="preserve">Distributed under the MIT License</x:String>
   <x:String x:Key="Text.About.Menu" xml:space="preserve">About SourceGit</x:String>
   <x:String x:Key="Text.About.ReleaseDate" xml:space="preserve">Release Date: {0}</x:String>
   <x:String x:Key="Text.About.ReleaseNotes" xml:space="preserve">Release Notes</x:String>
   <x:String x:Key="Text.About.SubTitle" xml:space="preserve">Opensource &amp; Free Git GUI Client</x:String>
   <x:String x:Key="Text.AddToIgnore" xml:space="preserve">Add File(s) To Ignore</x:String>
+  <x:String x:Key="Text.AddToIgnore.LocalOnly" xml:space="preserve">LOCAL ONLY</x:String>
   <x:String x:Key="Text.AddToIgnore.Pattern" xml:space="preserve">Pattern:</x:String>
   <x:String x:Key="Text.AddToIgnore.Storage" xml:space="preserve">Storage File:</x:String>
   <x:String x:Key="Text.AddWorktree" xml:space="preserve">Add Worktree</x:String>
@@ -194,23 +197,26 @@
   <x:String x:Key="Text.CommitDetail.Files.Submodule" xml:space="preserve">Submodule</x:String>
   <x:String x:Key="Text.CommitDetail.Files.Tips" xml:space="preserve">SELECT FILE TO VIEW CONTENT</x:String>
   <x:String x:Key="Text.CommitDetail.Info" xml:space="preserve">INFORMATION</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.Author" xml:space="preserve">AUTHOR</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.Committer" xml:space="preserve">COMMITTER</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Author" xml:space="preserve">Author</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Commit" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Committer" xml:space="preserve">Committer</x:String>
   <x:String x:Key="Text.CommitDetail.Info.ContainsIn" xml:space="preserve">Check refs that contains this commit</x:String>
   <x:String x:Key="Text.CommitDetail.Info.ContainsIn.Title" xml:space="preserve">COMMIT IS CONTAINED BY</x:String>
   <x:String x:Key="Text.CommitDetail.Info.CopyEmail" xml:space="preserve">Copy Email</x:String>
   <x:String x:Key="Text.CommitDetail.Info.CopyName" xml:space="preserve">Copy Name</x:String>
   <x:String x:Key="Text.CommitDetail.Info.CopyNameAndEmail" xml:space="preserve">Copy Name &amp; Email</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Date" xml:space="preserve">Date</x:String>
   <x:String x:Key="Text.CommitDetail.Info.GotoChangesPage" xml:space="preserve">Shows only the first 100 changes. See all changes on the CHANGES tab.</x:String>
   <x:String x:Key="Text.CommitDetail.Info.Key" xml:space="preserve">Key:</x:String>
   <x:String x:Key="Text.CommitDetail.Info.Message" xml:space="preserve">MESSAGE</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.Parents" xml:space="preserve">PARENTS</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.Refs" xml:space="preserve">REFS</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Parents" xml:space="preserve">Parents</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Refs" xml:space="preserve">Refs</x:String>
   <x:String x:Key="Text.CommitDetail.Info.SHA" xml:space="preserve">SHA</x:String>
   <x:String x:Key="Text.CommitDetail.Info.Signer" xml:space="preserve">Signer:</x:String>
   <x:String x:Key="Text.CommitDetail.Info.WebLinks" xml:space="preserve">Open in Browser</x:String>
   <x:String x:Key="Text.CommitMessageTextBox.Placeholder" xml:space="preserve">Enter commit message. Please use an empty-line to separate subject and description!</x:String>
   <x:String x:Key="Text.CommitMessageTextBox.SubjectCount" xml:space="preserve">SUBJECT</x:String>
+  <x:String x:Key="Text.CommitMessageTextBox.SubjectEnd" xml:space="preserve">SUBJECT END</x:String>
   <x:String x:Key="Text.Compare" xml:space="preserve">Compare</x:String>
   <x:String x:Key="Text.Compare.Changes" xml:space="preserve">CHANGES</x:String>
   <x:String x:Key="Text.Compare.Commits" xml:space="preserve">COMMITS</x:String>
@@ -298,6 +304,12 @@
   <x:String x:Key="Text.ConfigureCustomActionControls.StringFormatter.Tip" xml:space="preserve">Optional. Used to format output string. Ignored when input is empty. Please use `${VALUE}` to represent the input string.</x:String>
   <x:String x:Key="Text.ConfigureCustomActionControls.StringValue.Tip" xml:space="preserve">The built-in variables ${REPO}, ${REMOTE}, ${BRANCH}, ${BRANCH_FRIENDLY_NAME}, ${SHA}, ${FILE}, and ${TAG} remain available here</x:String>
   <x:String x:Key="Text.ConfigureCustomActionControls.Type" xml:space="preserve">Type:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.CheckBox" xml:space="preserve">CheckBox</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.ComboBox" xml:space="preserve">ComboBox</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.LocalBranchSelector" xml:space="preserve">Local Branch Selector</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.PathSelector" xml:space="preserve">Path Selector</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.RemoteBranchSelector" xml:space="preserve">Remote Branch Selector</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.TextBox" xml:space="preserve">TextBox</x:String>
   <x:String x:Key="Text.ConfigureCustomActionControls.UseFriendlyName" xml:space="preserve">Use Friendly Name:</x:String>
   <x:String x:Key="Text.ConfigureWorkspace" xml:space="preserve">Workspaces</x:String>
   <x:String x:Key="Text.ConfigureWorkspace.Color" xml:space="preserve">Color</x:String>
@@ -330,6 +342,11 @@
   <x:String x:Key="Text.CreateBranch.Name.Placeholder" xml:space="preserve">Enter branch name.</x:String>
   <x:String x:Key="Text.CreateBranch.Title" xml:space="preserve">Create Local Branch</x:String>
   <x:String x:Key="Text.CreateBranch.OverwriteExisting" xml:space="preserve">Overwrite existing branch</x:String>
+  <x:String x:Key="Text.CreateRepository" xml:space="preserve">Create Repository</x:String>
+  <x:String x:Key="Text.CreateRepository.AbsolutePathRequired" xml:space="preserve">Enter the full path of the folder</x:String>
+  <x:String x:Key="Text.CreateRepository.AlreadyExists" xml:space="preserve">This folder is already a Git repository. Use Add to open it.</x:String>
+  <x:String x:Key="Text.CreateRepository.NotAFolder" xml:space="preserve">The given path is a file, not a folder</x:String>
+  <x:String x:Key="Text.CreateRepository.Tip" xml:space="preserve">The folder will be created if it does not exist.</x:String>
   <x:String x:Key="Text.CreateTag" xml:space="preserve">Create Tag...</x:String>
   <x:String x:Key="Text.CreateTag.BasedOn" xml:space="preserve">New Tag At:</x:String>
   <x:String x:Key="Text.CreateTag.GPGSign" xml:space="preserve">GPG signing</x:String>
@@ -424,6 +441,9 @@
   <x:String x:Key="Text.EditApiKey.InvalidStorage" xml:space="preserve">To store key in system credential manager on Linux, you should install `secret-tool`</x:String>
   <x:String x:Key="Text.EditApiKey.Server" xml:space="preserve">Server</x:String>
   <x:String x:Key="Text.EditApiKey.Storage" xml:space="preserve">Storage</x:String>
+  <x:String x:Key="Text.EditApiKey.Storage.Environment" xml:space="preserve">Environment Variable</x:String>
+  <x:String x:Key="Text.EditApiKey.Storage.Keychain" xml:space="preserve">System Keychain</x:String>
+  <x:String x:Key="Text.EditApiKey.Storage.PlainText" xml:space="preserve">Plain Text</x:String>
   <x:String x:Key="Text.EditBranchDescription" xml:space="preserve">Edit Branch's Description</x:String>
   <x:String x:Key="Text.EditBranchDescription.Target" xml:space="preserve">Target:</x:String>
   <x:String x:Key="Text.EditRepositoryNode.Bookmark" xml:space="preserve">Bookmark:</x:String>
@@ -431,6 +451,7 @@
   <x:String x:Key="Text.EditRepositoryNode.Target" xml:space="preserve">Target:</x:String>
   <x:String x:Key="Text.EditRepositoryNode.TitleForGroup" xml:space="preserve">Edit Selected Group</x:String>
   <x:String x:Key="Text.EditRepositoryNode.TitleForRepository" xml:space="preserve">Edit Selected Repository</x:String>
+  <x:String x:Key="Text.ExecuteCustomAction.Global" xml:space="preserve">GLOBAL</x:String>
   <x:String x:Key="Text.ExecuteCustomAction.Target" xml:space="preserve">Target:</x:String>
   <x:String x:Key="Text.ExecuteCustomAction.Repository" xml:space="preserve">This repository</x:String>
   <x:String x:Key="Text.Fetch" xml:space="preserve">Fetch</x:String>
@@ -495,6 +516,7 @@
   <x:String x:Key="Text.GitFlow.StartPlaceholder" xml:space="preserve">Enter name</x:String>
   <x:String x:Key="Text.GitFlow.StartRelease" xml:space="preserve">Start Release...</x:String>
   <x:String x:Key="Text.GitFlow.StartReleaseTitle" xml:space="preserve">Start Release</x:String>
+  <x:String x:Key="Text.GitFlow.TagMessage" xml:space="preserve">Tag Message:</x:String>
   <x:String x:Key="Text.GitFlow.TagPrefix" xml:space="preserve">Version Tag Prefix:</x:String>
   <x:String x:Key="Text.GitLFS" xml:space="preserve">Git LFS</x:String>
   <x:String x:Key="Text.GitLFS.AddTrackPattern" xml:space="preserve">Add Track Pattern...</x:String>
@@ -529,19 +551,29 @@
   <x:String x:Key="Text.GotoLine.Range" xml:space="preserve">Ln {0} - {1}</x:String>
   <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">Select Commit</x:String>
   <x:String x:Key="Text.Histories.AdvancedOptions" xml:space="preserve">Advanced Options</x:String>
-  <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">AUTHOR</x:String>
-  <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">AUTHOR TIME</x:String>
-  <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">COMMIT TIME</x:String>
+  <x:String x:Key="Text.Histories.BranchFilter.All" xml:space="preserve">All Branches</x:String>
+  <x:String x:Key="Text.Histories.BranchFilter.CurrentBranch" xml:space="preserve">Current Branch</x:String>
+  <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">Author</x:String>
+  <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">Author Date</x:String>
+  <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">Date</x:String>
+  <x:String x:Key="Text.Histories.Header.Description" xml:space="preserve">Description</x:String>
+  <x:String x:Key="Text.Histories.Header.Graph" xml:space="preserve">Graph</x:String>
   <x:String x:Key="Text.Histories.Header.GraphAndSubject" xml:space="preserve">GRAPH &amp; SUBJECT</x:String>
-  <x:String x:Key="Text.Histories.Header.SHA" xml:space="preserve">SHA</x:String>
+  <x:String x:Key="Text.Histories.Header.SHA" xml:space="preserve">Commit</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph" xml:space="preserve">HIGHLIGHTS IN GRAPH</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.All" xml:space="preserve">All</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">Current Branch Only</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">Current Branch &amp; Selected Commits</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Selected Commits Only</x:String>
   <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">Selected Commits (First-parent Only)</x:String>
+  <x:String x:Key="Text.Histories.JumpTo" xml:space="preserve">Jump to:</x:String>
+  <x:String x:Key="Text.Histories.JumpTo.NotFound" xml:space="preserve">No branch, tag or commit matches '{0}'.</x:String>
+  <x:String x:Key="Text.Histories.JumpTo.Watermark" xml:space="preserve">SHA, branch or tag</x:String>
+  <x:String x:Key="Text.Histories.Order.ByDate" xml:space="preserve">Date Order</x:String>
+  <x:String x:Key="Text.Histories.Order.Topo" xml:space="preserve">Topological Order</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">SELECTED {0} COMMITS</x:String>
   <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">SHOW COLUMNS</x:String>
+  <x:String x:Key="Text.Histories.ShowRemoteBranches" xml:space="preserve">Show Remote Branches</x:String>
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Hold 'Ctrl' or 'Shift' to select multiple commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Hold ⌘ or ⇧ to select multiple commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">TIPS:</x:String>
@@ -654,7 +686,9 @@
   <x:String x:Key="Text.OpenInExternalMergeTool" xml:space="preserve">Open in External Merge Tool</x:String>
   <x:String x:Key="Text.OpenLocalRepository" xml:space="preserve">Open Local Repository</x:String>
   <x:String x:Key="Text.OpenLocalRepository.Bookmark" xml:space="preserve">Bookmark:</x:String>
+  <x:String x:Key="Text.OpenLocalRepository.Container" xml:space="preserve">contains the chosen folder</x:String>
   <x:String x:Key="Text.OpenLocalRepository.Group" xml:space="preserve">Group:</x:String>
+  <x:String x:Key="Text.OpenLocalRepository.NotARepository" xml:space="preserve">The chosen folder is not a Git repository. Select which one to open and press OK. To start a repository in this folder, cancel and use 'Create'.</x:String>
   <x:String x:Key="Text.OpenLocalRepository.Path" xml:space="preserve">Folder:</x:String>
   <x:String x:Key="Text.Optional" xml:space="preserve">Optional.</x:String>
   <x:String x:Key="Text.PageTabBar.New" xml:space="preserve">Create New Tab</x:String>
@@ -775,6 +809,14 @@
   <x:String x:Key="Text.Push.To" xml:space="preserve">Remote Branch:</x:String>
   <x:String x:Key="Text.Push.Tracking" xml:space="preserve">Set as tracking branch</x:String>
   <x:String x:Key="Text.Push.WithAllTags" xml:space="preserve">Push all tags</x:String>
+  <x:String x:Key="Text.PushBranches.Branches" xml:space="preserve">Branches to push</x:String>
+  <x:String x:Key="Text.PushBranches.Local" xml:space="preserve">Local branch</x:String>
+  <x:String x:Key="Text.PushBranches.NoneSelected" xml:space="preserve">Select at least one branch to push.</x:String>
+  <x:String x:Key="Text.PushBranches.Push" xml:space="preserve">Push?</x:String>
+  <x:String x:Key="Text.PushBranches.Remote" xml:space="preserve">Push to repository:</x:String>
+  <x:String x:Key="Text.PushBranches.SelectAll" xml:space="preserve">Select all</x:String>
+  <x:String x:Key="Text.PushBranches.Target" xml:space="preserve">Remote branch</x:String>
+  <x:String x:Key="Text.PushBranches.Track" xml:space="preserve">Track?</x:String>
   <x:String x:Key="Text.PushTag" xml:space="preserve">Push Tag To Remote</x:String>
   <x:String x:Key="Text.PushTag.PushAllRemotes" xml:space="preserve">Push to all remotes</x:String>
   <x:String x:Key="Text.PushTag.Remote" xml:space="preserve">Remote:</x:String>
@@ -951,6 +993,42 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.SSHKeyHelper.Path" xml:space="preserve">Path</x:String>
   <x:String x:Key="Text.SSHKeyHelper.PublicKey" xml:space="preserve">Public Key</x:String>
   <x:String x:Key="Text.SSHKeyHelper.Title" xml:space="preserve">SSH Key Helper</x:String>
+  <x:String x:Key="Text.Shell.Branch" xml:space="preserve">Branch</x:String>
+  <x:String x:Key="Text.Shell.Branches" xml:space="preserve">BRANCHES</x:String>
+  <x:String x:Key="Text.Shell.Commit" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.Shell.Discard" xml:space="preserve">Discard</x:String>
+  <x:String x:Key="Text.Shell.Explorer" xml:space="preserve">Explorer</x:String>
+  <x:String x:Key="Text.Shell.Fetch" xml:space="preserve">Fetch</x:String>
+  <x:String x:Key="Text.Shell.FileStatus" xml:space="preserve">File Status</x:String>
+  <x:String x:Key="Text.Shell.GitFlow" xml:space="preserve">Git-flow</x:String>
+  <x:String x:Key="Text.Shell.History" xml:space="preserve">History</x:String>
+  <x:String x:Key="Text.Shell.Menu.Actions" xml:space="preserve">_Actions</x:String>
+  <x:String x:Key="Text.Shell.Menu.AddSubmodule" xml:space="preserve">Add Submodule</x:String>
+  <x:String x:Key="Text.Shell.Menu.CacheDir" xml:space="preserve">Open Cache Folder</x:String>
+  <x:String x:Key="Text.Shell.Menu.Clone" xml:space="preserve">Clone Repository...</x:String>
+  <x:String x:Key="Text.Shell.Menu.Create" xml:space="preserve">Create Repository...</x:String>
+  <x:String x:Key="Text.Shell.Menu.CommandPalette" xml:space="preserve">Command Palette</x:String>
+  <x:String x:Key="Text.Shell.Menu.ConfigDir" xml:space="preserve">Open Settings Folder</x:String>
+  <x:String x:Key="Text.Shell.Menu.Edit" xml:space="preserve">_Edit</x:String>
+  <x:String x:Key="Text.Shell.Menu.File" xml:space="preserve">_File</x:String>
+  <x:String x:Key="Text.Shell.Menu.Help" xml:space="preserve">_Help</x:String>
+  <x:String x:Key="Text.Shell.Menu.NewTab" xml:space="preserve">New Tab</x:String>
+  <x:String x:Key="Text.Shell.Menu.Open" xml:space="preserve">Open Repository...</x:String>
+  <x:String x:Key="Text.Shell.Menu.Repository" xml:space="preserve">_Repository</x:String>
+  <x:String x:Key="Text.Shell.Menu.SelectAll" xml:space="preserve">Select All</x:String>
+  <x:String x:Key="Text.Shell.Menu.Tools" xml:space="preserve">_Tools</x:String>
+  <x:String x:Key="Text.Shell.Menu.View" xml:space="preserve">_View</x:String>
+  <x:String x:Key="Text.Shell.Merge" xml:space="preserve">Merge</x:String>
+  <x:String x:Key="Text.Shell.Pull" xml:space="preserve">Pull</x:String>
+  <x:String x:Key="Text.Shell.Push" xml:space="preserve">Push</x:String>
+  <x:String x:Key="Text.Shell.Remote" xml:space="preserve">Remote</x:String>
+  <x:String x:Key="Text.Shell.Remote.NoWebPage" xml:space="preserve">None of the remotes of this repository has a web page to open.</x:String>
+  <x:String x:Key="Text.Shell.Search" xml:space="preserve">Search</x:String>
+  <x:String x:Key="Text.Shell.Settings" xml:space="preserve">Settings</x:String>
+  <x:String x:Key="Text.Shell.Stash" xml:space="preserve">Stash</x:String>
+  <x:String x:Key="Text.Shell.Tag" xml:space="preserve">Tag</x:String>
+  <x:String x:Key="Text.Shell.Terminal" xml:space="preserve">Terminal</x:String>
+  <x:String x:Key="Text.Shell.Workspace" xml:space="preserve">WORKSPACE</x:String>
   <x:String x:Key="Text.Start" xml:space="preserve">START</x:String>
   <x:String x:Key="Text.Stash" xml:space="preserve">Stash</x:String>
   <x:String x:Key="Text.Stash.IncludeUntracked" xml:space="preserve">Include untracked files</x:String>
@@ -1042,20 +1120,33 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.ViewLogs.Delete" xml:space="preserve">Delete</x:String>
   <x:String x:Key="Text.Warn" xml:space="preserve">Warning</x:String>
   <x:String x:Key="Text.Welcome" xml:space="preserve">Welcome Page</x:String>
+  <x:String x:Key="Text.Welcome.AddFolder" xml:space="preserve">Add folder</x:String>
   <x:String x:Key="Text.Welcome.AddRootFolder" xml:space="preserve">Create Group</x:String>
   <x:String x:Key="Text.Welcome.AddSubFolder" xml:space="preserve">Create Sub-Group</x:String>
+  <x:String x:Key="Text.Welcome.AllRepositories" xml:space="preserve">All repositories</x:String>
   <x:String x:Key="Text.Welcome.Clone" xml:space="preserve">Clone Repository</x:String>
   <x:String x:Key="Text.Welcome.Delete" xml:space="preserve">Delete</x:String>
   <x:String x:Key="Text.Welcome.DragDropTip" xml:space="preserve">DRAG &amp; DROP FOLDER SUPPORTED. CUSTOM GROUPING SUPPORTED.</x:String>
   <x:String x:Key="Text.Welcome.Edit" xml:space="preserve">Edit</x:String>
+  <x:String x:Key="Text.Welcome.Empty" xml:space="preserve">No repositories to show here.</x:String>
+  <x:String x:Key="Text.Welcome.LocalRepositories" xml:space="preserve">Local repositories</x:String>
   <x:String x:Key="Text.Welcome.Move" xml:space="preserve">Move to Another Group</x:String>
   <x:String x:Key="Text.Welcome.OpenAllInNode" xml:space="preserve">Open All Repositories</x:String>
   <x:String x:Key="Text.Welcome.OpenOrInit" xml:space="preserve">Open Repository</x:String>
   <x:String x:Key="Text.Welcome.OpenTerminal" xml:space="preserve">Open Terminal</x:String>
+  <x:String x:Key="Text.Welcome.Refresh" xml:space="preserve">Refresh</x:String>
   <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Refresh Status</x:String>
+  <x:String x:Key="Text.Welcome.Remote.Tip" xml:space="preserve">Paste the repository URL (HTTPS, SSH or local path) to clone it. Listing the repositories of your GitHub, GitLab or Bitbucket account is not available yet.</x:String>
+  <x:String x:Key="Text.Welcome.RemoteRepositories" xml:space="preserve">Remote repositories</x:String>
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Rescan Repositories in Default Clone Dir</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Search Repositories...</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Check status of repositories when opening the Welcome page</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Add</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Clone" xml:space="preserve">Clone</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Create" xml:space="preserve">Create</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Local" xml:space="preserve">Local</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Remote" xml:space="preserve">Remote</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Terminal" xml:space="preserve">Terminal</x:String>
   <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Local Changes</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Ignore all *{0} files</x:String>
@@ -1064,6 +1155,8 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.SingleFile" xml:space="preserve">Ignore this file only</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.UntrackedInSameFolder" xml:space="preserve">Ignore all untracked files in the same folder</x:String>
   <x:String x:Key="Text.WorkingCopy.Amend" xml:space="preserve">Amend</x:String>
+  <x:String x:Key="Text.WorkingCopy.AuthorNotConfigured" xml:space="preserve">user.name / user.email are not configured</x:String>
+  <x:String x:Key="Text.WorkingCopy.CancelTip" xml:space="preserve">Back to history. The commit message is kept.</x:String>
   <x:String x:Key="Text.WorkingCopy.CanStageTip" xml:space="preserve">You can stage this file now.</x:String>
   <x:String x:Key="Text.WorkingCopy.ClearCommitHistories" xml:space="preserve">Clear History</x:String>
   <x:String x:Key="Text.WorkingCopy.ClearCommitHistories.Confirm" xml:space="preserve">Are you sure you want to clear all commit message history? This action cannot be undone.</x:String>
@@ -1071,6 +1164,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.WorkingCopy.Commit" xml:space="preserve">COMMIT</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitAndPush" xml:space="preserve">COMMIT &amp; PUSH</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitMessageHelper" xml:space="preserve">Template/History</x:String>
+  <x:String x:Key="Text.WorkingCopy.CommitOptions" xml:space="preserve">Commit options</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitTip" xml:space="preserve">Trigger click event</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitToEdit" xml:space="preserve">Commit (Edit)</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitWithAutoStage" xml:space="preserve">Stage all changes and commit</x:String>
@@ -1092,15 +1186,26 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">NO COMMIT TEMPLATES</x:String>
   <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">NO ISSUE LINKS FOUND IN COMMIT MESSAGE</x:String>
   <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">No-Verify</x:String>
+  <x:String x:Key="Text.WorkingCopy.Options" xml:space="preserve">Options</x:String>
+  <x:String x:Key="Text.WorkingCopy.PushImmediatelyTo" xml:space="preserve">Push changes immediately to</x:String>
   <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">Reset Author</x:String>
   <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">SignOff</x:String>
+  <x:String x:Key="Text.WorkingCopy.SortByFileName" xml:space="preserve">Sorted by file name</x:String>
+  <x:String x:Key="Text.WorkingCopy.SortByPath" xml:space="preserve">Sorted by path</x:String>
+  <x:String x:Key="Text.WorkingCopy.SortByStatus" xml:space="preserve">Sorted by file status</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">STAGED</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">UNSTAGE</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">UNSTAGE ALL</x:String>
+  <x:String x:Key="Text.WorkingCopy.StagedFiles" xml:space="preserve">Staged files</x:String>
+  <x:String x:Key="Text.WorkingCopy.StagedFiles.UnstageAll" xml:space="preserve">Unstage All</x:String>
+  <x:String x:Key="Text.WorkingCopy.StagedFiles.UnstageSelected" xml:space="preserve">Unstage Selected</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged" xml:space="preserve">UNSTAGED</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged.Stage" xml:space="preserve">STAGE</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged.StageAll" xml:space="preserve">STAGE ALL</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged.ViewAssumeUnchanged" xml:space="preserve">VIEW ASSUME UNCHANGED</x:String>
+  <x:String x:Key="Text.WorkingCopy.UnstagedFiles" xml:space="preserve">Unstaged files</x:String>
+  <x:String x:Key="Text.WorkingCopy.UnstagedFiles.StageAll" xml:space="preserve">Stage All</x:String>
+  <x:String x:Key="Text.WorkingCopy.UnstagedFiles.StageSelected" xml:space="preserve">Stage Selected</x:String>
   <x:String x:Key="Text.WorkingCopy.UseCommitTemplate" xml:space="preserve">Template: ${0}$</x:String>
   <x:String x:Key="Text.Workspace" xml:space="preserve">WORKSPACE: </x:String>
   <x:String x:Key="Text.Workspace.Configure" xml:space="preserve">Configure Workspaces...</x:String>

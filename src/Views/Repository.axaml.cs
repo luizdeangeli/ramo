@@ -10,42 +10,6 @@ namespace SourceGit.Views
 {
     public partial class Repository : UserControl
     {
-        public static readonly DirectProperty<Repository, bool> IsCommitSearchPanelVisibleProperty =
-            AvaloniaProperty.RegisterDirect<Repository, bool>(
-                nameof(IsCommitSearchPanelVisible),
-                static o => o.IsCommitSearchPanelVisible,
-                static (o, v) => o.IsCommitSearchPanelVisible = v);
-
-        public bool IsCommitSearchPanelVisible
-        {
-            get => _isCommitSearchPanelVisible;
-            set
-            {
-                if (SetAndRaise(IsCommitSearchPanelVisibleProperty, ref _isCommitSearchPanelVisible, value))
-                    CalculateSidebarWidth();
-            }
-        }
-
-        public static readonly DirectProperty<Repository, bool> IsNormalSidebarVisibleProperty =
-            AvaloniaProperty.RegisterDirect<Repository, bool>(
-                nameof(IsNormalSidebarVisible),
-                static o => o.IsNormalSidebarVisible,
-                static (o, v) => o.IsNormalSidebarVisible = v);
-
-        public bool IsNormalSidebarVisible
-        {
-            get => _isNormalSidebarVisible;
-            set
-            {
-                if (SetAndRaise(IsNormalSidebarVisibleProperty, ref _isNormalSidebarVisible, value))
-                {
-                    CalculateSidebarWidth();
-                    if (value)
-                        UpdateLeftSidebarLayout();
-                }
-            }
-        }
-
         public static readonly DirectProperty<Repository, double> SidebarMinWidthProperty =
             AvaloniaProperty.RegisterDirect<Repository, double>(
                 nameof(SidebarMinWidth),
@@ -71,11 +35,7 @@ namespace SourceGit.Views
             {
                 if (SetAndRaise(SidebarWidthProperty, ref _sidebarWidth, value))
                 {
-                    var layout = ViewModels.Preferences.Instance.Layout;
-                    if (_isCommitSearchPanelVisible)
-                        layout.RepositorySearchCommitWidth = value.Value;
-                    else if (_isNormalSidebarVisible)
-                        layout.RepositorySidebarWidth = value.Value;
+                    ViewModels.Preferences.Instance.Layout.RepositorySidebarWidth = value.Value;
                 }
             }
         }
@@ -92,13 +52,61 @@ namespace SourceGit.Views
             UpdateLeftSidebarLayout();
         }
 
-        private async void OnOpenConfigure(object sender, RoutedEventArgs e)
+        private void OnOpenPage(object sender, RoutedEventArgs e)
         {
-            if (DataContext is ViewModels.Repository repo)
+            if (sender is Button { CommandParameter: ViewModels.RepositoryPage page } && DataContext is ViewModels.Repository repo)
+                repo.OpenPage(page);
+
+            e.Handled = true;
+        }
+
+        private void OnStashTapped(object sender, TappedEventArgs e)
+        {
+            if (sender is Control { DataContext: Models.Stash stash } && DataContext is ViewModels.Repository repo)
+                repo.OpenStash(stash);
+
+            e.Handled = true;
+        }
+
+        private void OnStashContextRequested(object sender, ContextRequestedEventArgs e)
+        {
+            if (sender is Control { DataContext: Models.Stash stash } ctrl && DataContext is ViewModels.Repository repo)
             {
-                await this.ShowDialogAsync(new ViewModels.RepositoryConfigure(repo));
-                e.Handled = true;
+                var apply = new MenuItem();
+                apply.Header = App.Text("StashCM.Apply");
+                apply.Icon = this.CreateMenuIcon("Icons.CheckCircled");
+                apply.Click += (_, ev) =>
+                {
+                    repo.StashesPage.Apply(stash);
+                    ev.Handled = true;
+                };
+
+                var branch = new MenuItem();
+                branch.Header = App.Text("StashCM.Branch");
+                branch.Icon = this.CreateMenuIcon("Icons.Branch.Add");
+                branch.Click += (_, ev) =>
+                {
+                    repo.StashesPage.CheckoutBranch(stash);
+                    ev.Handled = true;
+                };
+
+                var drop = new MenuItem();
+                drop.Header = App.Text("StashCM.Drop");
+                drop.Icon = this.CreateMenuIcon("Icons.Clear");
+                drop.Click += (_, ev) =>
+                {
+                    repo.StashesPage.Drop(stash);
+                    ev.Handled = true;
+                };
+
+                var menu = new ContextMenu();
+                menu.Items.Add(apply);
+                menu.Items.Add(branch);
+                menu.Items.Add(drop);
+                menu.Open(ctrl);
             }
+
+            e.Handled = true;
         }
 
         private async void OnSkipInProgress(object sender, RoutedEventArgs e)
@@ -258,13 +266,13 @@ namespace SourceGit.Views
 
         private void UpdateLeftSidebarLayout()
         {
-            if (!IsLoaded || _isCommitSearchPanelVisible)
+            if (!IsLoaded)
                 return;
 
             if (DataContext is not ViewModels.Repository { UIStates: { } } vm)
                 return;
 
-            var groupHeaders = 5 + (vm.HasPinnedBranches ? 1 : 0);
+            var groupHeaders = 6 + (vm.HasPinnedBranches ? 1 : 0) - (vm.IsBare ? 1 : 0);
             var leftHeight = LeftSidebarGroups.Bounds.Height - 28.0 * groupHeaders - 4;
             if (leftHeight <= 0)
                 return;
@@ -276,7 +284,8 @@ namespace SourceGit.Views
             var desiredTag = vm.IsTagGroupExpanded ? 24.0 * TagsList.Rows : 0;
             var desiredSubmodule = vm.IsSubmoduleGroupExpanded ? 24.0 * SubmoduleList.Rows : 0;
             var desiredWorktree = vm.IsWorktreeGroupExpanded ? 24.0 * vm.Worktrees.Count : 0;
-            var desiredOthers = desiredPinned + desiredTag + desiredSubmodule + desiredWorktree;
+            var desiredStash = vm.IsStashGroupExpanded ? 24.0 * vm.StashesCount : 0;
+            var desiredOthers = desiredPinned + desiredTag + desiredSubmodule + desiredWorktree + desiredStash;
             var hasOverflow = (desiredBranches + desiredOthers > leftHeight);
 
             if (vm.HasPinnedBranches && vm.IsPinnedBranchGroupExpanded)
@@ -284,7 +293,7 @@ namespace SourceGit.Views
                 var height = desiredPinned;
                 if (hasOverflow)
                 {
-                    var test = leftHeight - desiredBranches - desiredTag - desiredSubmodule - desiredWorktree;
+                    var test = leftHeight - desiredBranches - desiredTag - desiredSubmodule - desiredWorktree - desiredStash;
                     if (test < 0)
                         height = Math.Min(120, height);
                     else
@@ -293,11 +302,28 @@ namespace SourceGit.Views
 
                 leftHeight -= height;
                 PinnedBranchTree.Height = height;
-                hasOverflow = (desiredBranches + desiredTag + desiredSubmodule + desiredWorktree) > leftHeight;
+                hasOverflow = (desiredBranches + desiredTag + desiredSubmodule + desiredWorktree + desiredStash) > leftHeight;
             }
             else
             {
                 PinnedBranchTree.Height = 0;
+            }
+
+            if (vm.IsStashGroupExpanded)
+            {
+                var height = desiredStash;
+                if (hasOverflow)
+                {
+                    var test = leftHeight - desiredBranches - desiredTag - desiredSubmodule - desiredWorktree;
+                    if (test < 0)
+                        height = Math.Min(120, height);
+                    else
+                        height = Math.Min(desiredStash, Math.Max(120, test));
+                }
+
+                leftHeight -= height;
+                StashList.Height = height;
+                hasOverflow = (desiredBranches + desiredTag + desiredSubmodule + desiredWorktree) > leftHeight;
             }
 
             if (vm.IsWorktreeGroupExpanded)
@@ -547,28 +573,6 @@ namespace SourceGit.Views
             }
         }
 
-        private void CalculateSidebarWidth()
-        {
-            var layout = ViewModels.Preferences.Instance.Layout;
-            if (_isCommitSearchPanelVisible)
-            {
-                SidebarMinWidth = 200;
-                SidebarWidth = new GridLength(layout.RepositorySearchCommitWidth, GridUnitType.Pixel);
-            }
-            else if (_isNormalSidebarVisible)
-            {
-                SidebarMinWidth = 200;
-                SidebarWidth = new GridLength(layout.RepositorySidebarWidth, GridUnitType.Pixel);
-            }
-            else
-            {
-                SidebarMinWidth = 0;
-                SidebarWidth = new GridLength(0, GridUnitType.Pixel);
-            }
-        }
-
-        private bool _isNormalSidebarVisible = true;
-        private bool _isCommitSearchPanelVisible = false;
         private double _sidebarMinWidth = 200;
         private GridLength _sidebarWidth;
     }

@@ -10,6 +10,12 @@ namespace SourceGit.Converters
 {
     public static class StringConverters
     {
+        public static readonly FuncValueConverter<string, string> Translate =
+            new FuncValueConverter<string, string>(App.Translate);
+
+        public static readonly Func<object, object> TranslateError =
+            error => App.Translate(error is Exception e ? e.Message : error?.ToString());
+
         public class ToLocaleConverter : IValueConverter
         {
             public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -69,6 +75,9 @@ namespace SourceGit.Converters
         public static readonly FuncValueConverter<string, string> ToShortSHA =
             new FuncValueConverter<string, string>(v => v == null ? string.Empty : (v.Length > 10 ? v.Substring(0, 10) : v));
 
+        public static readonly FuncValueConverter<string, string> ToAbbreviatedSHA =
+            new FuncValueConverter<string, string>(v => v == null ? string.Empty : (v.Length > 7 ? v.Substring(0, 7) : v));
+
         public static readonly FuncValueConverter<string, string> TrimRefsPrefix =
             new FuncValueConverter<string, string>(v =>
             {
@@ -98,20 +107,20 @@ namespace SourceGit.Converters
             public object Convert(IList<object> values, Type targetType, object parameter, CultureInfo culture)
             {
                 if (values is not { Count: 2 })
-                    return "SourceGit";
+                    return Brand.Name;
 
                 var page = values[0] as string;
                 if (string.IsNullOrEmpty(page))
                     page = "Repositories";
 
                 if (ViewModels.Preferences.Instance.Workspaces.Count <= 1)
-                    return page;
+                    return $"{page} - {Brand.Name}";
 
                 var workspace = values[1] as string;
                 if (string.IsNullOrEmpty(workspace))
                     workspace = "Unnamed";
 
-                return $"{page} - {workspace}";
+                return $"{page} - {workspace} - {Brand.Name}";
             }
 
             public IList<object> ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture)

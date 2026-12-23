@@ -4,383 +4,691 @@
   </ResourceDictionary.MergedDictionaries>
 
   <x:String x:Key="Text.About" xml:space="preserve">Sobre</x:String>
+  <x:String x:Key="Text.About.DerivedFrom" xml:space="preserve">Baseado no SourceGit, de sourcegit-org</x:String>
+  <x:String x:Key="Text.About.License" xml:space="preserve">Distribuído sob a licença MIT</x:String>
   <x:String x:Key="Text.About.Menu" xml:space="preserve">Sobre o SourceGit</x:String>
-  <x:String x:Key="Text.About.ReleaseDate" xml:space="preserve">Data de Lançamento</x:String>
-  <x:String x:Key="Text.About.ReleaseNotes" xml:space="preserve">Notas de Lançamento</x:String>
-  <x:String x:Key="Text.About.SubTitle" xml:space="preserve">Cliente Git GUI Livre e de Código Aberto</x:String>
-  <x:String x:Key="Text.AddToIgnore" xml:space="preserve">Adicionar Arquivo(s) ao Ignore</x:String>
+  <x:String x:Key="Text.About.ReleaseDate" xml:space="preserve">Data de lançamento: {0}</x:String>
+  <x:String x:Key="Text.About.ReleaseNotes" xml:space="preserve">Notas de lançamento</x:String>
+  <x:String x:Key="Text.About.SubTitle" xml:space="preserve">Cliente gráfico Git gratuito &amp; de código aberto</x:String>
+  <x:String x:Key="Text.AddToIgnore" xml:space="preserve">Adicionar arquivo(s) ao ignore</x:String>
+  <x:String x:Key="Text.AddToIgnore.LocalOnly" xml:space="preserve">SÓ LOCAL</x:String>
   <x:String x:Key="Text.AddToIgnore.Pattern" xml:space="preserve">Padrão:</x:String>
-  <x:String x:Key="Text.AddToIgnore.Storage" xml:space="preserve">Salvar arquivo:</x:String>
-  <x:String x:Key="Text.AddWorktree" xml:space="preserve">Adicionar Worktree</x:String>
+  <x:String x:Key="Text.AddToIgnore.Storage" xml:space="preserve">Salvar no arquivo:</x:String>
+  <x:String x:Key="Text.AddWorktree" xml:space="preserve">Adicionar worktree</x:String>
   <x:String x:Key="Text.AddWorktree.Location" xml:space="preserve">Localização:</x:String>
-  <x:String x:Key="Text.AddWorktree.Location.Placeholder" xml:space="preserve">Caminho para este worktree. Caminho relativo é suportado.</x:String>
-  <x:String x:Key="Text.AddWorktree.Name" xml:space="preserve">Nome do Branch:</x:String>
+  <x:String x:Key="Text.AddWorktree.Location.Placeholder" xml:space="preserve">Caminho para este worktree. Aceita caminho relativo.</x:String>
+  <x:String x:Key="Text.AddWorktree.Name" xml:space="preserve">Nome da branch:</x:String>
   <x:String x:Key="Text.AddWorktree.Name.Placeholder" xml:space="preserve">Opcional. O padrão é o nome da pasta de destino.</x:String>
-  <x:String x:Key="Text.AIAssistant" xml:space="preserve">Assietente IA</x:String>
-  <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">Modelo</x:String>
-  <x:String x:Key="Text.AIAssistant.Regen" xml:space="preserve">Gerar novamente</x:String>
-  <x:String x:Key="Text.AIAssistant.Tip" xml:space="preserve">Utilizar IA para gerar mensagem de commit</x:String>
-  <x:String x:Key="Text.App.Hide" xml:space="preserve">Esconder SourceGit</x:String>
-  <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Mostrar Todos</x:String>
+  <x:String x:Key="Text.AIAssistant" xml:space="preserve">Assistente de IA</x:String>
+  <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">MODELO</x:String>
+  <x:String x:Key="Text.AIAssistant.Regen" xml:space="preserve">GERAR NOVAMENTE</x:String>
+  <x:String x:Key="Text.AIAssistant.Tip" xml:space="preserve">Usar IA para gerar a mensagem de commit</x:String>
+  <x:String x:Key="Text.AIAssistant.Use" xml:space="preserve">Usar</x:String>
+  <x:String x:Key="Text.App.Hide" xml:space="preserve">Ocultar o SourceGit</x:String>
+  <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Ocultar outros</x:String>
+  <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Mostrar todos</x:String>
+  <x:String x:Key="Text.Apply.3Way" xml:space="preserve">Merge de 3 vias</x:String>
+  <x:String x:Key="Text.Apply.CommitChanges" xml:space="preserve">Fazer commit das alterações</x:String>
+  <x:String x:Key="Text.Apply.CommitChanges.Tip" xml:space="preserve">Usar `git am` em vez de `git apply`</x:String>
   <x:String x:Key="Text.Apply.File.Placeholder" xml:space="preserve">Selecione o arquivo patch para aplicar</x:String>
-  <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Ignorar mudanças de espaço em branco</x:String>
-  <x:String x:Key="Text.Apply.Title" xml:space="preserve">Aplicar Patch</x:String>
-  <x:String x:Key="Text.Apply.WS" xml:space="preserve">Espaço em Branco:</x:String>
-  <x:String x:Key="Text.ApplyStash" xml:space="preserve">Aplicar Stash</x:String>
-  <x:String x:Key="Text.ApplyStash.DropAfterApply" xml:space="preserve">Apagar depois de aplicar</x:String>
-  <x:String x:Key="Text.ApplyStash.RestoreIndex" xml:space="preserve">Restabelecer as alterações do índice</x:String>
+  <x:String x:Key="Text.Apply.IgnoreWS" xml:space="preserve">Ignorar alterações de espaço em branco</x:String>
+  <x:String x:Key="Text.Apply.Source" xml:space="preserve">Origem:</x:String>
+  <x:String x:Key="Text.Apply.Source.File" xml:space="preserve">Arquivo</x:String>
+  <x:String x:Key="Text.Apply.Source.Clipboard" xml:space="preserve">Área de transferência</x:String>
+  <x:String x:Key="Text.Apply.Title" xml:space="preserve">Aplicar patch</x:String>
+  <x:String x:Key="Text.Apply.WS" xml:space="preserve">Espaço em branco:</x:String>
+  <x:String x:Key="Text.ApplyStash" xml:space="preserve">Aplicar stash</x:String>
+  <x:String x:Key="Text.ApplyStash.DropAfterApply" xml:space="preserve">Excluir depois de aplicar</x:String>
+  <x:String x:Key="Text.ApplyStash.RestoreIndex" xml:space="preserve">Restaurar as alterações do índice (staged)</x:String>
   <x:String x:Key="Text.ApplyStash.Stash" xml:space="preserve">Stash:</x:String>
   <x:String x:Key="Text.Archive" xml:space="preserve">Arquivar...</x:String>
-  <x:String x:Key="Text.Archive.File" xml:space="preserve">Salvar Arquivo Como:</x:String>
-  <x:String x:Key="Text.Archive.File.Placeholder" xml:space="preserve">Selecione o caminho do arquivo de arquivo</x:String>
+  <x:String x:Key="Text.Archive.File" xml:space="preserve">Salvar em:</x:String>
+  <x:String x:Key="Text.Archive.File.Placeholder" xml:space="preserve">Selecione o caminho do arquivo compactado</x:String>
   <x:String x:Key="Text.Archive.Revision" xml:space="preserve">Revisão:</x:String>
   <x:String x:Key="Text.Archive.Title" xml:space="preserve">Arquivar</x:String>
   <x:String x:Key="Text.Askpass" xml:space="preserve">SourceGit Askpass</x:String>
-  <x:String x:Key="Text.Askpass.Passphrase" xml:space="preserve">Entre com a senha</x:String>
+  <x:String x:Key="Text.Askpass.Passphrase" xml:space="preserve">Digite a senha:</x:String>
   <x:String x:Key="Text.AssumeUnchanged" xml:space="preserve">ARQUIVOS CONSIDERADOS SEM ALTERAÇÕES</x:String>
   <x:String x:Key="Text.AssumeUnchanged.Empty" xml:space="preserve">NENHUM ARQUIVO CONSIDERADO SEM ALTERAÇÕES</x:String>
   <x:String x:Key="Text.Avatar.Load" xml:space="preserve">Carregar imagem...</x:String>
   <x:String x:Key="Text.Avatar.Refetch" xml:space="preserve">Atualizar</x:String>
   <x:String x:Key="Text.Bisect" xml:space="preserve">Bisect</x:String>
   <x:String x:Key="Text.Bisect.Abort" xml:space="preserve">Abortar</x:String>
-  <x:String x:Key="Text.Bisect.Bad" xml:space="preserve">Inválido</x:String>
-  <x:String x:Key="Text.Bisect.Good" xml:space="preserve">Válido</x:String>
+  <x:String x:Key="Text.Bisect.Bad" xml:space="preserve">Ruim</x:String>
+  <x:String x:Key="Text.Bisect.Good" xml:space="preserve">Bom</x:String>
   <x:String x:Key="Text.Bisect.Skip" xml:space="preserve">Pular</x:String>
-  <x:String x:Key="Text.Bisect.WaitingForFirstGood" xml:space="preserve">Bisect. Marcar o commit atual como válido ou inválido e checar outro commit.</x:String>
-  <x:String x:Key="Text.Bisect.WaitingForMark" xml:space="preserve">Bisect. O HEAD atual é válido ou inválido?</x:String>
+  <x:String x:Key="Text.Bisect.WaitingForCheckoutAnother" xml:space="preserve">Bisect em andamento. Faça checkout de outro commit e marque-o como bom ou ruim.</x:String>
+  <x:String x:Key="Text.Bisect.WaitingForFirstBad" xml:space="preserve">Bisect em andamento. Marque o commit atual como ruim ou faça checkout de outro e marque-o como ruim.</x:String>
+  <x:String x:Key="Text.Bisect.WaitingForFirstGood" xml:space="preserve">Bisect em andamento. Marque o commit atual como bom ou ruim e faça checkout de outro.</x:String>
+  <x:String x:Key="Text.Bisect.WaitingForMark" xml:space="preserve">Bisect em andamento. O HEAD atual é bom ou ruim?</x:String>
   <x:String x:Key="Text.Blame" xml:space="preserve">Blame</x:String>
-  <x:String x:Key="Text.Blame.IgnoreWhitespace" xml:space="preserve">Ignorar espaços em branco</x:String>
-  <x:String x:Key="Text.Blame.TypeNotSupported" xml:space="preserve">BLAME NESSE ARQUIVO NÃO É SUPORTADO!!!</x:String>
-  <x:String x:Key="Text.BranchCM.Checkout" xml:space="preserve">Checkout ${0}$...</x:String>
-  <x:String x:Key="Text.BranchCM.CompareTwo" xml:space="preserve">Comparar ambos os branches selecionados</x:String>
+  <x:String x:Key="Text.Blame.BlameOnPreviousRevision" xml:space="preserve">Blame na revisão anterior</x:String>
+  <x:String x:Key="Text.Blame.IgnoreWhitespace" xml:space="preserve">Ignorar alterações de espaço em branco</x:String>
+  <x:String x:Key="Text.Blame.Tips" xml:space="preserve">Segure Ctrl (no Windows/Linux) ou ⌘ (no macOS) ao clicar no SHA do commit para refazer o blame a partir dessa revisão.</x:String>
+  <x:String x:Key="Text.Blame.TypeNotSupported" xml:space="preserve">BLAME NÃO É SUPORTADO NESTE ARQUIVO!!!</x:String>
+  <x:String x:Key="Text.BranchCM.Checkout" xml:space="preserve">Checkout de ${0}$...</x:String>
+  <x:String x:Key="Text.BranchCM.CheckoutAsWorktree" xml:space="preserve">Checkout de ${0}$ como worktree...</x:String>
+  <x:String x:Key="Text.BranchCM.CompareTwo" xml:space="preserve">Comparar as 2 branches selecionadas</x:String>
   <x:String x:Key="Text.BranchCM.CompareWith" xml:space="preserve">Comparar com...</x:String>
   <x:String x:Key="Text.BranchCM.CompareWithHead" xml:space="preserve">Comparar com HEAD</x:String>
-  <x:String x:Key="Text.BranchCM.CopyName" xml:space="preserve">Copiar Nome do Branch</x:String>
+  <x:String x:Key="Text.BranchCM.CompareWithSpecial" xml:space="preserve">Comparar com ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.CopyName" xml:space="preserve">Copiar nome da branch</x:String>
   <x:String x:Key="Text.BranchCM.CreatePR" xml:space="preserve">Criar PR...</x:String>
   <x:String x:Key="Text.BranchCM.CreatePRForUpstream" xml:space="preserve">Criar PR para o upstream ${0}$...</x:String>
   <x:String x:Key="Text.BranchCM.CustomAction" xml:space="preserve">Ação personalizada</x:String>
   <x:String x:Key="Text.BranchCM.Delete" xml:space="preserve">Excluir ${0}$...</x:String>
-  <x:String x:Key="Text.BranchCM.DeleteMultiBranches" xml:space="preserve">Excluir {0} branches selecionados</x:String>
-  <x:String x:Key="Text.BranchCM.EditDescription" xml:space="preserve">Editar descri ção para %{0}%...</x:String>
-  <x:String x:Key="Text.BranchCM.FastForward" xml:space="preserve">Fast-Forward para ${0}$</x:String>
-  <x:String x:Key="Text.BranchCM.FetchInto" xml:space="preserve">Buscar ${0}$ em ${1}$...</x:String>
-  <x:String x:Key="Text.BranchCM.Finish" xml:space="preserve">Git Flow - Finalizar ${0}$</x:String>
-  <x:String x:Key="Text.BranchCM.Merge" xml:space="preserve">Mesclar ${0}$ em ${1}$...</x:String>
-  <x:String x:Key="Text.BranchCM.MergeMultiBranches" xml:space="preserve">Mesclar os {0} branches no branch atual</x:String>
-  <x:String x:Key="Text.BranchCM.Pull" xml:space="preserve">Puxar ${0}$</x:String>
-  <x:String x:Key="Text.BranchCM.PullInto" xml:space="preserve">Puxar ${0}$ para ${1}$...</x:String>
-  <x:String x:Key="Text.BranchCM.Push" xml:space="preserve">Subir ${0}$</x:String>
-  <x:String x:Key="Text.BranchCM.Rebase" xml:space="preserve">Rebase ${0}$ em ${1}$...</x:String>
+  <x:String x:Key="Text.BranchCM.DeleteMultiBranches" xml:space="preserve">Excluir as {0} branches selecionadas...</x:String>
+  <x:String x:Key="Text.BranchCM.EditDescription" xml:space="preserve">Editar descrição de ${0}$...</x:String>
+  <x:String x:Key="Text.BranchCM.FastForward" xml:space="preserve">Fast-forward para ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.FetchInto" xml:space="preserve">Fetch de ${0}$ em ${1}$</x:String>
+  <x:String x:Key="Text.BranchCM.Finish" xml:space="preserve">Git Flow - Concluir ${0}$...</x:String>
+  <x:String x:Key="Text.BranchCM.InteractiveRebase.Manually" xml:space="preserve">Rebase interativo de ${0}$ sobre ${1}$</x:String>
+  <x:String x:Key="Text.BranchCM.Merge" xml:space="preserve">Merge de ${0}$ em ${1}$...</x:String>
+  <x:String x:Key="Text.BranchCM.MergeMultiBranches" xml:space="preserve">Merge das {0} branches selecionadas na atual...</x:String>
+  <x:String x:Key="Text.BranchCM.Pin" xml:space="preserve">Fixar ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.Pull" xml:space="preserve">Pull de ${0}$...</x:String>
+  <x:String x:Key="Text.BranchCM.PullInto" xml:space="preserve">Pull de ${0}$ em ${1}$...</x:String>
+  <x:String x:Key="Text.BranchCM.Push" xml:space="preserve">Push de ${0}$...</x:String>
+  <x:String x:Key="Text.BranchCM.Rebase" xml:space="preserve">Rebase de ${0}$ sobre ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.Rename" xml:space="preserve">Renomear ${0}$...</x:String>
-  <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Restaurar ${0}$ para ${1}$...</x:String>
+  <x:String x:Key="Text.BranchCM.ResetToSelectedCommit" xml:space="preserve">Resetar ${0}$ para ${1}$...</x:String>
   <x:String x:Key="Text.BranchCM.SwitchToWorktree" xml:space="preserve">Mudar para ${0}$ (worktree)</x:String>
-  <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Definir Branch de Rastreamento...</x:String>
+  <x:String x:Key="Text.BranchCM.Tracking" xml:space="preserve">Definir branch de rastreamento...</x:String>
+  <x:String x:Key="Text.BranchCM.Unpin" xml:space="preserve">Desafixar ${0}$</x:String>
+  <x:String x:Key="Text.BranchCM.UnsetUpstream" xml:space="preserve">Remover upstream ${0}$</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit(s) à frente</x:String>
+  <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} commit(s) à frente, {1} commit(s) atrás</x:String>
+  <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} commit(s) atrás</x:String>
   <x:String x:Key="Text.BranchTree.InvalidUpstream" xml:space="preserve">Inválido</x:String>
+  <x:String x:Key="Text.BranchTree.PushURL" xml:space="preserve">URL DE PUSH</x:String>
   <x:String x:Key="Text.BranchTree.Remote" xml:space="preserve">REMOTO</x:String>
-  <x:String x:Key="Text.BranchTree.Status" xml:space="preserve">ESTADO</x:String>
+  <x:String x:Key="Text.BranchTree.Status" xml:space="preserve">STATUS</x:String>
+  <x:String x:Key="Text.BranchTree.Tracking" xml:space="preserve">RASTREANDO</x:String>
   <x:String x:Key="Text.Cancel" xml:space="preserve">CANCELAR</x:String>
-  <x:String x:Key="Text.ChangeCM.CheckoutFirstParentRevision" xml:space="preserve">Resetar para Revisão Pai</x:String>
-  <x:String x:Key="Text.ChangeCM.CheckoutThisRevision" xml:space="preserve">Resetar para Esta Revisão</x:String>
+  <x:String x:Key="Text.ChangeCM.CheckoutFirstParentRevision" xml:space="preserve">Resetar para a revisão pai</x:String>
+  <x:String x:Key="Text.ChangeCM.CheckoutThisRevision" xml:space="preserve">Resetar para esta revisão</x:String>
   <x:String x:Key="Text.ChangeCM.GenerateCommitMessage" xml:space="preserve">Gerar mensagem de commit</x:String>
+  <x:String x:Key="Text.ChangeCM.Merge" xml:space="preserve">Merge (embutido)</x:String>
+  <x:String x:Key="Text.ChangeCM.MergeExternal" xml:space="preserve">Merge (externo)</x:String>
+  <x:String x:Key="Text.ChangeCM.ResetFileTo" xml:space="preserve">Resetar arquivo(s) para ${0}$</x:String>
   <x:String x:Key="Text.ChangeDisplayMode" xml:space="preserve">ALTERAR MODO DE EXIBIÇÃO</x:String>
-  <x:String x:Key="Text.ChangeDisplayMode.Grid" xml:space="preserve">Exibir como Lista de Arquivos e Diretórios</x:String>
-  <x:String x:Key="Text.ChangeDisplayMode.List" xml:space="preserve">Exibir como Lista de Caminhos</x:String>
-  <x:String x:Key="Text.ChangeDisplayMode.Tree" xml:space="preserve">Exibir como Árvore de Sistema de Arquivos</x:String>
-  <x:String x:Key="Text.Checkout" xml:space="preserve">Checkout Branch</x:String>
-  <x:String x:Key="Text.Checkout.LocalChanges" xml:space="preserve">Alterações Locais:</x:String>
+  <x:String x:Key="Text.ChangeDisplayMode.Grid" xml:space="preserve">Exibir como lista de arquivos e diretórios</x:String>
+  <x:String x:Key="Text.ChangeDisplayMode.List" xml:space="preserve">Exibir como lista de caminhos</x:String>
+  <x:String x:Key="Text.ChangeDisplayMode.Tree" xml:space="preserve">Exibir como árvore de arquivos</x:String>
+  <x:String x:Key="Text.ChangeSubmoduleUrl" xml:space="preserve">Alterar URL do submódulo</x:String>
+  <x:String x:Key="Text.ChangeSubmoduleUrl.Submodule" xml:space="preserve">Submódulo:</x:String>
+  <x:String x:Key="Text.Checkout" xml:space="preserve">Checkout de branch</x:String>
+  <x:String x:Key="Text.Checkout.LocalChanges" xml:space="preserve">Alterações locais:</x:String>
   <x:String x:Key="Text.Checkout.Target" xml:space="preserve">Branch:</x:String>
-  <x:String x:Key="Text.CherryPick" xml:space="preserve">Cherry-Pick</x:String>
+  <x:String x:Key="Text.Checkout.WarnLostCommits" xml:space="preserve">O HEAD atual contém commit(s) que não pertencem a nenhuma branch/tag! Deseja continuar?</x:String>
+  <x:String x:Key="Text.Checkout.WarnUpdatingSubmodules" xml:space="preserve">Os seguintes submódulos precisam ser atualizados:{0}Deseja atualizá-los?</x:String>
+  <x:String x:Key="Text.Checkout.WithFastForward" xml:space="preserve">Checkout &amp; fast-forward</x:String>
+  <x:String x:Key="Text.Checkout.WithFastForward.Upstream" xml:space="preserve">Fast-forward para:</x:String>
+  <x:String x:Key="Text.CheckoutAsWorktree" xml:space="preserve">Checkout da branch como worktree</x:String>
+  <x:String x:Key="Text.CheckoutAsWorktree.LocalBranch" xml:space="preserve">Branch local:</x:String>
+  <x:String x:Key="Text.CheckoutAsWorktree.NewBranchName" xml:space="preserve">Nome da nova branch:</x:String>
+  <x:String x:Key="Text.CheckoutAsWorktree.NewBranchName.Placeholder" xml:space="preserve">Opcional. O padrão é o nome da pasta de destino.</x:String>
+  <x:String x:Key="Text.CheckoutAsWorktree.RemoteBranch" xml:space="preserve">Branch remota:</x:String>
+  <x:String x:Key="Text.CheckoutAsWorktree.Tracking" xml:space="preserve">Rastrear esta branch remota.</x:String>
+  <x:String x:Key="Text.CheckoutAsWorktree.WorktreePath" xml:space="preserve">Caminho do worktree:</x:String>
+  <x:String x:Key="Text.CheckoutAsWorktree.WorktreePath.Placeholder" xml:space="preserve">Caminho para este worktree. Aceita caminho relativo.</x:String>
+  <x:String x:Key="Text.CheckoutBranchFromStash" xml:space="preserve">Checkout de branch a partir do stash</x:String>
+  <x:String x:Key="Text.CheckoutBranchFromStash.Branch" xml:space="preserve">Nova branch:</x:String>
+  <x:String x:Key="Text.CheckoutDetached" xml:space="preserve">Checkout de commit ou tag</x:String>
+  <x:String x:Key="Text.CheckoutDetached.Target" xml:space="preserve">Alvo:</x:String>
+  <x:String x:Key="Text.CheckoutDetached.Warning" xml:space="preserve">Aviso: depois disso, o HEAD ficará desanexado (detached)</x:String>
+  <x:String x:Key="Text.CherryPick" xml:space="preserve">Cherry-pick</x:String>
   <x:String x:Key="Text.CherryPick.AppendSourceToMessage" xml:space="preserve">Adicionar origem à mensagem de commit</x:String>
   <x:String x:Key="Text.CherryPick.Commit" xml:space="preserve">Commit(s):</x:String>
-  <x:String x:Key="Text.CherryPick.CommitChanges" xml:space="preserve">Commitar todas as alterações</x:String>
+  <x:String x:Key="Text.CherryPick.CommitChanges" xml:space="preserve">Fazer commit de todas as alterações</x:String>
   <x:String x:Key="Text.CherryPick.Mainline" xml:space="preserve">Mainline:</x:String>
-  <x:String x:Key="Text.CherryPick.Mainline.Tips" xml:space="preserve">Geralmente você não pode fazer cherry-pick de um merge commit porque você não sabe qual lado do merge deve ser considerado na mainline. Esta opção permite ao cherry-pick reaplicar a mudança relativa ao parent especificado.</x:String>
-  <x:String x:Key="Text.ClearStashes" xml:space="preserve">Limpar Stashes</x:String>
-  <x:String x:Key="Text.ClearStashes.Message" xml:space="preserve">Você está tentando limpar todas as stashes. Tem certeza que deseja continuar?</x:String>
-  <x:String x:Key="Text.Clone" xml:space="preserve">Clonar Repositório Remoto</x:String>
-  <x:String x:Key="Text.Clone.AdditionalParam" xml:space="preserve">Parâmetros Extras:</x:String>
+  <x:String x:Key="Text.CherryPick.Mainline.Tips" xml:space="preserve">Normalmente não é possível fazer cherry-pick de um merge, pois não se sabe qual lado do merge deve ser considerado a mainline. Esta opção permite que o cherry-pick reaplique a alteração em relação ao pai especificado.</x:String>
+  <x:String x:Key="Text.ClearStashes" xml:space="preserve">Limpar stashes</x:String>
+  <x:String x:Key="Text.ClearStashes.Message" xml:space="preserve">Você está prestes a limpar todos os stashes. Tem certeza de que deseja continuar?</x:String>
+  <x:String x:Key="Text.Clone" xml:space="preserve">Clonar repositório remoto</x:String>
+  <x:String x:Key="Text.Clone.AdditionalParam" xml:space="preserve">Parâmetros extras:</x:String>
   <x:String x:Key="Text.Clone.AdditionalParam.Placeholder" xml:space="preserve">Argumentos adicionais para clonar o repositório. Opcional.</x:String>
-  <x:String x:Key="Text.Clone.LocalName" xml:space="preserve">Nome Local:</x:String>
+  <x:String x:Key="Text.Clone.Bookmark" xml:space="preserve">Favorito:</x:String>
+  <x:String x:Key="Text.Clone.Group" xml:space="preserve">Grupo:</x:String>
+  <x:String x:Key="Text.Clone.LocalName" xml:space="preserve">Nome local:</x:String>
   <x:String x:Key="Text.Clone.LocalName.Placeholder" xml:space="preserve">Nome do repositório. Opcional.</x:String>
-  <x:String x:Key="Text.Clone.ParentFolder" xml:space="preserve">Pasta Pai:</x:String>
-  <x:String x:Key="Text.Clone.RemoteURL" xml:space="preserve">URL do Repositório:</x:String>
+  <x:String x:Key="Text.Clone.ParentFolder" xml:space="preserve">Pasta pai:</x:String>
+  <x:String x:Key="Text.Clone.RecurseSubmodules" xml:space="preserve">Inicializar &amp; atualizar submódulos</x:String>
+  <x:String x:Key="Text.Clone.RemoteURL" xml:space="preserve">URL do repositório:</x:String>
   <x:String x:Key="Text.Close" xml:space="preserve">FECHAR</x:String>
   <x:String x:Key="Text.CodeEditor" xml:space="preserve">Editor</x:String>
-  <x:String x:Key="Text.CommitCM.Checkout" xml:space="preserve">Checar Commit</x:String>
-  <x:String x:Key="Text.CommitCM.CherryPick" xml:space="preserve">Cherry-Pick este commit</x:String>
-  <x:String x:Key="Text.CommitCM.CherryPickMultiple" xml:space="preserve">Cherry-Pick ...</x:String>
+  <x:String x:Key="Text.CommandPalette.BranchesAndTags" xml:space="preserve">Branches &amp; tags</x:String>
+  <x:String x:Key="Text.CommandPalette.RepositoryActions" xml:space="preserve">Ações personalizadas do repositório</x:String>
+  <x:String x:Key="Text.CommandPalette.RevisionFiles" xml:space="preserve">Arquivos da revisão</x:String>
+  <x:String x:Key="Text.CommitCM.Checkout" xml:space="preserve">Checkout do commit...</x:String>
+  <x:String x:Key="Text.CommitCM.CherryPick" xml:space="preserve">Cherry-pick do commit...</x:String>
+  <x:String x:Key="Text.CommitCM.CherryPickMultiple" xml:space="preserve">Cherry-pick...</x:String>
   <x:String x:Key="Text.CommitCM.CompareWithHead" xml:space="preserve">Comparar com HEAD</x:String>
-  <x:String x:Key="Text.CommitCM.CompareWithWorktree" xml:space="preserve">Comparar com Worktree</x:String>
+  <x:String x:Key="Text.CommitCM.CompareWithWorktree" xml:space="preserve">Comparar com o worktree</x:String>
+  <x:String x:Key="Text.CommitCM.CopyAuthor" xml:space="preserve">Autor</x:String>
+  <x:String x:Key="Text.CommitCM.CopyAuthorTime" xml:space="preserve">Data do autor</x:String>
+  <x:String x:Key="Text.CommitCM.CopyCommitMessage" xml:space="preserve">Mensagem</x:String>
+  <x:String x:Key="Text.CommitCM.CopyCommitterTime" xml:space="preserve">Data do committer</x:String>
   <x:String x:Key="Text.CommitCM.CopySHA" xml:space="preserve">SHA</x:String>
-  <x:String x:Key="Text.CommitCM.CustomAction" xml:space="preserve">Ação customizada</x:String>
-  <x:String x:Key="Text.CommitCM.Revert" xml:space="preserve">Reverter Commit</x:String>
-  <x:String x:Key="Text.CommitCM.SaveAsPatch" xml:space="preserve">Salvar como Patch...</x:String>
+  <x:String x:Key="Text.CommitCM.CopySubject" xml:space="preserve">Assunto</x:String>
+  <x:String x:Key="Text.CommitCM.CustomAction" xml:space="preserve">Ação personalizada</x:String>
+  <x:String x:Key="Text.CommitCM.InteractiveRebase" xml:space="preserve">Rebase interativo</x:String>
+  <x:String x:Key="Text.CommitCM.InteractiveRebase.Drop" xml:space="preserve">Descartar...</x:String>
+  <x:String x:Key="Text.CommitCM.InteractiveRebase.Edit" xml:space="preserve">Editar...</x:String>
+  <x:String x:Key="Text.CommitCM.InteractiveRebase.Fixup" xml:space="preserve">Fixup no commit pai...</x:String>
+  <x:String x:Key="Text.CommitCM.InteractiveRebase.Manually" xml:space="preserve">Rebase interativo de ${0}$ sobre ${1}$</x:String>
+  <x:String x:Key="Text.CommitCM.InteractiveRebase.Reword" xml:space="preserve">Reescrever mensagem...</x:String>
+  <x:String x:Key="Text.CommitCM.InteractiveRebase.Squash" xml:space="preserve">Squash no commit pai...</x:String>
+  <x:String x:Key="Text.CommitCM.PushRevision" xml:space="preserve">Push de ${0}$ para ${1}$...</x:String>
+  <x:String x:Key="Text.CommitCM.Rebase" xml:space="preserve">Rebase de ${0}$ sobre ${1}$...</x:String>
+  <x:String x:Key="Text.CommitCM.Reset" xml:space="preserve">Resetar ${0}$ para ${1}$...</x:String>
+  <x:String x:Key="Text.CommitCM.Revert" xml:space="preserve">Reverter commit...</x:String>
+  <x:String x:Key="Text.CommitCM.SaveAsPatch" xml:space="preserve">Salvar como patch...</x:String>
   <x:String x:Key="Text.CommitDetail.Changes" xml:space="preserve">ALTERAÇÕES</x:String>
-  <x:String x:Key="Text.CommitDetail.Changes.Search" xml:space="preserve">Buscar Alterações...</x:String>
+  <x:String x:Key="Text.CommitDetail.Changes.Count" xml:space="preserve">arquivo(s) alterado(s)</x:String>
+  <x:String x:Key="Text.CommitDetail.Changes.Search" xml:space="preserve">Pesquisar alterações...</x:String>
+  <x:String x:Key="Text.CommitDetail.CollapseToBottom" xml:space="preserve">Recolher detalhes</x:String>
   <x:String x:Key="Text.CommitDetail.Files" xml:space="preserve">ARQUIVOS</x:String>
   <x:String x:Key="Text.CommitDetail.Files.LFS" xml:space="preserve">Arquivo LFS</x:String>
+  <x:String x:Key="Text.CommitDetail.Files.Search" xml:space="preserve">Pesquisar arquivos...</x:String>
   <x:String x:Key="Text.CommitDetail.Files.Submodule" xml:space="preserve">Submódulo</x:String>
-  <x:String x:Key="Text.CommitDetail.Info" xml:space="preserve">INFORMAÇÃO</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.Author" xml:space="preserve">AUTOR</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.Committer" xml:space="preserve">COMMITTER</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.ContainsIn" xml:space="preserve">Verificar referências que contenham este commit</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.ContainsIn.Title" xml:space="preserve">COMMIT EXISTE EM</x:String>
+  <x:String x:Key="Text.CommitDetail.Files.Tips" xml:space="preserve">SELECIONE UM ARQUIVO PARA VER O CONTEÚDO</x:String>
+  <x:String x:Key="Text.CommitDetail.Info" xml:space="preserve">INFORMAÇÕES</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Author" xml:space="preserve">Autor</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Commit" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Committer" xml:space="preserve">Committer</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.ContainsIn" xml:space="preserve">Ver refs que contêm este commit</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.ContainsIn.Title" xml:space="preserve">COMMIT CONTIDO EM</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.CopyEmail" xml:space="preserve">Copiar e-mail</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.CopyName" xml:space="preserve">Copiar nome</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.CopyNameAndEmail" xml:space="preserve">Copiar nome &amp; e-mail</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Date" xml:space="preserve">Data</x:String>
   <x:String x:Key="Text.CommitDetail.Info.GotoChangesPage" xml:space="preserve">Mostra apenas as primeiras 100 alterações. Veja todas as alterações na aba ALTERAÇÕES.</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Key" xml:space="preserve">Chave:</x:String>
   <x:String x:Key="Text.CommitDetail.Info.Message" xml:space="preserve">MENSAGEM</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.Parents" xml:space="preserve">PAIS</x:String>
-  <x:String x:Key="Text.CommitDetail.Info.Refs" xml:space="preserve">REFERÊNCIAS</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Parents" xml:space="preserve">Pais</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Refs" xml:space="preserve">Referências</x:String>
   <x:String x:Key="Text.CommitDetail.Info.SHA" xml:space="preserve">SHA</x:String>
+  <x:String x:Key="Text.CommitDetail.Info.Signer" xml:space="preserve">Assinado por:</x:String>
   <x:String x:Key="Text.CommitDetail.Info.WebLinks" xml:space="preserve">Abrir no navegador</x:String>
-  <x:String x:Key="Text.Compare" xml:space="preserve">Comparação</x:String>
-  <x:String x:Key="Text.Configure" xml:space="preserve">Configurar Repositório</x:String>
-  <x:String x:Key="Text.Configure.CommitMessageTemplate" xml:space="preserve">TEMPLATE DE COMMIT</x:String>
-  <x:String x:Key="Text.Configure.CommitMessageTemplate.Content" xml:space="preserve">Conteúdo do Template:</x:String>
-  <x:String x:Key="Text.Configure.CommitMessageTemplate.Name" xml:space="preserve">Nome do Template:</x:String>
-  <x:String x:Key="Text.Configure.CustomAction" xml:space="preserve">AÇÃO CUSTOMIZADA</x:String>
+  <x:String x:Key="Text.CommitMessageTextBox.Placeholder" xml:space="preserve">Digite a mensagem do commit. Use uma linha em branco para separar o assunto da descrição!</x:String>
+  <x:String x:Key="Text.CommitMessageTextBox.SubjectCount" xml:space="preserve">ASSUNTO</x:String>
+  <x:String x:Key="Text.CommitMessageTextBox.SubjectEnd" xml:space="preserve">FIM DO ASSUNTO</x:String>
+  <x:String x:Key="Text.Compare" xml:space="preserve">Comparar</x:String>
+  <x:String x:Key="Text.Compare.Changes" xml:space="preserve">ALTERAÇÕES</x:String>
+  <x:String x:Key="Text.Compare.Commits.LeftOnly" xml:space="preserve">COMMITS SÓ DA ESQUERDA</x:String>
+  <x:String x:Key="Text.Compare.Commits.RightOnly" xml:space="preserve">COMMITS SÓ DA DIREITA</x:String>
+  <x:String x:Key="Text.Compare.Commits.Tips" xml:space="preserve">Dica: você pode fazer cherry-pick dos commits selecionados se o outro lado for o HEAD (pelo menu de contexto).</x:String>
+  <x:String x:Key="Text.Configure" xml:space="preserve">Configurar repositório</x:String>
+  <x:String x:Key="Text.Configure.CommitMessageTemplate" xml:space="preserve">MODELO DE COMMIT</x:String>
+  <x:String x:Key="Text.Configure.CommitMessageTemplate.BuiltinVars" xml:space="preserve">Parâmetros embutidos:
+
+  ${branch_name} Nome da branch local atual.
+  ${files_num} Quantidade de arquivos alterados
+  ${files} Caminhos dos arquivos alterados
+  ${files:N} No máximo N caminhos de arquivos alterados
+  ${pure_files} Como ${files}, mas só com os nomes dos arquivos
+  ${pure_files:N} Como ${files:N}, mas sem as pastas</x:String>
+  <x:String x:Key="Text.Configure.CommitMessageTemplate.Content" xml:space="preserve">Conteúdo do modelo:</x:String>
+  <x:String x:Key="Text.Configure.CommitMessageTemplate.Name" xml:space="preserve">Nome do modelo:</x:String>
+  <x:String x:Key="Text.Configure.CustomAction" xml:space="preserve">AÇÃO PERSONALIZADA</x:String>
   <x:String x:Key="Text.Configure.CustomAction.Arguments" xml:space="preserve">Argumentos:</x:String>
-  <x:String x:Key="Text.Configure.CustomAction.Executable" xml:space="preserve">Caminho do executável:</x:String>
+  <x:String x:Key="Text.Configure.CustomAction.Arguments.Tip" xml:space="preserve">Parâmetros embutidos:
+
+  ${REPO} Caminho do repositório
+  ${REMOTE} Remoto selecionado ou remoto da branch selecionada
+  ${BRANCH} Branch selecionada, sem a parte ${REMOTE} nas branches remotas
+  ${BRANCH_FRIENDLY_NAME} Nome amigável da branch selecionada, com a parte ${REMOTE} nas branches remotas
+  ${SHA} Hash do commit selecionado
+  ${TAG} Tag selecionada
+  ${FILE} Arquivo selecionado, relativo à raiz do repositório
+  $1, $2 ... Valores dos controles de entrada</x:String>
+  <x:String x:Key="Text.Configure.CustomAction.Executable" xml:space="preserve">Arquivo executável:</x:String>
+  <x:String x:Key="Text.Configure.CustomAction.InputControls" xml:space="preserve">Controles de entrada:</x:String>
+  <x:String x:Key="Text.Configure.CustomAction.InputControls.Edit" xml:space="preserve">Editar</x:String>
   <x:String x:Key="Text.Configure.CustomAction.Name" xml:space="preserve">Nome:</x:String>
   <x:String x:Key="Text.Configure.CustomAction.Scope" xml:space="preserve">Escopo:</x:String>
   <x:String x:Key="Text.Configure.CustomAction.Scope.Commit" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.Configure.CustomAction.Scope.File" xml:space="preserve">Arquivo</x:String>
+  <x:String x:Key="Text.Configure.CustomAction.Scope.Remote" xml:space="preserve">Remoto</x:String>
   <x:String x:Key="Text.Configure.CustomAction.Scope.Repository" xml:space="preserve">Repositório</x:String>
-  <x:String x:Key="Text.Configure.Email" xml:space="preserve">Endereço de email</x:String>
-  <x:String x:Key="Text.Configure.Email.Placeholder" xml:space="preserve">Endereço de email</x:String>
+  <x:String x:Key="Text.Configure.CustomAction.WaitForExit" xml:space="preserve">Aguardar o término da ação</x:String>
+  <x:String x:Key="Text.Configure.Email" xml:space="preserve">Endereço de e-mail</x:String>
+  <x:String x:Key="Text.Configure.Email.Placeholder" xml:space="preserve">Endereço de e-mail</x:String>
   <x:String x:Key="Text.Configure.Git" xml:space="preserve">GIT</x:String>
-  <x:String x:Key="Text.Configure.Git.AutoFetch" xml:space="preserve">Buscar remotos automaticamente</x:String>
+  <x:String x:Key="Text.Configure.Git.AskBeforeAutoUpdatingSubmodules" xml:space="preserve">Perguntar antes de atualizar submódulos automaticamente</x:String>
+  <x:String x:Key="Text.Configure.Git.AutoFetch" xml:space="preserve">Fazer fetch dos remotos automaticamente</x:String>
   <x:String x:Key="Text.Configure.Git.AutoFetchIntervalSuffix" xml:space="preserve">Minuto(s)</x:String>
+  <x:String x:Key="Text.Configure.Git.ConventionalTypesOverride" xml:space="preserve">Tipos de Conventional Commit</x:String>
   <x:String x:Key="Text.Configure.Git.DefaultRemote" xml:space="preserve">Remoto padrão</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker" xml:space="preserve">RASTREADOR DE PROBLEMAS</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.AddSampleAzure" xml:space="preserve">Adicionar Regra de Exemplo do Azure DevOps</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGitHub" xml:space="preserve">Adicionar Regra de Exemplo do GitHub</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGitLabIssue" xml:space="preserve">Adicionar Regra de Exemplo do GitLab </x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGitLabMergeRequest" xml:space="preserve">Adicionar regra de exemplo de Merge Request do GitLab</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.AddSampleJira" xml:space="preserve">Adicionar Regra de Exemplo do Jira</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.NewRule" xml:space="preserve">Nova Regra</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.Regex" xml:space="preserve">Expressão Regex de Issue:</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.RuleName" xml:space="preserve">Nome da Regra:</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.URLTemplate" xml:space="preserve">URL de Resultado:</x:String>
-  <x:String x:Key="Text.Configure.IssueTracker.URLTemplate.Tip" xml:space="preserve">Por favor, use $1, $2 para acessar os valores de grupos do regex.</x:String>
+  <x:String x:Key="Text.Configure.Git.EnableRecursiveWhenAutoUpdatingSubmodules" xml:space="preserve">Usar `--recursive` ao atualizar submódulos automaticamente</x:String>
+  <x:String x:Key="Text.Configure.Git.PreferredMergeMode" xml:space="preserve">Modo de merge preferido</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker" xml:space="preserve">RASTREADOR DE ISSUES</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.AddSampleAzure" xml:space="preserve">Adicionar regra do Azure DevOps</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGerritChangeIdCommit" xml:space="preserve">Adicionar regra de commit Change-Id do Gerrit</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGiteeIssue" xml:space="preserve">Adicionar regra de issue do Gitee</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGiteePullRequest" xml:space="preserve">Adicionar regra de pull request do Gitee</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGitHub" xml:space="preserve">Adicionar regra do GitHub</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGitLabIssue" xml:space="preserve">Adicionar regra de issue do GitLab</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.AddSampleGitLabMergeRequest" xml:space="preserve">Adicionar regra de merge request do GitLab</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.AddSampleJira" xml:space="preserve">Adicionar regra do Jira</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.NewRule" xml:space="preserve">Nova regra</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.Regex" xml:space="preserve">Expressão regex da issue:</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.RuleName" xml:space="preserve">Nome da regra:</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.Share" xml:space="preserve">Compartilhar esta regra no arquivo .issuetracker</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.URLTemplate" xml:space="preserve">URL resultante:</x:String>
+  <x:String x:Key="Text.Configure.IssueTracker.URLTemplate.Tip" xml:space="preserve">Use $1, $2 para acessar os valores dos grupos da regex.</x:String>
   <x:String x:Key="Text.Configure.OpenAI" xml:space="preserve">IA</x:String>
-  <x:String x:Key="Text.Configure.OpenAI.Preferred" xml:space="preserve">Serviço desejado:</x:String>
-  <x:String x:Key="Text.Configure.OpenAI.Preferred.Tip" xml:space="preserve">Se o 'Serviço desejado' for definido, SourceGit usará ele neste Repositório. Senão, caso haja mais de um serviço disponível, será exibido um menu para seleção.</x:String>
+  <x:String x:Key="Text.Configure.OpenAI.Preferred" xml:space="preserve">Serviço preferido:</x:String>
+  <x:String x:Key="Text.Configure.OpenAI.Preferred.Tip" xml:space="preserve">Se o 'Serviço preferido' for definido, o SourceGit usará apenas ele neste repositório. Caso contrário, se houver mais de um serviço disponível, será exibido um menu para escolher um deles.</x:String>
   <x:String x:Key="Text.Configure.Proxy" xml:space="preserve">Proxy HTTP</x:String>
   <x:String x:Key="Text.Configure.Proxy.Placeholder" xml:space="preserve">Proxy HTTP usado por este repositório</x:String>
-  <x:String x:Key="Text.Configure.User" xml:space="preserve">Nome de Usuário</x:String>
+  <x:String x:Key="Text.Configure.User" xml:space="preserve">Nome de usuário</x:String>
   <x:String x:Key="Text.Configure.User.Placeholder" xml:space="preserve">Nome de usuário para este repositório</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls" xml:space="preserve">Editar controles da ação personalizada</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.CheckedValue" xml:space="preserve">Valor se marcado:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.CheckedValue.Tip" xml:space="preserve">Quando marcado, este valor será usado nos argumentos da linha de comando</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Description" xml:space="preserve">Descrição:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.DefaultValue" xml:space="preserve">Padrão:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.IsFolder" xml:space="preserve">É pasta:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Label" xml:space="preserve">Rótulo:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Options" xml:space="preserve">Opções:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Options.Tip" xml:space="preserve">Use '|' como separador das opções</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.StringFormatter" xml:space="preserve">Formato do texto:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.StringFormatter.Tip" xml:space="preserve">Opcional. Usado para formatar o texto de saída. Ignorado quando a entrada está vazia. Use `${VALUE}` para representar o texto digitado.</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.StringValue.Tip" xml:space="preserve">As variáveis embutidas ${REPO}, ${REMOTE}, ${BRANCH}, ${BRANCH_FRIENDLY_NAME}, ${SHA}, ${FILE} e ${TAG} continuam disponíveis aqui</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type" xml:space="preserve">Tipo:</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.CheckBox" xml:space="preserve">Caixa de seleção</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.ComboBox" xml:space="preserve">Lista de opções</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.LocalBranchSelector" xml:space="preserve">Seletor de branch local</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.PathSelector" xml:space="preserve">Seletor de caminho</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.RemoteBranchSelector" xml:space="preserve">Seletor de branch remota</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.Type.TextBox" xml:space="preserve">Campo de texto</x:String>
+  <x:String x:Key="Text.ConfigureCustomActionControls.UseFriendlyName" xml:space="preserve">Usar nome amigável:</x:String>
   <x:String x:Key="Text.ConfigureWorkspace" xml:space="preserve">Workspaces</x:String>
   <x:String x:Key="Text.ConfigureWorkspace.Color" xml:space="preserve">Cor</x:String>
   <x:String x:Key="Text.ConfigureWorkspace.Name" xml:space="preserve">Nome</x:String>
   <x:String x:Key="Text.ConfigureWorkspace.Restore" xml:space="preserve">Restaurar abas ao inicializar</x:String>
+  <x:String x:Key="Text.ConfirmEmptyCommit.Continue" xml:space="preserve">CONTINUAR</x:String>
+  <x:String x:Key="Text.ConfirmEmptyCommit.NoLocalChanges" xml:space="preserve">Commit vazio detectado! Deseja continuar (--allow-empty)?</x:String>
+  <x:String x:Key="Text.ConfirmEmptyCommit.StageAllThenCommit" xml:space="preserve">STAGE DE TUDO &amp; COMMIT</x:String>
+  <x:String x:Key="Text.ConfirmEmptyCommit.StageSelectedThenCommit" xml:space="preserve">STAGE DOS SELECIONADOS &amp; COMMIT</x:String>
+  <x:String x:Key="Text.ConfirmEmptyCommit.WithLocalChanges" xml:space="preserve">Commit vazio detectado! Deseja continuar (--allow-empty) ou adicionar ao stage automaticamente e fazer o commit?</x:String>
+  <x:String x:Key="Text.ConfirmRestart.Title" xml:space="preserve">Reinício necessário</x:String>
+  <x:String x:Key="Text.ConfirmRestart.Message" xml:space="preserve">É preciso reiniciar o aplicativo para aplicar as alterações.</x:String>
   <x:String x:Key="Text.ConventionalCommit" xml:space="preserve">Assistente de Conventional Commit</x:String>
   <x:String x:Key="Text.ConventionalCommit.BreakingChanges" xml:space="preserve">Breaking Change:</x:String>
-  <x:String x:Key="Text.ConventionalCommit.ClosedIssue" xml:space="preserve">Ticket encerrado:</x:String>
-  <x:String x:Key="Text.ConventionalCommit.Detail" xml:space="preserve">Detalhes:</x:String>
+  <x:String x:Key="Text.ConventionalCommit.ClosedIssue" xml:space="preserve">Issue encerrada:</x:String>
+  <x:String x:Key="Text.ConventionalCommit.Detail" xml:space="preserve">Detalhes das alterações:</x:String>
   <x:String x:Key="Text.ConventionalCommit.Scope" xml:space="preserve">Escopo:</x:String>
-  <x:String x:Key="Text.ConventionalCommit.ShortDescription" xml:space="preserve">Breve resumo:</x:String>
-  <x:String x:Key="Text.ConventionalCommit.Type" xml:space="preserve">Tipo de mudança:</x:String>
+  <x:String x:Key="Text.ConventionalCommit.ShortDescription" xml:space="preserve">Descrição curta:</x:String>
+  <x:String x:Key="Text.ConventionalCommit.Type" xml:space="preserve">Tipo de alteração:</x:String>
   <x:String x:Key="Text.Copy" xml:space="preserve">Copiar</x:String>
   <x:String x:Key="Text.CopyAllText" xml:space="preserve">Copiar todo o texto</x:String>
-  <x:String x:Key="Text.CopyPath" xml:space="preserve">Copiar Caminho</x:String>
-  <x:String x:Key="Text.CreateBranch" xml:space="preserve">Criar Branch...</x:String>
-  <x:String x:Key="Text.CreateBranch.BasedOn" xml:space="preserve">Baseado Em:</x:String>
-  <x:String x:Key="Text.CreateBranch.Checkout" xml:space="preserve">Checar o branch criado</x:String>
-  <x:String x:Key="Text.CreateBranch.LocalChanges" xml:space="preserve">Alterações Locais:</x:String>
-  <x:String x:Key="Text.CreateBranch.Name" xml:space="preserve">Nome do Novo Branch:</x:String>
-  <x:String x:Key="Text.CreateBranch.Name.Placeholder" xml:space="preserve">Insira o nome do branch.</x:String>
-  <x:String x:Key="Text.CreateBranch.Title" xml:space="preserve">Criar Branch Local</x:String>
-  <x:String x:Key="Text.CreateTag" xml:space="preserve">Criar Tag...</x:String>
-  <x:String x:Key="Text.CreateTag.BasedOn" xml:space="preserve">Nova Tag Em:</x:String>
+  <x:String x:Key="Text.CopyAsPatch" xml:space="preserve">Copiar como patch</x:String>
+  <x:String x:Key="Text.CopyFullPath" xml:space="preserve">Copiar caminho completo</x:String>
+  <x:String x:Key="Text.CopyPath" xml:space="preserve">Copiar caminho</x:String>
+  <x:String x:Key="Text.CreateBranch" xml:space="preserve">Criar branch...</x:String>
+  <x:String x:Key="Text.CreateBranch.BasedOn" xml:space="preserve">Baseada em:</x:String>
+  <x:String x:Key="Text.CreateBranch.Checkout" xml:space="preserve">Fazer checkout da branch criada</x:String>
+  <x:String x:Key="Text.CreateBranch.LocalChanges" xml:space="preserve">Alterações locais:</x:String>
+  <x:String x:Key="Text.CreateBranch.Name" xml:space="preserve">Nome da nova branch:</x:String>
+  <x:String x:Key="Text.CreateBranch.Name.Placeholder" xml:space="preserve">Digite o nome da branch.</x:String>
+  <x:String x:Key="Text.CreateBranch.Title" xml:space="preserve">Criar branch local</x:String>
+  <x:String x:Key="Text.CreateBranch.OverwriteExisting" xml:space="preserve">Sobrescrever branch existente</x:String>
+  <x:String x:Key="Text.CreateRepository" xml:space="preserve">Criar Repositório</x:String>
+  <x:String x:Key="Text.CreateRepository.AbsolutePathRequired" xml:space="preserve">Informe o caminho completo da pasta</x:String>
+  <x:String x:Key="Text.CreateRepository.AlreadyExists" xml:space="preserve">Esta pasta já é um repositório Git. Use Adicionar para abri-la.</x:String>
+  <x:String x:Key="Text.CreateRepository.NotAFolder" xml:space="preserve">O caminho informado é um arquivo, não uma pasta</x:String>
+  <x:String x:Key="Text.CreateRepository.Tip" xml:space="preserve">A pasta será criada se não existir.</x:String>
+  <x:String x:Key="Text.CreateTag" xml:space="preserve">Criar tag...</x:String>
+  <x:String x:Key="Text.CreateTag.BasedOn" xml:space="preserve">Nova tag em:</x:String>
   <x:String x:Key="Text.CreateTag.GPGSign" xml:space="preserve">Assinatura GPG</x:String>
-  <x:String x:Key="Text.CreateTag.Message" xml:space="preserve">Mensagem da Tag:</x:String>
+  <x:String x:Key="Text.CreateTag.Message" xml:space="preserve">Mensagem da tag:</x:String>
   <x:String x:Key="Text.CreateTag.Message.Placeholder" xml:space="preserve">Opcional.</x:String>
-  <x:String x:Key="Text.CreateTag.Name" xml:space="preserve">Nome da Tag:</x:String>
+  <x:String x:Key="Text.CreateTag.Name" xml:space="preserve">Nome da tag:</x:String>
   <x:String x:Key="Text.CreateTag.Name.Placeholder" xml:space="preserve">Formato recomendado: v1.0.0-alpha</x:String>
-  <x:String x:Key="Text.CreateTag.PushToAllRemotes" xml:space="preserve">Enviar para todos os remotos após criação</x:String>
-  <x:String x:Key="Text.CreateTag.Title" xml:space="preserve">Criar Nova Tag</x:String>
+  <x:String x:Key="Text.CreateTag.PushToAllRemotes" xml:space="preserve">Fazer push para todos os remotos após criar</x:String>
+  <x:String x:Key="Text.CreateTag.Title" xml:space="preserve">Criar tag</x:String>
   <x:String x:Key="Text.CreateTag.Type" xml:space="preserve">Tipo:</x:String>
   <x:String x:Key="Text.CreateTag.Type.Annotated" xml:space="preserve">anotada</x:String>
   <x:String x:Key="Text.CreateTag.Type.Lightweight" xml:space="preserve">leve</x:String>
-  <x:String x:Key="Text.CtrlClickTip" xml:space="preserve">Pressione Ctrl para iniciar diretamente</x:String>
+  <x:String x:Key="Text.CtrlClickTip" xml:space="preserve">Segure Ctrl para iniciar diretamente</x:String>
   <x:String x:Key="Text.Cut" xml:space="preserve">Recortar</x:String>
+  <x:String x:Key="Text.Dashboard" xml:space="preserve">Histórico</x:String>
   <x:String x:Key="Text.DealWithLocalChanges.Discard" xml:space="preserve">Descartar</x:String>
-  <x:String x:Key="Text.DealWithLocalChanges.DoNothing" xml:space="preserve">Nada</x:String>
-  <x:String x:Key="Text.DealWithLocalChanges.StashAndReapply" xml:space="preserve">Stash &amp; Reaplicar</x:String>
-  <x:String x:Key="Text.DeleteBranch" xml:space="preserve">Excluir Branch</x:String>
+  <x:String x:Key="Text.DealWithLocalChanges.DoNothing" xml:space="preserve">Não fazer nada</x:String>
+  <x:String x:Key="Text.DealWithLocalChanges.StashAndReapply" xml:space="preserve">Stash &amp; reaplicar</x:String>
+  <x:String x:Key="Text.DeinitSubmodule" xml:space="preserve">Desinicializar submódulo</x:String>
+  <x:String x:Key="Text.DeinitSubmodule.Force" xml:space="preserve">Forçar mesmo que contenha alterações locais.</x:String>
+  <x:String x:Key="Text.DeinitSubmodule.Path" xml:space="preserve">Submódulo:</x:String>
+  <x:String x:Key="Text.DeleteBranch" xml:space="preserve">Excluir branch</x:String>
   <x:String x:Key="Text.DeleteBranch.Branch" xml:space="preserve">Branch:</x:String>
+  <x:String x:Key="Text.DeleteBranch.DeleteAttachedWorktree" xml:space="preserve">Excluir o worktree desta branch</x:String>
+  <x:String x:Key="Text.DeleteBranch.Force" xml:space="preserve">Forçar exclusão mesmo com commit(s) sem merge</x:String>
   <x:String x:Key="Text.DeleteBranch.IsRemoteTip" xml:space="preserve">Você está prestes a excluir uma branch remota!!!</x:String>
-  <x:String x:Key="Text.DeleteBranch.WithTrackingRemote" xml:space="preserve">Também excluir branch remoto ${0}$</x:String>
-  <x:String x:Key="Text.DeleteMultiBranch" xml:space="preserve">Excluir Múltiplos Branches</x:String>
-  <x:String x:Key="Text.DeleteMultiBranch.Tip" xml:space="preserve">Você está tentando excluir vários branches de uma vez. Certifique-se de verificar antes de agir!</x:String>
-  <x:String x:Key="Text.DeleteRemote" xml:space="preserve">Excluir Remoto</x:String>
+  <x:String x:Key="Text.DeleteBranch.WithTrackingRemote" xml:space="preserve">Excluir também a branch remota ${0}$</x:String>
+  <x:String x:Key="Text.DeleteMultiBranch" xml:space="preserve">Excluir várias branches</x:String>
+  <x:String x:Key="Text.DeleteMultiBranch.Tip" xml:space="preserve">Você está prestes a excluir várias branches de uma vez. Confira com atenção antes de continuar!</x:String>
+  <x:String x:Key="Text.DeleteMultiTags" xml:space="preserve">Excluir várias tags</x:String>
+  <x:String x:Key="Text.DeleteMultiTags.DeleteFromRemotes" xml:space="preserve">Excluir também dos remotos</x:String>
+  <x:String x:Key="Text.DeleteMultiTags.Tip" xml:space="preserve">Você está prestes a excluir várias tags de uma vez. Confira com atenção antes de continuar!</x:String>
+  <x:String x:Key="Text.DeleteRemote" xml:space="preserve">Excluir remoto</x:String>
   <x:String x:Key="Text.DeleteRemote.Remote" xml:space="preserve">Remoto:</x:String>
+  <x:String x:Key="Text.DeleteRepositoryNode.Path" xml:space="preserve">Caminho:</x:String>
   <x:String x:Key="Text.DeleteRepositoryNode.Target" xml:space="preserve">Alvo:</x:String>
-  <x:String x:Key="Text.DeleteRepositoryNode.TitleForGroup" xml:space="preserve">Confirmar Exclusão do Grupo</x:String>
-  <x:String x:Key="Text.DeleteRepositoryNode.TitleForRepository" xml:space="preserve">Confirmar Exclusão do Repositório</x:String>
-  <x:String x:Key="Text.DeleteSubmodule" xml:space="preserve">Excluir Submódulo</x:String>
-  <x:String x:Key="Text.DeleteSubmodule.Path" xml:space="preserve">Caminho do Submódulo:</x:String>
-  <x:String x:Key="Text.DeleteTag" xml:space="preserve">Excluir Tag</x:String>
+  <x:String x:Key="Text.DeleteRepositoryNode.TipForGroup" xml:space="preserve">Todos os itens do grupo serão removidos da lista.</x:String>
+  <x:String x:Key="Text.DeleteRepositoryNode.TipForRepository" xml:space="preserve">Remove apenas da lista, não do disco!</x:String>
+  <x:String x:Key="Text.DeleteRepositoryNode.TitleForGroup" xml:space="preserve">Confirmar exclusão do grupo</x:String>
+  <x:String x:Key="Text.DeleteRepositoryNode.TitleForRepository" xml:space="preserve">Confirmar exclusão do repositório</x:String>
+  <x:String x:Key="Text.DeleteSubmodule" xml:space="preserve">Excluir submódulo</x:String>
+  <x:String x:Key="Text.DeleteSubmodule.Path" xml:space="preserve">Caminho do submódulo:</x:String>
+  <x:String x:Key="Text.DeleteTag" xml:space="preserve">Excluir tag</x:String>
   <x:String x:Key="Text.DeleteTag.Tag" xml:space="preserve">Tag:</x:String>
   <x:String x:Key="Text.DeleteTag.WithRemote" xml:space="preserve">Excluir dos repositórios remotos</x:String>
-  <x:String x:Key="Text.Diff.Binary" xml:space="preserve">DIFERENÇA BINÁRIA</x:String>
-  <x:String x:Key="Text.Diff.IgnoreWhitespace" xml:space="preserve">Ignorar mudanças de espaço em branco</x:String>
-  <x:String x:Key="Text.Diff.LFS" xml:space="preserve">MUDANÇA DE OBJETO LFS</x:String>
-  <x:String x:Key="Text.Diff.Next" xml:space="preserve">Próxima Diferença</x:String>
-  <x:String x:Key="Text.Diff.NoChange" xml:space="preserve">SEM MUDANÇAS OU APENAS MUDANÇAS DE EOL</x:String>
-  <x:String x:Key="Text.Diff.Prev" xml:space="preserve">Diferença Anterior</x:String>
-  <x:String x:Key="Text.Diff.SaveAsPatch" xml:space="preserve">Salvar como um Patch</x:String>
+  <x:String x:Key="Text.Diff.Binary" xml:space="preserve">DIFF BINÁRIO</x:String>
+  <x:String x:Key="Text.Diff.Binary.ViewContentOfNew" xml:space="preserve">VER NOVO CONTEÚDO</x:String>
+  <x:String x:Key="Text.Diff.EmptyFile" xml:space="preserve">ARQUIVO VAZIO</x:String>
+  <x:String x:Key="Text.Diff.First" xml:space="preserve">Primeira diferença</x:String>
+  <x:String x:Key="Text.Diff.IgnoreWhitespace" xml:space="preserve">Ignorar alterações de espaço em branco</x:String>
+  <x:String x:Key="Text.Diff.Image.Blend" xml:space="preserve">SOBREPOR</x:String>
+  <x:String x:Key="Text.Diff.Image.Difference" xml:space="preserve">DIFERENÇA</x:String>
+  <x:String x:Key="Text.Diff.Image.SideBySide" xml:space="preserve">LADO A LADO</x:String>
+  <x:String x:Key="Text.Diff.Image.Swipe" xml:space="preserve">DESLIZAR</x:String>
+  <x:String x:Key="Text.Diff.Last" xml:space="preserve">Última diferença</x:String>
+  <x:String x:Key="Text.Diff.LFS" xml:space="preserve">ALTERAÇÃO DE OBJETO LFS</x:String>
+  <x:String x:Key="Text.Diff.New" xml:space="preserve">NOVO</x:String>
+  <x:String x:Key="Text.Diff.Next" xml:space="preserve">Próxima diferença</x:String>
+  <x:String x:Key="Text.Diff.NoChange" xml:space="preserve">SEM ALTERAÇÕES OU APENAS ALTERAÇÕES DE EOL</x:String>
+  <x:String x:Key="Text.Diff.Old" xml:space="preserve">ANTIGO</x:String>
+  <x:String x:Key="Text.Diff.Prev" xml:space="preserve">Diferença anterior</x:String>
+  <x:String x:Key="Text.Diff.SaveAsPatch" xml:space="preserve">Salvar como patch</x:String>
   <x:String x:Key="Text.Diff.ShowHiddenSymbols" xml:space="preserve">Exibir símbolos ocultos</x:String>
-  <x:String x:Key="Text.Diff.SideBySide" xml:space="preserve">Diferença Lado a Lado</x:String>
+  <x:String x:Key="Text.Diff.SideBySide" xml:space="preserve">Diff lado a lado</x:String>
   <x:String x:Key="Text.Diff.Submodule" xml:space="preserve">SUBMÓDULO</x:String>
+  <x:String x:Key="Text.Diff.Submodule.Deleted" xml:space="preserve">EXCLUÍDO</x:String>
   <x:String x:Key="Text.Diff.Submodule.New" xml:space="preserve">NOVO</x:String>
-  <x:String x:Key="Text.Diff.SwapCommits" xml:space="preserve">Trocar</x:String>
-  <x:String x:Key="Text.Diff.SyntaxHighlight" xml:space="preserve">Realce de Sintaxe</x:String>
-  <x:String x:Key="Text.Diff.ToggleWordWrap" xml:space="preserve">Quebra de Linha</x:String>
-  <x:String x:Key="Text.Diff.UseMerger" xml:space="preserve">Abrir na Ferramenta de Mesclagem</x:String>
+  <x:String x:Key="Text.Diff.Submodule.UncommittedChanges" xml:space="preserve">+ {0} alterações sem commit</x:String>
+  <x:String x:Key="Text.Diff.SwapCommits" xml:space="preserve">Inverter</x:String>
+  <x:String x:Key="Text.Diff.SyntaxHighlight" xml:space="preserve">Realce de sintaxe</x:String>
+  <x:String x:Key="Text.Diff.ToggleWordWrap" xml:space="preserve">Quebra de linha</x:String>
+  <x:String x:Key="Text.Diff.UseMerger" xml:space="preserve">Abrir na ferramenta de merge</x:String>
   <x:String x:Key="Text.Diff.VisualLines.All" xml:space="preserve">Exibir todas as linhas</x:String>
-  <x:String x:Key="Text.Diff.VisualLines.Decr" xml:space="preserve">Diminuir Número de Linhas Visíveis</x:String>
-  <x:String x:Key="Text.Diff.VisualLines.Incr" xml:space="preserve">Aumentar Número de Linhas Visíveis</x:String>
-  <x:String x:Key="Text.Diff.Welcome" xml:space="preserve">SELECIONE O ARQUIVO PARA VISUALIZAR AS MUDANÇAS</x:String>
-  <x:String x:Key="Text.Discard" xml:space="preserve">Descartar Alterações</x:String>
+  <x:String x:Key="Text.Diff.VisualLines.Decr" xml:space="preserve">Diminuir número de linhas visíveis</x:String>
+  <x:String x:Key="Text.Diff.VisualLines.Incr" xml:space="preserve">Aumentar número de linhas visíveis</x:String>
+  <x:String x:Key="Text.Diff.Welcome" xml:space="preserve">SELECIONE UM ARQUIVO PARA VER AS ALTERAÇÕES</x:String>
+  <x:String x:Key="Text.DirHistories" xml:space="preserve">Histórico da pasta</x:String>
+  <x:String x:Key="Text.DirtyState.HasLocalChanges" xml:space="preserve">Tem alterações locais</x:String>
+  <x:String x:Key="Text.DirtyState.HasPendingPullOrPush" xml:space="preserve">Diferente do upstream</x:String>
+  <x:String x:Key="Text.DirtyState.UpToDate" xml:space="preserve">Já está atualizado</x:String>
+  <x:String x:Key="Text.Discard" xml:space="preserve">Descartar alterações</x:String>
   <x:String x:Key="Text.Discard.All" xml:space="preserve">Todas as alterações locais na cópia de trabalho.</x:String>
   <x:String x:Key="Text.Discard.Changes" xml:space="preserve">Alterações:</x:String>
   <x:String x:Key="Text.Discard.IncludeIgnored" xml:space="preserve">Incluir arquivos ignorados</x:String>
-  <x:String x:Key="Text.Discard.Total" xml:space="preserve">Um total de {0} alterações será descartado</x:String>
+  <x:String x:Key="Text.Discard.IncludeModified" xml:space="preserve">Incluir arquivos modificados/excluídos</x:String>
+  <x:String x:Key="Text.Discard.IncludeUntracked" xml:space="preserve">Incluir arquivos não rastreados</x:String>
+  <x:String x:Key="Text.Discard.Total" xml:space="preserve">{0} alterações serão descartadas</x:String>
   <x:String x:Key="Text.Discard.Warning" xml:space="preserve">Você não pode desfazer esta ação!!!</x:String>
+  <x:String x:Key="Text.EditApiKey" xml:space="preserve">Editar chave da API</x:String>
+  <x:String x:Key="Text.EditApiKey.ApiKey" xml:space="preserve">Chave da API</x:String>
+  <x:String x:Key="Text.EditApiKey.EnvironmentVariable" xml:space="preserve">Variável de ambiente</x:String>
+  <x:String x:Key="Text.EditApiKey.InvalidStorage" xml:space="preserve">Para armazenar a chave no gerenciador de credenciais do sistema no Linux, instale o `secret-tool`</x:String>
+  <x:String x:Key="Text.EditApiKey.Server" xml:space="preserve">Servidor</x:String>
+  <x:String x:Key="Text.EditApiKey.Storage" xml:space="preserve">Armazenamento</x:String>
+  <x:String x:Key="Text.EditApiKey.Storage.Environment" xml:space="preserve">Variável de ambiente</x:String>
+  <x:String x:Key="Text.EditApiKey.Storage.Keychain" xml:space="preserve">Chaveiro do sistema</x:String>
+  <x:String x:Key="Text.EditApiKey.Storage.PlainText" xml:space="preserve">Texto puro</x:String>
+  <x:String x:Key="Text.EditBranchDescription" xml:space="preserve">Editar descrição da branch</x:String>
+  <x:String x:Key="Text.EditBranchDescription.Target" xml:space="preserve">Alvo:</x:String>
   <x:String x:Key="Text.EditRepositoryNode.Bookmark" xml:space="preserve">Favorito:</x:String>
-  <x:String x:Key="Text.EditRepositoryNode.Name" xml:space="preserve">Novo Nome:</x:String>
+  <x:String x:Key="Text.EditRepositoryNode.Name" xml:space="preserve">Novo nome:</x:String>
   <x:String x:Key="Text.EditRepositoryNode.Target" xml:space="preserve">Alvo:</x:String>
-  <x:String x:Key="Text.EditRepositoryNode.TitleForGroup" xml:space="preserve">Editar Grupo Selecionado</x:String>
-  <x:String x:Key="Text.EditRepositoryNode.TitleForRepository" xml:space="preserve">Editar Repositório Selecionado</x:String>
-  <x:String x:Key="Text.Fetch" xml:space="preserve">Buscar</x:String>
-  <x:String x:Key="Text.Fetch.AllRemotes" xml:space="preserve">Buscar todos os remotos</x:String>
-  <x:String x:Key="Text.Fetch.NoTags" xml:space="preserve">Buscar sem tags</x:String>
+  <x:String x:Key="Text.EditRepositoryNode.TitleForGroup" xml:space="preserve">Editar grupo selecionado</x:String>
+  <x:String x:Key="Text.EditRepositoryNode.TitleForRepository" xml:space="preserve">Editar repositório selecionado</x:String>
+  <x:String x:Key="Text.ExecuteCustomAction.Global" xml:space="preserve">GLOBAL</x:String>
+  <x:String x:Key="Text.ExecuteCustomAction.Target" xml:space="preserve">Alvo:</x:String>
+  <x:String x:Key="Text.ExecuteCustomAction.Repository" xml:space="preserve">Este repositório</x:String>
+  <x:String x:Key="Text.Fetch" xml:space="preserve">Fetch</x:String>
+  <x:String x:Key="Text.Fetch.AllRemotes" xml:space="preserve">Fazer fetch de todos os remotos</x:String>
+  <x:String x:Key="Text.Fetch.Force" xml:space="preserve">Forçar a substituição das refs locais</x:String>
+  <x:String x:Key="Text.Fetch.NoTags" xml:space="preserve">Fazer fetch sem tags</x:String>
   <x:String x:Key="Text.Fetch.Remote" xml:space="preserve">Remoto:</x:String>
-  <x:String x:Key="Text.Fetch.Title" xml:space="preserve">Buscar Alterações Remotas</x:String>
-  <x:String x:Key="Text.FileCM.AssumeUnchanged" xml:space="preserve">Assumir não alterado</x:String>
+  <x:String x:Key="Text.Fetch.Title" xml:space="preserve">Fetch das alterações remotas</x:String>
+  <x:String x:Key="Text.File.Binary" xml:space="preserve">ARQUIVO BINÁRIO</x:String>
+  <x:String x:Key="Text.File.HexViewer" xml:space="preserve">VISUALIZADOR HEXADECIMAL</x:String>
+  <x:String x:Key="Text.File.HexViewer.GotoAddress" xml:space="preserve">Ir para o endereço...</x:String>
+  <x:String x:Key="Text.FileCM.AssumeUnchanged" xml:space="preserve">Considerar sem alterações</x:String>
+  <x:String x:Key="Text.FileCM.CustomAction" xml:space="preserve">Ação personalizada</x:String>
   <x:String x:Key="Text.FileCM.Discard" xml:space="preserve">Descartar...</x:String>
   <x:String x:Key="Text.FileCM.DiscardMulti" xml:space="preserve">Descartar {0} arquivos...</x:String>
-  <x:String x:Key="Text.FileCM.SaveAsPatch" xml:space="preserve">Salvar Como Patch...</x:String>
-  <x:String x:Key="Text.FileCM.Stage" xml:space="preserve">Preparar</x:String>
-  <x:String x:Key="Text.FileCM.StageMulti" xml:space="preserve">Preparar {0} arquivos</x:String>
+  <x:String x:Key="Text.FileCM.ResolveUsing" xml:space="preserve">Resolver usando ${0}$</x:String>
+  <x:String x:Key="Text.FileCM.SaveAsPatch" xml:space="preserve">Salvar como patch...</x:String>
+  <x:String x:Key="Text.FileCM.Stage" xml:space="preserve">Adicionar ao stage</x:String>
+  <x:String x:Key="Text.FileCM.StageMulti" xml:space="preserve">Adicionar {0} arquivos ao stage</x:String>
   <x:String x:Key="Text.FileCM.Stash" xml:space="preserve">Stash...</x:String>
-  <x:String x:Key="Text.FileCM.StashMulti" xml:space="preserve">Stash {0} arquivos...</x:String>
-  <x:String x:Key="Text.FileCM.Unstage" xml:space="preserve">Desfazer Preparação</x:String>
-  <x:String x:Key="Text.FileCM.UnstageMulti" xml:space="preserve">Desfazer Preparação de {0} arquivos</x:String>
-  <x:String x:Key="Text.FileCM.UseMine" xml:space="preserve">Usar Meu (checkout --ours)</x:String>
-  <x:String x:Key="Text.FileCM.UseTheirs" xml:space="preserve">Usar Deles (checkout --theirs)</x:String>
-  <x:String x:Key="Text.FileHistory" xml:space="preserve">Histórico de Arquivos</x:String>
-  <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">MUDANÇA</x:String>
-  <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">CONTEUDO</x:String>
+  <x:String x:Key="Text.FileCM.StashMulti" xml:space="preserve">Stash de {0} arquivos...</x:String>
+  <x:String x:Key="Text.FileCM.Unstage" xml:space="preserve">Remover do stage</x:String>
+  <x:String x:Key="Text.FileCM.UnstageMulti" xml:space="preserve">Remover {0} arquivos do stage</x:String>
+  <x:String x:Key="Text.FileCM.UseMine" xml:space="preserve">Usar a minha (checkout --ours)</x:String>
+  <x:String x:Key="Text.FileCM.UseTheirs" xml:space="preserve">Usar a deles (checkout --theirs)</x:String>
+  <x:String x:Key="Text.FileHistory" xml:space="preserve">Histórico do arquivo</x:String>
+  <x:String x:Key="Text.FileHistory.FileChange" xml:space="preserve">ALTERAÇÃO</x:String>
+  <x:String x:Key="Text.FileHistory.FileContent" xml:space="preserve">CONTEÚDO</x:String>
+  <x:String x:Key="Text.FileModeChange" xml:space="preserve">Modo do arquivo alterado: </x:String>
+  <x:String x:Key="Text.FileModeChange.Deleted" xml:space="preserve">Modo do arquivo excluído: </x:String>
+  <x:String x:Key="Text.FileModeChange.Directory" xml:space="preserve">Diretório</x:String>
+  <x:String x:Key="Text.FileModeChange.Executable" xml:space="preserve">Executável</x:String>
+  <x:String x:Key="Text.FileModeChange.New" xml:space="preserve">Modo do novo arquivo: </x:String>
+  <x:String x:Key="Text.FileModeChange.Submodule" xml:space="preserve">Submódulo</x:String>
+  <x:String x:Key="Text.FileModeChange.Symlink" xml:space="preserve">Link simbólico</x:String>
+  <x:String x:Key="Text.FileModeChange.Unknown" xml:space="preserve">Desconhecido</x:String>
   <x:String x:Key="Text.GitFlow" xml:space="preserve">Git-Flow</x:String>
-  <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branch de Desenvolvimento:</x:String>
+  <x:String x:Key="Text.GitFlow.DevelopBranch" xml:space="preserve">Branch de desenvolvimento:</x:String>
   <x:String x:Key="Text.GitFlow.Feature" xml:space="preserve">Feature:</x:String>
-  <x:String x:Key="Text.GitFlow.FeaturePrefix" xml:space="preserve">Prefixo da Feature:</x:String>
-  <x:String x:Key="Text.GitFlow.FinishFeature" xml:space="preserve">FLOW - Concluir Feature</x:String>
-  <x:String x:Key="Text.GitFlow.FinishHotfix" xml:space="preserve">FLOW - Concluir Hotfix</x:String>
-  <x:String x:Key="Text.GitFlow.FinishRelease" xml:space="preserve">FLOW - Concluir Release</x:String>
+  <x:String x:Key="Text.GitFlow.FeaturePrefix" xml:space="preserve">Prefixo da feature:</x:String>
+  <x:String x:Key="Text.GitFlow.Finish" xml:space="preserve">Concluir ${0}$</x:String>
+  <x:String x:Key="Text.GitFlow.FinishFeature" xml:space="preserve">Concluir feature</x:String>
+  <x:String x:Key="Text.GitFlow.FinishHotfix" xml:space="preserve">Concluir hotfix</x:String>
+  <x:String x:Key="Text.GitFlow.FinishRelease" xml:space="preserve">Concluir release</x:String>
   <x:String x:Key="Text.GitFlow.FinishTarget" xml:space="preserve">Alvo:</x:String>
+  <x:String x:Key="Text.GitFlow.FinishWithRebase" xml:space="preserve">Fazer rebase antes do merge</x:String>
+  <x:String x:Key="Text.GitFlow.FinishWithSquash" xml:space="preserve">Fazer squash durante o merge</x:String>
   <x:String x:Key="Text.GitFlow.Hotfix" xml:space="preserve">Hotfix:</x:String>
-  <x:String x:Key="Text.GitFlow.HotfixPrefix" xml:space="preserve">Prefixo do Hotfix:</x:String>
+  <x:String x:Key="Text.GitFlow.HotfixPrefix" xml:space="preserve">Prefixo do hotfix:</x:String>
   <x:String x:Key="Text.GitFlow.Init" xml:space="preserve">Inicializar Git-Flow</x:String>
   <x:String x:Key="Text.GitFlow.KeepBranchAfterFinish" xml:space="preserve">Manter branch</x:String>
-  <x:String x:Key="Text.GitFlow.ProductionBranch" xml:space="preserve">Branch de Produção:</x:String>
+  <x:String x:Key="Text.GitFlow.ProductionBranch" xml:space="preserve">Branch de produção:</x:String>
   <x:String x:Key="Text.GitFlow.Release" xml:space="preserve">Release:</x:String>
-  <x:String x:Key="Text.GitFlow.ReleasePrefix" xml:space="preserve">Prefixo da Release:</x:String>
-  <x:String x:Key="Text.GitFlow.StartFeature" xml:space="preserve">Iniciar Feature...</x:String>
-  <x:String x:Key="Text.GitFlow.StartFeatureTitle" xml:space="preserve">FLOW - Iniciar Feature</x:String>
-  <x:String x:Key="Text.GitFlow.StartHotfix" xml:space="preserve">Iniciar Hotfix...</x:String>
-  <x:String x:Key="Text.GitFlow.StartHotfixTitle" xml:space="preserve">FLOW - Iniciar Hotfix</x:String>
+  <x:String x:Key="Text.GitFlow.ReleasePrefix" xml:space="preserve">Prefixo da release:</x:String>
+  <x:String x:Key="Text.GitFlow.StartAt" xml:space="preserve">Iniciar em:</x:String>
+  <x:String x:Key="Text.GitFlow.StartFeature" xml:space="preserve">Iniciar feature...</x:String>
+  <x:String x:Key="Text.GitFlow.StartFeatureTitle" xml:space="preserve">Iniciar feature</x:String>
+  <x:String x:Key="Text.GitFlow.StartHotfix" xml:space="preserve">Iniciar hotfix...</x:String>
+  <x:String x:Key="Text.GitFlow.StartHotfixTitle" xml:space="preserve">Iniciar hotfix</x:String>
+  <x:String x:Key="Text.GitFlow.StartName" xml:space="preserve">Nome:</x:String>
   <x:String x:Key="Text.GitFlow.StartPlaceholder" xml:space="preserve">Digite o nome</x:String>
-  <x:String x:Key="Text.GitFlow.StartRelease" xml:space="preserve">Iniciar Release...</x:String>
-  <x:String x:Key="Text.GitFlow.StartReleaseTitle" xml:space="preserve">FLOW - Iniciar Release</x:String>
-  <x:String x:Key="Text.GitFlow.TagPrefix" xml:space="preserve">Prefixo da Tag de Versão:</x:String>
+  <x:String x:Key="Text.GitFlow.StartRelease" xml:space="preserve">Iniciar release...</x:String>
+  <x:String x:Key="Text.GitFlow.StartReleaseTitle" xml:space="preserve">Iniciar release</x:String>
+  <x:String x:Key="Text.GitFlow.TagMessage" xml:space="preserve">Mensagem da tag:</x:String>
+  <x:String x:Key="Text.GitFlow.TagPrefix" xml:space="preserve">Prefixo da tag de versão:</x:String>
   <x:String x:Key="Text.GitLFS" xml:space="preserve">Git LFS</x:String>
-  <x:String x:Key="Text.GitLFS.AddTrackPattern" xml:space="preserve">Adicionar Padrão de Rastreamento...</x:String>
-  <x:String x:Key="Text.GitLFS.AddTrackPattern.IsFilename" xml:space="preserve">Padrão é nome do arquivo</x:String>
-  <x:String x:Key="Text.GitLFS.AddTrackPattern.Pattern" xml:space="preserve">Padrão Personalizado:</x:String>
-  <x:String x:Key="Text.GitLFS.AddTrackPattern.Title" xml:space="preserve">Adicionar Padrão de Rastreamento ao Git LFS</x:String>
-  <x:String x:Key="Text.GitLFS.Fetch" xml:space="preserve">Buscar</x:String>
+  <x:String x:Key="Text.GitLFS.AddTrackPattern" xml:space="preserve">Adicionar padrão de rastreamento...</x:String>
+  <x:String x:Key="Text.GitLFS.AddTrackPattern.IsFilename" xml:space="preserve">O padrão é um nome de arquivo</x:String>
+  <x:String x:Key="Text.GitLFS.AddTrackPattern.Pattern" xml:space="preserve">Padrão personalizado:</x:String>
+  <x:String x:Key="Text.GitLFS.AddTrackPattern.Title" xml:space="preserve">Adicionar padrão de rastreamento ao Git LFS</x:String>
+  <x:String x:Key="Text.GitLFS.Fetch" xml:space="preserve">Fetch</x:String>
   <x:String x:Key="Text.GitLFS.Fetch.Tips" xml:space="preserve">Execute `git lfs fetch` para baixar objetos Git LFS. Isso não atualiza a cópia de trabalho.</x:String>
-  <x:String x:Key="Text.GitLFS.Fetch.Title" xml:space="preserve">Buscar Objetos LFS</x:String>
+  <x:String x:Key="Text.GitLFS.Fetch.Title" xml:space="preserve">Fetch de objetos LFS</x:String>
   <x:String x:Key="Text.GitLFS.Install" xml:space="preserve">Instalar hooks do Git LFS</x:String>
   <x:String x:Key="Text.GitLFS.Locks" xml:space="preserve">Exibir bloqueios</x:String>
-  <x:String x:Key="Text.GitLFS.Locks.Empty" xml:space="preserve">Sem Arquivos Bloqueados</x:String>
+  <x:String x:Key="Text.GitLFS.Locks.Empty" xml:space="preserve">Sem arquivos bloqueados</x:String>
   <x:String x:Key="Text.GitLFS.Locks.Lock" xml:space="preserve">Bloquear</x:String>
   <x:String x:Key="Text.GitLFS.Locks.OnlyMine" xml:space="preserve">Exibir apenas meus bloqueios</x:String>
   <x:String x:Key="Text.GitLFS.Locks.Title" xml:space="preserve">Bloqueios LFS</x:String>
   <x:String x:Key="Text.GitLFS.Locks.Unlock" xml:space="preserve">Desbloquear</x:String>
-  <x:String x:Key="Text.GitLFS.Locks.UnlockForce" xml:space="preserve">Forçar Desbloqueio</x:String>
+  <x:String x:Key="Text.GitLFS.Locks.UnlockAllMyLocks" xml:space="preserve">Desbloquear todos os meus bloqueios</x:String>
+  <x:String x:Key="Text.GitLFS.Locks.UnlockAllMyLocks.Confirm" xml:space="preserve">Tem certeza de que deseja desbloquear todos os seus arquivos bloqueados?</x:String>
+  <x:String x:Key="Text.GitLFS.Locks.UnlockForce" xml:space="preserve">Forçar desbloqueio</x:String>
   <x:String x:Key="Text.GitLFS.Prune" xml:space="preserve">Prune</x:String>
   <x:String x:Key="Text.GitLFS.Prune.Tips" xml:space="preserve">Execute `git lfs prune` para excluir arquivos LFS antigos do armazenamento local</x:String>
-  <x:String x:Key="Text.GitLFS.Pull" xml:space="preserve">Puxar</x:String>
-  <x:String x:Key="Text.GitLFS.Pull.Tips" xml:space="preserve">Execute `git lfs pull` para baixar todos os arquivos Git LFS para a referência atual e checkout</x:String>
-  <x:String x:Key="Text.GitLFS.Pull.Title" xml:space="preserve">Puxar Objetos LFS</x:String>
-  <x:String x:Key="Text.GitLFS.Push" xml:space="preserve">Enviar</x:String>
-  <x:String x:Key="Text.GitLFS.Push.Tips" xml:space="preserve">Envie arquivos grandes enfileirados para o endpoint Git LFS</x:String>
-  <x:String x:Key="Text.GitLFS.Push.Title" xml:space="preserve">Enviar Objetos LFS</x:String>
+  <x:String x:Key="Text.GitLFS.Pull" xml:space="preserve">Pull</x:String>
+  <x:String x:Key="Text.GitLFS.Pull.Tips" xml:space="preserve">Execute `git lfs pull` para baixar todos os arquivos Git LFS da ref atual &amp; fazer checkout</x:String>
+  <x:String x:Key="Text.GitLFS.Pull.Title" xml:space="preserve">Pull de objetos LFS</x:String>
+  <x:String x:Key="Text.GitLFS.Push" xml:space="preserve">Push</x:String>
+  <x:String x:Key="Text.GitLFS.Push.Tips" xml:space="preserve">Fazer push dos arquivos grandes na fila para o endpoint Git LFS</x:String>
+  <x:String x:Key="Text.GitLFS.Push.Title" xml:space="preserve">Push de objetos LFS</x:String>
   <x:String x:Key="Text.GitLFS.Remote" xml:space="preserve">Remoto:</x:String>
-  <x:String x:Key="Text.GitLFS.Track" xml:space="preserve">Rastrear arquivos nomeados '{0}'</x:String>
+  <x:String x:Key="Text.GitLFS.Track" xml:space="preserve">Rastrear arquivos com o nome '{0}'</x:String>
   <x:String x:Key="Text.GitLFS.TrackByExtension" xml:space="preserve">Rastrear todos os arquivos *{0}</x:String>
-  <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">AUTOR</x:String>
-  <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">DATA DO AUTOR</x:String>
-  <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">HORA DO COMMIT</x:String>
+  <x:String x:Key="Text.GotoLine" xml:space="preserve">Ir para a linha</x:String>
+  <x:String x:Key="Text.GotoRevisionSelector" xml:space="preserve">Selecionar commit</x:String>
+  <x:String x:Key="Text.Histories.AdvancedOptions" xml:space="preserve">Opções avançadas</x:String>
+  <x:String x:Key="Text.Histories.BranchFilter.All" xml:space="preserve">Todas as branches</x:String>
+  <x:String x:Key="Text.Histories.BranchFilter.CurrentBranch" xml:space="preserve">Branch atual</x:String>
+  <x:String x:Key="Text.Histories.Header.Author" xml:space="preserve">Autor</x:String>
+  <x:String x:Key="Text.Histories.Header.AuthorTime" xml:space="preserve">Data do autor</x:String>
+  <x:String x:Key="Text.Histories.Header.CommitTime" xml:space="preserve">Data</x:String>
+  <x:String x:Key="Text.Histories.Header.Description" xml:space="preserve">Descrição</x:String>
+  <x:String x:Key="Text.Histories.Header.Graph" xml:space="preserve">Grafo</x:String>
   <x:String x:Key="Text.Histories.Header.GraphAndSubject" xml:space="preserve">GRÁFICO &amp; ASSUNTO</x:String>
-  <x:String x:Key="Text.Histories.Header.SHA" xml:space="preserve">SHA</x:String>
-  <x:String x:Key="Text.Histories.Selected" xml:space="preserve">SELECIONADO {0} COMMITS</x:String>
-  <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Segure 'Ctrl' ou 'Shift' para selecionar múltiplos commits.</x:String>
-  <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Segure ⌘ ou ⇧ para selecionar múltiplos commits.</x:String>
+  <x:String x:Key="Text.Histories.Header.SHA" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.Histories.HighlightsInGraph" xml:space="preserve">DESTAQUES NO GRÁFICO</x:String>
+  <x:String x:Key="Text.Histories.HighlightsInGraph.All" xml:space="preserve">Tudo</x:String>
+  <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchOnly" xml:space="preserve">Apenas a branch atual</x:String>
+  <x:String x:Key="Text.Histories.HighlightsInGraph.CurrentBranchAndSelectedCommits" xml:space="preserve">Branch atual &amp; commits selecionados</x:String>
+  <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnly" xml:space="preserve">Apenas os commits selecionados</x:String>
+  <x:String x:Key="Text.Histories.HighlightsInGraph.SelectedCommitsOnlyFirstParent" xml:space="preserve">Commits selecionados (só o primeiro pai)</x:String>
+  <x:String x:Key="Text.Histories.JumpTo" xml:space="preserve">Ir para:</x:String>
+  <x:String x:Key="Text.Histories.JumpTo.NotFound" xml:space="preserve">Nenhuma branch, tag ou commit corresponde a '{0}'.</x:String>
+  <x:String x:Key="Text.Histories.JumpTo.Watermark" xml:space="preserve">SHA, branch ou tag</x:String>
+  <x:String x:Key="Text.Histories.Order.ByDate" xml:space="preserve">Por data</x:String>
+  <x:String x:Key="Text.Histories.Order.Topo" xml:space="preserve">Topológica</x:String>
+  <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} COMMITS SELECIONADOS</x:String>
+  <x:String x:Key="Text.Histories.ShowColumns" xml:space="preserve">EXIBIR COLUNAS</x:String>
+  <x:String x:Key="Text.Histories.ShowRemoteBranches" xml:space="preserve">Mostrar branches remotas</x:String>
+  <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Segure 'Ctrl' ou 'Shift' para selecionar vários commits.</x:String>
+  <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Segure ⌘ ou ⇧ para selecionar vários commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">DICAS:</x:String>
-  <x:String x:Key="Text.Hotkeys" xml:space="preserve">Referência de Atalhos de Teclado</x:String>
+  <x:String x:Key="Text.HistoriesDetailsStandalone" xml:space="preserve">Abrir em outra janela</x:String>
+  <x:String x:Key="Text.HistoriesDetailsStandalone.CommitDetail" xml:space="preserve">Detalhes do commit</x:String>
+  <x:String x:Key="Text.HistoriesDetailsStandalone.RevisionCompare" xml:space="preserve">Comparação de revisões</x:String>
+  <x:String x:Key="Text.Hotkeys" xml:space="preserve">Referência de atalhos de teclado</x:String>
   <x:String x:Key="Text.Hotkeys.Global" xml:space="preserve">GLOBAL</x:String>
-  <x:String x:Key="Text.Hotkeys.Global.CloseTab" xml:space="preserve">Fechar página atual</x:String>
-  <x:String x:Key="Text.Hotkeys.Global.GotoNextTab" xml:space="preserve">Ir para a próxima página</x:String>
-  <x:String x:Key="Text.Hotkeys.Global.GotoPrevTab" xml:space="preserve">Ir para a página anterior</x:String>
-  <x:String x:Key="Text.Hotkeys.Global.NewTab" xml:space="preserve">Criar nova página</x:String>
-  <x:String x:Key="Text.Hotkeys.Global.OpenPreferences" xml:space="preserve">Abrir diálogo de preferências</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.Clone" xml:space="preserve">Clonar repositório remoto</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.CloseTab" xml:space="preserve">Fechar aba atual</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.GotoNextTab" xml:space="preserve">Ir para a próxima aba</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.GotoPrevTab" xml:space="preserve">Ir para a aba anterior</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.NewTab" xml:space="preserve">Criar nova aba</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.OpenLocalRepository" xml:space="preserve">Abrir repositório local</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.OpenPreferences" xml:space="preserve">Abrir preferências</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.ShowWorkspaceDropdownMenu" xml:space="preserve">Exibir menu de workspaces</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.SwitchTab" xml:space="preserve">Alternar a aba ativa</x:String>
+  <x:String x:Key="Text.Hotkeys.Global.Zoom" xml:space="preserve">Aumentar/diminuir zoom</x:String>
   <x:String x:Key="Text.Hotkeys.Repo" xml:space="preserve">REPOSITÓRIO</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.Commit" xml:space="preserve">Commitar mudanças preparadas</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.CommitAndPush" xml:space="preserve">Commitar e enviar mudanças preparadas</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.CommitWithAutoStage" xml:space="preserve">Preparar todas as mudanças e commitar</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.Fetch" xml:space="preserve">Buscar, imediatamente</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.Pull" xml:space="preserve">Puxar, imediatamente</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.Push" xml:space="preserve">Enviar, imediatamente</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.Refresh" xml:space="preserve">Forçar recarregamento deste repositório</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.ViewChanges" xml:space="preserve">Alternar para 'Mudanças'</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.Commit" xml:space="preserve">Fazer commit das alterações staged</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.CommitAndPush" xml:space="preserve">Fazer commit e push das alterações staged</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.CommitWithAutoStage" xml:space="preserve">Adicionar tudo ao stage e fazer commit</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.CreateBranch" xml:space="preserve">Criar nova branch</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.Fetch" xml:space="preserve">Fetch, inicia imediatamente</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.GoToChild" xml:space="preserve">Ir para o filho do commit selecionado</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.GoToParent" xml:space="preserve">Ir para o pai do commit selecionado</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.OpenCommandPalette" xml:space="preserve">Abrir paleta de comandos</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.Pull" xml:space="preserve">Pull, inicia imediatamente</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.Push" xml:space="preserve">Push, inicia imediatamente</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.Refresh" xml:space="preserve">Forçar o recarregamento deste repositório</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.ToggleCommitDetailPanel" xml:space="preserve">Expandir/recolher painel de detalhes do commit</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.ToggleSearchCommits" xml:space="preserve">Exibir/ocultar painel de pesquisa de commits</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.ViewChanges" xml:space="preserve">Alternar para 'Status dos arquivos'</x:String>
+  <x:String x:Key="Text.Hotkeys.Repo.ViewDashboard" xml:space="preserve">Alternar para 'Histórico'</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ViewStashes" xml:space="preserve">Alternar para 'Stashes'</x:String>
   <x:String x:Key="Text.Hunk.Discard" xml:space="preserve">Descartar</x:String>
-  <x:String x:Key="Text.Hunk.Stage" xml:space="preserve">Preparar</x:String>
-  <x:String x:Key="Text.Hunk.Unstage" xml:space="preserve">Despreparar</x:String>
-  <x:String x:Key="Text.Init" xml:space="preserve">Inicializar Repositório</x:String>
+  <x:String x:Key="Text.Hunk.Stage" xml:space="preserve">Stage</x:String>
+  <x:String x:Key="Text.Hunk.Unstage" xml:space="preserve">Unstage</x:String>
+  <x:String x:Key="Text.Init" xml:space="preserve">Inicializar repositório</x:String>
+  <x:String x:Key="Text.Init.CommandTip" xml:space="preserve">Deseja executar o comando `git init` neste caminho?</x:String>
+  <x:String x:Key="Text.Init.ErrorMessageTip" xml:space="preserve">Falha ao abrir o repositório. Motivo:  </x:String>
   <x:String x:Key="Text.Init.Path" xml:space="preserve">Caminho:</x:String>
-  <x:String x:Key="Text.InProgress.CherryPick" xml:space="preserve">Cherry-Pick em andamento.</x:String>
+  <x:String x:Key="Text.InProgress.Am" xml:space="preserve">Aplicação de patches em andamento</x:String>
+  <x:String x:Key="Text.InProgress.CherryPick" xml:space="preserve">Cherry-pick em andamento.</x:String>
+  <x:String x:Key="Text.InProgress.CherryPick.Head" xml:space="preserve">Processando commit</x:String>
   <x:String x:Key="Text.InProgress.Merge" xml:space="preserve">Merge em andamento.</x:String>
+  <x:String x:Key="Text.InProgress.Merge.Operating" xml:space="preserve">Fazendo merge de</x:String>
   <x:String x:Key="Text.InProgress.Rebase" xml:space="preserve">Rebase em andamento.</x:String>
+  <x:String x:Key="Text.InProgress.Rebase.StoppedAt" xml:space="preserve">Parado em</x:String>
   <x:String x:Key="Text.InProgress.Revert" xml:space="preserve">Revert em andamento.</x:String>
-  <x:String x:Key="Text.InteractiveRebase" xml:space="preserve">Rebase Interativo</x:String>
-  <x:String x:Key="Text.InteractiveRebase.AutoStash" xml:space="preserve">Guardar &amp; reaplicar alterações locais</x:String>
-  <x:String x:Key="Text.InteractiveRebase.On" xml:space="preserve">Em:</x:String>
-  <x:String x:Key="Text.InteractiveRebase.Target" xml:space="preserve">Ramo Alvo:</x:String>
+  <x:String x:Key="Text.InProgress.Revert.Head" xml:space="preserve">Revertendo commit</x:String>
+  <x:String x:Key="Text.InteractiveRebase" xml:space="preserve">Rebase interativo</x:String>
+  <x:String x:Key="Text.InteractiveRebase.AutoStash" xml:space="preserve">Fazer stash &amp; reaplicar alterações locais</x:String>
+  <x:String x:Key="Text.InteractiveRebase.NoVerify" xml:space="preserve">Ignorar o hook pre-rebase</x:String>
+  <x:String x:Key="Text.InteractiveRebase.On" xml:space="preserve">Sobre:</x:String>
+  <x:String x:Key="Text.InteractiveRebase.ReorderTip" xml:space="preserve">Arraste e solte para reordenar os commits</x:String>
+  <x:String x:Key="Text.InteractiveRebase.Target" xml:space="preserve">Branch alvo:</x:String>
   <x:String x:Key="Text.IssueLinkCM.CopyLink" xml:space="preserve">Copiar link</x:String>
   <x:String x:Key="Text.IssueLinkCM.OpenInBrowser" xml:space="preserve">Abrir no navegador</x:String>
+  <x:String x:Key="Text.Launcher.Commands" xml:space="preserve">Comandos</x:String>
   <x:String x:Key="Text.Launcher.Error" xml:space="preserve">ERRO</x:String>
   <x:String x:Key="Text.Launcher.Info" xml:space="preserve">AVISO</x:String>
-  <x:String x:Key="Text.Merge" xml:space="preserve">Mesclar Ramo</x:String>
-  <x:String x:Key="Text.Merge.Into" xml:space="preserve">Para:</x:String>
-  <x:String x:Key="Text.Merge.Mode" xml:space="preserve">Opção de Mesclagem:</x:String>
+  <x:String x:Key="Text.Launcher.NewVersion" xml:space="preserve">Nova versão disponível</x:String>
+  <x:String x:Key="Text.Launcher.OpenRepository" xml:space="preserve">Abrir repositórios</x:String>
+  <x:String x:Key="Text.Launcher.Pages" xml:space="preserve">Abas</x:String>
+  <x:String x:Key="Text.Merge" xml:space="preserve">Merge de branch</x:String>
+  <x:String x:Key="Text.Merge.Edit" xml:space="preserve">Personalizar mensagem do merge</x:String>
+  <x:String x:Key="Text.Merge.Into" xml:space="preserve">Em:</x:String>
+  <x:String x:Key="Text.Merge.Mode" xml:space="preserve">Opção de merge:</x:String>
+  <x:String x:Key="Text.Merge.Source" xml:space="preserve">Origem:</x:String>
+  <x:String x:Key="Text.Merge.Test" xml:space="preserve">Testando o merge...</x:String>
+  <x:String x:Key="Text.Merge.Test.NoConflicts" xml:space="preserve">O merge pode ser feito sem conflitos</x:String>
+  <x:String x:Key="Text.Merge.Test.UnknownError" xml:space="preserve">Erro desconhecido ao testar o merge</x:String>
+  <x:String x:Key="Text.Merge.Test.WillCauseConflicts" xml:space="preserve">O merge vai causar conflitos</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.AcceptBoth.MineFirst" xml:space="preserve">Primeiro a minha, depois a deles</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.AcceptBoth.TheirsFirst" xml:space="preserve">Primeiro a deles, depois a minha</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.UseBoth" xml:space="preserve">USAR AMBAS</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.AllResolved" xml:space="preserve">Todos os conflitos resolvidos</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.ConflictsRemaining" xml:space="preserve">{0} conflito(s) restante(s)</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.Mine" xml:space="preserve">MINHA</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.NextConflict" xml:space="preserve">Próximo conflito</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.PrevConflict" xml:space="preserve">Conflito anterior</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.Result" xml:space="preserve">RESULTADO</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.SaveAndStage" xml:space="preserve">SALVAR &amp; STAGE</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.Theirs" xml:space="preserve">DELES</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.Title" xml:space="preserve">Conflitos de merge</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.UnsavedChanges" xml:space="preserve">Descartar alterações não salvas?</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.UseMine" xml:space="preserve">USAR A MINHA</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.UseTheirs" xml:space="preserve">USAR A DELES</x:String>
+  <x:String x:Key="Text.MergeConflictEditor.Undo" xml:space="preserve">DESFAZER</x:String>
+  <x:String x:Key="Text.MergeMultiple" xml:space="preserve">Merge (múltiplo)</x:String>
+  <x:String x:Key="Text.MergeMultiple.CommitChanges" xml:space="preserve">Fazer commit de todas as alterações</x:String>
+  <x:String x:Key="Text.MergeMultiple.Strategy" xml:space="preserve">Estratégia:</x:String>
+  <x:String x:Key="Text.MergeMultiple.Targets" xml:space="preserve">Alvos:</x:String>
+  <x:String x:Key="Text.MoveSubmodule" xml:space="preserve">Mover submódulo</x:String>
+  <x:String x:Key="Text.MoveSubmodule.MoveTo" xml:space="preserve">Mover para:</x:String>
+  <x:String x:Key="Text.MoveSubmodule.Submodule" xml:space="preserve">Submódulo:</x:String>
   <x:String x:Key="Text.MoveRepositoryNode" xml:space="preserve">Mover nó do repositório</x:String>
   <x:String x:Key="Text.MoveRepositoryNode.Target" xml:space="preserve">Selecionar nó pai para:</x:String>
   <x:String x:Key="Text.Name" xml:space="preserve">Nome:</x:String>
-  <x:String x:Key="Text.NotConfigured" xml:space="preserve">O Git NÃO foi configurado. Por favor, vá para [Preferências] e configure primeiro.</x:String>
-  <x:String x:Key="Text.OpenAppDataDir" xml:space="preserve">Abrir Pasta de Dados do Aplicativo</x:String>
-  <x:String x:Key="Text.OpenInExternalMergeTool" xml:space="preserve">Abrir na Ferramenta de Mesclagem</x:String>
+  <x:String x:Key="Text.No" xml:space="preserve">NÃO</x:String>
+  <x:String x:Key="Text.NotConfigured" xml:space="preserve">O Git NÃO foi configurado. Vá em [Preferências] e configure-o primeiro.</x:String>
+  <x:String x:Key="Text.Open" xml:space="preserve">Abrir</x:String>
+  <x:String x:Key="Text.Open.SystemDefaultEditor" xml:space="preserve">Editor padrão (sistema)</x:String>
+  <x:String x:Key="Text.OpenAppDataDir" xml:space="preserve">Abrir pasta de dados do aplicativo</x:String>
+  <x:String x:Key="Text.OpenAppDataDir.Config" xml:space="preserve">Configurações</x:String>
+  <x:String x:Key="Text.OpenFile" xml:space="preserve">Abrir arquivo</x:String>
+  <x:String x:Key="Text.OpenInExternalMergeTool" xml:space="preserve">Abrir na ferramenta de merge externa</x:String>
+  <x:String x:Key="Text.OpenLocalRepository" xml:space="preserve">Abrir repositório local</x:String>
+  <x:String x:Key="Text.OpenLocalRepository.Bookmark" xml:space="preserve">Favorito:</x:String>
+  <x:String x:Key="Text.OpenLocalRepository.Container" xml:space="preserve">contém a pasta escolhida</x:String>
+  <x:String x:Key="Text.OpenLocalRepository.Group" xml:space="preserve">Grupo:</x:String>
+  <x:String x:Key="Text.OpenLocalRepository.NotARepository" xml:space="preserve">A pasta escolhida não é um repositório Git. Selecione qual abrir e clique em OK. Para iniciar um repositório nela, cancele e use 'Criar'.</x:String>
+  <x:String x:Key="Text.OpenLocalRepository.Path" xml:space="preserve">Pasta:</x:String>
   <x:String x:Key="Text.Optional" xml:space="preserve">Opcional.</x:String>
-  <x:String x:Key="Text.PageTabBar.New" xml:space="preserve">Criar Nova Página</x:String>
-  <x:String x:Key="Text.PageTabBar.Tab.Close" xml:space="preserve">Fechar Aba</x:String>
-  <x:String x:Key="Text.PageTabBar.Tab.CloseOther" xml:space="preserve">Fechar Outras Abas</x:String>
-  <x:String x:Key="Text.PageTabBar.Tab.CloseRight" xml:space="preserve">Fechar Abas à Direita</x:String>
-  <x:String x:Key="Text.PageTabBar.Tab.CopyPath" xml:space="preserve">Copiar Caminho do Repositório</x:String>
+  <x:String x:Key="Text.PageTabBar.New" xml:space="preserve">Criar nova aba</x:String>
+  <x:String x:Key="Text.PageTabBar.Tab.Close" xml:space="preserve">Fechar aba</x:String>
+  <x:String x:Key="Text.PageTabBar.Tab.CloseOther" xml:space="preserve">Fechar outras abas</x:String>
+  <x:String x:Key="Text.PageTabBar.Tab.CloseRight" xml:space="preserve">Fechar abas à direita</x:String>
+  <x:String x:Key="Text.PageTabBar.Tab.CopyPath" xml:space="preserve">Copiar caminho do repositório</x:String>
   <x:String x:Key="Text.PageTabBar.Tab.Edit" xml:space="preserve">Editar</x:String>
+  <x:String x:Key="Text.PageTabBar.Tab.MoveToWorkspace" xml:space="preserve">Mover para o workspace</x:String>
+  <x:String x:Key="Text.PageTabBar.Tab.Refresh" xml:space="preserve">Atualizar</x:String>
   <x:String x:Key="Text.PageTabBar.Welcome.Title" xml:space="preserve">Repositórios</x:String>
   <x:String x:Key="Text.Paste" xml:space="preserve">Colar</x:String>
   <x:String x:Key="Text.Period.DaysAgo" xml:space="preserve">{0} dias atrás</x:String>
@@ -394,176 +702,335 @@
   <x:String x:Key="Text.Period.YearsAgo" xml:space="preserve">{0} anos atrás</x:String>
   <x:String x:Key="Text.Period.Yesterday" xml:space="preserve">Ontem</x:String>
   <x:String x:Key="Text.Preferences" xml:space="preserve">Preferências</x:String>
-  <x:String x:Key="Text.Preferences.AI" xml:space="preserve">INTELIGÊNCIA ARTIFICIAL</x:String>
+  <x:String x:Key="Text.Preferences.AI" xml:space="preserve">IA</x:String>
+  <x:String x:Key="Text.Preferences.AI.AdditionalPrompt" xml:space="preserve">Prompt adicional (use `-` para listar seus requisitos)</x:String>
   <x:String x:Key="Text.Preferences.AI.ApiKey" xml:space="preserve">Chave da API</x:String>
+  <x:String x:Key="Text.Preferences.AI.ExtraHeaders" xml:space="preserve">Cabeçalhos extras (um `Name: Value` por linha)</x:String>
+  <x:String x:Key="Text.Preferences.AI.Model" xml:space="preserve">Modelo</x:String>
+  <x:String x:Key="Text.Preferences.AI.Model.AutoFetchAvailableModels" xml:space="preserve">Obter os modelos disponíveis automaticamente</x:String>
   <x:String x:Key="Text.Preferences.AI.Name" xml:space="preserve">Nome</x:String>
+  <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Nível de esforço de raciocínio</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Servidor</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">APARÊNCIA</x:String>
-  <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">Fonte Padrão</x:String>
-  <x:String x:Key="Text.Preferences.Appearance.FontSize" xml:space="preserve">Tamanho da Fonte</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">Fonte padrão</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.EditorTabWidth" xml:space="preserve">Largura da tabulação no editor</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.FontSize" xml:space="preserve">Tamanho da fonte</x:String>
   <x:String x:Key="Text.Preferences.Appearance.FontSize.Default" xml:space="preserve">Padrão</x:String>
   <x:String x:Key="Text.Preferences.Appearance.FontSize.Editor" xml:space="preserve">Editor</x:String>
-  <x:String x:Key="Text.Preferences.Appearance.MonospaceFont" xml:space="preserve">Fonte Monoespaçada</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.MonospaceFont" xml:space="preserve">Fonte monoespaçada</x:String>
   <x:String x:Key="Text.Preferences.Appearance.Theme" xml:space="preserve">Tema</x:String>
-  <x:String x:Key="Text.Preferences.Appearance.ThemeOverrides" xml:space="preserve">Substituições de Tema</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.ThemeOverrides" xml:space="preserve">Personalização do tema</x:String>
+  <x:String x:Key="Text.Preferences.Appearance.UseAutoHideScrollBars" xml:space="preserve">Ocultar barras de rolagem automaticamente</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseFixedTabWidth" xml:space="preserve">Usar largura fixa de aba na barra de título</x:String>
   <x:String x:Key="Text.Preferences.Appearance.UseNativeWindowFrame" xml:space="preserve">Usar moldura de janela nativa</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge" xml:space="preserve">FERRAMENTA DE DIFF/MERGE</x:String>
-  <x:String x:Key="Text.Preferences.DiffMerge.Path" xml:space="preserve">Caminho de Instalação</x:String>
+  <x:String x:Key="Text.Preferences.DiffMerge.DiffArgs" xml:space="preserve">Argumentos de diff</x:String>
+  <x:String x:Key="Text.Preferences.DiffMerge.DiffArgs.Tip" xml:space="preserve">Variáveis disponíveis: $LOCAL, $REMOTE</x:String>
+  <x:String x:Key="Text.Preferences.DiffMerge.MergeArgs" xml:space="preserve">Argumentos de merge</x:String>
+  <x:String x:Key="Text.Preferences.DiffMerge.MergeArgs.Tip" xml:space="preserve">Variáveis disponíveis: $BASE, $LOCAL, $REMOTE, $MERGED</x:String>
+  <x:String x:Key="Text.Preferences.DiffMerge.Path" xml:space="preserve">Caminho de instalação</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge.Path.Placeholder" xml:space="preserve">Insira o caminho para a ferramenta de diff/merge</x:String>
   <x:String x:Key="Text.Preferences.DiffMerge.Type" xml:space="preserve">Ferramenta</x:String>
   <x:String x:Key="Text.Preferences.General" xml:space="preserve">GERAL</x:String>
   <x:String x:Key="Text.Preferences.General.Check4UpdatesOnStartup" xml:space="preserve">Verificar atualizações na inicialização</x:String>
+  <x:String x:Key="Text.Preferences.General.CheckRepositoryStatusOnWelcome" xml:space="preserve">Verificar o status dos repositórios ao abrir a página inicial</x:String>
+  <x:String x:Key="Text.Preferences.General.DateFormat" xml:space="preserve">Formato de data</x:String>
+  <x:String x:Key="Text.Preferences.General.EnableCompactFolders" xml:space="preserve">Compactar pastas na árvore de alterações</x:String>
   <x:String x:Key="Text.Preferences.General.Locale" xml:space="preserve">Idioma</x:String>
-  <x:String x:Key="Text.Preferences.General.MaxHistoryCommits" xml:space="preserve">Commits do Histórico</x:String>
-  <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">Comprimento do Guia de Assunto</x:String>
+  <x:String x:Key="Text.Preferences.General.MaxHistoryCommits" xml:space="preserve">Commits no histórico</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowChangesPageByDefault" xml:space="preserve">Abrir em `Status dos arquivos` por padrão</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowChangesTabInCommitDetailByDefault" xml:space="preserve">Exibir a aba `ALTERAÇÕES` nos detalhes do commit por padrão</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowRelativeTimeInGraph" xml:space="preserve">Exibir tempo relativo no gráfico de commits</x:String>
+  <x:String x:Key="Text.Preferences.General.ShowTagsInGraph" xml:space="preserve">Exibir tags no gráfico de commits</x:String>
+  <x:String x:Key="Text.Preferences.General.SubjectGuideLength" xml:space="preserve">Tamanho da guia do assunto</x:String>
+  <x:String x:Key="Text.Preferences.General.Use24Hours" xml:space="preserve">24 horas</x:String>
+  <x:String x:Key="Text.Preferences.General.UseCompactBranchNames" xml:space="preserve">Usar nomes de branch compactos no gráfico de commits</x:String>
+  <x:String x:Key="Text.Preferences.General.UseGitHubStyleAvatar" xml:space="preserve">Gerar avatar padrão no estilo do GitHub</x:String>
   <x:String x:Key="Text.Preferences.Git" xml:space="preserve">GIT</x:String>
-  <x:String x:Key="Text.Preferences.Git.CRLF" xml:space="preserve">Habilitar Auto CRLF</x:String>
-  <x:String x:Key="Text.Preferences.Git.DefaultCloneDir" xml:space="preserve">Diretório de Clone Padrão</x:String>
-  <x:String x:Key="Text.Preferences.Git.Email" xml:space="preserve">Email do Usuário</x:String>
-  <x:String x:Key="Text.Preferences.Git.Email.Placeholder" xml:space="preserve">Email global do usuário git</x:String>
-  <x:String x:Key="Text.Preferences.Git.EnablePruneOnFetch" xml:space="preserve">Habilita --prune ao buscar</x:String>
-  <x:String x:Key="Text.Preferences.Git.Invalid" xml:space="preserve">Git (&gt;= 2.25.1) é necessário para este aplicativo</x:String>
-  <x:String x:Key="Text.Preferences.Git.Path" xml:space="preserve">Caminho de Instalação</x:String>
-  <x:String x:Key="Text.Preferences.Git.User" xml:space="preserve">Nome do Usuário</x:String>
+  <x:String x:Key="Text.Preferences.Git.CRLF" xml:space="preserve">Ativar CRLF automático</x:String>
+  <x:String x:Key="Text.Preferences.Git.DefaultCloneDir" xml:space="preserve">Diretório padrão de clone</x:String>
+  <x:String x:Key="Text.Preferences.Git.Email" xml:space="preserve">E-mail do usuário</x:String>
+  <x:String x:Key="Text.Preferences.Git.Email.Placeholder" xml:space="preserve">E-mail global do usuário git</x:String>
+  <x:String x:Key="Text.Preferences.Git.EnablePruneOnFetch" xml:space="preserve">Fazer prune das branches mortas após o fetch</x:String>
+  <x:String x:Key="Text.Preferences.Git.IgnoreCRAtEOLInDiff" xml:space="preserve">Ignorar CR no fim da linha no diff de texto</x:String>
+  <x:String x:Key="Text.Preferences.Git.Invalid" xml:space="preserve">Este aplicativo requer o Git (&gt;= 2.25.1)</x:String>
+  <x:String x:Key="Text.Preferences.Git.Path" xml:space="preserve">Caminho de instalação</x:String>
+  <x:String x:Key="Text.Preferences.Git.SSLVerify" xml:space="preserve">Verificar SSL no HTTP</x:String>
+  <x:String x:Key="Text.Preferences.Git.UseLibsecret" xml:space="preserve">Usar git-credential-libsecret em vez de git-credential-manager</x:String>
+  <x:String x:Key="Text.Preferences.Git.User" xml:space="preserve">Nome do usuário</x:String>
   <x:String x:Key="Text.Preferences.Git.User.Placeholder" xml:space="preserve">Nome global do usuário git</x:String>
+  <x:String x:Key="Text.Preferences.Git.UseStashAndReapplyByDefault" xml:space="preserve">Fazer stash &amp; reaplicar alterações por padrão no checkout ou merge de branches</x:String>
   <x:String x:Key="Text.Preferences.Git.Version" xml:space="preserve">Versão do Git</x:String>
   <x:String x:Key="Text.Preferences.GPG" xml:space="preserve">ASSINATURA GPG</x:String>
   <x:String x:Key="Text.Preferences.GPG.CommitEnabled" xml:space="preserve">Assinatura GPG de commit</x:String>
   <x:String x:Key="Text.Preferences.GPG.Format" xml:space="preserve">Formato GPG</x:String>
-  <x:String x:Key="Text.Preferences.GPG.Path" xml:space="preserve">Caminho de Instalação do Programa</x:String>
+  <x:String x:Key="Text.Preferences.GPG.Path" xml:space="preserve">Caminho de instalação do programa</x:String>
   <x:String x:Key="Text.Preferences.GPG.Path.Placeholder" xml:space="preserve">Insira o caminho para o programa gpg instalado</x:String>
   <x:String x:Key="Text.Preferences.GPG.TagEnabled" xml:space="preserve">Assinatura GPG de tag</x:String>
-  <x:String x:Key="Text.Preferences.GPG.UserKey" xml:space="preserve">Chave de Assinatura do Usuário</x:String>
+  <x:String x:Key="Text.Preferences.GPG.UserKey" xml:space="preserve">Chave de assinatura do usuário</x:String>
   <x:String x:Key="Text.Preferences.GPG.UserKey.Placeholder" xml:space="preserve">Chave de assinatura gpg do usuário</x:String>
   <x:String x:Key="Text.Preferences.Integration" xml:space="preserve">INTEGRAÇÃO</x:String>
   <x:String x:Key="Text.Preferences.Shell" xml:space="preserve">SHELL/TERMINAL</x:String>
+  <x:String x:Key="Text.Preferences.Shell.Args" xml:space="preserve">Argumentos</x:String>
+  <x:String x:Key="Text.Preferences.Shell.Args.ToolTip" xml:space="preserve">Use '.' para indicar o diretório de trabalho e '$FOLDER_NAME' para apenas o nome da pasta.</x:String>
   <x:String x:Key="Text.Preferences.Shell.Path" xml:space="preserve">Caminho</x:String>
   <x:String x:Key="Text.Preferences.Shell.Type" xml:space="preserve">Shell/Terminal</x:String>
-  <x:String x:Key="Text.PruneRemote" xml:space="preserve">Prunar Remoto</x:String>
+  <x:String x:Key="Text.PruneRemote" xml:space="preserve">Prune do remoto</x:String>
   <x:String x:Key="Text.PruneRemote.Target" xml:space="preserve">Alvo:</x:String>
-  <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Podar Worktrees</x:String>
-  <x:String x:Key="Text.PruneWorktrees.Tip" xml:space="preserve">Podar informações de worktree em `$GIT_COMMON_DIR/worktrees`</x:String>
-  <x:String x:Key="Text.Pull" xml:space="preserve">Puxar</x:String>
-  <x:String x:Key="Text.Pull.Branch" xml:space="preserve">Branch Remoto:</x:String>
-  <x:String x:Key="Text.Pull.Into" xml:space="preserve">Para:</x:String>
-  <x:String x:Key="Text.Pull.LocalChanges" xml:space="preserve">Alterações Locais:</x:String>
+  <x:String x:Key="Text.PruneWorktrees" xml:space="preserve">Prune de worktrees</x:String>
+  <x:String x:Key="Text.PruneWorktrees.Tip" xml:space="preserve">Fazer prune das informações de worktree em `$GIT_COMMON_DIR/worktrees`</x:String>
+  <x:String x:Key="Text.Pull" xml:space="preserve">Pull</x:String>
+  <x:String x:Key="Text.Pull.Branch" xml:space="preserve">Branch remota:</x:String>
+  <x:String x:Key="Text.Pull.Into" xml:space="preserve">Em:</x:String>
+  <x:String x:Key="Text.Pull.LocalChanges" xml:space="preserve">Alterações locais:</x:String>
   <x:String x:Key="Text.Pull.Remote" xml:space="preserve">Remoto:</x:String>
-  <x:String x:Key="Text.Pull.Title" xml:space="preserve">Puxar (Buscar &amp; Mesclar)</x:String>
+  <x:String x:Key="Text.Pull.Title" xml:space="preserve">Pull (fetch &amp; merge)</x:String>
   <x:String x:Key="Text.Pull.UseRebase" xml:space="preserve">Usar rebase em vez de merge</x:String>
-  <x:String x:Key="Text.Push" xml:space="preserve">Empurrar</x:String>
-  <x:String x:Key="Text.Push.CheckSubmodules" xml:space="preserve">Certifica de que submodules foram enviadas</x:String>
+  <x:String x:Key="Text.Push" xml:space="preserve">Push</x:String>
+  <x:String x:Key="Text.Push.CheckSubmodules" xml:space="preserve">Garantir que os submódulos já receberam push</x:String>
   <x:String x:Key="Text.Push.Force" xml:space="preserve">Forçar push</x:String>
-  <x:String x:Key="Text.Push.Local" xml:space="preserve">Branch Local:</x:String>
-  <x:String x:Key="Text.Push.NoVerify" xml:space="preserve">Ignorar o hook de pre-push</x:String>
+  <x:String x:Key="Text.Push.Local" xml:space="preserve">Branch local:</x:String>
+  <x:String x:Key="Text.Push.New" xml:space="preserve">NOVA</x:String>
+  <x:String x:Key="Text.Push.NoVerify" xml:space="preserve">Ignorar o hook pre-push</x:String>
   <x:String x:Key="Text.Push.Remote" xml:space="preserve">Remoto:</x:String>
-  <x:String x:Key="Text.Push.Title" xml:space="preserve">Empurrar Alterações para o Remoto</x:String>
-  <x:String x:Key="Text.Push.To" xml:space="preserve">Branch Remoto:</x:String>
+  <x:String x:Key="Text.Push.Revision" xml:space="preserve">Revisão:</x:String>
+  <x:String x:Key="Text.Push.Revision.Title" xml:space="preserve">Push da revisão para o remoto</x:String>
+  <x:String x:Key="Text.Push.Title" xml:space="preserve">Push das alterações para o remoto</x:String>
+  <x:String x:Key="Text.Push.To" xml:space="preserve">Branch remota:</x:String>
   <x:String x:Key="Text.Push.Tracking" xml:space="preserve">Definir como branch de rastreamento</x:String>
-  <x:String x:Key="Text.Push.WithAllTags" xml:space="preserve">Empurrar todas as tags</x:String>
-  <x:String x:Key="Text.PushTag" xml:space="preserve">Empurrar Tag para o Remoto</x:String>
-  <x:String x:Key="Text.PushTag.PushAllRemotes" xml:space="preserve">Empurrar para todos os remotos</x:String>
+  <x:String x:Key="Text.Push.WithAllTags" xml:space="preserve">Fazer push de todas as tags</x:String>
+  <x:String x:Key="Text.PushBranches.Branches" xml:space="preserve">Branches para enviar</x:String>
+  <x:String x:Key="Text.PushBranches.Local" xml:space="preserve">Branch local</x:String>
+  <x:String x:Key="Text.PushBranches.NoneSelected" xml:space="preserve">Selecione pelo menos uma branch para enviar.</x:String>
+  <x:String x:Key="Text.PushBranches.Push" xml:space="preserve">Enviar?</x:String>
+  <x:String x:Key="Text.PushBranches.Remote" xml:space="preserve">Enviar para o repositório:</x:String>
+  <x:String x:Key="Text.PushBranches.SelectAll" xml:space="preserve">Selecionar tudo</x:String>
+  <x:String x:Key="Text.PushBranches.Target" xml:space="preserve">Branch remota</x:String>
+  <x:String x:Key="Text.PushBranches.Track" xml:space="preserve">Rastrear?</x:String>
+  <x:String x:Key="Text.PushTag" xml:space="preserve">Push da tag para o remoto</x:String>
+  <x:String x:Key="Text.PushTag.PushAllRemotes" xml:space="preserve">Fazer push para todos os remotos</x:String>
   <x:String x:Key="Text.PushTag.Remote" xml:space="preserve">Remoto:</x:String>
   <x:String x:Key="Text.PushTag.Tag" xml:space="preserve">Tag:</x:String>
+  <x:String x:Key="Text.PushToNewBranch" xml:space="preserve">Push para uma NOVA branch</x:String>
+  <x:String x:Key="Text.PushToNewBranch.Title" xml:space="preserve">Digite o nome da nova branch remota:</x:String>
   <x:String x:Key="Text.Quit" xml:space="preserve">Sair</x:String>
-  <x:String x:Key="Text.Rebase" xml:space="preserve">Rebase da Branch Atual</x:String>
-  <x:String x:Key="Text.Rebase.AutoStash" xml:space="preserve">Guardar &amp; reaplicar alterações locais</x:String>
-  <x:String x:Key="Text.Rebase.On" xml:space="preserve">Em:</x:String>
-  <x:String x:Key="Text.Remote.AddTitle" xml:space="preserve">Adicionar Remoto</x:String>
-  <x:String x:Key="Text.Remote.EditTitle" xml:space="preserve">Editar Remoto</x:String>
+  <x:String x:Key="Text.Rebase" xml:space="preserve">Rebase da branch atual</x:String>
+  <x:String x:Key="Text.Rebase.AutoStash" xml:space="preserve">Fazer stash &amp; reaplicar alterações locais</x:String>
+  <x:String x:Key="Text.Rebase.NoVerify" xml:space="preserve">Ignorar o hook pre-rebase</x:String>
+  <x:String x:Key="Text.Rebase.On" xml:space="preserve">Sobre:</x:String>
+  <x:String x:Key="Text.Rebase.Test" xml:space="preserve">Testando o rebase...</x:String>
+  <x:String x:Key="Text.Rebase.Test.OK" xml:space="preserve">O rebase pode ser feito sem conflitos</x:String>
+  <x:String x:Key="Text.Rebase.Test.UnknownError" xml:space="preserve">Erro desconhecido ao testar o rebase</x:String>
+  <x:String x:Key="Text.Rebase.Test.WillCauseConflicts" xml:space="preserve">O rebase vai causar conflitos</x:String>
+  <x:String x:Key="Text.Remote.AddTitle" xml:space="preserve">Adicionar remoto</x:String>
+  <x:String x:Key="Text.Remote.EditTitle" xml:space="preserve">Editar remoto</x:String>
   <x:String x:Key="Text.Remote.Name" xml:space="preserve">Nome:</x:String>
   <x:String x:Key="Text.Remote.Name.Placeholder" xml:space="preserve">Nome do remoto</x:String>
-  <x:String x:Key="Text.Remote.URL" xml:space="preserve">URL do Repositório:</x:String>
+  <x:String x:Key="Text.Remote.ResetPushURL" xml:space="preserve">Redefinir a URL de push para a URL deste repositório</x:String>
+  <x:String x:Key="Text.Remote.URL" xml:space="preserve">URL do repositório:</x:String>
   <x:String x:Key="Text.Remote.URL.Placeholder" xml:space="preserve">URL do repositório git remoto</x:String>
   <x:String x:Key="Text.RemoteCM.CopyURL" xml:space="preserve">Copiar URL</x:String>
+  <x:String x:Key="Text.RemoteCM.CustomAction" xml:space="preserve">Ação personalizada</x:String>
   <x:String x:Key="Text.RemoteCM.Delete" xml:space="preserve">Excluir...</x:String>
   <x:String x:Key="Text.RemoteCM.Edit" xml:space="preserve">Editar...</x:String>
-  <x:String x:Key="Text.RemoteCM.Fetch" xml:space="preserve">Buscar</x:String>
-  <x:String x:Key="Text.RemoteCM.OpenInBrowser" xml:space="preserve">Abrir no Navegador</x:String>
-  <x:String x:Key="Text.RemoteCM.Prune" xml:space="preserve">Podar</x:String>
-  <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">Confirmar Remoção de Worktree</x:String>
-  <x:String x:Key="Text.RemoveWorktree.Force" xml:space="preserve">Habilitar Opção `--force`</x:String>
+  <x:String x:Key="Text.RemoteCM.EnableAutoFetch" xml:space="preserve">Ativar fetch automático</x:String>
+  <x:String x:Key="Text.RemoteCM.Fetch" xml:space="preserve">Fetch</x:String>
+  <x:String x:Key="Text.RemoteCM.OpenInBrowser" xml:space="preserve">Abrir no navegador</x:String>
+  <x:String x:Key="Text.RemoteCM.Prune" xml:space="preserve">Prune</x:String>
+  <x:String x:Key="Text.RemoteCM.SetPushURL" xml:space="preserve">Definir URL de push...</x:String>
+  <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">Confirmar remoção do worktree</x:String>
+  <x:String x:Key="Text.RemoveWorktree.Force" xml:space="preserve">Ativar opção `--force`</x:String>
   <x:String x:Key="Text.RemoveWorktree.Target" xml:space="preserve">Alvo:</x:String>
-  <x:String x:Key="Text.RenameBranch" xml:space="preserve">Renomear Branch</x:String>
-  <x:String x:Key="Text.RenameBranch.Name" xml:space="preserve">Novo Nome:</x:String>
-  <x:String x:Key="Text.RenameBranch.Name.Placeholder" xml:space="preserve">Nome único para este branch</x:String>
+  <x:String x:Key="Text.RenameBranch" xml:space="preserve">Renomear branch</x:String>
+  <x:String x:Key="Text.RenameBranch.Name" xml:space="preserve">Novo nome:</x:String>
+  <x:String x:Key="Text.RenameBranch.Name.Placeholder" xml:space="preserve">Nome único para esta branch</x:String>
   <x:String x:Key="Text.RenameBranch.Target" xml:space="preserve">Branch:</x:String>
   <x:String x:Key="Text.Repository.Abort" xml:space="preserve">ABORTAR</x:String>
-  <x:String x:Key="Text.Repository.AutoFetching" xml:space="preserve">Buscando automaticamente mudanças dos remotos...</x:String>
-  <x:String x:Key="Text.Repository.Clean" xml:space="preserve">Limpar (GC &amp; Podar)</x:String>
-  <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">Execute o comando `git gc` para este repositório.</x:String>
+  <x:String x:Key="Text.Repository.AutoFetching" xml:space="preserve">Fazendo fetch automático dos remotos...</x:String>
+  <x:String x:Key="Text.Repository.BranchSort" xml:space="preserve">Ordenar</x:String>
+  <x:String x:Key="Text.Repository.BranchSort.ByCommitterDate" xml:space="preserve">Por data do commit</x:String>
+  <x:String x:Key="Text.Repository.BranchSort.ByName" xml:space="preserve">Por nome</x:String>
+  <x:String x:Key="Text.Repository.Clean" xml:space="preserve">Limpeza (GC &amp; prune)</x:String>
+  <x:String x:Key="Text.Repository.CleanTips" xml:space="preserve">Executar o comando `git gc` neste repositório.</x:String>
   <x:String x:Key="Text.Repository.ClearAllCommitsFilter" xml:space="preserve">Limpar tudo</x:String>
+  <x:String x:Key="Text.Repository.ClearStashes" xml:space="preserve">Limpar</x:String>
   <x:String x:Key="Text.Repository.Configure" xml:space="preserve">Configurar este repositório</x:String>
   <x:String x:Key="Text.Repository.Continue" xml:space="preserve">CONTINUAR</x:String>
-  <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Ações customizada</x:String>
-  <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">Nenhuma ação customizada</x:String>
+  <x:String x:Key="Text.Repository.CustomActions" xml:space="preserve">Ações personalizadas</x:String>
+  <x:String x:Key="Text.Repository.CustomActions.Empty" xml:space="preserve">Nenhuma ação personalizada</x:String>
   <x:String x:Key="Text.Repository.DiscardAll" xml:space="preserve">Descartar todas as alterações</x:String>
-  <x:String x:Key="Text.Repository.Explore" xml:space="preserve">Abrir no Navegador de Arquivos</x:String>
-  <x:String x:Key="Text.Repository.Filter" xml:space="preserve">Pesquisar Branches/Tags/Submódulos</x:String>
-  <x:String x:Key="Text.Repository.FilterCommits.Default" xml:space="preserve">Desfazer</x:String>
-  <x:String x:Key="Text.Repository.FilterCommits.Exclude" xml:space="preserve">Esconder no gráfico de commit</x:String>
-  <x:String x:Key="Text.Repository.FilterCommits.Include" xml:space="preserve">Incluir no gráfico de commit</x:String>
-  <x:String x:Key="Text.Repository.HistoriesOrder.ByDate" xml:space="preserve">Data do Commit</x:String>
-  <x:String x:Key="Text.Repository.HistoriesOrder.Topo" xml:space="preserve">Topologicamente</x:String>
+  <x:String x:Key="Text.Repository.Explore" xml:space="preserve">Abrir no gerenciador de arquivos</x:String>
+  <x:String x:Key="Text.Repository.Filter" xml:space="preserve">Filtrar branches/tags/submódulos</x:String>
+  <x:String x:Key="Text.Repository.FilterCommits" xml:space="preserve">Visibilidade no gráfico</x:String>
+  <x:String x:Key="Text.Repository.FilterCommits.Collapse" xml:space="preserve">Recolher filtros</x:String>
+  <x:String x:Key="Text.Repository.FilterCommits.Default" xml:space="preserve">Remover filtro</x:String>
+  <x:String x:Key="Text.Repository.FilterCommits.Exclude" xml:space="preserve">Ocultar no gráfico de commits</x:String>
+  <x:String x:Key="Text.Repository.FilterCommits.Expand" xml:space="preserve">Expandir filtros</x:String>
+  <x:String x:Key="Text.Repository.FilterCommits.Include" xml:space="preserve">Filtrar no gráfico de commits</x:String>
+  <x:String x:Key="Text.Repository.FilterCommits.Summary" xml:space="preserve">filtro(s) ativo(s)</x:String>
+  <x:String x:Key="Text.Repository.FocusOnCurrentBranch" xml:space="preserve">Focar na branch atual
+  
+Ao ativar, todos os filtros do histórico serão limpos e só os commits da branch atual ou do seu upstream (se houver) serão listados na página `Histórico`.
+
+Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurso automaticamente.</x:String>
+  <x:String x:Key="Text.Repository.HistoriesLayout" xml:space="preserve">LAYOUT</x:String>
+  <x:String x:Key="Text.Repository.HistoriesLayout.Horizontal" xml:space="preserve">Horizontal</x:String>
+  <x:String x:Key="Text.Repository.HistoriesLayout.Vertical" xml:space="preserve">Vertical</x:String>
+  <x:String x:Key="Text.Repository.HistoriesOrder" xml:space="preserve">ORDEM DOS COMMITS</x:String>
+  <x:String x:Key="Text.Repository.HistoriesOrder.ByDate" xml:space="preserve">Data do commit</x:String>
+  <x:String x:Key="Text.Repository.HistoriesOrder.Topo" xml:space="preserve">Topológica</x:String>
   <x:String x:Key="Text.Repository.LocalBranches" xml:space="preserve">BRANCHES LOCAIS</x:String>
-  <x:String x:Key="Text.Repository.NavigateToCurrentHead" xml:space="preserve">Navegar para HEAD</x:String>
-  <x:String x:Key="Text.Repository.NewBranch" xml:space="preserve">Criar Branch</x:String>
+  <x:String x:Key="Text.Repository.NavigateToCurrentHead" xml:space="preserve">Ir para o HEAD</x:String>
+  <x:String x:Key="Text.Repository.NewBranch" xml:space="preserve">Criar branch</x:String>
+  <x:String x:Key="Text.Repository.Notifications.Clear" xml:space="preserve">LIMPAR NOTIFICAÇÕES</x:String>
+  <x:String x:Key="Text.Repository.OpenAsFolder" xml:space="preserve">Abrir como pasta</x:String>
   <x:String x:Key="Text.Repository.OpenIn" xml:space="preserve">Abrir em {0}</x:String>
-  <x:String x:Key="Text.Repository.OpenWithExternalTools" xml:space="preserve">Abrir em Ferramentas Externas</x:String>
+  <x:String x:Key="Text.Repository.OpenWithExternalTools" xml:space="preserve">Abrir em ferramentas externas</x:String>
+  <x:String x:Key="Text.Repository.PinnedBranches" xml:space="preserve">BRANCHES FIXADAS</x:String>
   <x:String x:Key="Text.Repository.Remotes" xml:space="preserve">REMOTOS</x:String>
-  <x:String x:Key="Text.Repository.Remotes.Add" xml:space="preserve">ADICIONAR REMOTO</x:String>
-  <x:String x:Key="Text.Repository.Search" xml:space="preserve">Pesquisar Commit</x:String>
+  <x:String x:Key="Text.Repository.Remotes.Add" xml:space="preserve">Adicionar remoto</x:String>
+  <x:String x:Key="Text.Repository.Resolve" xml:space="preserve">RESOLVER</x:String>
+  <x:String x:Key="Text.Repository.Search" xml:space="preserve">PESQUISAR COMMITS</x:String>
+  <x:String x:Key="Text.Repository.Search.Back" xml:space="preserve">Voltar para as branches</x:String>
   <x:String x:Key="Text.Repository.Search.ByAuthor" xml:space="preserve">Autor</x:String>
+  <x:String x:Key="Text.Repository.Search.ByContent" xml:space="preserve">Conteúdo</x:String>
   <x:String x:Key="Text.Repository.Search.ByMessage" xml:space="preserve">Mensagem</x:String>
+  <x:String x:Key="Text.Repository.Search.ByPath" xml:space="preserve">Caminho</x:String>
   <x:String x:Key="Text.Repository.Search.BySHA" xml:space="preserve">SHA</x:String>
-  <x:String x:Key="Text.Repository.Search.InCurrentBranch" xml:space="preserve">Branch Atual</x:String>
-  <x:String x:Key="Text.Repository.ShowTagsAsTree" xml:space="preserve">Exibir Tags como Árvore</x:String>
+  <x:String x:Key="Text.Repository.Search.InCurrentBranch" xml:space="preserve">Branch atual</x:String>
+  <x:String x:Key="Text.Repository.Search.Method" xml:space="preserve">PESQUISAR POR</x:String>
+  <x:String x:Key="Text.Repository.Search.ToolTip" xml:space="preserve">Pesquisar commits</x:String>
+  <x:String x:Key="Text.Repository.ShowDecoratedCommitsOnly" xml:space="preserve">Apenas commits com refs (decorados)</x:String>
+  <x:String x:Key="Text.Repository.ShowFirstParentOnly" xml:space="preserve">Apenas o primeiro pai</x:String>
+  <x:String x:Key="Text.Repository.ShowFlags" xml:space="preserve">OPÇÕES DE EXIBIÇÃO</x:String>
+  <x:String x:Key="Text.Repository.ShowLostCommits" xml:space="preserve">Exibir commits perdidos</x:String>
+  <x:String x:Key="Text.Repository.ShowSubmodulesAsTree" xml:space="preserve">Exibir submódulos como árvore</x:String>
+  <x:String x:Key="Text.Repository.ShowTagsAsTree" xml:space="preserve">Exibir tags como árvore</x:String>
+  <x:String x:Key="Text.Repository.Skip" xml:space="preserve">PULAR</x:String>
   <x:String x:Key="Text.Repository.Statistics" xml:space="preserve">Estatísticas</x:String>
   <x:String x:Key="Text.Repository.Submodules" xml:space="preserve">SUBMÓDULOS</x:String>
-  <x:String x:Key="Text.Repository.Submodules.Add" xml:space="preserve">ADICIONAR SUBMÓDULO</x:String>
-  <x:String x:Key="Text.Repository.Submodules.Update" xml:space="preserve">ATUALIZAR SUBMÓDULO</x:String>
+  <x:String x:Key="Text.Repository.Submodules.Add" xml:space="preserve">Adicionar submódulo</x:String>
+  <x:String x:Key="Text.Repository.Submodules.Update" xml:space="preserve">Atualizar submódulo</x:String>
   <x:String x:Key="Text.Repository.Tags" xml:space="preserve">TAGS</x:String>
-  <x:String x:Key="Text.Repository.Tags.Add" xml:space="preserve">NOVA TAG</x:String>
-  <x:String x:Key="Text.Repository.Terminal" xml:space="preserve">Abrir no Terminal</x:String>
+  <x:String x:Key="Text.Repository.Tags.Add" xml:space="preserve">Criar tag</x:String>
+  <x:String x:Key="Text.Repository.Tags.OrderByCreatorDate" xml:space="preserve">Por data de criação</x:String>
+  <x:String x:Key="Text.Repository.Tags.OrderByName" xml:space="preserve">Por nome</x:String>
+  <x:String x:Key="Text.Repository.Tags.Sort" xml:space="preserve">Ordenar</x:String>
+  <x:String x:Key="Text.Repository.Terminal" xml:space="preserve">Abrir no terminal</x:String>
+  <x:String x:Key="Text.Repository.ViewLogs" xml:space="preserve">Ver logs</x:String>
+  <x:String x:Key="Text.Repository.Visit" xml:space="preserve">Visitar '{0}' no navegador</x:String>
   <x:String x:Key="Text.Repository.Worktrees" xml:space="preserve">WORKTREES</x:String>
-  <x:String x:Key="Text.Repository.Worktrees.Add" xml:space="preserve">ADICIONAR WORKTREE</x:String>
-  <x:String x:Key="Text.Repository.Worktrees.Prune" xml:space="preserve">PODAR</x:String>
-  <x:String x:Key="Text.RepositoryURL" xml:space="preserve">URL do Repositório Git</x:String>
-  <x:String x:Key="Text.Reset" xml:space="preserve">Resetar Branch Atual para Revisão</x:String>
-  <x:String x:Key="Text.Reset.Mode" xml:space="preserve">Modo de Reset:</x:String>
-  <x:String x:Key="Text.Reset.MoveTo" xml:space="preserve">Mover Para:</x:String>
-  <x:String x:Key="Text.Reset.Target" xml:space="preserve">Branch Atual:</x:String>
-  <x:String x:Key="Text.RevealFile" xml:space="preserve">Revelar no Explorador de Arquivos</x:String>
-  <x:String x:Key="Text.Revert" xml:space="preserve">Reverter Commit</x:String>
+  <x:String x:Key="Text.Repository.Worktrees.Add" xml:space="preserve">Adicionar worktree</x:String>
+  <x:String x:Key="Text.Repository.Worktrees.Prune" xml:space="preserve">Prune</x:String>
+  <x:String x:Key="Text.RepositoryURL" xml:space="preserve">URL do repositório Git</x:String>
+  <x:String x:Key="Text.Reset" xml:space="preserve">Resetar branch atual para a revisão</x:String>
+  <x:String x:Key="Text.Reset.Mode" xml:space="preserve">Modo de reset:</x:String>
+  <x:String x:Key="Text.Reset.MoveTo" xml:space="preserve">Mover para:</x:String>
+  <x:String x:Key="Text.Reset.Target" xml:space="preserve">Branch atual:</x:String>
+  <x:String x:Key="Text.ResetWithoutCheckout" xml:space="preserve">Resetar branch (sem checkout)</x:String>
+  <x:String x:Key="Text.ResetWithoutCheckout.MoveTo" xml:space="preserve">Mover para:</x:String>
+  <x:String x:Key="Text.RevealFile" xml:space="preserve">Mostrar no gerenciador de arquivos</x:String>
+  <x:String x:Key="Text.Revert" xml:space="preserve">Reverter commit</x:String>
   <x:String x:Key="Text.Revert.Commit" xml:space="preserve">Commit:</x:String>
-  <x:String x:Key="Text.Revert.CommitChanges" xml:space="preserve">Commitar alterações de reversão</x:String>
-  <x:String x:Key="Text.Running" xml:space="preserve">Executando. Por favor, aguarde...</x:String>
+  <x:String x:Key="Text.Revert.CommitChanges" xml:space="preserve">Fazer commit das alterações revertidas</x:String>
+  <x:String x:Key="Text.Running" xml:space="preserve">Executando. Aguarde...</x:String>
   <x:String x:Key="Text.Save" xml:space="preserve">SALVAR</x:String>
-  <x:String x:Key="Text.SaveAs" xml:space="preserve">Salvar Como...</x:String>
+  <x:String x:Key="Text.SaveAs" xml:space="preserve">Salvar como...</x:String>
   <x:String x:Key="Text.SaveAsPatchSuccess" xml:space="preserve">Patch salvo com sucesso!</x:String>
-  <x:String x:Key="Text.ScanRepositories" xml:space="preserve">Escanear Repositórios</x:String>
-  <x:String x:Key="Text.ScanRepositories.RootDir" xml:space="preserve">Diretório Raiz:</x:String>
+  <x:String x:Key="Text.ScanRepositories" xml:space="preserve">Escanear repositórios</x:String>
+  <x:String x:Key="Text.ScanRepositories.RootDir" xml:space="preserve">Diretório raiz:</x:String>
+  <x:String x:Key="Text.ScanRepositories.UseCustomDir" xml:space="preserve">Escanear outro diretório</x:String>
   <x:String x:Key="Text.SelfUpdate" xml:space="preserve">Verificar atualizações...</x:String>
-  <x:String x:Key="Text.SelfUpdate.Available" xml:space="preserve">Nova versão deste software disponível: </x:String>
+  <x:String x:Key="Text.SelfUpdate.Available" xml:space="preserve">Nova versão disponível: </x:String>
+  <x:String x:Key="Text.SelfUpdate.CurrentVersion" xml:space="preserve">Versão atual: </x:String>
   <x:String x:Key="Text.SelfUpdate.Error" xml:space="preserve">Falha ao verificar atualizações!</x:String>
   <x:String x:Key="Text.SelfUpdate.GotoDownload" xml:space="preserve">Baixar</x:String>
   <x:String x:Key="Text.SelfUpdate.IgnoreThisVersion" xml:space="preserve">Ignorar esta versão</x:String>
-  <x:String x:Key="Text.SelfUpdate.Title" xml:space="preserve">Atualização de Software</x:String>
+  <x:String x:Key="Text.SelfUpdate.ReleaseDate" xml:space="preserve">Data de lançamento da nova versão: </x:String>
+  <x:String x:Key="Text.SelfUpdate.Title" xml:space="preserve">Atualização de software</x:String>
   <x:String x:Key="Text.SelfUpdate.UpToDate" xml:space="preserve">Não há atualizações disponíveis no momento.</x:String>
+  <x:String x:Key="Text.SetPushUrl" xml:space="preserve">Definir URL de push do remoto</x:String>
+  <x:String x:Key="Text.SetPushUrl.PushURL" xml:space="preserve">URL de push:</x:String>
+  <x:String x:Key="Text.SetPushUrl.Remote" xml:space="preserve">Remoto:</x:String>
+  <x:String x:Key="Text.SetSubmoduleBranch" xml:space="preserve">Definir branch do submódulo</x:String>
+  <x:String x:Key="Text.SetSubmoduleBranch.Submodule" xml:space="preserve">Submódulo:</x:String>
+  <x:String x:Key="Text.SetSubmoduleBranch.Current" xml:space="preserve">Atual:</x:String>
+  <x:String x:Key="Text.SetSubmoduleBranch.New" xml:space="preserve">Alterar para:</x:String>
+  <x:String x:Key="Text.SetSubmoduleBranch.New.Tip" xml:space="preserve">Opcional. Se vazio, usa o padrão.</x:String>
+  <x:String x:Key="Text.SetUpstream" xml:space="preserve">Definir branch de rastreamento</x:String>
+  <x:String x:Key="Text.SetUpstream.Unset" xml:space="preserve">Remover upstream</x:String>
   <x:String x:Key="Text.SHALinkCM.CopySHA" xml:space="preserve">Copiar SHA</x:String>
-  <x:String x:Key="Text.SSHKey" xml:space="preserve">Chave SSH Privada:</x:String>
-  <x:String x:Key="Text.SSHKey.Placeholder" xml:space="preserve">Caminho para a chave SSH privada</x:String>
+  <x:String x:Key="Text.SHALinkCM.NavigateTo" xml:space="preserve">Ir para</x:String>
+  <x:String x:Key="Text.SSHKey" xml:space="preserve">Chave privada SSH:</x:String>
+  <x:String x:Key="Text.SSHKey.Placeholder" xml:space="preserve">Caminho da chave privada SSH</x:String>
+  <x:String x:Key="Text.SSHKeyHelper" xml:space="preserve">Abrir assistente de chave SSH</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.ConfirmDeletion" xml:space="preserve">Deseja mesmo excluir as seguintes chaves?</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Fingerprint" xml:space="preserve">Impressão digital</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator" xml:space="preserve">Gerar chave SSH</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.ConfirmPassphrase" xml:space="preserve">Confirmar senha:</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.Email" xml:space="preserve">E-mail:</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.Email.Placeholder" xml:space="preserve">Obrigatório.</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.Name" xml:space="preserve">Nome da chave:</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.Name.Placeholder" xml:space="preserve">Obrigatório. Por exemplo: id_github</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.Passphrase" xml:space="preserve">Senha:</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.Start" xml:space="preserve">GERAR</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.Type" xml:space="preserve">Tipo:</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Generator.UsePassphrase" xml:space="preserve">Usar senha na chave privada</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Path" xml:space="preserve">Caminho</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.PublicKey" xml:space="preserve">Chave pública</x:String>
+  <x:String x:Key="Text.SSHKeyHelper.Title" xml:space="preserve">Assistente de chave SSH</x:String>
+  <x:String x:Key="Text.Shell.Branch" xml:space="preserve">Branch</x:String>
+  <x:String x:Key="Text.Shell.Branches" xml:space="preserve">BRANCHES</x:String>
+  <x:String x:Key="Text.Shell.Commit" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.Shell.Discard" xml:space="preserve">Descartar</x:String>
+  <x:String x:Key="Text.Shell.Explorer" xml:space="preserve">Arquivos</x:String>
+  <x:String x:Key="Text.Shell.Fetch" xml:space="preserve">Fetch</x:String>
+  <x:String x:Key="Text.Shell.FileStatus" xml:space="preserve">Status dos arquivos</x:String>
+  <x:String x:Key="Text.Shell.GitFlow" xml:space="preserve">Git-flow</x:String>
+  <x:String x:Key="Text.Shell.History" xml:space="preserve">Histórico</x:String>
+  <x:String x:Key="Text.Shell.Menu.Actions" xml:space="preserve">_Ações</x:String>
+  <x:String x:Key="Text.Shell.Menu.AddSubmodule" xml:space="preserve">Adicionar submódulo</x:String>
+  <x:String x:Key="Text.Shell.Menu.CacheDir" xml:space="preserve">Abrir pasta de cache</x:String>
+  <x:String x:Key="Text.Shell.Menu.Clone" xml:space="preserve">Clonar repositório...</x:String>
+  <x:String x:Key="Text.Shell.Menu.Create" xml:space="preserve">Criar repositório...</x:String>
+  <x:String x:Key="Text.Shell.Menu.CommandPalette" xml:space="preserve">Paleta de comandos</x:String>
+  <x:String x:Key="Text.Shell.Menu.ConfigDir" xml:space="preserve">Abrir pasta de configurações</x:String>
+  <x:String x:Key="Text.Shell.Menu.Edit" xml:space="preserve">_Editar</x:String>
+  <x:String x:Key="Text.Shell.Menu.File" xml:space="preserve">_Arquivo</x:String>
+  <x:String x:Key="Text.Shell.Menu.Help" xml:space="preserve">Aj_uda</x:String>
+  <x:String x:Key="Text.Shell.Menu.NewTab" xml:space="preserve">Nova aba</x:String>
+  <x:String x:Key="Text.Shell.Menu.Open" xml:space="preserve">Abrir repositório...</x:String>
+  <x:String x:Key="Text.Shell.Menu.Repository" xml:space="preserve">_Repositório</x:String>
+  <x:String x:Key="Text.Shell.Menu.SelectAll" xml:space="preserve">Selecionar tudo</x:String>
+  <x:String x:Key="Text.Shell.Menu.Tools" xml:space="preserve">_Ferramentas</x:String>
+  <x:String x:Key="Text.Shell.Menu.View" xml:space="preserve">E_xibir</x:String>
+  <x:String x:Key="Text.Shell.Merge" xml:space="preserve">Merge</x:String>
+  <x:String x:Key="Text.Shell.Pull" xml:space="preserve">Pull</x:String>
+  <x:String x:Key="Text.Shell.Push" xml:space="preserve">Push</x:String>
+  <x:String x:Key="Text.Shell.Remote" xml:space="preserve">Remoto</x:String>
+  <x:String x:Key="Text.Shell.Remote.NoWebPage" xml:space="preserve">Nenhum remoto deste repositório tem página web para abrir.</x:String>
+  <x:String x:Key="Text.Shell.Search" xml:space="preserve">Pesquisar</x:String>
+  <x:String x:Key="Text.Shell.Settings" xml:space="preserve">Configurações</x:String>
+  <x:String x:Key="Text.Shell.Stash" xml:space="preserve">Stash</x:String>
+  <x:String x:Key="Text.Shell.Tag" xml:space="preserve">Tag</x:String>
+  <x:String x:Key="Text.Shell.Terminal" xml:space="preserve">Terminal</x:String>
+  <x:String x:Key="Text.Shell.Workspace" xml:space="preserve">WORKSPACE</x:String>
   <x:String x:Key="Text.Start" xml:space="preserve">INICIAR</x:String>
   <x:String x:Key="Text.Stash" xml:space="preserve">Stash</x:String>
   <x:String x:Key="Text.Stash.IncludeUntracked" xml:space="preserve">Incluir arquivos não rastreados</x:String>
   <x:String x:Key="Text.Stash.Message" xml:space="preserve">Mensagem:</x:String>
-  <x:String x:Key="Text.Stash.Message.Placeholder" xml:space="preserve">Opcional. Informações deste stash</x:String>
-  <x:String x:Key="Text.Stash.OnlyStagedChanges" xml:space="preserve">Apenas mudanças em stage</x:String>
-  <x:String x:Key="Text.Stash.TipForSelectedFiles" xml:space="preserve">Tanto mudanças em stage e fora de stage dos arquivos selecionados serão enviadas para stash!!!</x:String>
-  <x:String x:Key="Text.Stash.Title" xml:space="preserve">Guardar Alterações Locais</x:String>
+  <x:String x:Key="Text.Stash.Message.Placeholder" xml:space="preserve">Opcional. Mensagem deste stash</x:String>
+  <x:String x:Key="Text.Stash.Mode" xml:space="preserve">Modo:</x:String>
+  <x:String x:Key="Text.Stash.OnlyStagedChanges" xml:space="preserve">Apenas arquivos staged</x:String>
+  <x:String x:Key="Text.Stash.TipForSelectedFiles" xml:space="preserve">As alterações staged e unstaged dos arquivos selecionados irão para o stash!!!</x:String>
+  <x:String x:Key="Text.Stash.Title" xml:space="preserve">Stash das alterações locais</x:String>
   <x:String x:Key="Text.StashCM.Apply" xml:space="preserve">Aplicar</x:String>
+  <x:String x:Key="Text.StashCM.ApplyFileChanges" xml:space="preserve">Aplicar alterações</x:String>
+  <x:String x:Key="Text.StashCM.Branch" xml:space="preserve">Checkout de nova branch</x:String>
+  <x:String x:Key="Text.StashCM.CopyMessage" xml:space="preserve">Copiar mensagem</x:String>
   <x:String x:Key="Text.StashCM.Drop" xml:space="preserve">Descartar</x:String>
-  <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Descartar Stash</x:String>
+  <x:String x:Key="Text.StashCM.SaveAsPatch" xml:space="preserve">Salvar como patch...</x:String>
+  <x:String x:Key="Text.StashDropConfirm" xml:space="preserve">Descartar stash</x:String>
   <x:String x:Key="Text.StashDropConfirm.Label" xml:space="preserve">Descartar:</x:String>
   <x:String x:Key="Text.Stashes" xml:space="preserve">Stashes</x:String>
   <x:String x:Key="Text.Stashes.Changes" xml:space="preserve">ALTERAÇÕES</x:String>
@@ -572,68 +1039,339 @@
   <x:String x:Key="Text.Statistics.Overview" xml:space="preserve">VISÃO GERAL</x:String>
   <x:String x:Key="Text.Statistics.ThisMonth" xml:space="preserve">MÊS</x:String>
   <x:String x:Key="Text.Statistics.ThisWeek" xml:space="preserve">SEMANA</x:String>
+  <x:String x:Key="Text.Statistics.Tips" xml:space="preserve">O SourceGit analisa no máximo 200.000 commits da branch selecionada.</x:String>
+  <x:String x:Key="Text.Statistics.TopAuthors" xml:space="preserve">PRINCIPAIS AUTORES</x:String>
+  <x:String x:Key="Text.Statistics.TopAuthors.Percentage" xml:space="preserve">PORCENTAGEM</x:String>
+  <x:String x:Key="Text.Statistics.TopAuthors.Tip" xml:space="preserve">Autores com menos de 1% dos commits serão agrupados em Outros.</x:String>
   <x:String x:Key="Text.Statistics.TotalAuthors" xml:space="preserve">AUTORES: </x:String>
   <x:String x:Key="Text.Statistics.TotalCommits" xml:space="preserve">COMMITS: </x:String>
   <x:String x:Key="Text.Submodule" xml:space="preserve">SUBMÓDULOS</x:String>
-  <x:String x:Key="Text.Submodule.Add" xml:space="preserve">Adicionar Submódulo</x:String>
-  <x:String x:Key="Text.Submodule.CopyPath" xml:space="preserve">Caminho Relativo</x:String>
-  <x:String x:Key="Text.Submodule.FetchNested" xml:space="preserve">Buscar submódulos aninhados</x:String>
-  <x:String x:Key="Text.Submodule.Open" xml:space="preserve">Abrir Repositório do Submódulo</x:String>
-  <x:String x:Key="Text.Submodule.RelativePath" xml:space="preserve">Caminho Relativo:</x:String>
-  <x:String x:Key="Text.Submodule.RelativePath.Placeholder" xml:space="preserve">Pasta relativa para armazenar este módulo.</x:String>
-  <x:String x:Key="Text.Submodule.Remove" xml:space="preserve">Excluir Submódulo</x:String>
+  <x:String x:Key="Text.Submodule.Add" xml:space="preserve">Adicionar submódulo</x:String>
+  <x:String x:Key="Text.Submodule.CopyPath" xml:space="preserve">Caminho relativo</x:String>
+  <x:String x:Key="Text.Submodule.Deinit" xml:space="preserve">Desinicializar</x:String>
+  <x:String x:Key="Text.Submodule.FetchNested" xml:space="preserve">Fazer fetch dos submódulos aninhados</x:String>
+  <x:String x:Key="Text.Submodule.Histories" xml:space="preserve">Histórico</x:String>
+  <x:String x:Key="Text.Submodule.Move" xml:space="preserve">Mover para</x:String>
+  <x:String x:Key="Text.Submodule.Open" xml:space="preserve">Abrir repositório</x:String>
+  <x:String x:Key="Text.Submodule.RelativePath" xml:space="preserve">Caminho relativo:</x:String>
+  <x:String x:Key="Text.Submodule.RelativePath.Placeholder" xml:space="preserve">Pasta relativa onde este módulo ficará.</x:String>
+  <x:String x:Key="Text.Submodule.Remove" xml:space="preserve">Excluir</x:String>
+  <x:String x:Key="Text.Submodule.SetBranch" xml:space="preserve">Definir branch</x:String>
+  <x:String x:Key="Text.Submodule.SetURL" xml:space="preserve">Alterar URL</x:String>
+  <x:String x:Key="Text.Submodule.Status.Modified" xml:space="preserve">modificado</x:String>
+  <x:String x:Key="Text.Submodule.Status.NotInited" xml:space="preserve">não inicializado</x:String>
+  <x:String x:Key="Text.Submodule.Status.RevisionChanged" xml:space="preserve">revisão alterada</x:String>
+  <x:String x:Key="Text.Submodule.Status.Unmerged" xml:space="preserve">sem merge</x:String>
+  <x:String x:Key="Text.Submodule.Update" xml:space="preserve">Atualizar</x:String>
+  <x:String x:Key="Text.SubmoduleRevisionCompare" xml:space="preserve">Detalhes da alteração do submódulo</x:String>
+  <x:String x:Key="Text.SubmoduleRevisionCompare.OpenDetails" xml:space="preserve">ABRIR DETALHES</x:String>
   <x:String x:Key="Text.Sure" xml:space="preserve">OK</x:String>
+  <x:String x:Key="Text.Tag.Tagger" xml:space="preserve">AUTOR DA TAG</x:String>
+  <x:String x:Key="Text.Tag.Time" xml:space="preserve">DATA</x:String>
+  <x:String x:Key="Text.TagCM.Checkout" xml:space="preserve">Checkout da tag...</x:String>
+  <x:String x:Key="Text.TagCM.CompareTwo" xml:space="preserve">Comparar 2 tags</x:String>
+  <x:String x:Key="Text.TagCM.CompareWith" xml:space="preserve">Comparar com...</x:String>
+  <x:String x:Key="Text.TagCM.CompareWithHead" xml:space="preserve">Comparar com HEAD</x:String>
+  <x:String x:Key="Text.TagCM.Copy.Message" xml:space="preserve">Mensagem</x:String>
+  <x:String x:Key="Text.TagCM.Copy.Name" xml:space="preserve">Nome</x:String>
+  <x:String x:Key="Text.TagCM.Copy.Tagger" xml:space="preserve">Autor da tag</x:String>
+  <x:String x:Key="Text.TagCM.CopyName" xml:space="preserve">Copiar nome da tag</x:String>
+  <x:String x:Key="Text.TagCM.CustomAction" xml:space="preserve">Ação personalizada</x:String>
   <x:String x:Key="Text.TagCM.Delete" xml:space="preserve">Excluir ${0}$...</x:String>
-  <x:String x:Key="Text.TagCM.Push" xml:space="preserve">Enviar ${0}$...</x:String>
-  <x:String x:Key="Text.UpdateSubmodules" xml:space="preserve">Atualizar Submódulos</x:String>
+  <x:String x:Key="Text.TagCM.DeleteMultiple" xml:space="preserve">Excluir as {0} tags selecionadas...</x:String>
+  <x:String x:Key="Text.TagCM.Merge" xml:space="preserve">Merge de ${0}$ em ${1}$...</x:String>
+  <x:String x:Key="Text.TagCM.Push" xml:space="preserve">Push de ${0}$...</x:String>
+  <x:String x:Key="Text.Terminate" xml:space="preserve">ENCERRAR</x:String>
+  <x:String x:Key="Text.TrustRepository" xml:space="preserve">Repositório não confiável</x:String>
+  <x:String x:Key="Text.TrustRepository.CommandTip" xml:space="preserve">Deseja executar o comando `git config --global --add safe.directory {0}` para confiar neste caminho?</x:String>
+  <x:String x:Key="Text.TrustRepository.Description" xml:space="preserve">O Git recusou o acesso a este repositório:  </x:String>
+  <x:String x:Key="Text.TrustRepository.Path" xml:space="preserve">Caminho:</x:String>
+  <x:String x:Key="Text.TrustRepository.ScanSkipped" xml:space="preserve">{0} repositórios foram ignorados porque o git não confia neles. Abra-os manualmente e confirme se deseja confiar neles.</x:String>
+  <x:String x:Key="Text.UpdateSubmodules" xml:space="preserve">Atualizar submódulos</x:String>
   <x:String x:Key="Text.UpdateSubmodules.All" xml:space="preserve">Todos os submódulos</x:String>
   <x:String x:Key="Text.UpdateSubmodules.Init" xml:space="preserve">Inicializar conforme necessário</x:String>
   <x:String x:Key="Text.UpdateSubmodules.Target" xml:space="preserve">Submódulo:</x:String>
+  <x:String x:Key="Text.UpdateSubmodules.Recursive" xml:space="preserve">Atualizar submódulos aninhados</x:String>
+  <x:String x:Key="Text.UpdateSubmodules.UpdateToRemoteTrackingBranch" xml:space="preserve">Atualizar para a branch remota rastreada pelo submódulo</x:String>
   <x:String x:Key="Text.URL" xml:space="preserve">URL:</x:String>
+  <x:String x:Key="Text.ViewLogs.Clear" xml:space="preserve">LIMPAR TUDO</x:String>
+  <x:String x:Key="Text.ViewLogs.CopyLog" xml:space="preserve">Copiar</x:String>
+  <x:String x:Key="Text.ViewLogs.Delete" xml:space="preserve">Excluir</x:String>
   <x:String x:Key="Text.Warn" xml:space="preserve">Aviso</x:String>
-  <x:String x:Key="Text.Welcome" xml:space="preserve">Página de Boas-vindas</x:String>
-  <x:String x:Key="Text.Welcome.AddRootFolder" xml:space="preserve">Criar Grupo Raíz</x:String>
-  <x:String x:Key="Text.Welcome.AddSubFolder" xml:space="preserve">Criar Subgrupo</x:String>
-  <x:String x:Key="Text.Welcome.Clone" xml:space="preserve">Clonar Repositório</x:String>
+  <x:String x:Key="Text.Welcome" xml:space="preserve">Página inicial</x:String>
+  <x:String x:Key="Text.Welcome.AddFolder" xml:space="preserve">Adicionar pasta</x:String>
+  <x:String x:Key="Text.Welcome.AddRootFolder" xml:space="preserve">Criar grupo</x:String>
+  <x:String x:Key="Text.Welcome.AddSubFolder" xml:space="preserve">Criar subgrupo</x:String>
+  <x:String x:Key="Text.Welcome.AllRepositories" xml:space="preserve">Todos os repositórios</x:String>
+  <x:String x:Key="Text.Welcome.Clone" xml:space="preserve">Clonar repositório</x:String>
   <x:String x:Key="Text.Welcome.Delete" xml:space="preserve">Excluir</x:String>
-  <x:String x:Key="Text.Welcome.DragDropTip" xml:space="preserve">ARRASTAR E SOLTAR PASTAS SUPORTADO. AGRUPAMENTO PERSONALIZADO SUPORTADO.</x:String>
+  <x:String x:Key="Text.Welcome.DragDropTip" xml:space="preserve">ARRASTE &amp; SOLTE PASTAS AQUI. ACEITA GRUPOS PERSONALIZADOS.</x:String>
   <x:String x:Key="Text.Welcome.Edit" xml:space="preserve">Editar</x:String>
-  <x:String x:Key="Text.Welcome.Move" xml:space="preserve">Mover para Outro Grupo</x:String>
-  <x:String x:Key="Text.Welcome.OpenAllInNode" xml:space="preserve">Abrir Todos os Repositórios</x:String>
-  <x:String x:Key="Text.Welcome.OpenOrInit" xml:space="preserve">Abrir Repositório</x:String>
-  <x:String x:Key="Text.Welcome.OpenTerminal" xml:space="preserve">Abrir Terminal</x:String>
-  <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Reescanear Repositórios no Diretório de Clone Padrão</x:String>
-  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Buscar Repositórios...</x:String>
-  <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Alterações</x:String>
+  <x:String x:Key="Text.Welcome.Empty" xml:space="preserve">Nenhum repositório para mostrar aqui.</x:String>
+  <x:String x:Key="Text.Welcome.LocalRepositories" xml:space="preserve">Repositórios locais</x:String>
+  <x:String x:Key="Text.Welcome.Move" xml:space="preserve">Mover para outro grupo</x:String>
+  <x:String x:Key="Text.Welcome.OpenAllInNode" xml:space="preserve">Abrir todos os repositórios</x:String>
+  <x:String x:Key="Text.Welcome.OpenOrInit" xml:space="preserve">Abrir repositório</x:String>
+  <x:String x:Key="Text.Welcome.OpenTerminal" xml:space="preserve">Abrir terminal</x:String>
+  <x:String x:Key="Text.Welcome.Refresh" xml:space="preserve">Atualizar</x:String>
+  <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Atualizar status</x:String>
+  <x:String x:Key="Text.Welcome.Remote.Tip" xml:space="preserve">Cole a URL do repositório (HTTPS, SSH ou caminho local) para cloná-lo. A listagem dos repositórios da sua conta no GitHub, GitLab ou Bitbucket ainda não está disponível.</x:String>
+  <x:String x:Key="Text.Welcome.RemoteRepositories" xml:space="preserve">Repositórios remotos</x:String>
+  <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Reescanear repositórios no diretório padrão de clone</x:String>
+  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Pesquisar repositórios...</x:String>
+  <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Verificar o status dos repositórios ao abrir a página inicial</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Adicionar</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Clone" xml:space="preserve">Clonar</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Create" xml:space="preserve">Criar</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Local" xml:space="preserve">Local</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Remote" xml:space="preserve">Remoto</x:String>
+  <x:String x:Key="Text.Welcome.Toolbar.Terminal" xml:space="preserve">Terminal</x:String>
+  <x:String x:Key="Text.WorkingCopy" xml:space="preserve">Alterações locais</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore" xml:space="preserve">Git Ignore</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.Extension" xml:space="preserve">Ignorar todos os arquivos *{0}</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.ExtensionInSameFolder" xml:space="preserve">Ignorar arquivos *{0} na mesma pasta</x:String>
+  <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.InFolder" xml:space="preserve">Ignorar arquivos não rastreados nesta pasta</x:String>
   <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.SingleFile" xml:space="preserve">Ignorar apenas este arquivo</x:String>
-  <x:String x:Key="Text.WorkingCopy.Amend" xml:space="preserve">Corrigir</x:String>
-  <x:String x:Key="Text.WorkingCopy.CanStageTip" xml:space="preserve">Você pode stagear este arquivo agora.</x:String>
+  <x:String x:Key="Text.WorkingCopy.AddToGitIgnore.UntrackedInSameFolder" xml:space="preserve">Ignorar todos os arquivos não rastreados na mesma pasta</x:String>
+  <x:String x:Key="Text.WorkingCopy.Amend" xml:space="preserve">Emendar último commit</x:String>
+  <x:String x:Key="Text.WorkingCopy.AuthorNotConfigured" xml:space="preserve">user.name / user.email não configurados</x:String>
+  <x:String x:Key="Text.WorkingCopy.CancelTip" xml:space="preserve">Voltar para o histórico. A mensagem de commit é mantida.</x:String>
+  <x:String x:Key="Text.WorkingCopy.CanStageTip" xml:space="preserve">Você já pode adicionar este arquivo ao stage.</x:String>
+  <x:String x:Key="Text.WorkingCopy.ClearCommitHistories" xml:space="preserve">Limpar histórico</x:String>
+  <x:String x:Key="Text.WorkingCopy.ClearCommitHistories.Confirm" xml:space="preserve">Tem certeza de que deseja limpar todo o histórico de mensagens de commit? Esta ação não pode ser desfeita.</x:String>
+  <x:String x:Key="Text.WorkingCopy.CollapseSidebar" xml:space="preserve">Ocultar barra lateral</x:String>
   <x:String x:Key="Text.WorkingCopy.Commit" xml:space="preserve">COMMIT</x:String>
-  <x:String x:Key="Text.WorkingCopy.CommitAndPush" xml:space="preserve">COMMITAR E ENVIAR</x:String>
-  <x:String x:Key="Text.WorkingCopy.CommitMessageHelper" xml:space="preserve">Modelo/Históricos</x:String>
-  <x:String x:Key="Text.WorkingCopy.CommitTip" xml:space="preserve">Acionar evento de clique</x:String>
-  <x:String x:Key="Text.WorkingCopy.CommitWithAutoStage" xml:space="preserve">Preparar todas as mudanças e commitar</x:String>
+  <x:String x:Key="Text.WorkingCopy.CommitAndPush" xml:space="preserve">COMMIT &amp; PUSH</x:String>
+  <x:String x:Key="Text.WorkingCopy.CommitMessageHelper" xml:space="preserve">Modelo/Histórico</x:String>
+  <x:String x:Key="Text.WorkingCopy.CommitOptions" xml:space="preserve">Opções de commit</x:String>
+  <x:String x:Key="Text.WorkingCopy.CommitTip" xml:space="preserve">Acionar o clique do botão</x:String>
+  <x:String x:Key="Text.WorkingCopy.CommitToEdit" xml:space="preserve">Commit (editar)</x:String>
+  <x:String x:Key="Text.WorkingCopy.CommitWithAutoStage" xml:space="preserve">Adicionar tudo ao stage e fazer commit</x:String>
+  <x:String x:Key="Text.WorkingCopy.ConfirmCommitWithDetachedHead" xml:space="preserve">Você está criando um commit com o HEAD desanexado (detached). Deseja continuar?</x:String>
+  <x:String x:Key="Text.WorkingCopy.ConfirmCommitWithFilter" xml:space="preserve">Há {0} arquivo(s) staged, mas só {1} arquivo(s) visível(is) ({2} arquivos ocultos pelo filtro). Deseja continuar?</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts" xml:space="preserve">CONFLITOS DETECTADOS</x:String>
-  <x:String x:Key="Text.WorkingCopy.Conflicts.Resolved" xml:space="preserve">CONFLITOS DE ARQUIVO RESOLVIDOS</x:String>
+  <x:String x:Key="Text.WorkingCopy.Conflicts.MergeExternal" xml:space="preserve">Merge com ferramenta externa</x:String>
+  <x:String x:Key="Text.WorkingCopy.Conflicts.OpenExternalMergeToolAllConflicts" xml:space="preserve">ABRIR TODOS OS CONFLITOS NA FERRAMENTA DE MERGE EXTERNA</x:String>
+  <x:String x:Key="Text.WorkingCopy.Conflicts.Resolved" xml:space="preserve">CONFLITOS DO ARQUIVO RESOLVIDOS</x:String>
+  <x:String x:Key="Text.WorkingCopy.Conflicts.UseMine" xml:space="preserve">USAR A MINHA</x:String>
+  <x:String x:Key="Text.WorkingCopy.Conflicts.UseTheirs" xml:space="preserve">USAR A DELES</x:String>
+  <x:String x:Key="Text.WorkingCopy.DiscardAll" xml:space="preserve">DESCARTAR TUDO</x:String>
+  <x:String x:Key="Text.WorkingCopy.ExpandSidebar" xml:space="preserve">Exibir barra lateral</x:String>
+  <x:String x:Key="Text.WorkingCopy.FilterChanges" xml:space="preserve">Filtrar alterações...</x:String>
   <x:String x:Key="Text.WorkingCopy.IncludeUntracked" xml:space="preserve">INCLUIR ARQUIVOS NÃO RASTREADOS</x:String>
-  <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">SEM MENSAGENS DE ENTRADA RECENTES</x:String>
-  <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">SEM MODELOS DE COMMIT</x:String>
+  <x:String x:Key="Text.WorkingCopy.IssueLinks" xml:space="preserve">Links de issues</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoCommitHistories" xml:space="preserve">NENHUMA MENSAGEM RECENTE</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoCommitTemplates" xml:space="preserve">NENHUM MODELO DE COMMIT</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoIssueLinksFound" xml:space="preserve">NENHUM LINK DE ISSUE NA MENSAGEM DO COMMIT</x:String>
+  <x:String x:Key="Text.WorkingCopy.NoVerify" xml:space="preserve">Ignorar hooks</x:String>
+  <x:String x:Key="Text.WorkingCopy.Options" xml:space="preserve">Opções</x:String>
+  <x:String x:Key="Text.WorkingCopy.PushImmediatelyTo" xml:space="preserve">Enviar alterações imediatamente para</x:String>
+  <x:String x:Key="Text.WorkingCopy.ResetAuthor" xml:space="preserve">Redefinir autor</x:String>
+  <x:String x:Key="Text.WorkingCopy.SignOff" xml:space="preserve">Sign-off</x:String>
+  <x:String x:Key="Text.WorkingCopy.SortByFileName" xml:space="preserve">Ordenado por nome</x:String>
+  <x:String x:Key="Text.WorkingCopy.SortByPath" xml:space="preserve">Ordenado por caminho</x:String>
+  <x:String x:Key="Text.WorkingCopy.SortByStatus" xml:space="preserve">Ordenado por status</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged" xml:space="preserve">STAGED</x:String>
   <x:String x:Key="Text.WorkingCopy.Staged.Unstage" xml:space="preserve">UNSTAGE</x:String>
-  <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">UNSTAGE TODOS</x:String>
+  <x:String x:Key="Text.WorkingCopy.Staged.UnstageAll" xml:space="preserve">UNSTAGE DE TUDO</x:String>
+  <x:String x:Key="Text.WorkingCopy.StagedFiles" xml:space="preserve">No stage</x:String>
+  <x:String x:Key="Text.WorkingCopy.StagedFiles.UnstageAll" xml:space="preserve">Unstage tudo</x:String>
+  <x:String x:Key="Text.WorkingCopy.StagedFiles.UnstageSelected" xml:space="preserve">Unstage seleção</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged" xml:space="preserve">UNSTAGED</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged.Stage" xml:space="preserve">STAGE</x:String>
-  <x:String x:Key="Text.WorkingCopy.Unstaged.StageAll" xml:space="preserve">STAGE TODOS</x:String>
-  <x:String x:Key="Text.WorkingCopy.Unstaged.ViewAssumeUnchanged" xml:space="preserve">VER SUPOR NÃO ALTERADO</x:String>
-  <x:String x:Key="Text.WorkingCopy.UseCommitTemplate" xml:space="preserve">Template: ${0}$</x:String>
-  <x:String x:Key="Text.Workspace" xml:space="preserve">Workspaces: </x:String>
+  <x:String x:Key="Text.WorkingCopy.Unstaged.StageAll" xml:space="preserve">STAGE DE TUDO</x:String>
+  <x:String x:Key="Text.WorkingCopy.Unstaged.ViewAssumeUnchanged" xml:space="preserve">VER CONSIDERADOS SEM ALTERAÇÕES</x:String>
+  <x:String x:Key="Text.WorkingCopy.UnstagedFiles" xml:space="preserve">Fora do stage</x:String>
+  <x:String x:Key="Text.WorkingCopy.UnstagedFiles.StageAll" xml:space="preserve">Stage tudo</x:String>
+  <x:String x:Key="Text.WorkingCopy.UnstagedFiles.StageSelected" xml:space="preserve">Stage seleção</x:String>
+  <x:String x:Key="Text.WorkingCopy.UseCommitTemplate" xml:space="preserve">Modelo: ${0}$</x:String>
+  <x:String x:Key="Text.Workspace" xml:space="preserve">WORKSPACE: </x:String>
   <x:String x:Key="Text.Workspace.Configure" xml:space="preserve">Configurar workspaces...</x:String>
   <x:String x:Key="Text.Worktree" xml:space="preserve">WORKTREE</x:String>
-  <x:String x:Key="Text.Worktree.CopyPath" xml:space="preserve">Copiar Caminho</x:String>
+  <x:String x:Key="Text.Worktree.CopyPath" xml:space="preserve">Copiar caminho</x:String>
   <x:String x:Key="Text.Worktree.Lock" xml:space="preserve">Bloquear</x:String>
+  <x:String x:Key="Text.Worktree.Open" xml:space="preserve">Abrir</x:String>
+  <x:String x:Key="Text.Worktree.Path" xml:space="preserve">CAMINHO</x:String>
   <x:String x:Key="Text.Worktree.Remove" xml:space="preserve">Remover</x:String>
   <x:String x:Key="Text.Worktree.Unlock" xml:space="preserve">Desbloquear</x:String>
+  <x:String x:Key="Text.Yes" xml:space="preserve">SIM</x:String>
+
+  <!-- Fixed messages of the code, by their English text. See App.Translate. -->
+  <x:String x:Key="Msg.A branch with same name already exists" xml:space="preserve">Já existe uma branch com esse nome.</x:String>
+  <x:String x:Key="Msg.A remote with given name already exists" xml:space="preserve">Já existe um remoto com esse nome.</x:String>
+  <x:String x:Key="Msg.A remote with the same url already exists" xml:space="preserve">Já existe um remoto com essa URL.</x:String>
+  <x:String x:Key="Msg.A tag with same name already exists" xml:space="preserve">Já existe uma tag com esse nome.</x:String>
+  <x:String x:Key="Msg.Added" xml:space="preserve">Adicionado</x:String>
+  <x:String x:Key="Msg.Added by them" xml:space="preserve">Adicionado por eles</x:String>
+  <x:String x:Key="Msg.Added by us" xml:space="preserve">Adicionado por nós</x:String>
+  <x:String x:Key="Msg.All (or selected) changes are left intact" xml:space="preserve">Mantém todas as alterações</x:String>
+  <x:String x:Key="Msg.All (or selected) changes will be discarded" xml:space="preserve">Remove as alterações da cópia de trabalho</x:String>
+  <x:String x:Key="Msg.Always create a merge commit" xml:space="preserve">Sempre criar um commit de merge</x:String>
+  <x:String x:Key="Msg.Attempt merging multiple heads" xml:space="preserve">Tenta o merge de várias branches de uma vez</x:String>
+  <x:String x:Key="Msg.Auto" xml:space="preserve">Automático</x:String>
+  <x:String x:Key="Msg.Bad branch name format" xml:space="preserve">Nome de branch inválido.</x:String>
+  <x:String x:Key="Msg.Bad configuration for OpenAI" xml:space="preserve">Configuração do serviço de IA inválida.</x:String>
+  <x:String x:Key="Msg.Bad feature prefix format" xml:space="preserve">Prefixo de feature inválido.</x:String>
+  <x:String x:Key="Msg.Bad hotfix prefix format" xml:space="preserve">Prefixo de hotfix inválido.</x:String>
+  <x:String x:Key="Msg.Bad release prefix format" xml:space="preserve">Prefixo de release inválido.</x:String>
+  <x:String x:Key="Msg.Bad remote URL format" xml:space="preserve">URL do remoto inválida.</x:String>
+  <x:String x:Key="Msg.Bad remote name format" xml:space="preserve">Nome de remoto inválido.</x:String>
+  <x:String x:Key="Msg.Bad signature" xml:space="preserve">Assinatura inválida.</x:String>
+  <x:String x:Key="Msg.Bad tag name format" xml:space="preserve">Nome de tag inválido.</x:String>
+  <x:String x:Key="Msg.Bad tag prefix format" xml:space="preserve">Prefixo de tag inválido.</x:String>
+  <x:String x:Key="Msg.Based-on Default Clone Dir" xml:space="preserve">Conforme a pasta padrão de clones</x:String>
+  <x:String x:Key="Msg.Binary file is not supported" xml:space="preserve">Arquivos binários não são suportados.</x:String>
+  <x:String x:Key="Msg.Bisect is running! Please abort it before starting a new one" xml:space="preserve">Já há um bisect em andamento. Aborte-o antes de iniciar outro.</x:String>
+  <x:String x:Key="Msg.Blocked unsafe URL" xml:space="preserve">URL insegura bloqueada</x:String>
+  <x:String x:Key="Msg.Both added" xml:space="preserve">Adicionado nos dois lados</x:String>
+  <x:String x:Key="Msg.Both deleted" xml:space="preserve">Excluído nos dois lados</x:String>
+  <x:String x:Key="Msg.Both modified" xml:space="preserve">Modificado nos dois lados</x:String>
+  <x:String x:Key="Msg.Branch name is required" xml:space="preserve">Informe o nome da branch.</x:String>
+  <x:String x:Key="Msg.Can NOT find current branch" xml:space="preserve">Não foi possível encontrar a branch atual.</x:String>
+  <x:String x:Key="Msg.Cannot save: there are still unresolved conflicts" xml:space="preserve">Não é possível salvar: ainda há conflitos não resolvidos.</x:String>
+  <x:String x:Key="Msg.Clipboard service is not available" xml:space="preserve">A área de transferência não está disponível.</x:String>
+  <x:String x:Key="Msg.Commit as LF, checkout as CRLF" xml:space="preserve">Commit em LF, checkout em CRLF</x:String>
+  <x:String x:Key="Msg.Conflict" xml:space="preserve">Conflito</x:String>
+  <x:String x:Key="Msg.Copied" xml:space="preserve">Copiado</x:String>
+  <x:String x:Key="Msg.DEFAULT" xml:space="preserve">PADRÃO</x:String>
+  <x:String x:Key="Msg.Default" xml:space="preserve">Padrão</x:String>
+  <x:String x:Key="Msg.Deleted" xml:space="preserve">Excluído</x:String>
+  <x:String x:Key="Msg.Deleted by them" xml:space="preserve">Excluído por eles</x:String>
+  <x:String x:Key="Msg.Deleted by us" xml:space="preserve">Excluído por nós</x:String>
+  <x:String x:Key="Msg.Develop branch has the same name with production branch" xml:space="preserve">A branch de desenvolvimento tem o mesmo nome da branch de produção.</x:String>
+  <x:String x:Key="Msg.Development branch name is required" xml:space="preserve">Informe a branch de desenvolvimento.</x:String>
+  <x:String x:Key="Msg.Discard" xml:space="preserve">Descartar</x:String>
+  <x:String x:Key="Msg.Discard all changes" xml:space="preserve">Descarta todas as alterações</x:String>
+  <x:String x:Key="Msg.Do NOT convert" xml:space="preserve">Não converter</x:String>
+  <x:String x:Key="Msg.Don't commit" xml:space="preserve">Sem commit</x:String>
+  <x:String x:Key="Msg.Email is required" xml:space="preserve">Informe o e-mail.</x:String>
+  <x:String x:Key="Msg.Error" xml:space="preserve">Erro</x:String>
+  <x:String x:Key="Msg.Error All" xml:space="preserve">Todos os erros</x:String>
+  <x:String x:Key="Msg.Failed to create .ssh directory" xml:space="preserve">Não foi possível criar a pasta .ssh</x:String>
+  <x:String x:Key="Msg.Failed to discard changes. Reason" xml:space="preserve">Não foi possível descartar as alterações. Motivo</x:String>
+  <x:String x:Key="Msg.Failed to generate SSH key" xml:space="preserve">Não foi possível gerar a chave SSH</x:String>
+  <x:String x:Key="Msg.Failed to generate SSH key: Key files not found" xml:space="preserve">Não foi possível gerar a chave SSH: arquivos da chave não encontrados.</x:String>
+  <x:String x:Key="Msg.Failed to open" xml:space="preserve">Não foi possível abrir</x:String>
+  <x:String x:Key="Msg.Failed to open repository" xml:space="preserve">Não foi possível abrir o repositório</x:String>
+  <x:String x:Key="Msg.Failed to open the repository after trusting it" xml:space="preserve">Não foi possível abrir o repositório depois de marcá-lo como confiável.</x:String>
+  <x:String x:Key="Msg.Failed to query file content" xml:space="preserve">Não foi possível ler o conteúdo do arquivo</x:String>
+  <x:String x:Key="Msg.Failed to save and stage" xml:space="preserve">Não foi possível salvar e fazer stage</x:String>
+  <x:String x:Key="Msg.Failed to save as patch" xml:space="preserve">Não foi possível salvar como patch</x:String>
+  <x:String x:Key="Msg.Failed to save file" xml:space="preserve">Não foi possível salvar o arquivo</x:String>
+  <x:String x:Key="Msg.Failed to select default clone directory" xml:space="preserve">Não foi possível selecionar a pasta padrão de clones</x:String>
+  <x:String x:Key="Msg.Failed to select executable for custom action" xml:space="preserve">Não foi possível selecionar o executável da ação personalizada</x:String>
+  <x:String x:Key="Msg.Failed to select folder" xml:space="preserve">Não foi possível selecionar a pasta</x:String>
+  <x:String x:Key="Msg.Failed to select git executable" xml:space="preserve">Não foi possível selecionar o executável do Git</x:String>
+  <x:String x:Key="Msg.Failed to select gpg program" xml:space="preserve">Não foi possível selecionar o programa GPG</x:String>
+  <x:String x:Key="Msg.Failed to select location" xml:space="preserve">Não foi possível selecionar o local</x:String>
+  <x:String x:Key="Msg.Failed to select merge tool" xml:space="preserve">Não foi possível selecionar a ferramenta de merge</x:String>
+  <x:String x:Key="Msg.Failed to select parent folder" xml:space="preserve">Não foi possível selecionar a pasta</x:String>
+  <x:String x:Key="Msg.Failed to select root scanning directory" xml:space="preserve">Não foi possível selecionar a pasta raiz</x:String>
+  <x:String x:Key="Msg.Failed to select shell/terminal" xml:space="preserve">Não foi possível selecionar o terminal</x:String>
+  <x:String x:Key="Msg.Failed to select theme override file" xml:space="preserve">Não foi possível selecionar o arquivo de tema</x:String>
+  <x:String x:Key="Msg.Failed to update index" xml:space="preserve">Não foi possível atualizar o stage</x:String>
+  <x:String x:Key="Msg.Feature prefix is required" xml:space="preserve">Informe o prefixo de feature.</x:String>
+  <x:String x:Key="Msg.Git cannot create a branch before your first commit" xml:space="preserve">O Git não cria branch antes do primeiro commit.</x:String>
+  <x:String x:Key="Msg.Git cannot create a tag before your first commit" xml:space="preserve">O Git não cria tag antes do primeiro commit.</x:String>
+  <x:String x:Key="Msg.Git flow init failed: No branch found" xml:space="preserve">Não foi possível iniciar o Git-flow: nenhuma branch encontrada.</x:String>
+  <x:String x:Key="Msg.Given SSH private key can NOT be found" xml:space="preserve">A chave SSH privada informada não foi encontrada.</x:String>
+  <x:String x:Key="Msg.Given path can NOT be found" xml:space="preserve">O caminho informado não foi encontrado</x:String>
+  <x:String x:Key="Msg.Given path is not a valid git repository" xml:space="preserve">O caminho informado não é um repositório Git válido.</x:String>
+  <x:String x:Key="Msg.Given path is not empty" xml:space="preserve">A pasta informada não está vazia.</x:String>
+  <x:String x:Key="Msg.Good signature" xml:space="preserve">Assinatura válida.</x:String>
+  <x:String x:Key="Msg.Good signature but has expired" xml:space="preserve">Assinatura válida, mas expirada.</x:String>
+  <x:String x:Key="Msg.Good signature made by a revoked key" xml:space="preserve">Assinatura válida, feita com chave revogada.</x:String>
+  <x:String x:Key="Msg.Good signature made by expired key" xml:space="preserve">Assinatura válida, feita com chave expirada.</x:String>
+  <x:String x:Key="Msg.Good signature with unknown validity" xml:space="preserve">Assinatura válida, com validade desconhecida.</x:String>
+  <x:String x:Key="Msg.Group name is required" xml:space="preserve">Informe o nome do grupo.</x:String>
+  <x:String x:Key="Msg.Hotfix prefix is required" xml:space="preserve">Informe o prefixo de hotfix.</x:String>
+  <x:String x:Key="Msg.Ignore pattern is required" xml:space="preserve">Informe o padrão a ignorar.</x:String>
+  <x:String x:Key="Msg.Invalid email address" xml:space="preserve">E-mail inválido.</x:String>
+  <x:String x:Key="Msg.Invalid object instance" xml:space="preserve">Dados inválidos.</x:String>
+  <x:String x:Key="Msg.Invalid remote repository URL format" xml:space="preserve">URL do repositório remoto inválida.</x:String>
+  <x:String x:Key="Msg.Invalid repository URL format" xml:space="preserve">URL do repositório inválida.</x:String>
+  <x:String x:Key="Msg.Keep All" xml:space="preserve">Manter tudo</x:String>
+  <x:String x:Key="Msg.Keep Index" xml:space="preserve">Manter o stage</x:String>
+  <x:String x:Key="Msg.Keep all changes. Stage differences" xml:space="preserve">Mantém as alterações, em stage</x:String>
+  <x:String x:Key="Msg.Keep all changes. Unstage differences" xml:space="preserve">Mantém as alterações, fora do stage</x:String>
+  <x:String x:Key="Msg.LFS enabled successfully" xml:space="preserve">LFS ativado no repositório.</x:String>
+  <x:String x:Key="Msg.LFS track pattern is required" xml:space="preserve">Informe o padrão para o LFS rastrear.</x:String>
+  <x:String x:Key="Msg.Let Git automatically select a strategy" xml:space="preserve">O Git escolhe a estratégia</x:String>
+  <x:String x:Key="Msg.Local branch is required" xml:space="preserve">Selecione a branch local.</x:String>
+  <x:String x:Key="Msg.Lock file successfully! File" xml:space="preserve">Arquivo bloqueado</x:String>
+  <x:String x:Key="Msg.Merge without commit" xml:space="preserve">Fazer o merge sem criar o commit</x:String>
+  <x:String x:Key="Msg.Missing root directory to scan" xml:space="preserve">Informe a pasta raiz para a busca.</x:String>
+  <x:String x:Key="Msg.Missing runtime context to add worktree" xml:space="preserve">Não foi possível validar os dados para adicionar o worktree.</x:String>
+  <x:String x:Key="Msg.Missing runtime context to checkout branch as worktree" xml:space="preserve">Não foi possível validar os dados para fazer checkout da branch como worktree.</x:String>
+  <x:String x:Key="Msg.Missing runtime context to create branch" xml:space="preserve">Não foi possível validar os dados para criar a branch.</x:String>
+  <x:String x:Key="Msg.Modified" xml:space="preserve">Modificado</x:String>
+  <x:String x:Key="Msg.Name can only contain letters, numbers, underscores, and hyphens" xml:space="preserve">O nome só pode ter letras, números, sublinhados e hifens.</x:String>
+  <x:String x:Key="Msg.Name is required" xml:space="preserve">Informe o nome.</x:String>
+  <x:String x:Key="Msg.No Fast-forward" xml:space="preserve">Sem fast-forward</x:String>
+  <x:String x:Key="Msg.No Group" xml:space="preserve">Sem grupo</x:String>
+  <x:String x:Key="Msg.No Warn" xml:space="preserve">Sem aviso</x:String>
+  <x:String x:Key="Msg.No commits to amend" xml:space="preserve">Não há commit para alterar (amend).</x:String>
+  <x:String x:Key="Msg.No files added to commit" xml:space="preserve">Nenhum arquivo no stage para o commit.</x:String>
+  <x:String x:Key="Msg.No remotes added to this repository" xml:space="preserve">Este repositório não tem nenhum remoto.</x:String>
+  <x:String x:Key="Msg.No signature" xml:space="preserve">Sem assinatura.</x:String>
+  <x:String x:Key="Msg.Only convert for commit" xml:space="preserve">Converter só no commit</x:String>
+  <x:String x:Key="Msg.Output file name is required" xml:space="preserve">Informe o nome do arquivo de saída.</x:String>
+  <x:String x:Key="Msg.Outputs warnings for a few such errors, but applies" xml:space="preserve">Avisa sobre alguns desses erros, mas aplica</x:String>
+  <x:String x:Key="Msg.Parent folder is required" xml:space="preserve">Informe a pasta de destino.</x:String>
+  <x:String x:Key="Msg.Passphrase and confirmation do not match" xml:space="preserve">A senha da chave e a confirmação são diferentes.</x:String>
+  <x:String x:Key="Msg.Passphrase can only contain letters, numbers, and special characters: _ + - = @ # $ % ! &amp;" xml:space="preserve">A senha da chave só pode ter letras, números e os caracteres especiais: _ + - = @ # $ % ! &amp;</x:String>
+  <x:String x:Key="Msg.Passphrase is required" xml:space="preserve">Informe a senha da chave.</x:String>
+  <x:String x:Key="Msg.Patch" xml:space="preserve">Patch</x:String>
+  <x:String x:Key="Msg.Path is required" xml:space="preserve">Informe o caminho.</x:String>
+  <x:String x:Key="Msg.Please select a patch file" xml:space="preserve">Selecione um arquivo de patch.</x:String>
+  <x:String x:Key="Msg.Production branch name is required" xml:space="preserve">Informe a branch de produção.</x:String>
+  <x:String x:Key="Msg.Raise errors and refuses to apply the patch" xml:space="preserve">Mostra os erros e não aplica o patch</x:String>
+  <x:String x:Key="Msg.Record the merge without modifying the tree" xml:space="preserve">Registra o merge sem mudar os arquivos</x:String>
+  <x:String x:Key="Msg.Refuse to merge when fast-forward is not possible" xml:space="preserve">Recusar o merge se o fast-forward não for possível</x:String>
+  <x:String x:Key="Msg.Release prefix is required" xml:space="preserve">Informe o prefixo de release.</x:String>
+  <x:String x:Key="Msg.Remote URL is required" xml:space="preserve">Informe a URL do remoto.</x:String>
+  <x:String x:Key="Msg.Remote branch is required" xml:space="preserve">Selecione a branch remota.</x:String>
+  <x:String x:Key="Msg.Remote branch to pull is required" xml:space="preserve">Selecione a branch remota para o pull.</x:String>
+  <x:String x:Key="Msg.Remote is required" xml:space="preserve">Selecione o remoto.</x:String>
+  <x:String x:Key="Msg.Remote name is required" xml:space="preserve">Informe o nome do remoto.</x:String>
+  <x:String x:Key="Msg.Renamed" xml:space="preserve">Renomeado</x:String>
+  <x:String x:Key="Msg.Repository does NOT exist any more. Please remove it" xml:space="preserve">O repositório não existe mais nesse caminho. Remova-o da lista.</x:String>
+  <x:String x:Key="Msg.Repository folder is required" xml:space="preserve">Informe a pasta do repositório.</x:String>
+  <x:String x:Key="Msg.Repository has an unfinished job! Please wait" xml:space="preserve">Há uma operação em andamento no repositório. Aguarde.</x:String>
+  <x:String x:Key="Msg.Repository has unsolved conflict(s). Auto-stage and commit is disabled" xml:space="preserve">O repositório tem conflitos não resolvidos. O stage automático com commit está desativado.</x:String>
+  <x:String x:Key="Msg.Repository path does NOT exist. Please check the path" xml:space="preserve">O caminho do repositório não existe. Confira o caminho.</x:String>
+  <x:String x:Key="Msg.Requires Git &gt;= 2.34.0" xml:space="preserve">Requer Git &gt;= 2.34.0</x:String>
+  <x:String x:Key="Msg.Reset to selected revision successfully" xml:space="preserve">Arquivo restaurado para a revisão selecionada.</x:String>
+  <x:String x:Key="Msg.Reset while keeping local modifications" xml:space="preserve">Redefine e mantém as modificações locais</x:String>
+  <x:String x:Key="Msg.Reset while keeping unmerged changes" xml:space="preserve">Redefine e mantém as alterações sem merge</x:String>
+  <x:String x:Key="Msg.Save archive to" xml:space="preserve">Arquivo salvo em</x:String>
+  <x:String x:Key="Msg.Save change to patch failed" xml:space="preserve">Não foi possível salvar a alteração como patch</x:String>
+  <x:String x:Key="Msg.Save file failed" xml:space="preserve">Não foi possível salvar o arquivo</x:String>
+  <x:String x:Key="Msg.Save patch successfully" xml:space="preserve">Patch salvo.</x:String>
+  <x:String x:Key="Msg.Saved as patch successfully" xml:space="preserve">Patch salvo.</x:String>
+  <x:String x:Key="Msg.Selection contains both conflict and non-conflict changes" xml:space="preserve">A seleção mistura arquivos com e sem conflito.</x:String>
+  <x:String x:Key="Msg.Short description can not be empty" xml:space="preserve">Informe a descrição curta.</x:String>
+  <x:String x:Key="Msg.Signature cannot be checked" xml:space="preserve">Não foi possível verificar a assinatura.</x:String>
+  <x:String x:Key="Msg.Similar to 'error', but shows more" xml:space="preserve">Igual a 'Erro', mas mostra todos</x:String>
+  <x:String x:Key="Msg.Squash merge" xml:space="preserve">Merge com squash</x:String>
+  <x:String x:Key="Msg.Staged changes are left intact" xml:space="preserve">Mantém só o que está em stage</x:String>
+  <x:String x:Key="Msg.Stash or Patch" xml:space="preserve">Stash ou patch</x:String>
+  <x:String x:Key="Msg.Storage file is required" xml:space="preserve">Selecione o arquivo de destino.</x:String>
+  <x:String x:Key="Msg.Tag name is required" xml:space="preserve">Informe o nome da tag.</x:String>
+  <x:String x:Key="Msg.Terminal is not specified! Please confirm that the correct shell/terminal has been configured" xml:space="preserve">Nenhum terminal definido. Escolha o terminal nas Configurações.</x:String>
+  <x:String x:Key="Msg.There's no valid patch content in clipboard" xml:space="preserve">A área de transferência não contém um patch válido.</x:String>
+  <x:String x:Key="Msg.Tracking successfully! Pattern" xml:space="preserve">Padrão rastreado pelo LFS</x:String>
+  <x:String x:Key="Msg.Turns off the trailing whitespace warning" xml:space="preserve">Desativa o aviso de espaços no fim da linha</x:String>
+  <x:String x:Key="Msg.Type Changed" xml:space="preserve">Tipo alterado</x:String>
+  <x:String x:Key="Msg.Type of changes can not be null" xml:space="preserve">Selecione o tipo de alteração.</x:String>
+  <x:String x:Key="Msg.Uncategorized" xml:space="preserve">Na raiz da lista</x:String>
+  <x:String x:Key="Msg.Unknown" xml:space="preserve">Desconhecido</x:String>
+  <x:String x:Key="Msg.Unlock file successfully! File" xml:space="preserve">Arquivo desbloqueado</x:String>
+  <x:String x:Key="Msg.Untracked" xml:space="preserve">Não rastreado</x:String>
+  <x:String x:Key="Msg.Url is required" xml:space="preserve">Informe a URL.</x:String>
+  <x:String x:Key="Msg.Use git configuration" xml:space="preserve">Usar a configuração do Git</x:String>
+  <x:String x:Key="Msg.Warn" xml:space="preserve">Avisar</x:String>
+  <x:String x:Key="Msg.Worktree path is required" xml:space="preserve">Informe o caminho do worktree.</x:String>
+  <x:String x:Key="Msg.You have un-committed local changes. Please discard or stash them first" xml:space="preserve">Há alterações locais sem commit. Descarte-as ou faça stash antes.</x:String>
+  <x:String x:Key="Msg.You should select at lease one changed line" xml:space="preserve">Selecione pelo menos uma linha alterada.</x:String>
 </ResourceDictionary>

@@ -72,6 +72,13 @@ namespace SourceGit.ViewModels
         } = false;
 
         [JsonIgnore]
+        public bool HasSubGroups
+        {
+            get => _hasSubGroups;
+            set => SetProperty(ref _hasSubGroups, value);
+        }
+
+        [JsonIgnore]
         public int Depth
         {
             get;
@@ -230,6 +237,7 @@ namespace SourceGit.ViewModels
         private int _bookmark = 0;
         private bool _isExpanded = false;
         private bool _isVisible = true;
+        private bool _hasSubGroups = false;
         private Models.RepositoryStatus _status = null;
         private DateTime _lastUpdateStatus = DateTime.UnixEpoch.ToLocalTime();
     }

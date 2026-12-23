@@ -3,6 +3,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:m="using:SourceGit.Models"
+             xmlns:c="using:SourceGit.Converters"
              xmlns:vm="using:SourceGit.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="SourceGit.Views.Apply"
@@ -18,7 +19,7 @@
                  Text="{DynamicResource Text.Apply.Title}"/>
     </StackPanel>
 
-    <Grid Margin="0,16,0,0" RowDefinitions="32,Auto,32,32,32,Auto" ColumnDefinitions="120,*">
+    <Grid Margin="0,16,0,0" RowDefinitions="32,Auto,32,32,32,Auto" ColumnDefinitions="150,*">
       <TextBlock Grid.Row="0" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
@@ -75,8 +76,8 @@
                 <ColumnDefinition Width="Auto" SharedSizeGroup="ApplyModeArgsColumn"/>
               </Grid.ColumnDefinitions>
 
-              <TextBlock Grid.Column="0" Text="{Binding Name}"/>
-              <TextBlock Grid.Column="1" Text="{Binding Desc}" Margin="8,0" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
+              <TextBlock Grid.Column="0" Text="{Binding Name, Converter={x:Static c:StringConverters.Translate}}"/>
+              <TextBlock Grid.Column="1" Text="{Binding Desc, Converter={x:Static c:StringConverters.Translate}}" Margin="8,0" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
               <TextBlock Grid.Column="2" Text="{Binding Arg}" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
             </Grid>
           </DataTemplate>
@@ -85,8 +86,8 @@
         <ComboBox.SelectionBoxItemTemplate>
           <DataTemplate DataType="m:ApplyWhiteSpaceMode">
             <Grid ColumnDefinitions="Auto,*">
-              <TextBlock Grid.Column="0" Text="{Binding Name}" Margin="0,0,8,0"/>
-              <TextBlock Grid.Column="1" Text="{Binding Desc}" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
+              <TextBlock Grid.Column="0" Text="{Binding Name, Converter={x:Static c:StringConverters.Translate}}" Margin="0,0,8,0"/>
+              <TextBlock Grid.Column="1" Text="{Binding Desc, Converter={x:Static c:StringConverters.Translate}}" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
             </Grid>
           </DataTemplate>
         </ComboBox.SelectionBoxItemTemplate>

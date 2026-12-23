@@ -36,7 +36,7 @@ namespace SourceGit.Commands
             else
                 status.CurrentBranch = head;
 
-            var hasLocalChanges = false;
+            var localChanges = 0;
             for (var i = 2; i < count; i++)
             {
                 var line = lines[i];
@@ -47,11 +47,11 @@ namespace SourceGit.Commands
                 }
                 else
                 {
-                    hasLocalChanges = true;
+                    localChanges++;
                 }
             }
 
-            status.HasLocalChanges = hasLocalChanges;
+            status.LocalChanges = localChanges;
             return status;
         }
 

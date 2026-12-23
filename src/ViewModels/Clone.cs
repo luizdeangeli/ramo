@@ -90,8 +90,8 @@ namespace SourceGit.ViewModels
             CanTerminate = true;
 
             Groups = new List<TargetGroup>();
-            Groups.Add(new TargetGroup(string.Empty, "Auto", "Based-on Default Clone Dir"));
-            Groups.Add(new TargetGroup(string.Empty, "No Group", "Uncategorized"));
+            Groups.Add(new TargetGroup(string.Empty, App.Translate("Auto"), App.Translate("Based-on Default Clone Dir")));
+            Groups.Add(new TargetGroup(string.Empty, App.Translate("No Group"), App.Translate("Uncategorized")));
             CollectGroups(Groups, Preferences.Instance.RepositoryNodes);
 
             var activeWorkspace = Preferences.Instance.GetActiveWorkspace();
@@ -151,7 +151,7 @@ namespace SourceGit.ViewModels
 
             if (!Directory.Exists(path))
             {
-                Models.Notification.Send(_pageId, $"Folder '{path}' can NOT be found", true);
+                Models.Notification.Send(_pageId, $"Given path can NOT be found: {path}", true);
                 return false;
             }
 
