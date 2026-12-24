@@ -22,8 +22,8 @@ namespace SourceGit.Models
         [GeneratedRegex(@"^git@([\w\.\-]+):([\w\.\-/~%]+/[\w\-\.%]+)\.git$")]
         private static partial Regex REG_TO_VISIT_URL_CAPTURE();
 
-        [GeneratedRegex(@"^([a-zA-Z][a-zA-Z0-9+.\-]*://[^/@:]*):[^/@]*@")]
-        private static partial Regex REG_URL_PASSWORD();
+        [GeneratedRegex(@"([a-zA-Z][a-zA-Z0-9+.\-]*://)([^\s/?#""']*)@")]
+        private static partial Regex REG_URL_CREDENTIALS();
 
         private static readonly Regex[] URL_FORMATS = [
             REG_HTTPS(),
@@ -32,6 +32,8 @@ namespace SourceGit.Models
             REG_SSH2(),
         ];
 
+        private static readonly string[] TOKEN_PREFIXES = ["ghp_", "gho_", "ghu_", "ghs_", "ghr_", "github_pat_", "glpat-", "gldt-", "ATBB", "ATCTT"];
+
         public string Name { get; set; }
         public string URL { get; set; }
         public string PushURL { get; set; }
@@ -39,11 +41,36 @@ namespace SourceGit.Models
         public bool DisableAutoFetch { get; set; }
 
         /// <summary>
-        ///     Removes the password from an URL such as `https://user:password@host/path`, to show it on screen.
+        ///     Removes the password or access token from an URL, such as `https://user:password@host/path` and
+        ///     `https://token@host/path`, to show it on screen. It also works on a text with URLs in it, such as a command line.
         /// </summary>
         public static string HidePassword(string url)
         {
-            return string.IsNullOrEmpty(url) ? url : REG_URL_PASSWORD().Replace(url, "$1@");
+            return string.IsNullOrEmpty(url) ? url : REG_URL_CREDENTIALS().Replace(url, static m =>
+            {
+                var scheme = m.Groups[1].Value;
+                var user = m.Groups[2].Value.Split(':', 2)[0];
+                var isHTTP = scheme.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+                return user.Length == 0 || (isHTTP && LooksLikeToken(user)) ? $"{scheme}***@" : $"{scheme}{user}@";
+            });
+        }
+
+        /// <summary>
+        ///     Hosting services accept the access token in the place of the user name.
+        /// </summary>
+        private static bool LooksLikeToken(string user)
+        {
+            foreach (var prefix in TOKEN_PREFIXES)
+            {
+                if (user.StartsWith(prefix, StringComparison.Ordinal))
+                    return true;
+            }
+
+            // Tokens without a known prefix are long and have digits. An e-mail (with `@` encoded) is not a token.
+            return user.Length >= 20 &&
+                user.AsSpan().ContainsAnyInRange('0', '9') &&
+                !user.Contains("%40", StringComparison.Ordinal) &&
+                !user.Contains('@');
         }
 
         public static bool IsSSH(string url)

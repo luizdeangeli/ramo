@@ -1,11 +1,6 @@
 <Solution>
 	<Folder Name="/.github/workflows/">
-		<File Path=".github/workflows/build.yml"/>
-		<File Path=".github/workflows/ci.yml"/>
-		<File Path=".github/workflows/format-check.yml"/>
-		<File Path=".github/workflows/localization-check.yml"/>
-		<File Path=".github/workflows/package.yml"/>
-		<File Path=".github/workflows/release.yml"/>
+		<File Path=".github/workflows/ramo.yml"/>
 	</Folder>
 
 	<Folder Name="/build/resources/_common/applications/">
@@ -44,6 +39,7 @@
 		<File Path="build/scripts/localization-check.js"/>
 		<File Path="build/scripts/package.linux.sh"/>
 		<File Path="build/scripts/package.osx-app.sh"/>
+		<File Path="build/scripts/package.ramo.sh"/>
 		<File Path="build/scripts/package.win.ps1"/>
 	</Folder>
 
@@ -58,6 +54,10 @@
 
 	<Folder Name="/src/">
 		<Project Path="src/SourceGit.csproj" />
+	</Folder>
+
+	<Folder Name="/tests/">
+		<Project Path="tests/Ramo.Tests/Ramo.Tests.csproj" />
 	</Folder>
 
 	<Folder Name="/files/">

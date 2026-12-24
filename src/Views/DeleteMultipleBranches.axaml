@@ -8,15 +8,9 @@
              x:Class="SourceGit.Views.DeleteMultipleBranches"
              x:DataType="vm:DeleteMultipleBranches">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Clear}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.DeleteMultiBranch}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.DeleteMultiBranch}"/>
+    </Border>
 
     <TextBlock Margin="4,16,0,0"
                Text="{DynamicResource Text.DeleteMultiBranch.Tip}"

@@ -191,16 +191,10 @@ namespace SourceGit.Native
             }
         }
 
-        public OS.IKeychain GetSecretTool()
+        public string FindSecretTool()
         {
             var toolPath = FindExecutable("secret-tool");
-            if (string.IsNullOrEmpty(toolPath))
-                return null;
-
-            if (!File.Exists(toolPath))
-                return null;
-
-            return new SecretTool(toolPath);
+            return File.Exists(toolPath) ? toolPath : null;
         }
 
         /// <summary>

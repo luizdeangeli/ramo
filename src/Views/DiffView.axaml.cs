@@ -25,7 +25,7 @@ namespace SourceGit.Views
                 BtnGotoNextChange.HotKey = KeyGesture.Parse(isMacOS ? "Cmd+Alt+Down" : "Ctrl+Alt+Down");
                 BtnGotoLastChange.HotKey = KeyGesture.Parse(isMacOS ? "Cmd+Alt+End" : "Ctrl+Alt+End");
                 BtnGotoLine.HotKey = KeyGesture.Parse(isMacOS ? "Cmd+G" : "Ctrl+G");
-                BtnOpenExternalMergeTool.HotKey = KeyGesture.Parse(isMacOS ? "Cmd+Shift+D" : "Ctrl+Shift+D");
+                BtnOpenExternalMergeTool.HotKey = KeyGesture.Parse(isMacOS ? "Cmd+D" : "Ctrl+D");
             }
             else
             {

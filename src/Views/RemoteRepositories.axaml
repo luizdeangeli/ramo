@@ -1,0 +1,216 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:c="using:SourceGit.Converters"
+             xmlns:m="using:SourceGit.Models"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="SourceGit.Views.RemoteRepositories"
+             x:DataType="vm:RemoteRepositories">
+  <UserControl.Styles>
+    <Style Selector="Button.text_link">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Link}"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+            <TextBlock x:Name="PART_Text" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+      <Style Selector="^:pointerover /template/ TextBlock#PART_Text, ^:focus-visible /template/ TextBlock#PART_Text">
+        <Setter Property="TextDecorations" Value="Underline"/>
+      </Style>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Margin="40,40,40,8" RowDefinitions="Auto,*">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="3*" MinWidth="220" MaxWidth="365"/>
+      <ColumnDefinition Width="22"/>
+      <ColumnDefinition Width="5*" MaxWidth="800"/>
+    </Grid.ColumnDefinitions>
+
+    <TextBlock Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3"
+               Classes="page_title"
+               Text="{DynamicResource Text.Welcome.RemoteRepositories}"/>
+
+    <!-- Accounts -->
+    <Grid Grid.Row="1" Grid.Column="0" x:Name="AccountsPanel" RowDefinitions="Auto,Auto,Auto,*,Auto">
+      <ListBox Grid.Row="0"
+               x:Name="AccountList"
+               Classes="repo_list"
+               MaxHeight="{Binding #AccountsPanel.Bounds.Height, Converter={x:Static v:RemoteRepositories.ReserveAccountActions}}"
+               ItemsSource="{Binding Accounts}"
+               SelectedItem="{Binding SelectedAccount, Mode=TwoWay}">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="m:HostingAccount">
+            <Grid Height="56" Background="Transparent" ColumnDefinitions="Auto,*" ContextRequested="OnAccountContextRequested">
+              <Border Grid.Column="0" Width="32" Height="32" Margin="12,0,10,0" Background="{DynamicResource Brush.Border2}">
+                <Path Width="18" Height="18" Data="{StaticResource Icons.User}" Fill="{DynamicResource Brush.Contents}"/>
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Classes="bold" FontSize="15" Text="{Binding Username}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Margin="0,2,0,0" FontSize="13" Text="{Binding Description}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Host}"/>
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <Button Grid.Row="1"
+              Classes="icon_button"
+              Height="48"
+              Padding="12,0"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Left"
+              Click="OnAddAccount">
+        <StackPanel Orientation="Horizontal">
+          <Border Width="32" Height="32" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}" Background="{DynamicResource Brush.Window}">
+            <Path Width="14" Height="14" Data="M7,0 V14 M0,7 H14" Stroke="{DynamicResource Brush.FG1}" StrokeThickness="1.4"/>
+          </Border>
+          <TextBlock Margin="10,0,0,0" FontSize="14" Text="{DynamicResource Text.RemoteRepositories.AddAccount}"/>
+        </StackPanel>
+      </Button>
+
+      <Button Grid.Row="2"
+              Classes="text_link"
+              Margin="14,10,0,0"
+              FontSize="14"
+              HorizontalAlignment="Left"
+              Content="{DynamicResource Text.RemoteRepositories.EditAccounts}"
+              Click="OnEditAccounts"
+              IsVisible="{Binding Accounts.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}"/>
+
+      <!-- Repositories of other places -->
+      <StackPanel Grid.Row="4" Margin="14,16,0,16">
+        <TextBlock FontSize="13" Foreground="{DynamicResource Brush.FG2}" Text="{DynamicResource Text.RemoteRepositories.CloneByURL}"/>
+        <Grid Margin="0,6,0,0" ColumnDefinitions="*,Auto">
+          <TextBox Grid.Column="0"
+                   Height="28"
+                   CornerRadius="0"
+                   VerticalContentAlignment="Center"
+                   Watermark="https://"
+                   Text="{Binding RemoteURL, Source={x:Static vm:Welcome.Instance}, Mode=TwoWay}"
+                   KeyDown="OnRemoteURLKeyDown"/>
+          <Button Grid.Column="1"
+                  Classes="flat"
+                  Height="28"
+                  Margin="6,0,0,0" Padding="12,0"
+                  Content="{DynamicResource Text.RemoteRepositories.Clone}"
+                  Click="OnCloneFromURL"
+                  IsEnabled="{Binding IsRemoteURLValid, Source={x:Static vm:Welcome.Instance}}"/>
+        </Grid>
+      </StackPanel>
+    </Grid>
+
+    <!-- Repositories -->
+    <Grid Grid.Row="1" Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*">
+      <TextBox Grid.Row="0"
+               x:Name="SearchBox"
+               Height="30"
+               Padding="4,0"
+               CornerRadius="0"
+               BorderBrush="{DynamicResource Brush.Border1}"
+               BorderThickness="1"
+               Background="{DynamicResource Brush.Contents}"
+               Watermark="{DynamicResource Text.Welcome.Search}"
+               VerticalContentAlignment="Center"
+               Text="{Binding SearchFilter, Mode=TwoWay}">
+        <TextBox.InnerRightContent>
+          <StackPanel Orientation="Horizontal">
+            <Button Classes="icon_button" IsVisible="{Binding SearchFilter, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Click="OnClearSearch">
+              <Path Width="16" Height="16" Data="{StaticResource Icons.Clear}" Fill="{DynamicResource Brush.FG1}"/>
+            </Button>
+            <Path Width="14" Height="14" Margin="4,0,8,0" Data="{StaticResource Icons.Search}" Fill="{DynamicResource Brush.FG2}"/>
+          </StackPanel>
+        </TextBox.InnerRightContent>
+      </TextBox>
+
+      <Grid Grid.Row="1" Margin="0,4" ColumnDefinitions="*,Auto">
+        <CheckBox Grid.Column="0"
+                  HorizontalAlignment="Left"
+                  Content="{DynamicResource Text.RemoteRepositories.ShowOrganizations}"
+                  IsChecked="{Binding ShowOrganizationRepositories, Mode=TwoWay}"/>
+        <Button Grid.Column="1"
+                Classes="icon_button"
+                Height="28" Padding="8,0"
+                Click="OnRefresh"
+                IsEnabled="{Binding SelectedAccount, Converter={x:Static ObjectConverters.IsNotNull}}"
+                ToolTip.Tip="F5">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="13" Height="13"
+                  Classes.rotating="{Binding IsLoading}"
+                  Data="M10,2.8 A5,5 0 1 0 11.5,7 M10.8,0.2 V3.4 H7.6"
+                  Fill="{x:Null}"
+                  Stroke="{DynamicResource Brush.FG1}"
+                  StrokeThickness="1.4"/>
+            <TextBlock Margin="8,0,0,0" FontSize="14" Text="{DynamicResource Text.Welcome.Refresh}"/>
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <StackPanel Grid.Row="2" Margin="0,2,0,6">
+        <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <Path Grid.Column="0" Width="14" Height="14" Margin="0,2,0,0" VerticalAlignment="Top" Data="{StaticResource Icons.Error}" Fill="DarkOrange"/>
+          <SelectableTextBlock Grid.Column="1" Margin="8,0,0,0" TextWrapping="Wrap" Text="{Binding Error}"/>
+        </Grid>
+        <TextBlock TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.FG2}"
+                   Text="{Binding Hint}"
+                   IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+      </StackPanel>
+
+      <ListBox Grid.Row="3" Classes="repo_list" ItemsSource="{Binding Visible}">
+        <ListBox.ItemTemplate>
+          <DataTemplate DataType="m:HostedRepository">
+            <Grid Height="56" Background="Transparent" ColumnDefinitions="Auto,*,Auto" ClipToBounds="True" DoubleTapped="OnRepositoryDoubleTapped">
+              <Panel Grid.Column="0" Width="32" Height="32" Margin="6,0,8,0">
+                <Ellipse Fill="{DynamicResource Brush.Accent}"/>
+                <Path Width="15" Height="15" Data="{StaticResource Icons.Repositories}" Fill="White"/>
+              </Panel>
+
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock FontSize="15" Text="{Binding Name}"/>
+                  <Path Margin="8,0,0,0" Width="12" Height="12"
+                        Data="{StaticResource Icons.Lock}" Fill="{DynamicResource Brush.FG2}"
+                        IsVisible="{Binding IsPrivate}"
+                        ToolTip.Tip="{DynamicResource Text.RemoteRepositories.Private}"/>
+                </StackPanel>
+                <DockPanel Margin="0,3,0,0">
+                  <Border DockPanel.Dock="Left" Classes="chip">
+                    <StackPanel Orientation="Horizontal" Margin="6,0">
+                      <Path Width="11" Height="11" Data="{StaticResource Icons.Folder}"/>
+                      <TextBlock Margin="5,0,0,0" FontSize="12" Text="{Binding ServiceName}"/>
+                    </StackPanel>
+                  </Border>
+                  <Border DockPanel.Dock="Left" Classes="chip" Margin="6,0,0,0" IsVisible="{Binding IsFork}">
+                    <TextBlock Margin="6,0" FontSize="12" Text="{DynamicResource Text.RemoteRepositories.Fork}"/>
+                  </Border>
+                  <TextBlock Margin="8,0,0,0" FontSize="12" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource Brush.FG2}"
+                             Text="{Binding FullName}"/>
+                </DockPanel>
+              </StackPanel>
+
+              <Button Grid.Column="2"
+                      Classes="text_link"
+                      Padding="12,8"
+                      Margin="0,0,6,0"
+                      FontSize="14"
+                      Content="{DynamicResource Text.RemoteRepositories.Clone}"
+                      Click="OnCloneRepository"/>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+  </Grid>
+</UserControl>

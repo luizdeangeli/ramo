@@ -47,7 +47,7 @@
     </Border>
 
     <!-- Floating -->
-    <Grid Grid.Row="1" ClipToBounds="True">
+    <Grid Grid.Row="1" ClipToBounds="True" SizeChanged="OnFloatingAreaSizeChanged">
       <Grid.IsVisible>
         <MultiBinding Converter="{x:Static BoolConverters.Or}">
           <Binding Path="Popup" Converter="{x:Static ObjectConverters.IsNotNull}"/>
@@ -55,11 +55,11 @@
         </MultiBinding>
       </Grid.IsVisible>
 
-      <Border Background="Transparent"
+      <Border Background="#66000000"
               PointerPressed="OnMaskClicked"
               IsVisible="{Binding Popup, Converter={x:Static ObjectConverters.IsNotNull}}"/>
 
-      <Grid RowDefinitions="Auto,Auto,*" Width="560" HorizontalAlignment="Center">
+      <Grid RowDefinitions="Auto,Auto,*" Width="{Binding Popup.PreferredWidth, FallbackValue=560, TargetNullValue=560}" HorizontalAlignment="Center">
         <!-- Popup -->
         <Grid Grid.Row="0" Margin="6,0,6,6">
           <Border Background="Transparent"
@@ -71,18 +71,20 @@
               <ContentControl x:Name="PopupPanel" Content="{Binding Popup}" KeyboardNavigation.TabNavigation="Cycle">
                 <ContentControl.DataTemplates>
                   <DataTemplate DataType="vm:Popup">
-                    <StackPanel Orientation="Vertical">
+                    <Grid RowDefinitions="*,Auto,Auto,Auto">
                       <!-- Popup Widget -->
-                      <ContentControl Margin="8,16,8,8"
-                                      Content="{Binding}"
-                                      IsHitTestVisible="{Binding InProgress, Converter={x:Static BoolConverters.Not}}">
-                        <ContentControl.DataTemplates>
-                          <v:PopupDataTemplates/>
-                        </ContentControl.DataTemplates>
-                      </ContentControl>
+                      <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                        <ContentControl Margin="8,10,8,8"
+                                        Content="{Binding}"
+                                        IsHitTestVisible="{Binding InProgress, Converter={x:Static BoolConverters.Not}}">
+                          <ContentControl.DataTemplates>
+                            <v:PopupDataTemplates/>
+                          </ContentControl.DataTemplates>
+                        </ContentControl>
+                      </ScrollViewer>
 
                       <!-- Options -->
-                      <StackPanel Margin="8,4,8,8"
+                      <StackPanel Grid.Row="1" Margin="8,4,8,8"
                                   Height="32"
                                   Orientation="Horizontal"
                                   HorizontalAlignment="Right"
@@ -92,17 +94,17 @@
                                 HotKey="Enter"
                                 Focusable="False"/>
                         <Button Classes="flat primary"
-                                Width="100" Height="28"
-                                Padding="0"
+                                MinWidth="100" Height="28"
+                                Padding="12,0"
                                 HorizontalContentAlignment="Center"
                                 VerticalContentAlignment="Center"
-                                Content="{DynamicResource Text.Sure}"
+                                Content="{Binding SureLabel}"
                                 Click="OnPopupSure"
                                 ToolTip.Tip="Enter"/>
                         <Button Classes="flat"
-                                Width="100" Height="28"
+                                MinWidth="100" Height="28"
                                 Margin="8,0,0,0"
-                                Padding="0"
+                                Padding="12,0"
                                 HorizontalContentAlignment="Center"
                                 VerticalContentAlignment="Center"
                                 Content="{DynamicResource Text.Cancel}"
@@ -111,14 +113,14 @@
                       </StackPanel>
 
                       <!-- Running -->
-                      <v:PopupRunningStatus Margin="12,8"
+                      <v:PopupRunningStatus Grid.Row="2" Margin="12,8"
                                             Focusable="False"
                                             Description="{Binding ProgressDescription}"
                                             IsVisible="{Binding InProgress}"
                                             IsHitTestVisible="False"/>
 
                       <!-- Terminate -->
-                      <Button Classes="flat"
+                      <Button Grid.Row="3" Classes="flat"
                               Height="28"
                               Margin="0,0,0,8" Padding="16,0"
                               HorizontalAlignment="Center"
@@ -131,7 +133,7 @@
                           </MultiBinding>
                         </Button.IsVisible>
                       </Button>
-                    </StackPanel>
+                    </Grid>
                   </DataTemplate>
                 </ContentControl.DataTemplates>
               </ContentControl>

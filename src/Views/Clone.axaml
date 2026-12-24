@@ -9,16 +9,9 @@
              x:Class="SourceGit.Views.Clone"
              x:DataType="vm:Clone">
   <StackPanel Orientation="Vertical" Margin="8,0,0,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Margin="0,4,0,0"
-            Data="{StaticResource Icons.Clone}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.Clone}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.Clone}"/>
+    </Border>
 
     <Grid Margin="8,16,0,0" RowDefinitions="32,Auto,32,32,32,32,32,32" ColumnDefinitions="Auto,*">
       <TextBlock Grid.Row="0" Grid.Column="0"

@@ -7,15 +7,9 @@
              x:Class="SourceGit.Views.PruneRemote"
              x:DataType="vm:PruneRemote">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Clean}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.PruneRemote}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.PruneRemote}"/>
+    </Border>
 
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
       <TextBlock Text="{DynamicResource Text.PruneRemote.Target}"/>

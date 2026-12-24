@@ -98,6 +98,7 @@ namespace SourceGit.ViewModels
                     OnPropertyChanged(nameof(IsWorkingCopyVisible));
                     OnPropertyChanged(nameof(IsStashesVisible));
                     NotifyActivePageChanged();
+                    NotifySelectedStashChanged();
                 }
             }
         }
@@ -140,6 +141,23 @@ namespace SourceGit.ViewModels
         {
             SelectedViewIndex = 2;
             _stashesPage.SelectedStash = stash;
+        }
+
+        /// <summary>The one highlighted in the sidebar, which is none when another page is shown.</summary>
+        public Models.Stash ActiveStash
+        {
+            get => IsStashesVisible ? _stashesPage?.SelectedStash : null;
+        }
+
+        public bool IsStashesPageActive
+        {
+            get => IsStashesVisible && _stashesPage?.SelectedStash == null;
+        }
+
+        public void NotifySelectedStashChanged()
+        {
+            OnPropertyChanged(nameof(ActiveStash));
+            OnPropertyChanged(nameof(IsStashesPageActive));
         }
 
         public void NotifyActivePageChanged()
@@ -668,8 +686,16 @@ namespace SourceGit.ViewModels
         public void ShowPopup(Popup popup)
         {
             var page = GetOwnerPage();
-            if (page != null)
-                page.Popup = popup;
+            if (page == null)
+                return;
+
+            page.Popup = popup switch
+            {
+                CheckoutRemoteBranch => popup,
+                CreateBranch branch => TabbedPopup.ForBranch(this, branch),
+                CreateTag tag => TabbedPopup.ForTag(this, tag),
+                _ => popup,
+            };
         }
 
         public async Task ShowAndStartPopupAsync(Popup popup)
@@ -880,7 +906,7 @@ namespace SourceGit.ViewModels
             if (autoStart)
                 await ShowAndStartPopupAsync(push);
             else if (push.SelectedRemote is { } remote && _remotes.Contains(remote))
-                ShowPopup(new PushBranches(this, remote, push.SelectedRemoteBranch?.Name));
+                ShowPopup(new PushBranches(this, remote, push.HasPreferredTarget ? push.SelectedRemoteBranch?.Name : null));
             else
                 ShowPopup(push); // `branch.<name>.pushRemote` points to something that is not a configured remote.
         }
@@ -1105,12 +1131,21 @@ namespace SourceGit.ViewModels
             if (isDelayMode)
             {
                 _navigateToCommitDelayed = sha;
+                return;
             }
-            else
-            {
-                SelectedViewIndex = 0;
-                _histories?.NavigateTo(sha);
-            }
+
+            // The search page covers the graph. It's kept when the link was clicked in the details of a found commit, which are
+            // updated in place.
+            if (_histories is { IsSearchingCommits: true })
+                _histories.IsSearchingCommits = false;
+
+            ShowCommitInHistory(sha);
+        }
+
+        public void ShowCommitInHistory(string sha)
+        {
+            SelectedViewIndex = 0;
+            _histories?.NavigateTo(sha);
         }
 
         public void SetCommitMessage(string message)
@@ -1439,18 +1474,7 @@ namespace SourceGit.ViewModels
                     .GetResultAsync()
                     .ConfigureAwait(false);
 
-                var merged = new HashSet<string>();
-                foreach (var c in commits)
-                {
-                    if (merged.Remove(c.SHA))
-                        c.IsMerged = true;
-
-                    if (c.IsMerged)
-                    {
-                        foreach (var p in c.Parents)
-                            merged.Add(p);
-                    }
-                }
+                Commands.QueryCommits.PropagateMerged(commits);
 
                 Dispatcher.UIThread.Post(() =>
                 {
@@ -1464,7 +1488,7 @@ namespace SourceGit.ViewModels
                         BisectState = _histories.UpdateBisectInfo();
 
                         if (!string.IsNullOrEmpty(_navigateToCommitDelayed))
-                            NavigateToCommit(_navigateToCommitDelayed);
+                            ShowCommitInHistory(_navigateToCommitDelayed);
                     }
 
                     _navigateToCommitDelayed = string.Empty;
@@ -1618,7 +1642,11 @@ namespace SourceGit.ViewModels
             }
 
             if (CanCreatePopup())
-                ShowPopup(new CreateBranch(this, _currentBranch));
+            {
+                var dialog = new CreateBranch(this);
+                dialog.Target.Suggest(IsDashboardVisible ? GetSelectedCommitInHistory() : null);
+                ShowPopup(dialog);
+            }
         }
 
         public async Task CheckoutBranchAsync(Models.Branch branch)
@@ -1664,8 +1692,15 @@ namespace SourceGit.ViewModels
                     }
                 }
 
-                ShowPopup(new CreateBranch(this, branch));
+                CheckoutRemote(branch);
             }
+        }
+
+        public void CheckoutRemote(Models.Branch branch)
+        {
+            // There's no working copy to switch in a bare repository.
+            if (CanCreatePopup())
+                ShowPopup(IsBare ? new CreateBranch(this, branch) : new CheckoutRemoteBranch(this, branch));
         }
 
         public async Task CheckoutTagAsync(Models.Tag tag)
@@ -1702,7 +1737,11 @@ namespace SourceGit.ViewModels
             }
 
             if (CanCreatePopup())
-                ShowPopup(new CreateTag(this, _currentBranch));
+            {
+                var dialog = new CreateTag(this);
+                dialog.Target.Suggest(IsDashboardVisible ? GetSelectedCommitInHistory() : null);
+                ShowPopup(dialog);
+            }
         }
 
         public void DeleteTag(Models.Tag tag)

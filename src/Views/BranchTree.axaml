@@ -111,7 +111,7 @@
                   <TextBlock Grid.Row="0" Grid.Column="1"
                              Margin="6,0,0,0"
                              Foreground="{DynamicResource Brush.Link}"
-                             Text="{Binding URL, Mode=OneWay}"/>
+                             Text="{Binding URL, Mode=OneWay, Converter={x:Static c:StringConverters.HidePassword}}"/>
 
                   <TextBlock Grid.Row="1" Grid.Column="0"
                              Classes="info_label"
@@ -122,7 +122,7 @@
                   <TextBlock Grid.Row="1" Grid.Column="1"
                              Margin="6,0,0,0"
                              Foreground="{DynamicResource Brush.Link}"
-                             Text="{Binding PushURL, Mode=OneWay}"
+                             Text="{Binding PushURL, Mode=OneWay, Converter={x:Static c:StringConverters.HidePassword}}"
                              IsVisible="{Binding PushURL, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                 </Grid>
               </StackPanel>
@@ -151,8 +151,7 @@
               <!-- Icon -->
               <v:BranchTreeNodeIcon Grid.Column="0"
                                     Width="18" Height="18"
-                                    VerticalAlignment="Center"
-                                    IsExpanded="{Binding IsExpanded}"/>
+                                    VerticalAlignment="Center"/>
 
               <!-- Name -->
               <TextBlock Grid.Column="1"

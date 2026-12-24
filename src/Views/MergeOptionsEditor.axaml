@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m="using:SourceGit.Models"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="250"
+             x:Class="SourceGit.Views.MergeOptionsEditor"
+             x:Name="ThisControl"
+             x:DataType="m:MergeOptions">
+  <HeaderedContentControl Classes="group_box" Header="{DynamicResource Text.MergeOptions}">
+    <StackPanel>
+      <CheckBox MinHeight="0" Height="24"
+                Content="{DynamicResource Text.MergeOptions.Commit}"
+                IsChecked="{Binding CommitImmediately, Mode=TwoWay}"
+                IsEnabled="{Binding CanCreateMergeCommit}"
+                IsVisible="{Binding !#ThisControl.IsPull}"
+                ToolTip.Tip="--no-commit"/>
+      <CheckBox MinHeight="0" Height="24"
+                Content="{DynamicResource Text.MergeOptions.CommitPull}"
+                IsChecked="{Binding CommitImmediately, Mode=TwoWay}"
+                IsEnabled="{Binding CanCreateMergeCommit}"
+                IsVisible="{Binding #ThisControl.IsPull}"
+                ToolTip.Tip="--no-commit"/>
+      <CheckBox MinHeight="0" Height="24"
+                Content="{DynamicResource Text.MergeOptions.Log}"
+                IsChecked="{Binding IncludeMessages, Mode=TwoWay}"
+                IsEnabled="{Binding CanCreateMergeCommit}"
+                ToolTip.Tip="--log"/>
+      <CheckBox MinHeight="0" Height="24"
+                Content="{DynamicResource Text.MergeOptions.NoFastForward}"
+                IsChecked="{Binding NoFastForward, Mode=TwoWay}"
+                IsEnabled="{Binding CanCreateMergeCommit}"
+                ToolTip.Tip="--no-ff"/>
+      <CheckBox MinHeight="24"
+                Content="{DynamicResource Text.MergeOptions.Rebase}"
+                IsChecked="{Binding Rebase, Mode=TwoWay}"
+                ToolTip.Tip="git rebase"/>
+
+      <StackPanel Orientation="Horizontal" Height="30" IsVisible="{Binding !#ThisControl.IsPull}" IsEnabled="{Binding IsMerge}">
+        <CheckBox MinHeight="0" Height="24"
+                  Content="{DynamicResource Text.MergeOptions.Renames}"
+                  IsChecked="{Binding DetectRenames, Mode=TwoWay}"
+                  ToolTip.Tip="-X find-renames"/>
+        <NumericUpDown Margin="8,0,0,0"
+                       Width="100" Height="28"
+                       VerticalContentAlignment="Center"
+                       Minimum="1" Maximum="100" Increment="5"
+                       FormatString="0"
+                       Padding="4,0"
+                       BorderThickness="1" BorderBrush="{DynamicResource Brush.Border1}"
+                       CornerRadius="3"
+                       IsEnabled="{Binding DetectRenames}"
+                       Value="{Binding RenameSimilarity, Mode=TwoWay}"/>
+        <TextBlock Margin="4,0,0,0" VerticalAlignment="Center" Text="%"/>
+      </StackPanel>
+
+      <ToggleButton x:Name="Advanced" Classes="advanced_options" Height="26" Content="{DynamicResource Text.AdvancedOptions}"/>
+      <StackPanel Margin="18,0,0,0" IsVisible="{Binding #Advanced.IsChecked}" IsEnabled="{Binding IsMerge}">
+        <CheckBox MinHeight="0" Height="26"
+                  Content="{DynamicResource Text.MergeOptions.FastForwardOnly}"
+                  IsChecked="{Binding FastForwardOnly, Mode=TwoWay}"
+                  ToolTip.Tip="--ff-only"/>
+        <CheckBox MinHeight="0" Height="26"
+                  Content="{DynamicResource Text.MergeOptions.Squash}"
+                  IsChecked="{Binding Squash, Mode=TwoWay}"
+                  ToolTip.Tip="--squash"/>
+        <CheckBox MinHeight="0" Height="26"
+                  Content="{DynamicResource Text.Merge.Edit}"
+                  IsChecked="{Binding EditMessage, Mode=TwoWay}"
+                  IsEnabled="{Binding CanCreateMergeCommit}"
+                  IsVisible="{Binding !#ThisControl.IsPull}"
+                  ToolTip.Tip="--edit"/>
+      </StackPanel>
+    </StackPanel>
+  </HeaderedContentControl>
+</UserControl>

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -17,7 +19,6 @@ namespace SourceGit.Views
             if (sender is not MenuItem root || !ReferenceEquals(e.Source, root))
                 return;
 
-            // The menu takes the focus, so remember which text box "Edit" should act on.
             var repo = (DataContext as ViewModels.Launcher)?.ActivePage?.Data as ViewModels.Repository;
             foreach (var one in root.Items)
             {
@@ -25,9 +26,11 @@ namespace SourceGit.Views
                     continue;
 
                 if (cmd.StartsWith("repo."))
-                    item.IsEnabled = repo != null && (!repo.IsBare || !_worktreeCommands.Contains(cmd));
+                    item.IsEnabled = repo != null && (!repo.IsBare || !_worktreeCommands.Contains(cmd)) && IsAvailable(repo, cmd) && IsSelectionEnough(repo, cmd);
                 else if (cmd.StartsWith("edit."))
-                    item.IsEnabled = _lastFocusedTextBox is { IsEffectivelyVisible: true };
+                    item.IsEnabled = _editTarget?.CanRun(cmd) == true;
+                else if (cmd.Equals("tab.refresh", StringComparison.Ordinal))
+                    item.IsEnabled = (DataContext as ViewModels.Launcher)?.ActivePage?.Data is ViewModels.Repository or ViewModels.Welcome;
             }
         }
 
@@ -75,18 +78,14 @@ namespace SourceGit.Views
                 case "tab.close":
                     vm.CloseTab(null);
                     break;
+                case "tab.refresh":
+                    await RefreshActivePageAsync(vm);
+                    break;
                 case "edit.cut":
-                    _lastFocusedTextBox?.Cut();
-                    break;
                 case "edit.copy":
-                    _lastFocusedTextBox?.Copy();
-                    break;
                 case "edit.paste":
-                    _lastFocusedTextBox?.Paste();
-                    break;
                 case "edit.selectall":
-                    _lastFocusedTextBox?.Focus();
-                    _lastFocusedTextBox?.SelectAll();
+                    _editTarget?.Run(cmd);
                     break;
                 case "app.pages":
                     OnOpenPagesCommandPalette(BtnPages, new RoutedEventArgs());
@@ -109,6 +108,9 @@ namespace SourceGit.Views
                 case "app.hotkeys":
                     App.OpenHotkeysCommand.Execute(null);
                     break;
+                case "app.update":
+                    App.CheckForUpdateCommand.Execute(null);
+                    break;
                 case "app.about":
                     App.OpenAboutCommand.Execute(null);
                     break;
@@ -120,6 +122,12 @@ namespace SourceGit.Views
 
         private async System.Threading.Tasks.Task RunRepositoryCommandAsync(ViewModels.Launcher vm, ViewModels.Repository repo, string cmd)
         {
+            if (cmd.StartsWith("file.", StringComparison.Ordinal))
+            {
+                await RunFileCommandAsync(repo, cmd.Substring(5));
+                return;
+            }
+
             switch (cmd)
             {
                 case "status":
@@ -133,9 +141,6 @@ namespace SourceGit.Views
                     break;
                 case "stashes":
                     repo.OpenPage(ViewModels.RepositoryPage.Stashes);
-                    break;
-                case "refresh":
-                    repo.RefreshAll();
                     break;
                 case "pull":
                     await repo.PullAsync(false);
@@ -167,6 +172,21 @@ namespace SourceGit.Views
                 case "applypatch":
                     repo.ApplyPatch();
                     break;
+                case "commit":
+                    StartCommit(repo);
+                    break;
+                case "checkout":
+                    vm.CommandPalette = new ViewModels.CheckoutCommandPalette(repo);
+                    break;
+                case "remotestatus":
+                    await repo.FetchAsync(true);
+                    break;
+                case "terminal":
+                    Native.OS.OpenTerminal(repo.FullPath);
+                    break;
+                case "createpr":
+                    CreatePullRequest(repo);
+                    break;
                 case "palette":
                     vm.CommandPalette = new ViewModels.RepositoryCommandPalette(repo);
                     break;
@@ -176,14 +196,39 @@ namespace SourceGit.Views
             }
         }
 
-        protected override void OnGotFocus(Avalonia.Input.GotFocusEventArgs e)
+        private static async System.Threading.Tasks.Task RefreshActivePageAsync(ViewModels.Launcher vm)
         {
-            base.OnGotFocus(e);
+            if (vm.ActivePage.Data is ViewModels.Repository repo)
+                repo.RefreshAll();
+            else if (vm.ActivePage.Data is ViewModels.Welcome welcome)
+                await welcome.UpdateStatusAsync(true, null);
+        }
 
-            if (e.Source is TextBox box)
-                _lastFocusedTextBox = box;
-            else if (e.Source is not MenuItem and not Menu)
-                _lastFocusedTextBox = null;
+        /// <summary>
+        ///     The same conditions of the buttons in the toolbar.
+        /// </summary>
+        private static bool IsAvailable(ViewModels.Repository repo, string cmd)
+        {
+            return cmd switch
+            {
+                "repo.stash" or "repo.discard" => repo.LocalChangesCount > 0,
+                "repo.merge" => repo.CurrentBranch != null,
+                _ => true,
+            };
+        }
+
+        /// <summary>
+        ///     The menu takes the focus, and a text without the focus loses its selection. So, both are kept before it opens.
+        /// </summary>
+        private void OnPreviewMainMenuPressed(object sender, PointerPressedEventArgs e)
+        {
+            RememberEditTarget();
+        }
+
+        private void RememberEditTarget()
+        {
+            if (FocusManager?.GetFocusedElement() is not MenuItem and var focused)
+                _editTarget = MainMenuEditTarget.From(focused);
         }
 
         // Commands that need a working tree, so they are not available in bare repositories.
@@ -191,8 +236,10 @@ namespace SourceGit.Views
         [
             "repo.status", "repo.stashes", "repo.pull", "repo.merge", "repo.stash", "repo.discard",
             "repo.addsubmodule", "repo.gitflow", "repo.lfs", "repo.applypatch", "repo.bisect",
+            "repo.commit", "repo.checkout", "repo.file.stage", "repo.file.unstage", "repo.file.remove", "repo.file.untrack",
+            "repo.file.ignore", "repo.file.commit",
         ];
 
-        private TextBox _lastFocusedTextBox = null;
+        private MainMenuEditTarget _editTarget = null;
     }
 }

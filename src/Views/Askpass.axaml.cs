@@ -19,8 +19,7 @@ namespace SourceGit.Views
         {
             TxtDescription.Text = prompt;
 
-            // The same program is called for user names and for the confirmation of unknown SSH hosts, which are not secrets.
-            if (prompt.StartsWith("Username", StringComparison.OrdinalIgnoreCase) || prompt.Contains("(yes/no", StringComparison.OrdinalIgnoreCase))
+            if (!Models.AskpassPrompt.IsSecret(prompt))
             {
                 TxtPassphrase.PasswordChar = '\0';
                 ToggleShowPassword.IsVisible = false;

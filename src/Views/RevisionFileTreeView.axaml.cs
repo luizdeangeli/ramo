@@ -173,7 +173,7 @@ namespace SourceGit.Views
                     if (detailView is { DataContext: ViewModels.CommitDetail detail })
                     {
                         var path = node.Backend?.Path ?? string.Empty;
-                        if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+                        if (e.KeyModifiers.HasFlag(KeyModifiers.Alt))
                             path = detail.GetAbsPath(path);
 
                         await this.CopyTextAsync(path);
@@ -521,7 +521,7 @@ namespace SourceGit.Views
             var copyFullPath = new MenuItem();
             copyFullPath.Header = App.Text("CopyFullPath");
             copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
             copyFullPath.Click += async (_, e) =>
             {
                 await this.CopyTextAsync(fullPath);
@@ -551,7 +551,7 @@ namespace SourceGit.Views
             {
                 var defaultEditor = new MenuItem();
                 defaultEditor.Header = App.Text("Open.SystemDefaultEditor");
-                defaultEditor.Tag = OperatingSystem.IsMacOS() ? "⌘+O" : "Ctrl+O";
+                defaultEditor.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+O" : "Ctrl+Shift+O";
                 defaultEditor.Click += async (_, ev) =>
                 {
                     await vm.OpenRevisionFileAsync(file.Path, null);
@@ -771,7 +771,7 @@ namespace SourceGit.Views
             var copyFullPath = new MenuItem();
             copyFullPath.Header = App.Text("CopyFullPath");
             copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
             copyFullPath.Click += async (_, e) =>
             {
                 await this.CopyTextAsync(fullPath);

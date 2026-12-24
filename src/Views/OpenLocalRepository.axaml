@@ -9,16 +9,9 @@
              x:Class="SourceGit.Views.OpenLocalRepository"
              x:DataType="vm:OpenLocalRepository">
   <StackPanel Orientation="Vertical" Margin="8,0,0,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Margin="0,2,0,0"
-            Data="{StaticResource Icons.Folder.Open}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.OpenLocalRepository}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.OpenLocalRepository}"/>
+    </Border>
 
     <Grid Margin="8,16,0,0" RowDefinitions="32,32,32" ColumnDefinitions="Auto,*">
       <TextBlock Grid.Row="0" Grid.Column="0"
@@ -93,6 +86,11 @@
           </DataTemplate>
         </ListBox.ItemTemplate>
       </ListBox>
+      <TextBlock Margin="0,8,0,0"
+                 TextWrapping="Wrap"
+                 Foreground="{DynamicResource Brush.FG2}"
+                 Text="{DynamicResource Text.OpenLocalRepository.Incomplete}"
+                 IsVisible="{Binding IsSearchIncomplete}"/>
     </StackPanel>
   </StackPanel>
 </UserControl>

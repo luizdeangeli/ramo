@@ -5,13 +5,13 @@ namespace SourceGit.Commands
 {
     public class Remove : Command
     {
-        public Remove(string repo, List<string> files)
+        public Remove(string repo, List<string> files, bool keepInWorkTree = false)
         {
             WorkingDirectory = repo;
             Context = repo;
 
             var builder = new StringBuilder();
-            builder.Append("rm -f --");
+            builder.Append(keepInWorkTree ? "rm -f --cached --" : "rm -f --");
             foreach (var file in files)
                 builder.Append(' ').Append(file.Quoted());
 

@@ -335,15 +335,31 @@ namespace SourceGit.ViewModels
             _repo = repo;
         }
 
-        public void RefreshPushTarget()
+        public async void RefreshPushTarget()
         {
-            // Uses the same rules as the real push (upstream, `branch.<name>.pushRemote`, default remote...).
-            var target = _hasRemotes && _repo.CurrentBranch is { IsDetachedHead: false } ?
-                new Push(_repo, null).SelectedRemoteBranch :
-                null;
+            var version = ++_pushTargetVersion;
+            OnPropertyChanged(nameof(CanPushImmediately));
+
+            Models.Branch target = null;
+            if (_hasRemotes && _repo.CurrentBranch is { IsDetachedHead: false })
+            {
+                try
+                {
+                    // Uses the same rules as the real push (upstream, `branch.<name>.pushRemote`, default remote...), which have to
+                    // read the git config.
+                    target = await Task.Run(() => new Push(_repo, null).SelectedRemoteBranch);
+                }
+                catch (Exception e)
+                {
+                    Native.OS.LogException(e);
+                }
+
+                // The branch was changed in the meantime.
+                if (version != _pushTargetVersion)
+                    return;
+            }
 
             PushTarget = target?.FriendlyName ?? "-";
-            OnPropertyChanged(nameof(CanPushImmediately));
         }
 
         public async Task RefreshAuthorAsync()
@@ -491,7 +507,10 @@ namespace SourceGit.ViewModels
             UpdateDetail();
         }
 
-        public async Task StageChangesAsync(List<Models.Change> changes, Models.Change next)
+        /// <param name="changes">Changes to stage</param>
+        /// <param name="next">Change to select after it</param>
+        /// <param name="keepSelected">Changes that stay selected instead of `next`, when the staged ones were not the selection</param>
+        public async Task StageChangesAsync(List<Models.Change> changes, Models.Change next, List<Models.Change> keepSelected = null)
         {
             var canStaged = await GetCanStageChangesAsync(changes);
             var count = canStaged.Count;
@@ -518,7 +537,7 @@ namespace SourceGit.ViewModels
 
                 if (succ)
                 {
-                    _selectedUnstaged = new(next != null ? new List<Models.Change> { next } : null);
+                    _selectedUnstaged = new(keepSelected ?? (next != null ? [next] : null));
                     _repo.MarkWorkingCopyDirtyManually();
                 }
             }
@@ -528,7 +547,10 @@ namespace SourceGit.ViewModels
             }
         }
 
-        public async Task UnstageChangesAsync(List<Models.Change> changes, Models.Change next)
+        /// <param name="changes">Changes to unstage</param>
+        /// <param name="next">Change to select after it</param>
+        /// <param name="keepSelected">Changes that stay selected instead of `next`, when the unstaged ones were not the selection</param>
+        public async Task UnstageChangesAsync(List<Models.Change> changes, Models.Change next, List<Models.Change> keepSelected = null)
         {
             var count = changes.Count;
             if (count == 0)
@@ -567,7 +589,7 @@ namespace SourceGit.ViewModels
 
                 if (succ)
                 {
-                    _selectedStaged = new(next != null ? new List<Models.Change> { next } : null);
+                    _selectedStaged = new(keepSelected ?? (next != null ? [next] : null));
                     _repo.MarkWorkingCopyDirtyManually();
                 }
             }
@@ -587,13 +609,25 @@ namespace SourceGit.ViewModels
         public void DiscardAllChanges()
         {
             if (_repo.CanCreatePopup())
-                _repo.ShowPopup(new Discard(_repo));
+                _repo.ShowPopup(TabbedPopup.ForDiscard(_repo));
         }
 
         public void Discard(List<Models.Change> changes, Models.Change next)
         {
             if (_repo.CanCreatePopup())
                 _repo.ShowPopup(new Discard(_repo, changes, next));
+        }
+
+        /// <summary>
+        ///     Takes the files out of the index, but keeps them on the disk.
+        /// </summary>
+        public async Task StopTrackingAsync(List<Models.Change> changes)
+        {
+            using var lockWatcher = _repo.LockWatcher();
+            var log = _repo.CreateLog("Stop Tracking");
+            await new Commands.Remove(_repo.FullPath, changes.ConvertAll(x => x.Path), true).Use(log).ExecAsync();
+            log.Complete();
+            _repo.MarkWorkingCopyDirtyManually();
         }
 
         public void ClearFilter()
@@ -710,6 +744,21 @@ namespace SourceGit.ViewModels
                 using var lockWatcher = _repo.LockWatcher();
                 IsCommitting = true;
 
+                var log = _repo.CreateLog($"Continue {_inProgressContext.Name}");
+
+                if (_inProgressContext is RebaseInProgress rebase)
+                {
+                    if (_staged.Count == 0 && !await rebase.AmendCommitMessageAsync(_commitMessage, EnableSignOff, NoVerifyOnCommit, log))
+                    {
+                        log.Complete();
+                        _repo.SendNotification(App.Text("WorkingCopy.RebaseAmendFailed"), true);
+                        IsCommitting = false;
+                        return;
+                    }
+
+                    await rebase.UpdateCommitMessageAsync(_commitMessage);
+                }
+
                 var mergeMsgFile = Path.Combine(_repo.GitDir, "MERGE_MSG");
                 if (File.Exists(mergeMsgFile))
                 {
@@ -718,15 +767,6 @@ namespace SourceGit.ViewModels
                         : _commitMessage;
                     await File.WriteAllTextAsync(mergeMsgFile, message);
                 }
-
-                var log = _repo.CreateLog($"Continue {_inProgressContext.Name}");
-
-                // With nothing staged, `git rebase --continue` keeps the commit as it is, so the new message has to be amended here.
-                if (_inProgressContext is RebaseInProgress rebase &&
-                    await rebase.UpdateCommitMessageAsync(_commitMessage) &&
-                    rebase.IsStoppedToEdit &&
-                    _staged.Count == 0)
-                    await new Commands.Commit(_repo.FullPath, _commitMessage, false, true, true, false).Use(log).RunAsync();
 
                 await _inProgressContext.ContinueAsync(log);
                 log.Complete();
@@ -1140,6 +1180,7 @@ namespace SourceGit.ViewModels
         private bool _resetAuthor = false;
         private bool _hasRemotes = false;
         private string _pushTarget = "-";
+        private int _pushTargetVersion = 0;
         private Models.User _author = null;
         private bool _isAuthorMissing = false;
         private List<Models.Change> _cached = [];

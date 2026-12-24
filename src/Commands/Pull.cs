@@ -4,7 +4,7 @@ namespace SourceGit.Commands
 {
     public class Pull : Command
     {
-        public Pull(string repo, Models.Remote remote, Models.Branch remoteBranch, bool useRebase)
+        public Pull(string repo, Models.Remote remote, Models.Branch remoteBranch, Models.MergeOptions options)
         {
             WorkingDirectory = repo;
             Context = repo;
@@ -12,8 +12,8 @@ namespace SourceGit.Commands
 
             var builder = new StringBuilder(512);
             builder
-                .Append("pull --verbose --progress --rebase=")
-                .Append(useRebase ? "true" : "false")
+                .Append("pull --verbose --progress ")
+                .Append(options.ToPullArgs())
                 .Append(' ')
                 .Append(remote.Name);
 

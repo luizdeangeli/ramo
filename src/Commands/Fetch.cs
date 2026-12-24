@@ -1,23 +1,13 @@
-﻿using System.Text;
-
-namespace SourceGit.Commands
+﻿namespace SourceGit.Commands
 {
     public class Fetch : Command
     {
-        public Fetch(string repo, Models.Remote remote, bool noTags, bool force)
+        public Fetch(string repo, Models.Remote remote, Models.FetchOptions options)
         {
             WorkingDirectory = repo;
             Context = repo;
             SSHKey = remote.PrivateSSHKey;
-
-            var builder = new StringBuilder(512);
-            builder.Append("fetch --progress --verbose ");
-            builder.Append(noTags ? "--no-tags " : "--tags ");
-            if (force)
-                builder.Append("--force ");
-            builder.Append(remote.Name);
-
-            Args = builder.ToString();
+            Args = $"fetch --progress --verbose {options.ToArgs()} {remote.Name}";
         }
 
         public Fetch(string repo, Models.Remote remote)

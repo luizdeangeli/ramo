@@ -78,6 +78,23 @@ namespace SourceGit.Commands
             return rs.StdOut.Trim();
         }
 
+        /// <summary>
+        ///     The credential helpers set in the git config, which git calls before the one this app gives it.
+        /// </summary>
+        public async Task<List<string>> GetCredentialHelpersAsync()
+        {
+            Args = "config --get-regexp \"^credential\\.(.*\\.)?helper$\"";
+
+            var rs = await ReadToEndAsync().ConfigureAwait(false);
+            var helpers = Models.CredentialHelper.Parse(rs.StdOut);
+
+            // The last ones were given by this app in the command line.
+            var own = Math.Min(helpers.Count, Native.OS.GetCredentialHelpers().Count);
+            helpers.RemoveRange(helpers.Count - own, own);
+
+            return helpers;
+        }
+
         public async Task<bool> SetAsync(string key, string value, bool allowEmpty = false)
         {
             var scope = _isLocal ? "--local" : "--global";

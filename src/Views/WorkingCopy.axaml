@@ -159,14 +159,13 @@
             <Button Grid.Column="3"
                     Classes="flat header_action"
                     Content="{DynamicResource Text.WorkingCopy.StagedFiles.UnstageAll}"
-                    HotKey="{OnPlatform Ctrl+Shift+U, macOS=⌘+Shift+U}"
                     Click="OnUnstageAllButtonClicked"
                     IsEnabled="{Binding VisibleStaged.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
               <ToolTip.Tip>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock Text="{DynamicResource Text.WorkingCopy.Staged.UnstageAll}" VerticalAlignment="Center"/>
                   <TextBlock Margin="16,0,0,0"
-                             Text="{OnPlatform Ctrl+Shift+U, macOS=⌘+⇧+U}"
+                             Text="Ctrl+Shift+-"
                              Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
                              FontSize="11"
                              VerticalAlignment="Center"/>
@@ -235,14 +234,13 @@
             <Button Grid.Column="3"
                     Classes="flat header_action"
                     Content="{DynamicResource Text.WorkingCopy.UnstagedFiles.StageAll}"
-                    HotKey="{OnPlatform Ctrl+Shift+S, macOS=⌘+Shift+S}"
                     Click="OnStageAllButtonClicked"
                     IsEnabled="{Binding VisibleUnstaged.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
               <ToolTip.Tip>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                   <TextBlock Text="{DynamicResource Text.WorkingCopy.Unstaged.StageAll}" VerticalAlignment="Center"/>
                   <TextBlock Margin="16,0,0,0"
-                             Text="{OnPlatform Ctrl+Shift+S, macOS=⌘+⇧+S}"
+                             Text="Ctrl+Shift++"
                              Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
                              FontSize="11"
                              VerticalAlignment="Center"/>
@@ -300,7 +298,7 @@
           <Path Width="64" Height="64" Data="{StaticResource Icons.Diff}" Fill="{DynamicResource Brush.FG2}"/>
           <TextBlock Margin="0,16,0,0"
                      Text="{DynamicResource Text.Diff.Welcome}"
-                     FontSize="18" FontWeight="Bold"
+                     FontSize="18" FontWeight="Bold" TextWrapping="Wrap" TextAlignment="Center"
                      Foreground="{DynamicResource Brush.FG2}"
                      HorizontalAlignment="Center"/>
         </StackPanel>
@@ -403,6 +401,7 @@
 
       <!-- Commit Message -->
       <v:CommitMessageToolBox Grid.Row="1" Grid.Column="1"
+                              x:Name="CommitMessageEditor"
                               ShowAdvancedOptions="True"
                               CommitMessage="{Binding CommitMessage, Mode=TwoWay}"/>
 

@@ -158,7 +158,7 @@ namespace SourceGit.Views
                         var openWithMerger = new MenuItem();
                         openWithMerger.Header = App.Text("OpenInExternalMergeTool");
                         openWithMerger.Icon = this.CreateMenuIcon("Icons.OpenWith");
-                        openWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+D" : "Ctrl+Shift+D";
+                        openWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+D" : "Ctrl+D";
                         openWithMerger.Click += (_, ev) =>
                         {
                             vm.OpenChangeWithExternalDiffTool(change);
@@ -232,7 +232,7 @@ namespace SourceGit.Views
                 var copyFullPath = new MenuItem();
                 copyFullPath.Header = App.Text("CopyFullPath");
                 copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+                copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
                 copyFullPath.Click += async (_, ev) =>
                 {
                     if (selectedSingleFolder)
@@ -274,7 +274,7 @@ namespace SourceGit.Views
             if (e.KeyModifiers.HasFlag(OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control) && e.Key == Key.C)
             {
                 var builder = new StringBuilder();
-                var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+                var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
                 if (selection.IsSingleFolder)
                 {
                     builder.Append(copyAbsPath ? vm.GetAbsPath(selection.SingleFolderPath) : selection.SingleFolderPath);

@@ -8,15 +8,9 @@
              x:Class="SourceGit.Views.PushRevision"
              x:DataType="vm:PushRevision">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Push}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.Push.Revision.Title}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.Push.Revision.Title}"/>
+    </Border>
 
     <Grid Margin="0,16,0,0" RowDefinitions="32,32,32" ColumnDefinitions="130,*">
       <TextBlock Grid.Row="0" Grid.Column="0"

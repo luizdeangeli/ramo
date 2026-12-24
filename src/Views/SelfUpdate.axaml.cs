@@ -77,7 +77,7 @@ namespace SourceGit.Views
 
         private void GotoDownload(object _, RoutedEventArgs e)
         {
-            Native.OS.OpenBrowser("https://github.com/sourcegit-org/sourcegit/releases/latest");
+            Native.OS.OpenBrowser(Brand.ReleasesUrl);
             e.Handled = true;
         }
 

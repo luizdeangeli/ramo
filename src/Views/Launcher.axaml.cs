@@ -43,6 +43,8 @@ namespace SourceGit.Views
 
             InitializeComponent();
             PositionChanged += OnPositionChanged;
+            AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+            MainMenu.AddHandler(PointerPressedEvent, OnPreviewMainMenuPressed, RoutingStrategies.Tunnel);
 
             var layout = ViewModels.Preferences.Instance.Layout;
             Width = layout.LauncherWidth;
@@ -189,8 +191,8 @@ namespace SourceGit.Views
                 }
                 else if (vm.ActivePage.Data is ViewModels.Repository repo
                     && vm.CommandPalette is ViewModels.LauncherPagesCommandPalette
-                    && e.Key == Key.P
-                    && e.KeyModifiers == (cmdKey | KeyModifiers.Shift))
+                    && e.Key == Key.K
+                    && e.KeyModifiers == cmdKey)
                 {
                     vm.CommandPalette = new ViewModels.RepositoryCommandPalette(repo);
                     e.Handled = true;
@@ -201,29 +203,9 @@ namespace SourceGit.Views
 
             if (e.KeyModifiers.HasFlag(cmdKey))
             {
-                if (e.Key == Key.W)
+                if (e.Key == Key.W && e.KeyModifiers == cmdKey)
                 {
                     vm.CloseTab(null);
-                    e.Handled = true;
-                    return;
-                }
-
-                if (e.Key == Key.R)
-                {
-                    if (vm.ActivePage.Data is not ViewModels.Welcome)
-                        vm.AddNewTab();
-
-                    ViewModels.Welcome.Instance.Clone();
-                    e.Handled = true;
-                    return;
-                }
-
-                if (e.Key == Key.L)
-                {
-                    if (vm.ActivePage.Data is not ViewModels.Welcome)
-                        vm.AddNewTab();
-
-                    ViewModels.Welcome.Instance.OpenLocalRepository();
                     e.Handled = true;
                     return;
                 }
@@ -271,24 +253,6 @@ namespace SourceGit.Views
                             repo.OpenPage(ViewModels.RepositoryPage.Stashes);
                             e.Handled = true;
                             return;
-                        case Key.P when e.KeyModifiers.HasFlag(KeyModifiers.Shift):
-                            vm.CommandPalette = new ViewModels.RepositoryCommandPalette(repo);
-                            e.Handled = true;
-                            return;
-                        case Key.F when e.KeyModifiers.HasFlag(KeyModifiers.Shift):
-                            repo.Histories.IsSearchingCommits = !repo.Histories.IsSearchingCommits;
-                            e.Handled = true;
-                            return;
-                        case Key.B when e.KeyModifiers.HasFlag(KeyModifiers.Shift):
-                            if (repo.CanCreatePopup() && repo.GetSelectedCommitInHistory() is { } bc)
-                                repo.ShowPopup(new ViewModels.CreateBranch(repo, bc));
-                            e.Handled = true;
-                            return;
-                        case Key.T when e.KeyModifiers.HasFlag(KeyModifiers.Shift):
-                            if (repo.CanCreatePopup() && repo.GetSelectedCommitInHistory() is { } tc)
-                                repo.ShowPopup(new ViewModels.CreateTag(repo, tc));
-                            e.Handled = true;
-                            return;
                         case Key.E:
                             Native.OS.OpenInFileManager(repo.FullPath);
                             e.Handled = true;
@@ -305,18 +269,9 @@ namespace SourceGit.Views
             }
             else if (e.Key == Key.F5)
             {
-                if (vm.ActivePage.Data is ViewModels.Repository repo)
-                {
-                    repo.RefreshAll();
-                    e.Handled = true;
-                    return;
-                }
-                else if (vm.ActivePage.Data is ViewModels.Welcome welcome)
-                {
-                    e.Handled = true;
-                    await welcome.UpdateStatusAsync(true, null);
-                    return;
-                }
+                e.Handled = true;
+                await RefreshActivePageAsync(vm);
+                return;
             }
 
             base.OnKeyDown(e);

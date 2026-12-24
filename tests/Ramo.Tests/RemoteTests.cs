@@ -1,0 +1,56 @@
+using SourceGit.Models;
+using Xunit;
+
+namespace Ramo.Tests
+{
+    public class RemoteTests
+    {
+        [Theory]
+        [InlineData("https://ana:segredo@host/repo.git", "https://ana@host/repo.git")]
+        [InlineData("https://ana@host/repo.git", "https://ana@host/repo.git")]
+        [InlineData("https://host:8080/repo.git", "https://host:8080/repo.git")]
+        [InlineData("git@host:grupo/repo.git", "git@host:grupo/repo.git")]
+        [InlineData("ssh://git@host:2222/grupo/repo.git", "ssh://git@host:2222/grupo/repo.git")]
+        [InlineData("https://host/repo@v2.git", "https://host/repo@v2.git")]
+        [InlineData("https://host/repo.git?ref=a@b", "https://host/repo.git?ref=a@b")]
+        // Token no lugar do usuário
+        [InlineData("https://ghp_abc@github.com/a/b.git", "https://***@github.com/a/b.git")]
+        [InlineData("https://glpat-abc@gitlab.com/a/b.git", "https://***@gitlab.com/a/b.git")]
+        [InlineData("https://0123456789abcdef0123456789abcdef01234567@host/b.git", "https://***@host/b.git")]
+        [InlineData("https://0123456789abcdef0123456789abcdef01234567:x-oauth-basic@host/b.git", "https://***@host/b.git")]
+        [InlineData("https://0123456789abcdef0123456789abcdef01234567:@host/b.git", "https://***@host/b.git")]
+        [InlineData("https://:segredo@host/b.git", "https://***@host/b.git")]
+        // Nomes de usuário compridos não são tokens
+        [InlineData("https://empresa-de-desenvolvimento@host/b.git", "https://empresa-de-desenvolvimento@host/b.git")]
+        [InlineData("https://ana.beatriz.2020%40example.com@host/b.git", "https://ana.beatriz.2020%40example.com@host/b.git")]
+        // A senha pode ter uma arroba
+        [InlineData("https://ana:se@gredo@host/b.git", "https://ana@host/b.git")]
+        [InlineData("", "")]
+        [InlineData(null, null)]
+        public void EscondeASenha(string url, string expected)
+        {
+            Assert.Equal(expected, Remote.HidePassword(url));
+        }
+
+        [Theory]
+        [InlineData("clone --progress \"https://ana:segredo@host/a.git\" destino", "clone --progress \"https://ana@host/a.git\" destino")]
+        [InlineData("remote add origin https://ghp_abc@github.com/a/b.git\nremote add outro ssh://git@host/a.git", "remote add origin https://***@github.com/a/b.git\nremote add outro ssh://git@host/a.git")]
+        [InlineData("commit --file=\"/tmp/a\" ana@example.com", "commit --file=\"/tmp/a\" ana@example.com")]
+        public void EscondeASenhaDentroDeUmTexto(string text, string expected)
+        {
+            Assert.Equal(expected, Remote.HidePassword(text));
+        }
+
+        [Theory]
+        [InlineData("https://host/grupo/repo.git", true)]
+        [InlineData("git@host:grupo/repo.git", true)]
+        [InlineData("git@host:/caminho/absoluto/repo.git", true)]
+        [InlineData("ssh://git@host:2222/grupo/repo.git", true)]
+        [InlineData("repo", false)]
+        [InlineData("", false)]
+        public void ReconheceURL(string url, bool expected)
+        {
+            Assert.Equal(expected, Remote.IsValidURL(url));
+        }
+    }
+}

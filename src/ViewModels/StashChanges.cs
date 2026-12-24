@@ -37,10 +37,16 @@ namespace SourceGit.ViewModels
             }
         }
 
-        public int ChangesAfterStashing
+        public bool KeepStaged
         {
-            get => _repo.UIStates.ChangesAfterStashing;
-            set => _repo.UIStates.ChangesAfterStashing = value;
+            get => _repo.UIStates.ChangesAfterStashing == (int)DealWithChangesAfterStashing.KeepIndex;
+            set => SetChangesAfterStashing(DealWithChangesAfterStashing.KeepIndex, value);
+        }
+
+        public bool KeepAll
+        {
+            get => _repo.UIStates.ChangesAfterStashing == (int)DealWithChangesAfterStashing.KeepAll;
+            set => SetChangesAfterStashing(DealWithChangesAfterStashing.KeepAll, value);
         }
 
         public StashChanges(Repository repo, List<Models.Change> selectedChanges)
@@ -57,7 +63,7 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog("Stash Local Changes");
             Use(log);
 
-            var mode = (DealWithChangesAfterStashing)ChangesAfterStashing;
+            var mode = (DealWithChangesAfterStashing)_repo.UIStates.ChangesAfterStashing;
             var keepIndex = mode == DealWithChangesAfterStashing.KeepIndex;
             bool succ;
 
@@ -108,6 +114,17 @@ namespace SourceGit.ViewModels
             _repo.MarkWorkingCopyDirtyManually();
             _repo.MarkStashesDirtyManually();
             return succ;
+        }
+
+        private void SetChangesAfterStashing(DealWithChangesAfterStashing mode, bool enabled)
+        {
+            var value = (int)(enabled ? mode : DealWithChangesAfterStashing.Discard);
+            if (!enabled && _repo.UIStates.ChangesAfterStashing != (int)mode)
+                return;
+
+            _repo.UIStates.ChangesAfterStashing = value;
+            OnPropertyChanged(nameof(KeepStaged));
+            OnPropertyChanged(nameof(KeepAll));
         }
 
         private async Task<bool> StashWithChangesAsync(List<Models.Change> changes, bool keepIndex, CommandLog log)

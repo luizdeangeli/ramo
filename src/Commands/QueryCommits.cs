@@ -106,6 +106,25 @@ namespace SourceGit.Commands
             return commits;
         }
 
+        /// <summary>
+        ///     Marks the ancestors of the commits that are already known to be in the current branch.
+        /// </summary>
+        public static void PropagateMerged(List<Models.Commit> commits)
+        {
+            var merged = new HashSet<string>();
+            foreach (var c in commits)
+            {
+                if (merged.Remove(c.SHA))
+                    c.IsMerged = true;
+
+                if (c.IsMerged)
+                {
+                    foreach (var p in c.Parents)
+                        merged.Add(p);
+                }
+            }
+        }
+
         private bool _markMerged = false;
     }
 }

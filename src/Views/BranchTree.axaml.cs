@@ -17,27 +17,10 @@ namespace SourceGit.Views
 {
     public class BranchTreeNodeIcon : UserControl
     {
-        public static readonly StyledProperty<bool> IsExpandedProperty =
-            AvaloniaProperty.Register<BranchTreeNodeIcon, bool>(nameof(IsExpanded));
-
-        public bool IsExpanded
-        {
-            get => GetValue(IsExpandedProperty);
-            set => SetValue(IsExpandedProperty, value);
-        }
-
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
             UpdateContent();
-        }
-
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-
-            if (change.Property == IsExpandedProperty)
-                UpdateContent();
         }
 
         private void UpdateContent()
@@ -48,25 +31,29 @@ namespace SourceGit.Views
                 return;
             }
 
-            if (node.Backend is Models.Remote)
+            // Like in Sourcetree, only the current branch has a mark. The ones of other worktrees keep their icon, since they can't be
+            // checked out here.
+            if (node.Backend is Models.Branch { IsCurrent: true })
             {
-                CreateContent(new Thickness(0, 0, 0, 0), "Icons.Remote");
+                var ring = new Ellipse()
+                {
+                    Width = 9,
+                    Height = 9,
+                    StrokeThickness = 2.5,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(2, 0, 0, 0),
+                };
+                ring.Bind(Shape.StrokeProperty, this.GetResourceObservable("Brush.FG1"));
+                Content = ring;
             }
-            else if (node.Backend is Models.Branch branch)
+            else if (node.Backend is Models.Branch { IsLocal: true, WorktreePath.Length: > 0 })
             {
-                if (branch.IsCurrent)
-                    CreateContent(new Thickness(0, 0, 0, 0), "Icons.CheckCircled", Brushes.Green);
-                else if (branch.IsLocal && !string.IsNullOrEmpty(branch.WorktreePath))
-                    CreateContent(new Thickness(2, 0, 0, 0), "Icons.Branch", Brushes.DarkCyan);
-                else
-                    CreateContent(new Thickness(2, 0, 0, 0), "Icons.Branch");
+                CreateContent(new Thickness(2, 0, 0, 0), "Icons.Branch", Brushes.DarkCyan);
             }
             else
             {
-                if (node.IsExpanded)
-                    CreateContent(new Thickness(0, 2, 0, 0), "Icons.Folder.Open");
-                else
-                    CreateContent(new Thickness(0, 2, 0, 0), "Icons.Folder");
+                Content = null;
             }
         }
 

@@ -8,15 +8,9 @@
              x:Class="SourceGit.Views.DeleteMultipleTags"
              x:DataType="vm:DeleteMultipleTags">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Clear}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.DeleteMultiTags}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.DeleteMultiTags}"/>
+    </Border>
 
     <Border Margin="4,16,0,0"
             Background="{DynamicResource Brush.Contents}"

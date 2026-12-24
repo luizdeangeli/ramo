@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m="using:SourceGit.Models"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             xmlns:c="using:SourceGit.Converters"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="450"
+             x:Class="SourceGit.Views.MergeFromLog"
+             x:DataType="vm:MergeFromLog">
+  <StackPanel Orientation="Vertical" Margin="8,0">
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.MergeFromLog}"/>
+    </Border>
+
+    <v:CommitPicker x:Name="Picker" Margin="0,4,0,0" Height="320" DataContext="{Binding Picker}"/>
+
+    <Panel Height="26">
+      <!-- The test is about a merge, a rebase can still have conflicts -->
+      <v:MergeTestResult State="{Binding TestingState}" IsVisible="{Binding Options.IsMerge}"/>
+      <StackPanel Orientation="Horizontal" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <Path Width="14" Height="14" Data="{StaticResource Icons.Error}" Fill="DarkOrange"/>
+        <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Problem}" Foreground="DarkOrange"/>
+      </StackPanel>
+    </Panel>
+
+    <v:MergeOptionsEditor x:Name="OptionsEditor" DataContext="{Binding Options}" SizeChanged="OnOptionsSizeChanged"/>
+  </StackPanel>
+</UserControl>

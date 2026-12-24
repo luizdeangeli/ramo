@@ -34,6 +34,10 @@ namespace SourceGit.ViewModels
                 .RemoveAsync(Target.FullPath, Force);
 
             log.Complete();
+
+            if (succ)
+                App.GetLauncher()?.CloseRepositoryTab(Target.FullPath);
+
             return succ;
         }
 

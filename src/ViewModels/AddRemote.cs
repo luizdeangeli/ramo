@@ -117,7 +117,7 @@ namespace SourceGit.ViewModels
                     .Use(log)
                     .SetAsync($"remote.{_name}.sshkey", _useSSH ? SSHKey : null);
 
-                await new Commands.Fetch(_repo.FullPath, remote, FetchWithoutTags, false)
+                await new Commands.Fetch(_repo.FullPath, remote, new Models.FetchOptions() { NoTags = FetchWithoutTags, AllTags = !FetchWithoutTags })
                     .Use(log)
                     .ExecAsync();
             }

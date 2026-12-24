@@ -245,6 +245,25 @@ namespace SourceGit.ViewModels
             GC.Collect();
         }
 
+        /// <summary>
+        ///     Closes the tab of a repository that does not exist any more (e.g. a removed worktree).
+        /// </summary>
+        public void CloseRepositoryTab(string fullpath)
+        {
+            var target = NormalizeRepositoryPath(fullpath);
+            foreach (var one in Pages)
+            {
+                if (one.Data is Repository repo && NormalizeRepositoryPath(repo.FullPath).Equals(target, StringComparison.Ordinal))
+                {
+                    CloseTab(one);
+
+                    // The index of active tab may be changed.
+                    PostActivePageChanged();
+                    return;
+                }
+            }
+        }
+
         public void CloseOtherTabs()
         {
             if (Pages.Count == 1)
@@ -495,6 +514,11 @@ namespace SourceGit.ViewModels
             }
 
             return new Commands.QueryGitDir(repo).GetResult();
+        }
+
+        private static string NormalizeRepositoryPath(string path)
+        {
+            return Path.GetFullPath(path).Replace('\\', '/').TrimEnd('/');
         }
 
         private void CloseRepositoryInTab(LauncherPage page, bool removeFromWorkspace = true)

@@ -17,14 +17,14 @@ This product is a derivative work of SourceGit.
 ### AvaloniaUI
 
 - **Source**: https://github.com/AvaloniaUI/Avalonia
-- **Version**: 12.0.5
+- **Version**: 11.3.22
 - **License**: MIT License
 - **License Link**: https://github.com/AvaloniaUI/Avalonia/blob/master/licence.md
 
 ### Avalonia.Controls.DataGrid
 
 - **Source**: https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid
-- **Version**: 12.0.1
+- **Version**: 11.3.13
 - **License**: MIT License
 - **License Link**: https://github.com/AvaloniaUI/Avalonia.Controls.DataGrid/blob/master/licence.md
 
@@ -32,14 +32,14 @@ This product is a derivative work of SourceGit.
 
 - **Official Source**: https://github.com/AvaloniaUI/AvaloniaEdit
 - **Fork (Modified)**: https://github.com/sourcegit-org/AvaloniaEdit
-- **Version**: Based on 12.0.x
+- **Version**: Based on 11.4.x (branch `patch-on-11.x`, commit `ddf00a91dc0da29b85c79b85c9583860213a99ff`)
 - **License**: MIT License
 - **License Link**: https://github.com/AvaloniaUI/AvaloniaEdit/blob/master/LICENSE
 
 ### TextMateSharp
 
 - **Source**: https://github.com/danipen/TextMateSharp
-- **Version**: 2.0.2
+- **Version**: 2.0.4
 - **License**: MIT License
 - **License Link**: https://github.com/danipen/TextMateSharp/blob/master/LICENSE.md
 
@@ -74,10 +74,41 @@ This product is a derivative work of SourceGit.
 ### StbImageSharp
 
 - **Source**: https://github.com/StbSharp/StbImageSharp
-- **Version**: 2.30.15
-- **License**: Public Domain
+- **Version**: 2.30.16
+- **License**: Public Domain (Unlicense) or MIT License
+
+### CommunityToolkit.Mvvm
+
+- **Source**: https://github.com/CommunityToolkit/dotnet
+- **Version**: 8.4.2
+- **License**: MIT License
+- **License Link**: https://github.com/CommunityToolkit/dotnet/blob/main/License.md
+
+### Libraries required by the packages above
+
+| Library | Version | License | Source |
+| --- | --- | --- | --- |
+| Azure.Core | 1.51.1 | MIT License | https://github.com/Azure/azure-sdk-for-net |
+| HarfBuzzSharp | 8.3.1.1 | MIT License | https://github.com/mono/SkiaSharp |
+| MicroCom.Runtime | 0.11.0 | MIT License | https://github.com/kekekeks/MicroCom |
+| Microsoft.Bcl.AsyncInterfaces | 10.0.2 | MIT License | https://github.com/dotnet/dotnet |
+| Microsoft.Extensions.* | 10.0.3 | MIT License | https://github.com/dotnet/dotnet |
+| Onigwrap | 1.0.11 | MIT License | https://github.com/aikawayataro/Onigwrap |
+| SkiaSharp | 2.88.9 | MIT License | https://github.com/mono/SkiaSharp |
+| System.ClientModel | 1.10.0 | MIT License | https://github.com/Azure/azure-sdk-for-net |
+| System.Memory.Data | 10.0.3 | MIT License | https://github.com/dotnet/dotnet |
+| Tmds.DBus.Protocol | 0.21.3 | MIT License | https://github.com/tmds/Tmds.DBus |
+
+The packages also include the .NET 10 runtime (MIT License, https://github.com/dotnet/dotnet).
 
 ## Fonts
+
+### Inter
+
+- **Source**: https://github.com/rsms/inter
+- **Distributed by**: Avalonia.Fonts.Inter 11.3.22
+- **License**: SIL Open Font License, Version 1.1
+- **License Link**: https://github.com/rsms/inter/blob/master/LICENSE.txt
 
 ### JetBrainsMono
 

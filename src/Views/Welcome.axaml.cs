@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading.Tasks;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -7,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
 
 namespace SourceGit.Views
@@ -156,7 +158,10 @@ namespace SourceGit.Views
 
         private void OnSearchHotKey(object sender, RoutedEventArgs e)
         {
-            SearchBox.Focus(NavigationMethod.Directional);
+            if (ViewModels.Welcome.Instance.IsRemotePage)
+                RemotePage.FocusSearch();
+            else
+                SearchBox.Focus(NavigationMethod.Directional);
             e.Handled = true;
         }
 
@@ -178,15 +183,6 @@ namespace SourceGit.Views
             var pref = ViewModels.Preferences.Instance;
             pref.CheckRepositoryStatusOnWelcome = !pref.CheckRepositoryStatusOnWelcome;
             e.Handled = true;
-        }
-
-        private void OnRemoteURLKeyDown(object sender, KeyEventArgs e)
-        {
-            if (e is { Key: Key.Enter, KeyModifiers: KeyModifiers.None })
-            {
-                ViewModels.Welcome.Instance.CloneFromRemoteURL();
-                e.Handled = true;
-            }
         }
 
         private void OnTreeNodeContextRequested(object sender, ContextRequestedEventArgs ev)
@@ -409,54 +405,7 @@ namespace SourceGit.Views
             {
                 e.Handled = true;
 
-                var items = e.DataTransfer.TryGetFiles() ?? [];
-                var refresh = false;
-
-                foreach (var item in items)
-                {
-                    var root = item.Path.LocalPath;
-                    if (!Directory.Exists(root))
-                    {
-                        if (File.Exists(root))
-                            root = Path.GetDirectoryName(root);
-                        else
-                            continue;
-                    }
-
-                    // A folder that is not a repository itself: ask which one to open instead of adding the one that contains it.
-                    if (Directory.Exists(item.Path.LocalPath) &&
-                        this.FindAncestorOfType<LauncherPage>() is { DataContext: ViewModels.LauncherPage owner } &&
-                        !await new Commands.IsRepositoryRoot(root).GetResultAsync())
-                    {
-                        var popup = new ViewModels.OpenLocalRepository(owner.Node.Id, parent, root);
-                        owner.Popup = popup;
-                        await owner.ProcessPopupAsync();
-                        break;
-                    }
-
-                    var rs = await ViewModels.Welcome.Instance.GetRepositoryRootAsync(root);
-                    if (!rs.IsSuccess)
-                    {
-                        if (Models.SafeDirectories.IsUntrustedRepository(rs.StdErr) &&
-                            Models.SafeDirectories.TryGetSafeDirectoryValue(root, rs.StdErr, out var safeDirectory))
-                        {
-                            var pageView = this.FindAncestorOfType<LauncherPage>();
-                            if (pageView is { DataContext: ViewModels.LauncherPage page })
-                            {
-                                page.Popup = new ViewModels.TrustRepository(page.Node.Id, root, rs.StdErr, safeDirectory, parent, false, false, 0);
-                                break; // Stop processing further because `SourceGit` only supports processing one popup at a time.
-                            }
-                        }
-                    }
-                    else
-                    {
-                        await ViewModels.Welcome.Instance.AddRepositoryAsync(rs.StdOut.Trim(), parent, parent != null || sender != TreeContainer, false);
-                        refresh = true;
-                    }
-                }
-
-                if (refresh)
-                    ViewModels.Welcome.Instance.Refresh();
+                await AddDroppedFoldersAsync(e.DataTransfer.TryGetFiles() ?? [], parent, parent != null || sender != TreeContainer);
             }
 
             _pressTreeNodeEvent = null;
@@ -501,58 +450,66 @@ namespace SourceGit.Views
             {
                 e.Handled = true;
 
-                var items = e.DataTransfer.TryGetFiles() ?? [];
-                var refresh = false;
-
-                foreach (var item in items)
-                {
-                    var root = item.Path.LocalPath;
-                    if (!Directory.Exists(root))
-                    {
-                        if (File.Exists(root))
-                            root = Path.GetDirectoryName(root);
-                        else
-                            continue;
-                    }
-
-                    // A folder that is not a repository itself: ask which one to open instead of adding the one that contains it.
-                    if (Directory.Exists(item.Path.LocalPath) &&
-                        this.FindAncestorOfType<LauncherPage>() is { DataContext: ViewModels.LauncherPage owner } &&
-                        !await new Commands.IsRepositoryRoot(root).GetResultAsync())
-                    {
-                        var popup = new ViewModels.OpenLocalRepository(owner.Node.Id, to, root);
-                        owner.Popup = popup;
-                        await owner.ProcessPopupAsync();
-                        break;
-                    }
-
-                    var rs = await ViewModels.Welcome.Instance.GetRepositoryRootAsync(root);
-                    if (!rs.IsSuccess)
-                    {
-                        if (Models.SafeDirectories.IsUntrustedRepository(rs.StdErr) &&
-                            Models.SafeDirectories.TryGetSafeDirectoryValue(root, rs.StdErr, out var safeDirectory))
-                        {
-                            var pageView = this.FindAncestorOfType<LauncherPage>();
-                            if (pageView is { DataContext: ViewModels.LauncherPage page })
-                            {
-                                page.Popup = new ViewModels.TrustRepository(page.Node.Id, root, rs.StdErr, safeDirectory, to, false, false, 0);
-                                break; // Stop processing further because `SourceGit` only supports processing one popup at a time.
-                            }
-                        }
-                    }
-                    else
-                    {
-                        await ViewModels.Welcome.Instance.AddRepositoryAsync(rs.StdOut.Trim(), to, true, false);
-                        refresh = true;
-                    }
-                }
-
-                if (refresh)
-                    ViewModels.Welcome.Instance.Refresh();
+                await AddDroppedFoldersAsync(e.DataTransfer.TryGetFiles() ?? [], to, true);
             }
 
             _pressTreeNodeEvent = null;
             _startDragTreeNode = false;
+        }
+
+        private async Task AddDroppedFoldersAsync(IStorageItem[] items, ViewModels.RepositoryNode parent, bool moveNode)
+        {
+            if (!ViewModels.Preferences.Instance.IsGitConfigured())
+            {
+                Models.Notification.Send(null, App.Text("NotConfigured"), true);
+                return;
+            }
+
+            // A popup in progress can't be replaced by the ones opened here.
+            if (this.FindAncestorOfType<LauncherPage>() is not { DataContext: ViewModels.LauncherPage page } || !page.CanCreatePopup())
+                return;
+
+            var refresh = false;
+            foreach (var item in items)
+            {
+                var root = item.Path.LocalPath;
+                if (!Directory.Exists(root))
+                {
+                    if (File.Exists(root))
+                        root = Path.GetDirectoryName(root);
+                    else
+                        continue;
+                }
+
+                // A folder that is not a repository itself: ask which one to open instead of adding the one that contains it.
+                if (Directory.Exists(item.Path.LocalPath) && !await new Commands.IsRepositoryRoot(root).GetResultAsync())
+                {
+                    if (page.CanCreatePopup())
+                    {
+                        page.Popup = new ViewModels.OpenLocalRepository(page.Node.Id, parent, root);
+                        await page.ProcessPopupAsync();
+                    }
+
+                    break;
+                }
+
+                var rs = await ViewModels.Welcome.Instance.GetRepositoryRootAsync(root);
+                if (rs.IsSuccess)
+                {
+                    await ViewModels.Welcome.Instance.AddRepositoryAsync(rs.StdOut.Trim(), parent, moveNode, false);
+                    refresh = true;
+                }
+                else if (Models.SafeDirectories.IsUntrustedRepository(rs.StdErr) &&
+                    Models.SafeDirectories.TryGetSafeDirectoryValue(root, rs.StdErr, out var safeDirectory) &&
+                    page.CanCreatePopup())
+                {
+                    page.Popup = new ViewModels.TrustRepository(page.Node.Id, root, rs.StdErr, safeDirectory, parent, false, false, 0);
+                    break; // Stop processing further because `SourceGit` only supports processing one popup at a time.
+                }
+            }
+
+            if (refresh)
+                ViewModels.Welcome.Instance.Refresh();
         }
 
         private void OnDoubleTappedTreeNode(object sender, TappedEventArgs e)

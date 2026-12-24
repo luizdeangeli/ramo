@@ -11,9 +11,33 @@ namespace SourceGit.ViewModels
             get => _repo.Remotes;
         }
 
+        public override string SureLabel => App.Text("Fetch");
+
         public bool IsFetchAllRemoteVisible
         {
             get;
+        }
+
+        public bool Prune
+        {
+            get => _repo.UIStates.PruneOnFetch;
+            set => _repo.UIStates.PruneOnFetch = value;
+        }
+
+        public bool AllTags
+        {
+            get => _repo.UIStates.FetchAllTags;
+            set
+            {
+                if (_repo.UIStates.FetchAllTags != value)
+                {
+                    _repo.UIStates.FetchAllTags = value;
+                    OnPropertyChanged();
+
+                    if (value)
+                        NoTags = false;
+                }
+            }
         }
 
         public bool FetchAllRemotes
@@ -35,7 +59,17 @@ namespace SourceGit.ViewModels
         public bool NoTags
         {
             get => _repo.UIStates.FetchWithoutTags;
-            set => _repo.UIStates.FetchWithoutTags = value;
+            set
+            {
+                if (_repo.UIStates.FetchWithoutTags != value)
+                {
+                    _repo.UIStates.FetchWithoutTags = value;
+                    OnPropertyChanged();
+
+                    if (value)
+                        AllTags = false;
+                }
+            }
         }
 
         public bool Force
@@ -47,7 +81,7 @@ namespace SourceGit.ViewModels
         public Fetch(Repository repo, Models.Remote preferredRemote = null)
         {
             _repo = repo;
-            IsFetchAllRemoteVisible = repo.Remotes.Count > 1 && preferredRemote == null;
+            IsFetchAllRemoteVisible = preferredRemote == null;
             _fetchAllRemotes = IsFetchAllRemoteVisible && _repo.UIStates.FetchAllRemotes;
             CanTerminate = true;
 
@@ -74,8 +108,7 @@ namespace SourceGit.ViewModels
                 _repo.Histories.SelectedCommits.Count == 1 &&
                 _repo.Histories.SelectedCommits[0].IsCurrentHead;
 
-            var notags = _repo.UIStates.FetchWithoutTags;
-            var force = _repo.UIStates.EnableForceOnFetch;
+            var options = new Models.FetchOptions() { Prune = Prune, AllTags = AllTags, NoTags = NoTags, Force = Force };
             var log = _repo.CreateLog("Fetch");
             Use(log);
 
@@ -86,7 +119,7 @@ namespace SourceGit.ViewModels
             {
                 foreach (var remote in _repo.Remotes)
                 {
-                    await new Commands.Fetch(_repo.FullPath, remote, notags, force)
+                    await new Commands.Fetch(_repo.FullPath, remote, options)
                         .WithCancellation(token)
                         .Use(log)
                         .ExecAsync();
@@ -97,7 +130,7 @@ namespace SourceGit.ViewModels
             }
             else
             {
-                await new Commands.Fetch(_repo.FullPath, SelectedRemote, notags, force)
+                await new Commands.Fetch(_repo.FullPath, SelectedRemote, options)
                     .WithCancellation(token)
                     .Use(log)
                     .ExecAsync();

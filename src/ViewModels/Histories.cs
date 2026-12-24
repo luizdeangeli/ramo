@@ -457,8 +457,7 @@ namespace SourceGit.ViewModels
                 var lb = _repo.Branches.Find(x => x.IsLocal && x.Upstream == rb.FullName);
                 if (lb == null || lb.Ahead.Count > 0)
                 {
-                    if (_repo.CanCreatePopup())
-                        _repo.ShowPopup(new CreateBranch(_repo, rb));
+                    _repo.CheckoutRemote(rb);
                 }
                 else if (lb.Behind.Count > 0)
                 {
@@ -512,13 +511,10 @@ namespace SourceGit.ViewModels
                 }
             }
 
-            if (_repo.CanCreatePopup())
-            {
-                if (firstRemoteBranch != null)
-                    _repo.ShowPopup(new CreateBranch(_repo, firstRemoteBranch));
-                else if (!_repo.IsBare)
-                    _repo.ShowPopup(new CheckoutDetached(_repo, commit));
-            }
+            if (firstRemoteBranch != null)
+                _repo.CheckoutRemote(firstRemoteBranch);
+            else if (!_repo.IsBare && _repo.CanCreatePopup())
+                _repo.ShowPopup(new CheckoutDetached(_repo, commit));
         }
 
         public async Task CherryPickAsync(Models.Commit commit)

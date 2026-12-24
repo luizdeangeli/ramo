@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             mc:Ignorable="d" d:DesignWidth="400" d:DesignHeight="28"
+             x:Class="SourceGit.Views.MergeTestResult"
+             x:Name="ThisControl">
+  <Panel Height="28">
+    <StackPanel Orientation="Horizontal"
+                VerticalAlignment="Center"
+                IsVisible="{Binding #ThisControl.State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.Testing}}">
+      <v:LoadingIcon Width="14" Height="14" IsVisible="{Binding #ThisControl.State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.Testing}}"/>
+      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource Text.Merge.Test}"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal"
+                VerticalAlignment="Center"
+                IsVisible="{Binding #ThisControl.State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.NoConflicts}}">
+      <Path Width="14" Height="14" Data="{StaticResource Icons.CheckCircled}" Fill="Green"/>
+      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource Text.Merge.Test.NoConflicts}"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal"
+                VerticalAlignment="Center"
+                IsVisible="{Binding #ThisControl.State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.WillCauseConflicts}}">
+      <Path Width="14" Height="14" Data="{StaticResource Icons.Error}" Fill="Goldenrod"/>
+      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource Text.Merge.Test.WillCauseConflicts}"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal"
+                VerticalAlignment="Center"
+                IsVisible="{Binding #ThisControl.State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.UnknownError}}">
+      <Path Width="14" Height="14" Data="{StaticResource Icons.Error}" Fill="Goldenrod"/>
+      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource Text.Merge.Test.UnknownError}"/>
+    </StackPanel>
+  </Panel>
+</UserControl>

@@ -389,7 +389,7 @@
                               SearchRequested="OnToggleSidebarFilter"/>
 
                 <!-- Stashes -->
-                <ToggleButton Grid.Row="8" Height="28" Classes="group_expander" IsChecked="{Binding IsStashGroupExpanded, Mode=TwoWay}" IsVisible="{Binding !IsBare}">
+                <ToggleButton Grid.Row="8" Height="28" Classes="group_expander" Classes.selected="{Binding IsStashesPageActive, Mode=OneWay}" IsChecked="{Binding IsStashGroupExpanded, Mode=TwoWay}" IsVisible="{Binding !IsBare}">
                   <Grid ColumnDefinitions="16,*">
                     <Path Grid.Column="0" Width="11" Height="11" HorizontalAlignment="Left" Data="{StaticResource Icons.Stashes}" Fill="{DynamicResource Brush.FG2}"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
@@ -404,6 +404,7 @@
                          Margin="6,0,4,0"
                          Classes="repo_left_content_list"
                          ItemsSource="{Binding StashesPage.Stashes, Mode=OneWay}"
+                         SelectedItem="{Binding ActiveStash, Mode=OneWay}"
                          SelectionMode="Single"
                          PropertyChanged="OnWorktreeListPropertyChanged"
                          IsVisible="{Binding IsStashGroupExpanded, Mode=OneWay}">

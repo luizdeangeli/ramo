@@ -30,13 +30,15 @@
     <SupportedOSPlatformVersion>13.0</SupportedOSPlatformVersion>
   </PropertyGroup>
 
-  <!-- A checagem de atualização consulta as versões do SourceGit, não as deste produto -->
-  <PropertyGroup Condition="'$(DisableUpdateDetection)' != 'false'">
+  <!-- Para distribuições que cuidam das próprias atualizações: retira o aviso de versão nova -->
+  <PropertyGroup Condition="'$(DisableUpdateDetection)' == 'true'">
     <DefineConstants>$(DefineConstants);DISABLE_UPDATE_DETECTION</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
     <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::Now.ToString('o'))" />
+    <!-- Informada por build/scripts/package.ramo.sh; sem ela o aplicativo se considera uma compilação de desenvolvimento -->
+    <AssemblyMetadata Include="PackageRevision" Value="$(PackageRevision)" Condition="'$(PackageRevision)' != ''" />
   </ItemGroup>
 
   <ItemGroup>

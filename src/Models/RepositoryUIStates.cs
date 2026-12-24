@@ -115,9 +115,21 @@ namespace SourceGit.Models
         {
             get;
             set;
-        } = false;
+        } = true;
 
         public bool FetchWithoutTags
+        {
+            get;
+            set;
+        } = false;
+
+        public bool PruneOnFetch
+        {
+            get;
+            set;
+        } = false;
+
+        public bool FetchAllTags
         {
             get;
             set;

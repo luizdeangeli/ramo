@@ -46,6 +46,11 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _isRemotePage, value);
         }
 
+        public RemoteRepositories Remote
+        {
+            get;
+        } = new();
+
         public string RemoteURL
         {
             get => _remoteURL;
@@ -182,6 +187,7 @@ namespace SourceGit.ViewModels
         public void ShowRemote()
         {
             IsRemotePage = true;
+            Remote.Activate();
         }
 
         public void Clone()
@@ -193,6 +199,11 @@ namespace SourceGit.ViewModels
         {
             if (IsRemoteURLValid)
                 OpenClonePopup(_remoteURL.Trim());
+        }
+
+        public void CloneHostedRepository(Models.HostedRepository repo, bool preferSSH)
+        {
+            OpenClonePopup(repo.GetCloneURL(preferSSH));
         }
 
         public void CreateRepository()

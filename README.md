@@ -4,6 +4,15 @@
 
 Cliente Git com interface gráfica para Ubuntu, com as telas organizadas no layout de abas, barra de ferramentas e painel lateral conhecido de outros clientes Git de desktop. "Ramo" é um nome provisório.
 
+![Histórico de um repositório no Ramo, no tema claro](screenshots/ramo-claro.png)
+
+<details>
+<summary>Tema escuro</summary>
+
+![Status dos arquivos no Ramo, no tema escuro](screenshots/ramo-escuro.png)
+
+</details>
+
 ## Origem
 
 O Ramo é derivado do [SourceGit](https://github.com/sourcegit-org/sourcegit), de sourcegit-org, e mantém os recursos dele. O código é distribuído sob a mesma [licença MIT](LICENSE); as licenças dos componentes de terceiros estão em [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
@@ -37,14 +46,14 @@ O aviso `Download is performed unsandboxed as root` pode aparecer no fim da inst
 Recursos opcionais, caso o `apt` não os tenha instalado:
 
 ```sh
-sudo apt install git-lfs git-flow libsecret-tools
+sudo apt install git-lfs git-flow
 ```
-
-O `libsecret-tools` guarda no chaveiro do sistema as chaves de API do assistente de IA.
 
 ### Atualizar e remover
 
-Para atualizar, feche o Ramo, baixe o `.deb` novo e repita o comando de instalação. As preferências e a lista de repositórios são mantidas. Não há atualização automática.
+Para atualizar, feche o Ramo, baixe o `.deb` novo e repita o comando de instalação. As preferências e a lista de repositórios são mantidas.
+
+O Ramo não se atualiza sozinho. Ao abrir, ele consulta no GitHub qual é a última release e, se houver uma mais nova, mostra o botão "Nova versão disponível", que leva à página de download. Nenhum dado seu é enviado além do próprio acesso. Para desligar a consulta, desmarque "Verificar atualizações na inicialização" em Ferramentas > Preferências.
 
 Para remover:
 
@@ -61,7 +70,12 @@ chmod +x Ramo-*.AppImage
 ./Ramo-*.AppImage
 ```
 
-Se ele não abrir por falta do FUSE, use `./Ramo-*.AppImage --appimage-extract-and-run`. O AppImage usa o Git e as bibliotecas do sistema (ICU, OpenSSL, X11 e fontconfig).
+Se ele não abrir por falta do FUSE, use `./Ramo-*.AppImage --appimage-extract-and-run`. O AppImage usa o Git e as bibliotecas do sistema (ICU, OpenSSL, X11 e fontconfig). Instale também o `libsecret-tools`, que o `.deb` já traz: sem ele, senhas e tokens não podem ser guardados no chaveiro.
+
+## Senhas e contas
+
+- **Remotos HTTPS**: a senha ou o token que você digita fica no chaveiro do sistema, e o Ramo não pergunta de novo. Se o `git-credential-manager` ou o `git-credential-libsecret` estiver instalado, ele é usado no lugar. Sem o `libsecret-tools`, a senha fica só na memória, por 15 minutos.
+- **Aba Remoto**: lista os repositórios das suas contas do GitHub, GitLab e Bitbucket para clonar. Cada conta precisa de um token de acesso com permissão de leitura, que é guardado só no chaveiro e usado só para listar. A lista foi testada com servidores simulados, não com os serviços reais.
 
 ## Compilar
 
@@ -76,11 +90,13 @@ dotnet run --project src/SourceGit.csproj
 Para gerar o `.deb` e o AppImage em `build/dist`, sem `sudo`:
 
 ```sh
-REVISION=3 AOT=0 build/scripts/package.ramo.sh                  # os dois
-REVISION=3 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
+REVISION=4 AOT=0 build/scripts/package.ramo.sh                  # os dois
+REVISION=4 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
 ```
 
 `REVISION` é o número no fim da versão do pacote. `AOT=0` gera a versão autocontida comum, a mesma dos pacotes publicados; sem essa opção, o script usa compilação nativa quando encontra o `clang`. As outras opções estão no início do script. Os demais arquivos de empacotamento em `build` são do SourceGit e não foram adaptados.
+
+Os testes automáticos rodam com `dotnet test tests/Ramo.Tests`. O [workflow](.github/workflows/ramo.yml) compila, testa e gera os pacotes a cada envio à `main`; uma tag como `ramo-2026.26-4` também publica a release.
 
 ## Dados do usuário
 

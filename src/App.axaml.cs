@@ -37,7 +37,9 @@ namespace SourceGit
 
             try
             {
-                if (TryLaunchAsRebaseTodoEditor(args, out int exitTodo))
+                if (OperatingSystem.IsLinux() && args.Length > 1 && args[0].Equals(Native.GitCredentialStore.Argument, StringComparison.Ordinal))
+                    Environment.Exit(Native.OS.RunAsCredentialHelper(args[1]) ? 0 : 1);
+                else if (TryLaunchAsRebaseTodoEditor(args, out int exitTodo))
                     Environment.Exit(exitTodo);
                 else if (TryLaunchAsRebaseMessageEditor(args, out int exitMessage))
                     Environment.Exit(exitMessage);
@@ -573,9 +575,11 @@ namespace SourceGit
                 {
                     // Fetch latest release information.
                     using var client = new HttpClient();
-                    client.Timeout = TimeSpan.FromSeconds(5);
+                    client.Timeout = TimeSpan.FromSeconds(manually ? 15 : 5);
+                    client.DefaultRequestHeaders.UserAgent.ParseAdd("git-client"); // Required by GitHub API.
+                    client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
 
-                    var data = await client.GetStringAsync("https://sourcegit-org.github.io/data/version.json");
+                    var data = await client.GetStringAsync(Brand.ReleasesApi);
                     var ver = JsonSerializer.Deserialize(data, JsonCodeGen.Default.Version);
                     if (ver == null)
                         return;

@@ -44,6 +44,8 @@ namespace SourceGit.ViewModels
 
     public class Discard : Popup
     {
+        public override string SureLabel => App.Text(Mode is DiscardAllMode ? "DiscardDialog.All.Sure" : "Shell.Discard");
+
         public object Mode
         {
             get;

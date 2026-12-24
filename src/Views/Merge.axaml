@@ -6,163 +6,49 @@
              xmlns:vm="using:SourceGit.ViewModels"
              xmlns:v="using:SourceGit.Views"
              xmlns:c="using:SourceGit.Converters"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="450"
              x:Class="SourceGit.Views.Merge"
              x:DataType="vm:Merge">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Merge}"/>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.Merge.Confirm}"/>
+    </Border>
 
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.Merge}"/>
-    </StackPanel>
+    <TextBlock Margin="0,12,0,4" Text="{Binding Question}" TextWrapping="Wrap"/>
 
-    <Grid Margin="0,16,0,0" RowDefinitions="32,32,32,Auto,Auto" ColumnDefinitions="130,*">
-      <TextBlock Grid.Row="0" Grid.Column="0"
-                 HorizontalAlignment="Right" VerticalAlignment="Center"
-                 Margin="0,0,8,0"
-                 Text="{DynamicResource Text.Merge.Source}"/>
-      <ContentControl Grid.Row="0" Grid.Column="1" Content="{Binding Source}">
-        <ContentControl.DataTemplates>
-          <DataTemplate DataType="m:Branch">
-            <StackPanel Orientation="Horizontal">
-              <Path Width="14" Height="14" Data="{StaticResource Icons.Branch}"/>
-              <TextBlock VerticalAlignment="Center" Text="{Binding FriendlyName}" Margin="8,0,0,0"/>
-            </StackPanel>
-          </DataTemplate>
+    <CheckBox MinHeight="0" Height="28"
+              Content="{DynamicResource Text.MergeOptions.NoFastForward}"
+              IsChecked="{Binding Options.NoFastForward, Mode=TwoWay}"
+              IsEnabled="{Binding Options.CanCreateMergeCommit}"
+              ToolTip.Tip="--no-ff"/>
 
-          <DataTemplate DataType="m:Commit">
-            <Grid ColumnDefinitions="Auto,Auto,*">
-              <Path Grid.Column="0" Width="14" Height="14" Data="{StaticResource Icons.Commit}"/>
-              <TextBlock Grid.Column="1"
-                         VerticalAlignment="Center"
-                         Text="{Binding SHA, Converter={x:Static c:StringConverters.ToShortSHA}}"
-                         Foreground="DarkOrange"
-                         Margin="8,0,0,0"
-                         FontFamily="{DynamicResource Fonts.Monospace}"/>
-              <TextBlock Grid.Column="2"
-                         VerticalAlignment="Center"
-                         Text="{Binding Subject}"
-                         Margin="4,0,0,0"
-                         TextTrimming="CharacterEllipsis"/>
-            </Grid>
-          </DataTemplate>
+    <v:MergeTestResult State="{Binding TestingState}"/>
 
-          <DataTemplate DataType="m:Tag">
-            <StackPanel Orientation="Horizontal">
-              <Path Width="14" Height="14" Data="{StaticResource Icons.Tag}"/>
-              <TextBlock VerticalAlignment="Center" Text="{Binding Name}" Margin="8,0,0,0"/>
-            </StackPanel>
-          </DataTemplate>
-        </ContentControl.DataTemplates>
-      </ContentControl>
-
-      <TextBlock Grid.Row="1" Grid.Column="0"
-                 HorizontalAlignment="Right" VerticalAlignment="Center"
-                 Margin="0,0,8,0"
-                 Text="{DynamicResource Text.Merge.Into}"/>
-      <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Height="20" VerticalAlignment="Center">
-        <Path Margin="0,0,8,0" Width="14" Height="14" Fill="{DynamicResource Brush.FG1}" Data="{StaticResource Icons.Branch}"/>
-        <TextBlock Text="{Binding Into}"/>
-      </StackPanel>
-
-      <TextBlock Grid.Row="2" Grid.Column="0"
-                 HorizontalAlignment="Right" VerticalAlignment="Center"
-                 Margin="0,0,8,0"
-                 Text="{DynamicResource Text.Merge.Mode}"/>
-      <ComboBox Grid.Row="2" Grid.Column="1"
-                Height="28"
-                Padding="8,0"
-                VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                ItemsSource="{Binding Source={x:Static m:MergeMode.Supported}}"
-                SelectedItem="{Binding Mode, Mode=TwoWay}"
-                Grid.IsSharedSizeScope="True">
-        <ComboBox.ItemTemplate>
-          <DataTemplate DataType="m:MergeMode">
-            <Grid Height="20">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="MergeModeNameColumn"/>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="MergeModeDescriptionColumn"/>
-                <ColumnDefinition Width="Auto" SharedSizeGroup="MergeModeOptionColumn"/>
-              </Grid.ColumnDefinitions>
-
-              <TextBlock Grid.Column="0" Text="{Binding Name, Converter={x:Static c:StringConverters.Translate}}"/>
-              <TextBlock Grid.Column="1" Text="{Binding Desc, Converter={x:Static c:StringConverters.Translate}}" Margin="8,0" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
-              <TextBlock Grid.Column="2" Text="{Binding Arg}" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
-            </Grid>
-          </DataTemplate>
-        </ComboBox.ItemTemplate>
-
-        <ComboBox.SelectionBoxItemTemplate>
-          <DataTemplate DataType="m:MergeMode">
-            <Grid ColumnDefinitions="Auto,*">
-              <TextBlock Grid.Column="0" Text="{Binding Name, Converter={x:Static c:StringConverters.Translate}}" Margin="0,0,8,0"/>
-              <TextBlock Grid.Column="1" Text="{Binding Desc, Converter={x:Static c:StringConverters.Translate}}" HorizontalAlignment="Right" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
-            </Grid>
-          </DataTemplate>
-        </ComboBox.SelectionBoxItemTemplate>
-      </ComboBox>
-
-      <CheckBox Grid.Row="3" Grid.Column="1"
-                Height="32"
+    <ToggleButton x:Name="Advanced" Classes="advanced_options" Content="{DynamicResource Text.AdvancedOptions}"/>
+    <StackPanel Margin="18,0,0,0" IsVisible="{Binding #Advanced.IsChecked}">
+      <CheckBox MinHeight="0" Height="26"
+                Content="{DynamicResource Text.MergeOptions.Commit}"
+                IsChecked="{Binding Options.CommitImmediately, Mode=TwoWay}"
+                IsEnabled="{Binding Options.CanCreateMergeCommit}"
+                ToolTip.Tip="--no-commit"/>
+      <CheckBox MinHeight="0" Height="26"
+                Content="{DynamicResource Text.MergeOptions.Log}"
+                IsChecked="{Binding Options.IncludeMessages, Mode=TwoWay}"
+                IsEnabled="{Binding Options.CanCreateMergeCommit}"
+                ToolTip.Tip="--log"/>
+      <CheckBox MinHeight="0" Height="26"
                 Content="{DynamicResource Text.Merge.Edit}"
-                IsChecked="{Binding Edit, Mode=TwoWay}"
-                IsVisible="{Binding CanEditMessage, Mode=OneWay}"
+                IsChecked="{Binding Options.EditMessage, Mode=TwoWay}"
+                IsEnabled="{Binding Options.CanCreateMergeCommit}"
                 ToolTip.Tip="--edit"/>
-
-      <Grid Grid.Row="4" Grid.Column="1"
-            Height="32"
-            IsVisible="{Binding TestingState, Converter={x:Static ObjectConverters.NotEqual}, ConverterParameter={x:Static vm:MergeTestingState.Disabled}}">
-        <StackPanel Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    IsVisible="{Binding TestingState, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.Testing}}">
-          <v:LoadingIcon Width="14" Height="14"
-                         IsVisible="{Binding TestingState, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.Testing}}"/>
-
-          <TextBlock Margin="8,0,0,0"
-                     VerticalAlignment="Center"
-                     Text="{DynamicResource Text.Merge.Test}"/>
-        </StackPanel>
-
-        <StackPanel Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    IsVisible="{Binding TestingState, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.NoConflicts}}">
-          <Path Width="14" Height="14"
-                Data="{DynamicResource Icons.CheckCircled}"
-                Fill="Green"/>
-
-          <TextBlock Margin="8,0,0,0"
-                     VerticalAlignment="Center"
-                     Text="{DynamicResource Text.Merge.Test.NoConflicts}"/>
-        </StackPanel>
-
-        <StackPanel Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    IsVisible="{Binding TestingState, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.WillCauseConflicts}}">
-          <Path Width="14" Height="14"
-                Data="{DynamicResource Icons.Error}"
-                Fill="Goldenrod"/>
-
-          <TextBlock Margin="8,0,0,0"
-                     VerticalAlignment="Center"
-                     Text="{DynamicResource Text.Merge.Test.WillCauseConflicts}"/>
-        </StackPanel>
-
-        <StackPanel Orientation="Horizontal"
-                    VerticalAlignment="Center"
-                    IsVisible="{Binding TestingState, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static vm:MergeTestingState.UnknownError}}">
-          <Path Width="14" Height="14"
-                Data="{DynamicResource Icons.Error}"
-                Fill="Goldenrod"/>
-
-          <TextBlock Margin="8,0,0,0"
-                     VerticalAlignment="Center"
-                     Text="{DynamicResource Text.Merge.Test.UnknownError}"/>
-        </StackPanel>
-      </Grid>
-    </Grid>
+      <CheckBox MinHeight="0" Height="26"
+                Content="{DynamicResource Text.MergeOptions.FastForwardOnly}"
+                IsChecked="{Binding Options.FastForwardOnly, Mode=TwoWay}"
+                ToolTip.Tip="--ff-only"/>
+      <CheckBox MinHeight="0" Height="26"
+                Content="{DynamicResource Text.MergeOptions.Squash}"
+                IsChecked="{Binding Options.Squash, Mode=TwoWay}"
+                ToolTip.Tip="--squash"/>
+    </StackPanel>
   </StackPanel>
 </UserControl>

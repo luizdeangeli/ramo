@@ -29,8 +29,20 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _progressDescription, value);
         }
 
+        /// <summary>Text of the confirm button, usually the name of the action.</summary>
+        public virtual string SureLabel => App.Text("Sure");
+
+        public virtual double PreferredWidth => 560;
+
+        /// <summary>True when it's shown inside a tab of another dialog, which already has a title.</summary>
+        public bool IsTabContent
+        {
+            get;
+            set;
+        } = false;
+
         [UnconditionalSuppressMessage("AssemblyLoadTrimming", "IL2026:RequiresUnreferencedCode")]
-        public bool Check()
+        public virtual bool Check()
         {
             if (HasErrors)
                 return false;
@@ -45,7 +57,7 @@ namespace SourceGit.ViewModels
                 ProgressDescription = desc;
         }
 
-        public void Cleanup()
+        public virtual void Cleanup()
         {
             _log?.Unsubscribe(this);
         }

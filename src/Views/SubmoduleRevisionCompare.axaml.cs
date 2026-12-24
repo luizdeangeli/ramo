@@ -67,7 +67,7 @@ namespace SourceGit.Views
                         var openWithMerger = new MenuItem();
                         openWithMerger.Header = App.Text("OpenInExternalMergeTool");
                         openWithMerger.Icon = this.CreateMenuIcon("Icons.OpenWith");
-                        openWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+D" : "Ctrl+Shift+D";
+                        openWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+D" : "Ctrl+D";
                         openWithMerger.Click += (_, ev) =>
                         {
                             vm.OpenInExternalDiffTool(change);
@@ -106,7 +106,7 @@ namespace SourceGit.Views
                     var copyFullPath = new MenuItem();
                     copyFullPath.Header = App.Text("CopyFullPath");
                     copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
                     copyFullPath.Click += async (_, ev) =>
                     {
                         await this.CopyTextAsync(selectedSingleFolder ? fullPathOfFolder : changeFullPath);
@@ -163,7 +163,7 @@ namespace SourceGit.Views
                     var copyFullPath = new MenuItem();
                     copyFullPath.Header = App.Text("CopyFullPath");
                     copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
                     copyFullPath.Click += async (_, ev) =>
                     {
                         if (selectedSingleFolder)
@@ -202,7 +202,7 @@ namespace SourceGit.Views
             if (e.Key == Key.C && e.KeyModifiers.HasFlag(cmdKey))
             {
                 var builder = new StringBuilder();
-                var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+                var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
                 if (selection.IsSingleFolder)
                 {
                     builder.Append(copyAbsPath ? vm.GetAbsPath(selection.SingleFolderPath) : selection.SingleFolderPath);

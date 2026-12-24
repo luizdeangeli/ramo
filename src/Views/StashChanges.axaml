@@ -3,87 +3,56 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:m="using:SourceGit.Models"
-             xmlns:c="using:SourceGit.Converters"
              xmlns:vm="using:SourceGit.ViewModels"
              xmlns:v="using:SourceGit.Views"
-             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
+             xmlns:c="using:SourceGit.Converters"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="450"
              x:Class="SourceGit.Views.StashChanges"
              x:DataType="vm:StashChanges">
-  <StackPanel Orientation="Vertical" Margin="8,0,0,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Stashes.Add}"/>
+  <StackPanel Orientation="Vertical" Margin="8,0">
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.StashDialog}"/>
+    </Border>
 
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.Stash.Title}"/>
-    </StackPanel>
+    <TextBlock Margin="0,12,0,0"
+               Text="{DynamicResource Text.StashDialog.Tip}"
+               TextWrapping="Wrap"
+               IsVisible="{Binding !HasSelectedFiles}"/>
+    <TextBlock Margin="0,12,0,0"
+               Text="{DynamicResource Text.StashDialog.TipForSelectedFiles}"
+               TextWrapping="Wrap"
+               IsVisible="{Binding HasSelectedFiles}"/>
 
-    <Grid Margin="8,20,0,0" RowDefinitions="32,Auto,Auto,Auto,Auto" ColumnDefinitions="100,356">
-      <TextBlock Grid.Row="0" Grid.Column="0"
-                 HorizontalAlignment="Right"
-                 Margin="8,0"
-                 Text="{DynamicResource Text.Stash.Mode}"/>
-      <ComboBox Grid.Row="0" Grid.Column="1"
-                MinHeight="28"
-                Padding="8,0"
-                ItemsSource="{Binding Source={x:Static m:DealWithChangesAfterStashing.Supported}}"
-                SelectedIndex="{Binding ChangesAfterStashing, Mode=TwoWay}"
-                HorizontalAlignment="Stretch">
-        <ComboBox.ItemTemplate>
-          <DataTemplate DataType="m:DealWithChangesAfterStashing">
-            <Grid Height="20" ColumnDefinitions="Auto,*">
-              <TextBlock Grid.Column="0" Text="{Binding Label, Converter={x:Static c:StringConverters.Translate}}"/>
-              <TextBlock Grid.Column="1" Text="{Binding Desc, Converter={x:Static c:StringConverters.Translate}}" Margin="8,0" FontSize="11" Foreground="{DynamicResource Brush.FG2}"/>
-            </Grid>
-          </DataTemplate>
-        </ComboBox.ItemTemplate>
-      </ComboBox>
+    <TextBox Height="28"
+             Margin="0,10,0,4"
+             CornerRadius="3"
+             VerticalContentAlignment="Center"
+             Text="{Binding Message, Mode=TwoWay}"
+             Watermark="{DynamicResource Text.Stash.Message.Placeholder}"/>
 
-      <TextBlock Grid.Row="1" Grid.Column="0"
-                 HorizontalAlignment="Right" VerticalAlignment="Top"
-                 Margin="0,8,8,0"
-                 Text="{DynamicResource Text.Stash.Message}"/>
-      <TextBox Grid.Row="1" Grid.Column="1"
-               Height="100"
-               Margin="0,4,0,0"
-               CornerRadius="3"
-               Text="{Binding Message, Mode=TwoWay}"
-               Watermark="{DynamicResource Text.Stash.Message.Placeholder}"
-               AcceptsReturn="True"
-               AcceptsTab="False"
-               VerticalContentAlignment="Top"
-               Padding="4"
-               Tag="{Binding Source={x:Static v:StealHotKey.Enter}}"/>
+    <CheckBox MinHeight="0" Height="28"
+              Content="{DynamicResource Text.StashDialog.KeepStaged}"
+              IsChecked="{Binding KeepStaged, Mode=TwoWay}"
+              ToolTip.Tip="--keep-index"/>
 
-      <CheckBox Grid.Row="2" Grid.Column="1"
-                Height="32"
+    <ToggleButton x:Name="Advanced" Classes="advanced_options" Content="{DynamicResource Text.AdvancedOptions}"/>
+    <StackPanel Margin="18,0,0,0" IsVisible="{Binding #Advanced.IsChecked}">
+      <CheckBox MinHeight="0" Height="28"
                 Content="{DynamicResource Text.Stash.OnlyStagedChanges}"
                 IsChecked="{Binding OnlyStaged, Mode=TwoWay}"
                 IsVisible="{Binding !HasSelectedFiles}"
-                ToolTip.Tip="--staged. If file is staged partically, the unstaged part of it will also be stashed."/>
+                ToolTip.Tip="--staged"/>
 
-      <CheckBox Grid.Row="3" Grid.Column="1"
-                Height="32"
+      <CheckBox MinHeight="0" Height="28"
                 Content="{DynamicResource Text.Stash.IncludeUntracked}"
                 IsChecked="{Binding IncludeUntracked, Mode=TwoWay}"
-                ToolTip.Tip="--include-untracked">
-        <CheckBox.IsVisible>
-          <MultiBinding Converter="{x:Static BoolConverters.And}">
-            <Binding Path="HasSelectedFiles" Converter="{x:Static BoolConverters.Not}"/>
-            <Binding Path="OnlyStaged" Converter="{x:Static BoolConverters.Not}"/>
-          </MultiBinding>
-        </CheckBox.IsVisible>
-      </CheckBox>
+                IsEnabled="{Binding !OnlyStaged}"
+                IsVisible="{Binding !HasSelectedFiles}"
+                ToolTip.Tip="--include-untracked"/>
 
-      <TextBlock Grid.Row="4" Grid.Column="1"
-                 Classes="small"
-                 Margin="0,4,0,0"
-                 Text="{DynamicResource Text.Stash.TipForSelectedFiles}"
-                 TextWrapping="Wrap"
-                 Foreground="{DynamicResource Brush.FG2}"
-                 IsVisible="{Binding HasSelectedFiles}"/>
-    </Grid>
+      <CheckBox MinHeight="0" Height="28"
+                Content="{DynamicResource Text.StashDialog.KeepAll}"
+                IsChecked="{Binding KeepAll, Mode=TwoWay}"/>
+    </StackPanel>
   </StackPanel>
 </UserControl>

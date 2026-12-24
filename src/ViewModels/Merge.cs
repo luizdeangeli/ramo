@@ -25,27 +25,17 @@ namespace SourceGit.ViewModels
             get;
         }
 
-        public Models.MergeMode Mode
-        {
-            get => _mode;
-            set
-            {
-                if (SetProperty(ref _mode, value))
-                    CanEditMessage = _mode == Models.MergeMode.Default || _mode == Models.MergeMode.NoFastForward;
-            }
-        }
-
-        public bool CanEditMessage
-        {
-            get => _canEditMessage;
-            set => SetProperty(ref _canEditMessage, value);
-        }
-
-        public bool Edit
+        public Models.MergeOptions Options
         {
             get;
-            set;
-        } = false;
+        }
+
+        public string Question
+        {
+            get;
+        }
+
+        public override string SureLabel => App.Text("Shell.Merge");
 
         public MergeTestingState TestingState
         {
@@ -60,7 +50,8 @@ namespace SourceGit.ViewModels
 
             Source = source;
             Into = into;
-            Mode = forceFastForward ? Models.MergeMode.FastForward : AutoSelectMergeMode();
+            Options = forceFastForward ? new Models.MergeOptions() { FastForwardOnly = true } : GetDefaultOptions(repo, into);
+            Question = App.Text("Merge.Question", _sourceName, into);
 
             if (!forceFastForward)
                 Test();
@@ -73,7 +64,8 @@ namespace SourceGit.ViewModels
 
             Source = source;
             Into = into;
-            Mode = AutoSelectMergeMode();
+            Options = GetDefaultOptions(repo, into);
+            Question = App.Text("Merge.Question", source.SHA.Substring(0, 10), into);
 
             Test();
         }
@@ -85,7 +77,8 @@ namespace SourceGit.ViewModels
 
             Source = source;
             Into = into;
-            Mode = AutoSelectMergeMode();
+            Options = GetDefaultOptions(repo, into);
+            Question = App.Text("Merge.Question", _sourceName, into);
 
             Test();
         }
@@ -99,37 +92,43 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog($"Merging '{_sourceName}' into '{Into}'");
             Use(log);
 
-            var succ = await new Commands.Merge(_repo.FullPath, _sourceName, Mode.Arg, _canEditMessage && Edit)
-                .Use(log)
-                .ExecAsync();
-
-            if (succ)
-            {
-                var squashMsgFile = Path.Combine(_repo.GitDir, "SQUASH_MSG");
-                if (Mode == Models.MergeMode.Squash && File.Exists(squashMsgFile))
-                {
-                    var msg = await File.ReadAllTextAsync(squashMsgFile);
-                    _repo.SetCommitMessage(msg);
-                }
-
-                await _repo.AutoUpdateSubmodulesAsync(log);
-            }
-
+            await RunAsync(_repo, _sourceName, Options, log);
             log.Complete();
-
-            if (succ && _repo.SelectedViewIndex == 0)
-            {
-                var head = await new Commands.QueryRevisionByRefName(_repo.FullPath, "HEAD").GetResultAsync();
-                _repo.NavigateToCommit(head, true);
-            }
-
             return true;
         }
 
-        private Models.MergeMode AutoSelectMergeMode()
+        public static async Task RunAsync(Repository repo, string source, Models.MergeOptions options, CommandLog log)
         {
-            var config = new Commands.Config(_repo.FullPath).Get($"branch.{Into}.mergeoptions");
-            var mode = config switch
+            var succ = await new Commands.Merge(repo.FullPath, source, options.ToMergeArgs(), options.EditMessage && options.CanCreateMergeCommit)
+                .Use(log)
+                .ExecAsync();
+
+            if (!succ)
+                return;
+
+            var squashMsgFile = Path.Combine(repo.GitDir, "SQUASH_MSG");
+            if (options.Squash && File.Exists(squashMsgFile))
+            {
+                var msg = await File.ReadAllTextAsync(squashMsgFile);
+                repo.SetCommitMessage(msg);
+            }
+
+            await repo.AutoUpdateSubmodulesAsync(log);
+
+            if (repo.SelectedViewIndex == 0)
+            {
+                var head = await new Commands.QueryRevisionByRefName(repo.FullPath, "HEAD").GetResultAsync();
+                repo.NavigateToCommit(head, true);
+            }
+        }
+
+        /// <summary>
+        ///     The configuration of the branch comes first, then the one of the repository in this app and, at last, `merge.ff`.
+        /// </summary>
+        public static Models.MergeOptions GetDefaultOptions(Repository repo, string into)
+        {
+            var config = new Commands.Config(repo.FullPath);
+            var mode = config.Get($"branch.{into}.mergeoptions") switch
             {
                 "--ff-only" => Models.MergeMode.FastForward,
                 "--no-ff" => Models.MergeMode.NoFastForward,
@@ -138,14 +137,14 @@ namespace SourceGit.ViewModels
                 _ => null,
             };
 
+            var preferred = repo.Settings.PreferredMergeMode;
+            if (mode == null && preferred > 0 && preferred < Models.MergeMode.Supported.Length)
+                mode = Models.MergeMode.Supported[preferred];
+
             if (mode != null)
-                return mode;
+                return Models.MergeOptions.From(mode);
 
-            var preferredMergeModeIdx = _repo.Settings.PreferredMergeMode;
-            if (preferredMergeModeIdx < 0 || preferredMergeModeIdx > Models.MergeMode.Supported.Length)
-                return Models.MergeMode.Default;
-
-            return Models.MergeMode.Supported[preferredMergeModeIdx];
+            return new Models.MergeOptions().WithFastForwardConfig(config.Get("merge.ff"));
         }
 
         private void Test()
@@ -172,8 +171,6 @@ namespace SourceGit.ViewModels
 
         private readonly Repository _repo = null;
         private readonly string _sourceName;
-        private Models.MergeMode _mode = Models.MergeMode.Default;
-        private bool _canEditMessage = true;
         private MergeTestingState _testingState = MergeTestingState.Disabled;
     }
 }

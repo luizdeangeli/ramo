@@ -5,21 +5,16 @@
              xmlns:m="using:SourceGit.Models"
              xmlns:vm="using:SourceGit.ViewModels"
              xmlns:v="using:SourceGit.Views"
-             mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
+             xmlns:c="using:SourceGit.Converters"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="450"
              x:Class="SourceGit.Views.Pull"
              x:DataType="vm:Pull">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Pull}"/>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.Pull}"/>
+    </Border>
 
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.Pull.Title}"/>
-    </StackPanel>
-
-    <Grid Margin="0,16,0,0" RowDefinitions="32,32,32,Auto,32" ColumnDefinitions="140,*">
+    <Grid Margin="0,12,0,0" RowDefinitions="32,26,32,28,Auto" ColumnDefinitions="170,*">
       <TextBlock Grid.Row="0" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
@@ -40,28 +35,43 @@
         </ComboBox.ItemTemplate>
       </ComboBox>
 
-      <TextBlock Grid.Row="1" Grid.Column="0"
-                 HorizontalAlignment="Right" VerticalAlignment="Center"
-                 Margin="0,0,8,0"
-                 Text="{DynamicResource Text.Pull.Branch}"/>
-      <v:BranchSelector Grid.Row="1" Grid.Column="1"
-                        Height="28"
-                        VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                        Branches="{Binding RemoteBranches, Mode=OneWay}"
-                        SelectedBranch="{Binding SelectedBranch, Mode=TwoWay}"
-                        UsePureName="True"
-                        IsEnabled="{Binding !HasSpecifiedRemoteBranch}"/>
+      <TextBlock Grid.Row="1" Grid.Column="1"
+                 VerticalAlignment="Center"
+                 Text="{Binding RemoteURL}"
+                 Foreground="{DynamicResource Brush.FG2}"
+                 TextTrimming="CharacterEllipsis"
+                 ToolTip.Tip="{Binding RemoteURL}"/>
 
       <TextBlock Grid.Row="2" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
-                 Text="{DynamicResource Text.Pull.Into}"/>
-      <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Height="20" VerticalAlignment="Center">
-        <Path Margin="2,0,8,0" Width="14" Height="14" Fill="{DynamicResource Brush.FG1}" Data="{StaticResource Icons.Branch}"/>
-        <TextBlock Text="{Binding Current.Name}"/>
-      </StackPanel>
+                 Text="{DynamicResource Text.Pull.Branch}"/>
+      <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto">
+        <v:BranchSelector Grid.Column="0"
+                          Height="28"
+                          VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                          Branches="{Binding RemoteBranches, Mode=OneWay}"
+                          SelectedBranch="{Binding SelectedBranch, Mode=TwoWay}"
+                          UsePureName="True"
+                          IsEnabled="{Binding !HasSpecifiedRemoteBranch}"/>
+        <Button Grid.Column="1"
+                Classes="flat"
+                Height="28" MinWidth="90"
+                Margin="6,0,0,0" Padding="12,0"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                Content="{DynamicResource Text.Pull.Refresh}"
+                Click="OnRefresh"
+                IsVisible="{Binding !HasSpecifiedRemoteBranch}"
+                IsEnabled="{Binding !IsRefreshing}"/>
+      </Grid>
 
-      <Border Grid.Row="3" Grid.Column="0"
+      <TextBlock Grid.Row="3" Grid.Column="0"
+                 HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Margin="0,0,8,0"
+                 Text="{DynamicResource Text.Pull.Into}"/>
+      <TextBlock Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" Text="{Binding Current.Name}"/>
+
+      <Border Grid.Row="4" Grid.Column="0"
               Height="32"
               VerticalAlignment="Top"
               IsVisible="{Binding HasLocalChanges, Mode=OneWay}">
@@ -69,14 +79,11 @@
                    Margin="0,0,8,0"
                    Text="{DynamicResource Text.Pull.LocalChanges}"/>
       </Border>
-      <v:DealWithLocalChangesMethod Grid.Row="3" Grid.Column="1"
+      <v:DealWithLocalChangesMethod Grid.Row="4" Grid.Column="1"
                                     Method="{Binding DealWithLocalChanges, Mode=TwoWay}"
                                     IsVisible="{Binding HasLocalChanges, Mode=OneWay}"/>
-
-      <CheckBox Grid.Row="4" Grid.Column="1"
-                Content="{DynamicResource Text.Pull.UseRebase}"
-                IsChecked="{Binding UseRebase, Mode=TwoWay}"
-                ToolTip.Tip="--rebase"/>
     </Grid>
+
+    <v:MergeOptionsEditor Margin="0,4,0,0" IsPull="True" DataContext="{Binding Options}"/>
   </StackPanel>
 </UserControl>

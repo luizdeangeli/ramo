@@ -484,6 +484,11 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        public void FocusMessage()
+        {
+            Editor.Focus();
+        }
+
         private void OnSuggestionTapped(object sender, TappedEventArgs e)
         {
             if (sender is Control { DataContext: CommitMessageTextBoxSuggestion suggestion })

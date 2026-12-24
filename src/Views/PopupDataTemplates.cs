@@ -16,6 +16,10 @@ namespace SourceGit.Views
         {
             var control = ControlExtensions.CreateFromViewModels(param);
 
+            // The content of the selected tab takes the focus by itself.
+            if (param is ViewModels.TabbedPopup)
+                return control;
+
             control.Loaded += (o, e) =>
             {
                 if (o is not Control ctl)
@@ -29,7 +33,8 @@ namespace SourceGit.Views
 
                     if (input is InputElement { Focusable: true, IsEffectivelyEnabled: true } focusable)
                     {
-                        focusable.Focus(NavigationMethod.Directional);
+                        // The focus is highlighted only where the user is expected to type.
+                        focusable.Focus(input is TextBox ? NavigationMethod.Directional : NavigationMethod.Unspecified);
                         if (input is TextBox box)
                             box.CaretIndex = box.CaretIndex = box.Text?.Length ?? 0;
                         return;

@@ -116,8 +116,14 @@ namespace SourceGit.ViewModels
             get => File.Exists(Path.Combine(_gitDir, "rebase-merge", "amend"));
         }
 
+        private string MessageFile
+        {
+            get => Path.Combine(_gitDir, "rebase-merge", "message");
+        }
+
         public RebaseInProgress(Repository repo)
         {
+            _repoPath = repo.FullPath;
             _gitDir = repo.GitDir;
             Name = "Rebase";
 
@@ -165,24 +171,33 @@ namespace SourceGit.ViewModels
         }
 
         /// <summary>
+        ///     With nothing staged, `git rebase --continue` keeps the commit as it is. So, the new message has to be amended first.
+        /// </summary>
+        public async Task<bool> AmendCommitMessageAsync(string message, bool signOff, bool noVerify, Models.ICommandLog log)
+        {
+            if (!IsStoppedToEdit)
+                return true;
+
+            var (_, isEdited) = await CompareCommitMessageAsync(message);
+            return !isEdited || await new Commands.Commit(_repoPath, message, signOff, noVerify, true, false).Use(log).RunAsync();
+        }
+
+        /// <summary>
         ///     Unlike the other operations, `git rebase --continue` takes the commit message from `rebase-merge/message` (or from
         ///     the job file, in an interactive rebase started by this app) and ignores `MERGE_MSG`.
         /// </summary>
-        /// <returns>True when the message is not the one git had prepared</returns>
-        public async Task<bool> UpdateCommitMessageAsync(string message)
+        public async Task UpdateCommitMessageAsync(string message)
         {
-            var messageFile = Path.Combine(_gitDir, "rebase-merge", "message");
-            if (!File.Exists(messageFile))
-                return false;
+            var (original, isEdited) = await CompareCommitMessageAsync(message);
+            if (original == null)
+                return;
 
-            var original = Models.ConflictsHint.Remove((await File.ReadAllTextAsync(messageFile)).Trim());
-            var isEdited = !string.IsNullOrWhiteSpace(message) && !message.Trim().Equals(original, StringComparison.Ordinal);
-            await File.WriteAllTextAsync(messageFile, isEdited ? message : original);
+            await File.WriteAllTextAsync(MessageFile, isEdited ? message : original);
 
             var jobFile = Path.Combine(_gitDir, "sourcegit.interactive_rebase");
             var doneFile = Path.Combine(_gitDir, "rebase-merge", "done");
             if (!isEdited || !File.Exists(jobFile) || !File.Exists(doneFile))
-                return isEdited;
+                return;
 
             try
             {
@@ -197,8 +212,16 @@ namespace SourceGit.ViewModels
             {
                 Native.OS.LogException(e);
             }
+        }
 
-            return true;
+        /// <returns>The message git had prepared, or null if there is none, and if the given one is different</returns>
+        private async Task<(string Original, bool IsEdited)> CompareCommitMessageAsync(string message)
+        {
+            if (!File.Exists(MessageFile))
+                return (null, false);
+
+            var original = Models.ConflictsHint.Remove((await File.ReadAllTextAsync(MessageFile)).Trim());
+            return (original, !string.IsNullOrWhiteSpace(message) && !message.Trim().Equals(original, StringComparison.Ordinal));
         }
 
         protected override void OnAborted()
@@ -216,6 +239,7 @@ namespace SourceGit.ViewModels
                 File.Delete(jobFile);
         }
 
+        private readonly string _repoPath;
         private readonly string _gitDir;
     }
 

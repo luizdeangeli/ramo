@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace SourceGit.ViewModels
@@ -21,6 +22,7 @@ namespace SourceGit.ViewModels
                 {
                     Candidates = null;
                     SelectedCandidate = null;
+                    IsSearchIncomplete = false;
                 }
             }
         }
@@ -38,6 +40,15 @@ namespace SourceGit.ViewModels
         {
             get => _selectedCandidate;
             set => SetProperty(ref _selectedCandidate, value);
+        }
+
+        /// <summary>
+        ///     The search stopped before the end, so there may be repositories that are not in the list.
+        /// </summary>
+        public bool IsSearchIncomplete
+        {
+            get => _isSearchIncomplete;
+            private set => SetProperty(ref _isSearchIncomplete, value);
         }
 
         public List<TargetGroup> Groups
@@ -84,6 +95,9 @@ namespace SourceGit.ViewModels
             if (_selectedCandidate == null && !await new Commands.IsRepositoryRoot(target).GetResultAsync())
             {
                 var candidates = await FindCandidatesAsync(target);
+                if (candidates == null) // Canceled
+                    return false;
+
                 if (candidates.Count > 0)
                 {
                     // Never open a repository other than the chosen folder without asking.
@@ -166,41 +180,86 @@ namespace SourceGit.ViewModels
             return true;
         }
 
-        private static async Task<List<RepositoryCandidate>> FindCandidatesAsync(string folder)
+        public override void Terminate()
         {
-            var outs = await Task.Run(() =>
+            _cancellation?.Cancel();
+        }
+
+        /// <summary>
+        ///     Lists the repositories inside a folder, the closest ones first when there are too many of them. Hidden folders and
+        ///     symbolic links are skipped.
+        /// </summary>
+        /// <returns>The repositories and if every folder was visited</returns>
+        public static (List<string> Found, bool IsComplete) FindNestedRepositories(string folder, int maxFolders, CancellationToken token)
+        {
+            var opts = new EnumerationOptions() { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.ReparsePoint };
+            var found = new List<string>();
+            var pending = new Queue<(DirectoryInfo Dir, int Depth)>();
+            pending.Enqueue((new DirectoryInfo(folder), 0));
+
+            var visited = 0;
+            while (pending.TryDequeue(out var current))
             {
-                var found = new List<RepositoryCandidate>();
-                FindNestedRepositories(new DirectoryInfo(folder), found, 0);
-                found.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
-                return found;
-            });
+                try
+                {
+                    foreach (var sub in current.Dir.EnumerateDirectories("*", opts))
+                    {
+                        token.ThrowIfCancellationRequested();
+
+                        if (visited++ >= maxFolders || found.Count >= MAX_CANDIDATES)
+                            return (found, false);
+
+                        if (sub.Name.Equals("node_modules", StringComparison.Ordinal))
+                            continue;
+
+                        var git = Path.Combine(sub.FullName, ".git");
+                        if (Directory.Exists(git) || File.Exists(git))
+                            found.Add(sub.FullName.Replace('\\', '/'));
+                        else if (current.Depth < MAX_DEPTH)
+                            pending.Enqueue((sub, current.Depth + 1));
+                    }
+                }
+                catch (IOException)
+                {
+                    // Folder removed during the search or in an unavailable drive.
+                }
+            }
+
+            return (found, true);
+        }
+
+        private async Task<List<RepositoryCandidate>> FindCandidatesAsync(string folder)
+        {
+            using var cancellation = new CancellationTokenSource();
+            _cancellation = cancellation;
+            CanTerminate = true;
+            ProgressDescription = App.Text("OpenLocalRepository.Searching", folder);
+
+            var outs = new List<RepositoryCandidate>();
+            try
+            {
+                var (found, isComplete) = await Task.Run(() => FindNestedRepositories(folder, MAX_FOLDERS, cancellation.Token));
+                found.Sort(Models.NumericSort.Compare);
+                foreach (var path in found)
+                    outs.Add(new RepositoryCandidate(path, false));
+                IsSearchIncomplete = !isComplete;
+            }
+            catch (OperationCanceledException)
+            {
+                return null;
+            }
+            finally
+            {
+                _cancellation = null;
+                CanTerminate = false;
+                ProgressDescription = string.Empty;
+            }
 
             var container = await new Commands.QueryRepositoryRootPath(folder).GetResultAsync();
             if (container.IsSuccess && !string.IsNullOrWhiteSpace(container.StdOut))
                 outs.Add(new RepositoryCandidate(container.StdOut.Trim(), true));
 
             return outs;
-        }
-
-        private static void FindNestedRepositories(DirectoryInfo dir, List<RepositoryCandidate> outs, int depth)
-        {
-            // Hidden folders and symbolic links are skipped.
-            var opts = new EnumerationOptions() { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.Hidden | FileAttributes.ReparsePoint };
-            foreach (var sub in dir.EnumerateDirectories("*", opts))
-            {
-                if (outs.Count >= 50)
-                    return;
-
-                if (sub.Name.Equals("node_modules", StringComparison.Ordinal))
-                    continue;
-
-                var git = Path.Combine(sub.FullName, ".git");
-                if (Directory.Exists(git) || File.Exists(git))
-                    outs.Add(new RepositoryCandidate(sub.FullName.Replace('\\', '/'), false));
-                else if (depth < 4)
-                    FindNestedRepositories(sub, outs, depth + 1);
-            }
         }
 
         private void CollectGroups(List<TargetGroup> outs, List<RepositoryNode> collections, string prefix = null)
@@ -216,11 +275,17 @@ namespace SourceGit.ViewModels
             }
         }
 
+        private const int MAX_CANDIDATES = 50;
+        private const int MAX_FOLDERS = 20000;
+        private const int MAX_DEPTH = 4;
+
         private string _pageId = string.Empty;
         private string _repoPath = string.Empty;
         private int _selectedGroupIndex = 0;
         private int _bookmark = 0;
         private List<RepositoryCandidate> _candidates = null;
         private RepositoryCandidate _selectedCandidate = null;
+        private bool _isSearchIncomplete = false;
+        private CancellationTokenSource _cancellation = null;
     }
 }

@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m="using:SourceGit.Models"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             xmlns:c="using:SourceGit.Converters"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="450"
+             x:Class="SourceGit.Views.RemoveBranches"
+             x:DataType="vm:RemoveBranches">
+  <StackPanel Orientation="Vertical">
+    <Border Height="230" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}" Background="{DynamicResource Brush.Contents}">
+      <Grid RowDefinitions="24,*">
+        <Border Grid.Row="0" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border2}">
+          <Grid ColumnDefinitions="32,*,110">
+            <TextBlock Grid.Column="1" Classes="table_header" VerticalAlignment="Center" Text="{DynamicResource Text.BranchDialog.Delete.Branch}"/>
+            <TextBlock Grid.Column="2" Classes="table_header" VerticalAlignment="Center" Text="{DynamicResource Text.BranchDialog.Delete.Type}"/>
+          </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding Branches}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:RemovableBranch">
+                <CheckBox MinHeight="0" Height="24" Padding="0" Margin="8,0,0,0" HorizontalAlignment="Stretch" IsChecked="{Binding IsChecked, Mode=TwoWay}">
+                  <Grid ColumnDefinitions="*,110">
+                    <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Kind}"/>
+                  </Grid>
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+
+    <CheckBox MinHeight="0" Height="28" Margin="0,4,0,0"
+              Content="{DynamicResource Text.BranchDialog.Delete.Force}"
+              IsChecked="{Binding Force, Mode=TwoWay}"
+              ToolTip.Tip="-D"/>
+
+    <Grid ColumnDefinitions="Auto,*" Margin="0,6,0,0" IsVisible="{Binding HasCheckedRemote}">
+      <Path Grid.Column="0" Width="14" Height="14" VerticalAlignment="Top" Data="{StaticResource Icons.Error}" Fill="DarkOrange"/>
+      <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="{DynamicResource Text.BranchDialog.Delete.RemoteTip}" TextWrapping="Wrap" Foreground="DarkOrange"/>
+    </Grid>
+    <Grid ColumnDefinitions="Auto,*" Margin="0,6,0,0" IsVisible="{Binding IsNothingChecked}">
+      <Path Grid.Column="0" Width="14" Height="14" VerticalAlignment="Top" Data="{StaticResource Icons.Error}" Fill="Red"/>
+      <TextBlock Grid.Column="1" Margin="8,0,0,0" Text="{DynamicResource Text.BranchDialog.Delete.Nothing}" TextWrapping="Wrap" Foreground="Red"/>
+    </Grid>
+  </StackPanel>
+</UserControl>

@@ -92,16 +92,34 @@ namespace SourceGit.Native
         } = "manager";
 
         /// <summary>
-        ///     The helper to pass to git. On Linux, neither git-credential-manager nor git-credential-libsecret comes with git. When the
-        ///     configured one is not installed, use the helper of git that keeps the credentials in memory for some minutes, so that the
-        ///     password is not asked for on every operation. Helpers set in the git config of the user are still used.
+        ///     Neither git-credential-manager nor git-credential-libsecret comes with git on Linux. So, when the chosen one is not
+        ///     installed, this app keeps the passwords in the keychain by itself.
         /// </summary>
-        public static string GetAvailableCredentialHelper()
-        {
-            if (!OperatingSystem.IsLinux() || IsGitCommandInstalled($"credential-{CredentialHelper}"))
-                return CredentialHelper;
+        public static bool IsCredentialHelperInstalled => !OperatingSystem.IsLinux() || IsGitCommandInstalled($"credential-{CredentialHelper}");
+        public static bool CanStoreGitCredentials => OperatingSystem.IsLinux() && _secretTool != null && !string.IsNullOrEmpty(Environment.ProcessPath);
 
-            return "cache";
+        /// <summary>
+        ///     The helpers to pass to git, already escaped for the command line. The ones in the git config of the user are still
+        ///     used, and come first.
+        /// </summary>
+        public static List<string> GetCredentialHelpers()
+        {
+            if (IsCredentialHelperInstalled)
+                return [CredentialHelper];
+
+            // The last one keeps the password in memory for some minutes, in case the keychain is not available.
+            return CanStoreGitCredentials ?
+                [$"\"!\\\"{Environment.ProcessPath}\\\" {GitCredentialStore.Argument}\"", "cache"] :
+                ["cache"];
+        }
+
+        public static bool RunAsCredentialHelper(string action)
+        {
+            if (_secretTool == null)
+                return false;
+
+            new GitCredentialStore(_secretTool).Run(action, Console.In, Console.Out);
+            return true;
         }
 
         public static string ShellOrTerminal
@@ -174,7 +192,8 @@ namespace SourceGit.Native
             {
                 var impl = new Linux();
                 _backend = impl;
-                Keychain = impl.GetSecretTool();
+                _secretTool = impl.FindSecretTool();
+                Keychain = _secretTool == null ? null : new SecretTool(_secretTool);
             }
             else
             {
@@ -489,6 +508,7 @@ namespace SourceGit.Native
         private static partial Regex REG_GIT_VERSION();
 
         private static IBackend _backend = null;
+        private static string _secretTool = null;
         private static string _gitExecutable = string.Empty;
         private static string _gitExecPath = null;
         private static bool _enableSystemWindowFrame = false;

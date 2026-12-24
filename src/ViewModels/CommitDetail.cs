@@ -169,7 +169,11 @@ namespace SourceGit.ViewModels
 
         public void NavigateTo(string commitSHA)
         {
-            _repo?.NavigateToCommit(commitSHA);
+            // Following a link in the details of a found commit keeps the search results.
+            if (_repo is { IsSearchPageActive: true } && _repo.Histories.DetailContext == this)
+                _repo.ShowCommitInHistory(commitSHA);
+            else
+                _repo?.NavigateToCommit(commitSHA);
         }
 
         public async Task<List<Models.Decorator>> GetRefsContainsThisCommitAsync()

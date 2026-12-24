@@ -13,17 +13,19 @@ namespace SourceGit.Commands
             _name = name;
         }
 
-        public async Task<bool> AddAsync(string basedOn)
+        public async Task<bool> AddAsync(string basedOn, bool force)
         {
-            Args = $"tag --no-sign {_name} {basedOn}";
+            var move = force ? "-f " : string.Empty;
+            Args = $"tag {move}--no-sign {_name} {basedOn}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
-        public async Task<bool> AddAsync(string basedOn, string message, bool sign)
+        public async Task<bool> AddAsync(string basedOn, string message, bool sign, bool force)
         {
             var builder = new StringBuilder();
             builder
                 .Append("tag ")
+                .Append(force ? "-f " : string.Empty)
                 .Append(sign ? "--sign -a " : "--no-sign -a ")
                 .Append(_name)
                 .Append(' ')

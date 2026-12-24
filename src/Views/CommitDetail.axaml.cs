@@ -74,7 +74,7 @@ namespace SourceGit.Views
             var openWithMerger = new MenuItem();
             openWithMerger.Header = App.Text("OpenInExternalMergeTool");
             openWithMerger.Icon = this.CreateMenuIcon("Icons.OpenWith");
-            openWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+D" : "Ctrl+Shift+D";
+            openWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+D" : "Ctrl+D";
             openWithMerger.Click += (_, ev) =>
             {
                 vm.OpenChangeInMergeTool(change);
@@ -284,7 +284,7 @@ namespace SourceGit.Views
             var copyFullPath = new MenuItem();
             copyFullPath.Header = App.Text("CopyFullPath");
             copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
             copyFullPath.Click += async (_, e) =>
             {
                 await this.CopyTextAsync(fullPath);

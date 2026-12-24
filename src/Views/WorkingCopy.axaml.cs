@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -140,7 +141,7 @@ namespace SourceGit.Views
                     vm.Discard(changes, next);
                     e.Handled = true;
                 }
-                else if (e.Key is Key.O && e.KeyModifiers == cmdKey && changes.Count == 1)
+                else if (e.Key is Key.O && e.KeyModifiers == (cmdKey | KeyModifiers.Shift) && changes.Count == 1)
                 {
                     var change = changes[0];
                     var fullpath = Native.OS.GetAbsPath(vm.Repository.FullPath, change.Path);
@@ -151,7 +152,7 @@ namespace SourceGit.Views
                 else if (e.Key is Key.C && e.KeyModifiers.HasFlag(cmdKey))
                 {
                     var builder = new StringBuilder();
-                    var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+                    var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
                     if (selection.IsSingleFolder)
                     {
                         builder.Append(copyAbsPath ? Native.OS.GetAbsPath(vm.Repository.FullPath, selection.SingleFolderPath) : selection.SingleFolderPath);
@@ -196,7 +197,7 @@ namespace SourceGit.Views
                     StagedChangesView.TakeFocus();
                     e.Handled = true;
                 }
-                else if (e.Key is Key.O && e.KeyModifiers == cmdKey && changes.Count == 1)
+                else if (e.Key is Key.O && e.KeyModifiers == (cmdKey | KeyModifiers.Shift) && changes.Count == 1)
                 {
                     var change = changes[0];
                     var fullpath = Native.OS.GetAbsPath(vm.Repository.FullPath, change.Path);
@@ -207,7 +208,7 @@ namespace SourceGit.Views
                 else if (e.Key is Key.C && e.KeyModifiers.HasFlag(cmdKey))
                 {
                     var builder = new StringBuilder();
-                    var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+                    var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
                     if (selection.IsSingleFolder)
                     {
                         builder.Append(copyAbsPath ? Native.OS.GetAbsPath(vm.Repository.FullPath, selection.SingleFolderPath) : selection.SingleFolderPath);
@@ -241,8 +242,10 @@ namespace SourceGit.Views
         {
             if (DataContext is ViewModels.WorkingCopy { IsStaging: false } vm)
             {
-                var next = e.IsSelection ? UnstagedChangesView.GetNextChangeWithoutSelection() : GetSingleSelected(vm.SelectedUnstaged);
-                await vm.StageChangesAsync(e.Changes, next);
+                if (e.IsSelection)
+                    await vm.StageChangesAsync(e.Changes, UnstagedChangesView.GetNextChangeWithoutSelection());
+                else
+                    await vm.StageChangesAsync(e.Changes, null, GetSelectedExcept(vm.SelectedUnstaged, e.Changes));
             }
         }
 
@@ -250,14 +253,51 @@ namespace SourceGit.Views
         {
             if (DataContext is ViewModels.WorkingCopy { IsUnstaging: false } vm)
             {
-                var next = e.IsSelection ? StagedChangesView.GetNextChangeWithoutSelection() : GetSingleSelected(vm.SelectedStaged);
-                await vm.UnstageChangesAsync(e.Changes, next);
+                if (e.IsSelection)
+                    await vm.UnstageChangesAsync(e.Changes, StagedChangesView.GetNextChangeWithoutSelection());
+                else
+                    await vm.UnstageChangesAsync(e.Changes, null, GetSelectedExcept(vm.SelectedStaged, e.Changes));
             }
         }
 
-        private static Models.Change GetSingleSelected(ViewModels.ChangeSelection selection)
+        public void FocusCommitMessage()
         {
-            return selection is { Count: 1 } ? selection.Changes[0] : null;
+            CommitMessageEditor.FocusMessage();
+        }
+
+        public async Task StageSelectedOrAllAsync()
+        {
+            if (DataContext is not ViewModels.WorkingCopy { IsStaging: false } vm)
+                return;
+
+            if (vm.SelectedUnstaged is { Count: > 0 } selection)
+                await vm.StageChangesAsync(selection.Changes, UnstagedChangesView.GetNextChangeWithoutSelection());
+            else
+                await vm.StageChangesAsync(vm.VisibleUnstaged, null);
+        }
+
+        public async Task UnstageSelectedOrAllAsync()
+        {
+            if (DataContext is not ViewModels.WorkingCopy { IsUnstaging: false } vm)
+                return;
+
+            if (vm.SelectedStaged is { Count: > 0 } selection)
+                await vm.UnstageChangesAsync(selection.Changes, StagedChangesView.GetNextChangeWithoutSelection());
+            else
+                await vm.UnstageChangesAsync(vm.VisibleStaged, null);
+        }
+
+        public async Task StageSelectedAndStartCommitAsync()
+        {
+            if (DataContext is ViewModels.WorkingCopy { IsStaging: false, SelectedUnstaged: { Count: > 0 } selection } vm)
+                await vm.StageChangesAsync(selection.Changes, null);
+
+            FocusCommitMessage();
+        }
+
+        private static List<Models.Change> GetSelectedExcept(ViewModels.ChangeSelection selection, List<Models.Change> toggled)
+        {
+            return selection?.Changes.FindAll(x => !toggled.Contains(x)) ?? [];
         }
 
         private async void OnStageSelectedButtonClicked(object _, RoutedEventArgs e)
@@ -385,7 +425,7 @@ namespace SourceGit.Views
                     var diffWithMerger = new MenuItem();
                     diffWithMerger.Header = App.Text("OpenInExternalMergeTool");
                     diffWithMerger.Icon = this.CreateMenuIcon("Icons.OpenWith");
-                    diffWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+D" : "Ctrl+Shift+D";
+                    diffWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+D" : "Ctrl+D";
                     diffWithMerger.Click += (_, ev) =>
                     {
                         vm.UseExternalDiffTool(change, true);
@@ -803,7 +843,7 @@ namespace SourceGit.Views
                 var copyFullPath = new MenuItem();
                 copyFullPath.Header = App.Text("CopyFullPath");
                 copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+                copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
                 copyFullPath.Click += async (_, e) =>
                 {
                     await this.CopyTextAsync(selection.IsSingleFolder ? Native.OS.GetAbsPath(repo.FullPath, selection.SingleFolderPath) : path);
@@ -998,7 +1038,7 @@ namespace SourceGit.Views
                     var copyFullPath = new MenuItem();
                     copyFullPath.Header = App.Text("CopyFullPath");
                     copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
                     copyFullPath.Click += async (_, e) =>
                     {
                         await this.CopyTextAsync(Native.OS.GetAbsPath(repo.FullPath, selection.SingleFolderPath));
@@ -1070,7 +1110,7 @@ namespace SourceGit.Views
                     var openWithMerger = new MenuItem();
                     openWithMerger.Header = App.Text("OpenInExternalMergeTool");
                     openWithMerger.Icon = this.CreateMenuIcon("Icons.OpenWith");
-                    openWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+D" : "Ctrl+Shift+D";
+                    openWithMerger.Tag = OperatingSystem.IsMacOS() ? "⌘+D" : "Ctrl+D";
                     openWithMerger.Click += (_, ev) =>
                     {
                         vm.UseExternalDiffTool(change, false);
@@ -1283,7 +1323,7 @@ namespace SourceGit.Views
                 var copyFullPath = new MenuItem();
                 copyFullPath.Header = App.Text("CopyFullPath");
                 copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+                copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
                 copyFullPath.Click += async (_, e) =>
                 {
                     var target = selection.IsSingleFolder ? Native.OS.GetAbsPath(repo.FullPath, selection.SingleFolderPath) : path;
@@ -1398,7 +1438,7 @@ namespace SourceGit.Views
                     var copyFullPath = new MenuItem();
                     copyFullPath.Header = App.Text("CopyFullPath");
                     copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+                    copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
                     copyFullPath.Click += async (_, e) =>
                     {
                         await this.CopyTextAsync(Native.OS.GetAbsPath(repo.FullPath, selection.SingleFolderPath));
@@ -1426,7 +1466,7 @@ namespace SourceGit.Views
             {
                 var defaultEditor = new MenuItem();
                 defaultEditor.Header = App.Text("Open.SystemDefaultEditor");
-                defaultEditor.Tag = OperatingSystem.IsMacOS() ? "⌘+O" : "Ctrl+O";
+                defaultEditor.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+O" : "Ctrl+Shift+O";
                 defaultEditor.Click += (_, ev) =>
                 {
                     Native.OS.OpenWithDefaultEditor(fullpath);

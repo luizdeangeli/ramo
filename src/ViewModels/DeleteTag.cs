@@ -7,7 +7,7 @@ namespace SourceGit.ViewModels
         public Models.Tag Target
         {
             get;
-            private set;
+            set;
         }
 
         public bool PushToRemotes

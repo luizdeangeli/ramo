@@ -1,0 +1,80 @@
+<v:ChromelessWindow xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:m="using:SourceGit.Models"
+                    xmlns:vm="using:SourceGit.ViewModels"
+                    xmlns:v="using:SourceGit.Views"
+                    mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="360"
+                    x:Class="SourceGit.Views.HostingAccounts"
+                    x:DataType="vm:RemoteRepositories"
+                    x:Name="ThisControl"
+                    Icon="/App.ico"
+                    Title="{DynamicResource Text.HostingAccounts}"
+                    Width="520" Height="360"
+                    CanResize="False"
+                    WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,*">
+    <!-- TitleBar -->
+    <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
+      <Border Background="{DynamicResource Brush.TitleBar}"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
+              PointerPressed="BeginMoveWindow"/>
+      <TextBlock Classes="bold"
+                 Text="{DynamicResource Text.HostingAccounts}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 IsHitTestVisible="False"/>
+      <v:CaptionButtons HorizontalAlignment="Right"
+                        IsCloseButtonOnly="True"
+                        IsVisible="{OnPlatform True, macOS=False}"/>
+    </Grid>
+
+    <Grid Grid.Row="1" Margin="12" ColumnDefinitions="*,Auto" RowDefinitions="*,Auto">
+      <Border Grid.Row="0" Grid.Column="0" BorderThickness="1" BorderBrush="{DynamicResource Brush.Border2}" Background="{DynamicResource Brush.Contents}">
+        <ListBox x:Name="AccountList"
+                 Background="Transparent"
+                 ItemsSource="{Binding Accounts}"
+                 SelectedItem="{Binding SelectedAccount, Mode=OneWay}"
+                 SelectionMode="Single"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="Padding" Value="0"/>
+              <Setter Property="Height" Value="44"/>
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="m:HostingAccount">
+              <StackPanel Height="44" Background="Transparent" DoubleTapped="OnAccountDoubleTapped">
+                <TextBlock Margin="10,5,10,0" Classes="bold" Text="{Binding Username}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock Margin="10,1,10,0" FontSize="12" Foreground="{DynamicResource Brush.FG2}" Text="{Binding Description}" TextTrimming="CharacterEllipsis"/>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <StackPanel Grid.Row="0" Grid.Column="1" Margin="10,0,0,0" Width="110" Spacing="8">
+        <Button Classes="flat" Height="28" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Content="{DynamicResource Text.HostingAccounts.Add}"
+                Click="OnAdd"/>
+        <Button Classes="flat" Height="28" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Content="{DynamicResource Text.HostingAccounts.Edit}"
+                Click="OnEdit"
+                IsEnabled="{Binding #AccountList.SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+        <Button Classes="flat" Height="28" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Content="{DynamicResource Text.HostingAccounts.Remove}"
+                Click="OnRemove"
+                IsEnabled="{Binding #AccountList.SelectedItem, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+      </StackPanel>
+
+      <Button Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+              Classes="flat primary"
+              MinWidth="110" Height="28"
+              Margin="0,12,0,0" Padding="12,0"
+              HorizontalAlignment="Right" HorizontalContentAlignment="Center"
+              Content="{DynamicResource Text.Sure}"
+              Click="OnCloseClicked"/>
+    </Grid>
+  </Grid>
+</v:ChromelessWindow>

@@ -16,7 +16,8 @@ async function parseXml(filePath) {
 
 async function filterAndSortTranslations(localeData, enUSKeys, enUSData) {
     const strings = localeData.ResourceDictionary['x:String'];
-    // Remove keys that don't exist in English file
+    // Remove keys that don't exist in English file. The `Msg.*` ones translate texts written in the code, so they never do.
+    const messages = strings.filter(item => item.$['x:Key'].startsWith('Msg.'));
     const filtered = strings.filter(item => enUSKeys.has(item.$['x:Key']));
 
     // Sort based on the key order in English file
@@ -27,7 +28,7 @@ async function filterAndSortTranslations(localeData, enUSKeys, enUSData) {
         return aIndex - bIndex;
     });
 
-    return filtered;
+    return [...filtered, ...messages];
 }
 
 async function calculateTranslationRate() {

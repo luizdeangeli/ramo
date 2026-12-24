@@ -9,18 +9,14 @@
              x:Class="SourceGit.Views.DeleteRepositoryNode"
              x:DataType="vm:DeleteRepositoryNode">
   <StackPanel Orientation="Vertical" Margin="8,0,0,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16" Margin="0,0,8,0" Data="{StaticResource Icons.Clear}"/>
-
-      <TextBlock FontSize="18"
-                 Classes="bold"
-                 Text="{DynamicResource Text.DeleteRepositoryNode.TitleForGroup}"
-                 IsVisible="{Binding !Node.IsRepository}"/>
-      <TextBlock FontSize="18"
-                 Classes="bold"
-                 Text="{DynamicResource Text.DeleteRepositoryNode.TitleForRepository}"
-                 IsVisible="{Binding Node.IsRepository}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <Panel>
+        <TextBlock Text="{DynamicResource Text.DeleteRepositoryNode.TitleForGroup}"
+                   IsVisible="{Binding !Node.IsRepository}"/>
+        <TextBlock Text="{DynamicResource Text.DeleteRepositoryNode.TitleForRepository}"
+                   IsVisible="{Binding Node.IsRepository}"/>
+      </Panel>
+    </Border>
 
 
     <Grid Margin="0,16,8,0" RowDefinitions="32,Auto,32" ColumnDefinitions="120,*">

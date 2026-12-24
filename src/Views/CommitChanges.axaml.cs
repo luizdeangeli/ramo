@@ -51,7 +51,7 @@ namespace SourceGit.Views
             if (e.Key == Key.C && e.KeyModifiers.HasFlag(cmdKey))
             {
                 var builder = new StringBuilder();
-                var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+                var copyAbsPath = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
                 if (selection.IsSingleFolder)
                 {
                     builder.Append(copyAbsPath ? vm.GetAbsPath(selection.SingleFolderPath) : selection.SingleFolderPath);
@@ -69,7 +69,7 @@ namespace SourceGit.Views
                 await this.CopyTextAsync(builder.ToString());
                 e.Handled = true;
             }
-            else if (e.Key == Key.D && e.KeyModifiers == (cmdKey | KeyModifiers.Shift))
+            else if (e.Key == Key.D && e.KeyModifiers == cmdKey)
             {
                 if (selection is { HasFolder: false, Changes: { Count: 1 } changes })
                     vm.OpenChangeInMergeTool(changes[0]);
@@ -152,7 +152,7 @@ namespace SourceGit.Views
             var copyFullPath = new MenuItem();
             copyFullPath.Header = App.Text("CopyFullPath");
             copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
             copyFullPath.Click += async (_, e) =>
             {
                 await this.CopyTextAsync(fullPath);
@@ -220,7 +220,7 @@ namespace SourceGit.Views
             var copyFullPath = new MenuItem();
             copyFullPath.Header = App.Text("CopyFullPath");
             copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
             copyFullPath.Click += async (_, e) =>
             {
                 await this.CopyTextAsync(vm.GetAbsPath(change.Path));
@@ -319,7 +319,7 @@ namespace SourceGit.Views
             var copyFullPath = new MenuItem();
             copyFullPath.Header = App.Text("CopyFullPath");
             copyFullPath.Icon = this.CreateMenuIcon("Icons.Copy");
-            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+C" : "Ctrl+Shift+C";
+            copyFullPath.Tag = OperatingSystem.IsMacOS() ? "⌘+⌥+C" : "Ctrl+Alt+C";
             copyFullPath.Click += async (_, e) =>
             {
                 var builder = new StringBuilder();

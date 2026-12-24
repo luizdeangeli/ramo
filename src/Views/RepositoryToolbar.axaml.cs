@@ -75,8 +75,8 @@ namespace SourceGit.Views
 
         private void OpenMerge(object _, RoutedEventArgs e)
         {
-            if (DataContext is ViewModels.Repository { CurrentBranch: { } } repo && App.GetLauncher() is { } launcher)
-                launcher.CommandPalette = new ViewModels.MergeCommandPalette(repo);
+            if (DataContext is ViewModels.Repository { CurrentBranch: { }, IsBare: false } repo && repo.CanCreatePopup())
+                repo.ShowPopup(new ViewModels.MergeFromLog(repo));
 
             e.Handled = true;
         }

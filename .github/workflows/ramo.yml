@@ -1,0 +1,101 @@
+name: Ramo
+
+# Compila e testa a cada envio. Uma tag ramo-<VERSION>-<REVISÃO>, como ramo-2026.26-4, também publica a release.
+on:
+  push:
+    branches: [main]
+    tags: ['ramo-*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  test:
+    name: Compilar e testar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Compilar
+        run: dotnet build src/SourceGit.csproj
+      - name: Testar
+        run: dotnet test tests/Ramo.Tests
+      - name: Conferir a formatação
+        run: |
+          dotnet format --verify-no-changes src/SourceGit.csproj
+          dotnet format --verify-no-changes tests/Ramo.Tests/Ramo.Tests.csproj
+
+  package:
+    name: Gerar os pacotes
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Descobrir a revisão
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            revision=${GITHUB_REF_NAME##*-}
+            expected="ramo-$(tr -d '[:space:]' < VERSION)-$revision"
+            [[ "$GITHUB_REF_NAME" == "$expected" ]] || { echo "::error::A tag deveria ser $expected"; exit 1; }
+          else
+            revision=1
+          fi
+          echo "REVISION=$revision" >> "$GITHUB_ENV"
+      - name: Gerar o .deb e o AppImage
+        env:
+          AOT: 0
+        run: build/scripts/package.ramo.sh
+      - name: Instalar o .deb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ./build/dist/ramo_*_amd64.deb
+          dpkg -s ramo | grep -E '^(Status|Version)'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pacotes
+          path: build/dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publicar a release
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/ramo-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: pacotes
+          path: dist
+      - name: Criar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          notes="docs/releases/$GITHUB_REF_NAME.md"
+          if [[ -f "$notes" ]]; then args=(--notes-file "$notes"); else args=(--generate-notes); fi
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+            --title "Ramo $(tr -d '[:space:]' < VERSION) (revisão ${GITHUB_REF_NAME##*-})" "${args[@]}"

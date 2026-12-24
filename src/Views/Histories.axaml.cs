@@ -1136,7 +1136,6 @@ namespace SourceGit.Views
             var createBranch = new MenuItem();
             createBranch.Icon = this.CreateMenuIcon("Icons.Branch.Add");
             createBranch.Header = App.Text("CreateBranch");
-            createBranch.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+B" : "Ctrl+Shift+B";
             createBranch.Click += (_, e) =>
             {
                 if (repo.CanCreatePopup())
@@ -1148,7 +1147,6 @@ namespace SourceGit.Views
             var createTag = new MenuItem();
             createTag.Icon = this.CreateMenuIcon("Icons.Tag.Add");
             createTag.Header = App.Text("CreateTag");
-            createTag.Tag = OperatingSystem.IsMacOS() ? "⌘+⇧+T" : "Ctrl+Shift+T";
             createTag.Click += (_, e) =>
             {
                 if (repo.CanCreatePopup())

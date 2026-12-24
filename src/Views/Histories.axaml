@@ -59,7 +59,7 @@
                 <TextBlock>
                   <Run Text="{DynamicResource Text.Repository.Search.ToolTip}" Foreground="{DynamicResource Brush.FG1}"/>
                   <Run Text=" "/>
-                  <Run Text="{OnPlatform Ctrl+Shift+F, macOS=⌘+⇧+F}" FontSize="11" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
+                  <Run Text="{OnPlatform Ctrl+3, macOS=⌘+3}" FontSize="11" Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"/>
                 </TextBlock>
               </ToolTip.Tip>
               <Path Width="14" Height="14" Data="{StaticResource Icons.Search}"/>
@@ -457,12 +457,12 @@
                 Padding="0"
                 IsVisible="{Binding IsOpenAsStandaloneVisible, Mode=OneWay}"
                 Click="OnOpenDetailsAsStandalone"
-                HotKey="{OnPlatform Ctrl+N, macOS=⌘+N}">
+                HotKey="{OnPlatform Ctrl+Shift+N, macOS=⌘+Shift+N}">
           <ToolTip.Tip>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
               <TextBlock Text="{DynamicResource Text.HistoriesDetailsStandalone}" VerticalAlignment="Center"/>
               <TextBlock Margin="16,0,0,0"
-                         Text="{OnPlatform Ctrl+N, macOS=⌘+N}"
+                         Text="{OnPlatform Ctrl+Shift+N, macOS=⌘+⇧+N}"
                          Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
                          FontSize="11"
                          VerticalAlignment="Center"/>

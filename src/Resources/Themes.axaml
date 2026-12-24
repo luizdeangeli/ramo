@@ -35,6 +35,7 @@
       <Color x:Key="Color.SubPanel">#FFFBFBFB</Color>
       <Color x:Key="Color.Shell.TitleBar">#FF1D5287</Color>
       <Color x:Key="Color.Shell.Icon">#FF2B6CB0</Color>
+      <Color x:Key="Color.PopupTitle">#FF9F9F9F</Color>
     </ResourceDictionary>
 
     <ResourceDictionary x:Key="Dark">
@@ -71,6 +72,7 @@
       <Color x:Key="Color.SubPanel">#FF272727</Color>
       <Color x:Key="Color.Shell.TitleBar">#FF173A5E</Color>
       <Color x:Key="Color.Shell.Icon">#FF5B9BD9</Color>
+      <Color x:Key="Color.PopupTitle">#FF4A4A4A</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 
@@ -109,4 +111,5 @@
   <SolidColorBrush x:Key="Brush.SubPanel" Color="{DynamicResource Color.SubPanel}"/>
   <SolidColorBrush x:Key="Brush.Shell.TitleBar" Color="{DynamicResource Color.Shell.TitleBar}"/>
   <SolidColorBrush x:Key="Brush.Shell.Icon" Color="{DynamicResource Color.Shell.Icon}"/>
+  <SolidColorBrush x:Key="Brush.PopupTitle" Color="{DynamicResource Color.PopupTitle}"/>
 </ResourceDictionary>

@@ -90,7 +90,7 @@
                            Text="{DynamicResource Text.Submodule.URL}"/>
                 <TextBlock Grid.Row="2" Grid.Column="1"
                            Margin="8,0,0,0"
-                           Text="{Binding URL}"
+                           Text="{Binding URL, Converter={x:Static c:StringConverters.HidePassword}}"
                            Foreground="{DynamicResource Brush.Link}"
                            VerticalAlignment="Center"/>
               </Grid>
@@ -225,7 +225,7 @@
                                Text="{DynamicResource Text.Submodule.URL}"/>
                     <TextBlock Grid.Row="2" Grid.Column="1"
                                Margin="8,0,0,0"
-                               Text="{Binding URL}"
+                               Text="{Binding URL, Converter={x:Static c:StringConverters.HidePassword}}"
                                Foreground="{DynamicResource Brush.Link}"
                                VerticalAlignment="Center"/>
                   </Grid>

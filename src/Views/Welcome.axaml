@@ -327,33 +327,9 @@
       </Grid>
 
       <!-- Remote Repositories -->
-      <StackPanel Margin="40,40,40,8" MaxWidth="1187" HorizontalAlignment="Stretch" IsVisible="{Binding IsRemotePage}">
-        <TextBlock Classes="page_title" Text="{DynamicResource Text.Welcome.RemoteRepositories}"/>
-        <TextBlock Margin="16,0,0,16"
-                   MaxWidth="720"
-                   HorizontalAlignment="Left"
-                   FontSize="14"
-                   TextWrapping="Wrap"
-                   Foreground="{DynamicResource Brush.FG2}"
-                   Text="{DynamicResource Text.Welcome.Remote.Tip}"/>
-        <Grid Margin="16,0,0,0" MaxWidth="720" HorizontalAlignment="Left" ColumnDefinitions="560,8,Auto">
-          <TextBox Grid.Column="0"
-                   x:Name="RemoteURLBox"
-                   Height="30"
-                   CornerRadius="0"
-                   VerticalContentAlignment="Center"
-                   Watermark="https://"
-                   Text="{Binding RemoteURL, Mode=TwoWay}"
-                   KeyDown="OnRemoteURLKeyDown"/>
-          <Button Grid.Column="2"
-                  Classes="flat primary"
-                  Height="30"
-                  Padding="16,0"
-                  Content="{DynamicResource Text.Welcome.Clone}"
-                  Command="{Binding CloneFromRemoteURL}"
-                  IsEnabled="{Binding IsRemoteURLValid}"/>
-        </Grid>
-      </StackPanel>
+      <Panel IsVisible="{Binding IsRemotePage}">
+        <v:RemoteRepositories x:Name="RemotePage" DataContext="{Binding Remote}"/>
+      </Panel>
     </Panel>
   </Border>
 </UserControl>

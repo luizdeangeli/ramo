@@ -33,6 +33,17 @@ namespace SourceGit.Views
             set => SetAndRaise(ShowGitVersionWarningProperty, ref _showGitVersionWarning, value);
         }
 
+        public static readonly DirectProperty<Preferences, string> ConfiguredCredentialHelpersProperty =
+            AvaloniaProperty.RegisterDirect<Preferences, string>(
+                nameof(ConfiguredCredentialHelpers),
+                static o => o.ConfiguredCredentialHelpers);
+
+        public string ConfiguredCredentialHelpers
+        {
+            get => _configuredCredentialHelpers;
+            set => SetAndRaise(ConfiguredCredentialHelpersProperty, ref _configuredCredentialHelpers, value);
+        }
+
         public string DefaultUser
         {
             get;
@@ -169,6 +180,18 @@ namespace SourceGit.Views
 
             UpdateGitVersion();
             InitializeComponent();
+        }
+
+        protected override async void OnOpened(EventArgs e)
+        {
+            base.OnOpened(e);
+
+            if (!OperatingSystem.IsLinux() || !ViewModels.Preferences.Instance.IsGitConfigured())
+                return;
+
+            var helpers = await new Commands.Config(null).GetCredentialHelpersAsync();
+            if (helpers.Count > 0)
+                ConfiguredCredentialHelpers = App.Text("Preferences.Git.CredentialHelper.Configured", string.Join(", ", helpers));
         }
 
         protected override async void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -586,6 +609,7 @@ namespace SourceGit.Views
 
         private string _gitVersion = string.Empty;
         private bool _showGitVersionWarning = false;
+        private string _configuredCredentialHelpers = string.Empty;
         private Models.GPGFormat _gpgFormat = Models.GPGFormat.Supported[0];
         private string _gpgExecutableFile = string.Empty;
         private AI.Service _selectedOpenAIService = null;

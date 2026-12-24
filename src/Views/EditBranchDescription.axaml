@@ -8,15 +8,9 @@
              x:Class="SourceGit.Views.EditBranchDescription"
              x:DataType="vm:EditBranchDescription">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Edit}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.EditBranchDescription}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.EditBranchDescription}"/>
+    </Border>
 
     <StackPanel Margin="8,16,8,0" Orientation="Horizontal">
       <TextBlock Text="{DynamicResource Text.EditBranchDescription.Target}"/>

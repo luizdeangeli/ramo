@@ -514,6 +514,110 @@
     <Setter Property="Opacity" Value=".65"/>
     <Setter Property="FontWeight" Value="Bold"/>
   </Style>
+  <!-- Title of the dialogs shown over a page -->
+  <Style Selector="Border.popup_title">
+    <Setter Property="Height" Value="22"/>
+    <Setter Property="CornerRadius" Value="3"/>
+    <Setter Property="Background" Value="{DynamicResource Brush.PopupTitle}"/>
+  </Style>
+  <Style Selector="Border.popup_title TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center"/>
+    <Setter Property="VerticalAlignment" Value="Center"/>
+    <Setter Property="FontWeight" Value="Bold"/>
+    <Setter Property="Foreground" Value="White"/>
+  </Style>
+
+  <!-- Group of options with a caption over its border -->
+  <Style Selector="HeaderedContentControl.group_box">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid>
+          <Border Margin="0,9,0,0"
+                  Padding="{TemplateBinding Padding}"
+                  BorderThickness="1"
+                  BorderBrush="{DynamicResource Brush.Border2}">
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"/>
+          </Border>
+          <Border Margin="8,0,0,0" Padding="4,0" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource Brush.Popup}">
+            <ContentPresenter Content="{TemplateBinding Header}"/>
+          </Border>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+    <Setter Property="Padding" Value="8,12,8,6"/>
+  </Style>
+
+  <Style Selector="TabControl.popup_tabs">
+    <Setter Property="Padding" Value="0"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="Auto,*">
+          <Border Grid.Row="1"
+                  Margin="0,-1,0,0"
+                  Padding="10,10,10,6"
+                  BorderThickness="1"
+                  BorderBrush="{DynamicResource Brush.Border2}"
+                  Background="{DynamicResource Brush.SubPanel}">
+            <ContentPresenter Name="PART_SelectedContentHost"
+                              Content="{TemplateBinding SelectedContent}"
+                              ContentTemplate="{TemplateBinding SelectedContentTemplate}"/>
+          </Border>
+          <ItemsPresenter Grid.Row="0" Name="PART_ItemsPresenter" HorizontalAlignment="Center" ItemsPanel="{TemplateBinding ItemsPanel}"/>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^ > TabItem">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Margin" Value="0,0,-1,0"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_Root"
+                  Padding="12,0"
+                  BorderThickness="1"
+                  BorderBrush="{DynamicResource Brush.Border2}"
+                  Background="{DynamicResource Brush.Window}">
+            <ContentPresenter Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Header}"
+                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                              Foreground="{DynamicResource Brush.FG1}"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="^ > TabItem:selected /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource Brush.SubPanel}"/>
+      <Setter Property="BorderThickness" Value="1,1,1,0"/>
+    </Style>
+    <Style Selector="^ > TabItem:focus-visible /template/ Border#PART_Root">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+    </Style>
+  </Style>
+
+  <Style Selector="ToggleButton.advanced_options">
+    <Setter Property="HorizontalAlignment" Value="Stretch"/>
+    <Setter Property="Height" Value="28"/>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="Transparent">
+          <StackPanel Orientation="Horizontal">
+            <Path Name="PART_Icon" Width="9" Height="9" VerticalAlignment="Center" Data="{StaticResource Icons.TriangleRight}" Fill="{DynamicResource Brush.FG2}" RenderTransformOrigin="50%,50%" RenderTransform="rotate(0deg)"/>
+            <ContentPresenter Name="PART_Label" Margin="8,0,0,0" VerticalAlignment="Center" Content="{TemplateBinding Content}" Foreground="{DynamicResource Brush.FG1}"/>
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ToggleButton.advanced_options:pressed">
+    <Setter Property="RenderTransform" Value="scale(1)"/>
+  </Style>
+  <Style Selector="ToggleButton.advanced_options:checked /template/ Path#PART_Icon">
+    <Setter Property="RenderTransform" Value="rotate(90deg)"/>
+  </Style>
+  <Style Selector="ToggleButton.advanced_options:pointerover /template/ ContentPresenter#PART_Label">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
+  </Style>
+
   <Style Selector="TextBlock.info_label">
     <Setter Property="Foreground" Value="{DynamicResource Brush.FG2}"/>
     <Setter Property="FontWeight" Value="Bold"/>
@@ -1218,6 +1322,9 @@
   </Style>
   <Style Selector="ToggleButton.group_expander:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent"/>
+  </Style>
+  <Style Selector="ToggleButton.group_expander.selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource Brush.AccentHovered}"/>
   </Style>
 
   <Style Selector="ToggleButton.filter_expander">

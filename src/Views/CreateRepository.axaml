@@ -7,13 +7,9 @@
              x:Class="SourceGit.Views.CreateRepository"
              x:DataType="vm:CreateRepository">
   <StackPanel Orientation="Vertical" Margin="8,0,0,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16" Data="{StaticResource Icons.Init}"/>
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.CreateRepository}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.CreateRepository}"/>
+    </Border>
 
     <Grid Margin="8,16,0,0" ColumnDefinitions="Auto,*">
       <Grid.RowDefinitions>

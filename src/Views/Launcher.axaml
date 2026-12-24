@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:s="using:SourceGit"
                     xmlns:vm="using:SourceGit.ViewModels"
                     xmlns:v="using:SourceGit.Views"
                     xmlns:c="using:SourceGit.Converters"
@@ -98,7 +99,7 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Plus}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.Shell.Menu.Clone}" Click="OnMainMenuClicked" CommandParameter="tab.clone" Tag="Ctrl+R">
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.Clone}" Click="OnMainMenuClicked" CommandParameter="tab.clone" Tag="Ctrl+N">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Clone}"/>
               </MenuItem.Icon>
@@ -108,7 +109,7 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Repositories}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.Shell.Menu.Open}" Click="OnMainMenuClicked" CommandParameter="tab.open" Tag="Ctrl+L">
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.Open}" Click="OnMainMenuClicked" CommandParameter="tab.open" Tag="Ctrl+O">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Folder.Open}"/>
               </MenuItem.Icon>
@@ -171,7 +172,7 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Target}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.PageTabBar.Tab.Refresh}" Click="OnMainMenuClicked" CommandParameter="repo.refresh" Tag="F5">
+            <MenuItem Header="{DynamicResource Text.PageTabBar.Tab.Refresh}" Click="OnMainMenuClicked" CommandParameter="tab.refresh" Tag="F5">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Loading}"/>
               </MenuItem.Icon>
@@ -189,49 +190,59 @@
             </MenuItem>
           </MenuItem>
           <MenuItem Classes="root" Header="{DynamicResource Text.Shell.Menu.Repository}" SubmenuOpened="OnMainMenuOpened">
-            <MenuItem Header="{DynamicResource Text.Shell.Commit}" Click="OnMainMenuClicked" CommandParameter="repo.status">
+            <MenuItem Header="{DynamicResource Text.Shell.Commit}" Click="OnMainMenuClicked" CommandParameter="repo.commit" Tag="Ctrl+Shift+C">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Commit}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.Shell.Pull}" Click="OnMainMenuClicked" CommandParameter="repo.pull">
+            <MenuItem Header="{DynamicResource Text.Shell.Pull}" Click="OnMainMenuClicked" CommandParameter="repo.pull" Tag="Ctrl+Shift+L">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Pull}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.Shell.Push}" Click="OnMainMenuClicked" CommandParameter="repo.push">
+            <MenuItem Header="{DynamicResource Text.Shell.Push}" Click="OnMainMenuClicked" CommandParameter="repo.push" Tag="Ctrl+Shift+P">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Push}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.Shell.Fetch}" Click="OnMainMenuClicked" CommandParameter="repo.fetch">
+            <MenuItem Header="{DynamicResource Text.Shell.Fetch}" Click="OnMainMenuClicked" CommandParameter="repo.fetch" Tag="Ctrl+Shift+F">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Fetch}"/>
               </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.RefreshRemoteStatus}" Click="OnMainMenuClicked" CommandParameter="repo.remotestatus" Tag="Alt+Shift+R">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Loading}"/>
+              </MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="-"/>
-            <MenuItem Header="{DynamicResource Text.Shell.Branch}" Click="OnMainMenuClicked" CommandParameter="repo.branch" Tag="Ctrl+B">
+            <MenuItem Header="{DynamicResource Text.Shell.Branch}" Click="OnMainMenuClicked" CommandParameter="repo.branch" Tag="Ctrl+Shift+B">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Branch.Add}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.Shell.Merge}" Click="OnMainMenuClicked" CommandParameter="repo.merge">
+            <MenuItem Header="{DynamicResource Text.Shell.Merge}" Click="OnMainMenuClicked" CommandParameter="repo.merge" Tag="Ctrl+Shift+M">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Merge}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.Shell.Tag}" Click="OnMainMenuClicked" CommandParameter="repo.tag">
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.Checkout}" Click="OnMainMenuClicked" CommandParameter="repo.checkout" Tag="Ctrl+Shift+U">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Check}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Tag}" Click="OnMainMenuClicked" CommandParameter="repo.tag" Tag="Ctrl+Shift+T">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Tag.Add}"/>
               </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="-"/>
-            <MenuItem Header="{DynamicResource Text.Shell.Stash}" Click="OnMainMenuClicked" CommandParameter="repo.stash">
+            <MenuItem Header="{DynamicResource Text.Shell.Stash}" Click="OnMainMenuClicked" CommandParameter="repo.stash" Tag="Ctrl+Shift+S">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Stashes.Add}"/>
               </MenuItem.Icon>
             </MenuItem>
-            <MenuItem Header="{DynamicResource Text.Shell.Discard}" Click="OnMainMenuClicked" CommandParameter="repo.discard">
+            <MenuItem Header="{DynamicResource Text.Shell.Discard}" Click="OnMainMenuClicked" CommandParameter="repo.discard" Tag="Ctrl+Shift+R">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Undo}"/>
               </MenuItem.Icon>
@@ -252,8 +263,13 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Worktree.Add}"/>
               </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.CreatePR}" Click="OnMainMenuClicked" CommandParameter="repo.createpr" Tag="Alt+Shift+P">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.CreatePR}"/>
+              </MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="-"/>
-            <MenuItem Header="{DynamicResource Text.GitFlow}" Click="OnMainMenuClicked" CommandParameter="repo.gitflow">
+            <MenuItem Header="{DynamicResource Text.GitFlow}" Click="OnMainMenuClicked" CommandParameter="repo.gitflow" Tag="Alt+Shift+F">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.GitFlow}"/>
               </MenuItem.Icon>
@@ -264,13 +280,82 @@
               </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="-"/>
-            <MenuItem Header="{DynamicResource Text.Shell.Settings}" Click="OnMainMenuClicked" CommandParameter="repo.settings">
+            <MenuItem Header="{DynamicResource Text.Shell.Settings}" Click="OnMainMenuClicked" CommandParameter="repo.settings" Tag="Ctrl+Shift+,">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Settings}"/>
               </MenuItem.Icon>
             </MenuItem>
           </MenuItem>
           <MenuItem Classes="root" Header="{DynamicResource Text.Shell.Menu.Actions}" SubmenuOpened="OnMainMenuOpened">
+            <MenuItem Header="{DynamicResource Text.Open}" Click="OnMainMenuClicked" CommandParameter="repo.file.open" Tag="Ctrl+Shift+O">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.OpenWith}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.RevealFile}" Click="OnMainMenuClicked" CommandParameter="repo.file.reveal">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Explore}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.Terminal}" Click="OnMainMenuClicked" CommandParameter="repo.terminal" Tag="Alt+Shift+T">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Terminal}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.CopyPath}" Click="OnMainMenuClicked" CommandParameter="repo.file.copypath">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Copy}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="-"/>
+            <MenuItem Header="{DynamicResource Text.OpenInExternalMergeTool}" Click="OnMainMenuClicked" CommandParameter="repo.file.diff" Tag="Ctrl+D">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Diff}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="-"/>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.StageFiles}" Click="OnMainMenuClicked" CommandParameter="repo.file.stage" Tag="Ctrl+Shift++">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.File.Add}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.UnstageFiles}" Click="OnMainMenuClicked" CommandParameter="repo.file.unstage" Tag="Ctrl+Shift+-">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.File.Remove}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.RemoveFiles}" Click="OnMainMenuClicked" CommandParameter="repo.file.remove" Tag="Ctrl+Del">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Clear}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.Ignore}" Click="OnMainMenuClicked" CommandParameter="repo.file.ignore">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.GitIgnore}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.Untrack}" Click="OnMainMenuClicked" CommandParameter="repo.file.untrack">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.File.Ignore}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.CommitFiles}" Click="OnMainMenuClicked" CommandParameter="repo.file.commit" Tag="Alt+Shift+C">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Commit}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="-"/>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.LogSelected}" Click="OnMainMenuClicked" CommandParameter="repo.file.log" Tag="Alt+Shift+L">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Histories}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.BlameSelected}" Click="OnMainMenuClicked" CommandParameter="repo.file.blame" Tag="Alt+Shift+B">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Blame}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="-"/>
             <MenuItem Header="{DynamicResource Text.Apply.Title}" Click="OnMainMenuClicked" CommandParameter="repo.applypatch">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.ApplyPatch}"/>
@@ -310,7 +395,7 @@
             </MenuItem>
           </MenuItem>
           <MenuItem Classes="root" Header="{DynamicResource Text.Shell.Menu.Tools}" SubmenuOpened="OnMainMenuOpened">
-            <MenuItem Header="{DynamicResource Text.Shell.Menu.CommandPalette}" Click="OnMainMenuClicked" CommandParameter="repo.palette" Tag="Ctrl+Shift+P">
+            <MenuItem Header="{DynamicResource Text.Shell.Menu.CommandPalette}" Click="OnMainMenuClicked" CommandParameter="repo.palette" Tag="Ctrl+K">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Command}"/>
               </MenuItem.Icon>
@@ -344,6 +429,11 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Hotkeys}"/>
               </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="{DynamicResource Text.SelfUpdate}" Click="OnMainMenuClicked" CommandParameter="app.update" IsVisible="{x:Static s:App.IsCheckForUpdateCommandVisible}">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.SoftwareUpdate}"/>
+              </MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="{DynamicResource Text.About}" Click="OnMainMenuClicked" CommandParameter="app.about">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Info}"/>
@@ -363,7 +453,10 @@
               IsVisible="{Binding NewVersion, Converter={x:Static ObjectConverters.IsNotNull}}"
               Click="OnShowNewVersion"
               ToolTip.Tip="{DynamicResource Text.Launcher.NewVersion}">
-        <Path Width="15" Height="15" Data="{StaticResource Icons.SoftwareUpdate}" Fill="White"/>
+        <StackPanel Orientation="Horizontal">
+          <Path Width="15" Height="15" Data="{StaticResource Icons.SoftwareUpdate}" Fill="White"/>
+          <TextBlock Margin="6,0,0,0" VerticalAlignment="Center" Foreground="White" Text="{DynamicResource Text.Launcher.NewVersion}"/>
+        </StackPanel>
       </Button>
 
       <!-- Caption Buttons (Windows/Linux) -->

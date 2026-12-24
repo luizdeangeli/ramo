@@ -7,15 +7,9 @@
              x:Class="SourceGit.Views.DeleteSubmodule"
              x:DataType="vm:DeleteSubmodule">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Clear}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.DeleteSubmodule}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.DeleteSubmodule}"/>
+    </Border>
 
     <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Height="28" HorizontalAlignment="Center">
       <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"

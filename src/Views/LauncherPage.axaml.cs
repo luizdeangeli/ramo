@@ -1,3 +1,4 @@
+using System;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -11,6 +12,14 @@ namespace SourceGit.Views
         public LauncherPage()
         {
             InitializeComponent();
+        }
+
+        /// <summary>
+        ///     A dialog that doesn't fit scrolls its content, but always shows its buttons.
+        /// </summary>
+        private void OnFloatingAreaSizeChanged(object _, SizeChangedEventArgs e)
+        {
+            PopupPanel.MaxHeight = Math.Max(0, e.NewSize.Height - 8);
         }
 
         private async void OnPopupSureByHotKey(object sender, RoutedEventArgs e)

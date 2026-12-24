@@ -8,16 +8,9 @@
              x:Class="SourceGit.Views.CheckoutAndFastForward"
              x:DataType="vm:CheckoutAndFastForward">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Margin="0,4,0,0"
-            Data="{StaticResource Icons.Check}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.Checkout.WithFastForward}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.Checkout.WithFastForward}"/>
+    </Border>
 
     <Grid Margin="0,16,0,0" RowDefinitions="32,32,Auto" ColumnDefinitions="140,*">
       <TextBlock Grid.Row="0" Grid.Column="0"

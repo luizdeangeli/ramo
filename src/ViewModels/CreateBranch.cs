@@ -14,9 +14,14 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _name, value, true);
         }
 
-        public object BasedOn
+        public override string SureLabel => App.Text("BranchDialog.New.Sure");
+
+        public string CurrentBranch => _repo.CurrentBranch?.FriendlyName ?? string.Empty;
+
+        public RevisionSelector Target
         {
             get;
+            protected set;
         }
 
         public bool HasLocalChanges
@@ -65,45 +70,35 @@ namespace SourceGit.ViewModels
             }
         }
 
-        public CreateBranch(Repository repo, Models.Branch branch)
+        public CreateBranch(Repository repo)
+            : this(repo, new RevisionSelector(repo))
         {
-            _repo = repo;
-            _baseOnRevision = branch.Head;
-            _committerDate = branch.CommitterDate;
-            _head = branch.Head;
+        }
 
+        public CreateBranch(Repository repo, Models.Branch branch)
+            : this(repo, branch.IsCurrent ? new RevisionSelector(repo) : new RevisionSelector(repo, branch.FriendlyName, branch.Head))
+        {
             if (!branch.IsLocal)
+            {
+                _remoteBranch = branch;
                 Name = branch.Name;
-
-            BasedOn = branch;
-            DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
-                Models.DealWithLocalChanges.StashAndReapply :
-                Models.DealWithLocalChanges.DoNothing;
-            UpdateOverrideTip();
+            }
         }
 
         public CreateBranch(Repository repo, Models.Commit commit)
+            : this(repo, commit.IsCurrentHead ? new RevisionSelector(repo) : new RevisionSelector(repo, commit.SHA, commit.SHA))
         {
-            _repo = repo;
-            _baseOnRevision = commit.SHA;
-            _committerDate = commit.CommitterTime;
-            _head = commit.SHA;
-
-            BasedOn = commit;
-            DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
-                Models.DealWithLocalChanges.StashAndReapply :
-                Models.DealWithLocalChanges.DoNothing;
-            UpdateOverrideTip();
         }
 
         public CreateBranch(Repository repo, Models.Tag tag)
+            : this(repo, new RevisionSelector(repo, tag.Name, tag.SHA))
+        {
+        }
+
+        private CreateBranch(Repository repo, RevisionSelector target)
         {
             _repo = repo;
-            _baseOnRevision = tag.SHA;
-            _committerDate = tag.CreatorDate;
-            _head = tag.SHA;
-
-            BasedOn = tag;
+            Target = target;
             DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
                 Models.DealWithLocalChanges.StashAndReapply :
                 Models.DealWithLocalChanges.DoNothing;
@@ -134,14 +129,21 @@ namespace SourceGit.ViewModels
 
         public override async Task<bool> Sure()
         {
+            var target = await Target.ResolveAsync();
+            if (target == null)
+                return false;
+
+            var baseOnRevision = target.SHA;
+            var shouldCheckout = ShouldCheckout;
+            var upstream = GetUpstream();
             using var lockWatcher = _repo.LockWatcher();
 
             var log = _repo.CreateLog($"Create Branch '{_name}'");
             Use(log);
 
-            if (CheckoutAfterCreated)
+            if (shouldCheckout)
             {
-                if (_repo.CurrentBranch is { IsDetachedHead: true } && !_repo.CurrentBranch.Head.Equals(_baseOnRevision, StringComparison.Ordinal))
+                if (_repo.CurrentBranch is { IsDetachedHead: true } && !_repo.CurrentBranch.Head.Equals(baseOnRevision, StringComparison.Ordinal))
                 {
                     var refs = await new Commands.QueryRefsContainsCommit(_repo.FullPath, _repo.CurrentBranch.Head).GetResultAsync();
                     if (refs.Count == 0)
@@ -158,20 +160,20 @@ namespace SourceGit.ViewModels
             {
                 Name = _name,
                 FullName = $"refs/heads/{_name}",
-                CommitterDate = _committerDate,
-                Head = _head,
+                CommitterDate = target.CommitterTime,
+                Head = target.SHA,
                 IsLocal = true,
             };
 
             bool succ;
-            if (CheckoutAfterCreated && !_repo.IsBare)
+            if (shouldCheckout && !_repo.IsBare)
             {
                 var needPopStash = false;
                 if (DealWithLocalChanges == Models.DealWithLocalChanges.DoNothing)
                 {
                     succ = await new Commands.Checkout(_repo.FullPath)
                         .Use(log)
-                        .BranchAsync(_name, _baseOnRevision, false, _allowOverwrite);
+                        .BranchAsync(_name, baseOnRevision, false, _allowOverwrite);
                 }
                 else if (DealWithLocalChanges == Models.DealWithLocalChanges.StashAndReapply)
                 {
@@ -193,13 +195,13 @@ namespace SourceGit.ViewModels
 
                     succ = await new Commands.Checkout(_repo.FullPath)
                         .Use(log)
-                        .BranchAsync(_name, _baseOnRevision, false, _allowOverwrite);
+                        .BranchAsync(_name, baseOnRevision, false, _allowOverwrite);
                 }
                 else
                 {
                     succ = await new Commands.Checkout(_repo.FullPath)
                         .Use(log)
-                        .BranchAsync(_name, _baseOnRevision, true, _allowOverwrite);
+                        .BranchAsync(_name, baseOnRevision, true, _allowOverwrite);
                 }
 
                 if (succ)
@@ -216,25 +218,25 @@ namespace SourceGit.ViewModels
             {
                 succ = await new Commands.Branch(_repo.FullPath, _name)
                     .Use(log)
-                    .CreateAsync(_baseOnRevision, _allowOverwrite);
+                    .CreateAsync(baseOnRevision, _allowOverwrite);
             }
 
             if (succ)
             {
-                if (BasedOn is Models.Branch { IsLocal: false } basedOn && _name.Equals(basedOn.Name, StringComparison.Ordinal))
+                if (upstream != null)
                 {
                     await new Commands.Branch(_repo.FullPath, _name)
                         .Use(log)
-                        .SetUpstreamAsync(basedOn);
+                        .SetUpstreamAsync(upstream);
 
-                    created.Upstream = basedOn.FullName;
+                    created.Upstream = upstream.FullName;
                 }
                 else
                 {
                     created.Upstream = string.Empty;
                 }
 
-                _repo.RefreshAfterCreateBranch(created, CheckoutAfterCreated);
+                _repo.RefreshAfterCreateBranch(created, shouldCheckout);
             }
             else
             {
@@ -245,15 +247,21 @@ namespace SourceGit.ViewModels
             return true;
         }
 
+        protected virtual bool ShouldCheckout => CheckoutAfterCreated;
+
+        /// <returns>The remote branch that the new one follows, or null</returns>
+        protected virtual Models.Branch GetUpstream()
+        {
+            return _remoteBranch != null && Target.IsPreset() && _name.Equals(_remoteBranch.Name, StringComparison.Ordinal) ? _remoteBranch : null;
+        }
+
         private void UpdateOverrideTip()
         {
-            OverrideTip = CheckoutAfterCreated ? "-B in `git checkout`" : "-f in `git branch`";
+            OverrideTip = ShouldCheckout ? "-B in `git checkout`" : "-f in `git branch`";
         }
 
         private readonly Repository _repo = null;
-        private readonly string _baseOnRevision = null;
-        private readonly ulong _committerDate = 0;
-        private readonly string _head = string.Empty;
+        private readonly Models.Branch _remoteBranch = null;
         private string _name = null;
         private string _overrideTip = "-B";
         private bool _allowOverwrite = false;

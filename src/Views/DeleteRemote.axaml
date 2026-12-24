@@ -7,15 +7,9 @@
              x:Class="SourceGit.Views.DeleteRemote"
              x:DataType="vm:DeleteRemote">
   <StackPanel Orientation="Vertical" Margin="8,0">
-    <StackPanel Orientation="Horizontal">
-      <Path Width="16" Height="16"
-            Data="{StaticResource Icons.Clear}"/>
-
-      <TextBlock FontSize="18"
-                 Margin="8,0,0,0"
-                 Classes="bold"
-                 Text="{DynamicResource Text.DeleteRemote}"/>
-    </StackPanel>
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.DeleteRemote}"/>
+    </Border>
 
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
       <TextBlock Text="{DynamicResource Text.DeleteRemote.Remote}"/>

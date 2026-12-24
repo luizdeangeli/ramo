@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.IO;
+using System.Threading.Tasks;
 
 namespace SourceGit.ViewModels
 {
@@ -22,6 +23,13 @@ namespace SourceGit.ViewModels
                 .PruneAsync();
 
             log.Complete();
+
+            foreach (var worktree in _repo.Worktrees)
+            {
+                if (!worktree.IsCurrent && !Directory.Exists(worktree.FullPath))
+                    App.GetLauncher()?.CloseRepositoryTab(worktree.FullPath);
+            }
+
             return true;
         }
 

@@ -42,7 +42,7 @@ namespace SourceGit.ViewModels
             else
             {
                 foreach (var target in Targets)
-                    await DeleteRemoteBranchAsync(target, log);
+                    await DeleteRemoteBranchAsync(_repo, target, Force, log);
             }
 
             log.Complete();
@@ -50,27 +50,27 @@ namespace SourceGit.ViewModels
             return true;
         }
 
-        private async Task<bool> DeleteRemoteBranchAsync(Models.Branch branch, CommandLog log)
+        public static async Task<bool> DeleteRemoteBranchAsync(Repository repo, Models.Branch branch, bool force, CommandLog log)
         {
             var exists = false;
-            var remote = _repo.Remotes.Find(x => x.Name.Equals(branch.Remote, StringComparison.Ordinal));
+            var remote = repo.Remotes.Find(x => x.Name.Equals(branch.Remote, StringComparison.Ordinal));
             if (remote != null)
             {
-                exists = await new Commands.DoesBranchExistOnRemote(_repo.FullPath, remote, branch)
+                exists = await new Commands.DoesBranchExistOnRemote(repo.FullPath, remote, branch)
                     .Use(log)
                     .GetResultAsync()
                     .ConfigureAwait(false);
             }
 
             if (exists)
-                return await new Commands.Push(_repo.FullPath, remote, $"refs/heads/{branch.Name}", true)
+                return await new Commands.Push(repo.FullPath, remote, $"refs/heads/{branch.Name}", true)
                     .Use(log)
                     .ExecAsync()
                     .ConfigureAwait(false);
             else
-                return await new Commands.Branch(_repo.FullPath, branch.Name)
+                return await new Commands.Branch(repo.FullPath, branch.Name)
                     .Use(log)
-                    .DeleteRemoteAsync(branch.Remote, Force)
+                    .DeleteRemoteAsync(branch.Remote, force)
                     .ConfigureAwait(false);
         }
 

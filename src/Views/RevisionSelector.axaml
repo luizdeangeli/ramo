@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m="using:SourceGit.Models"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             xmlns:c="using:SourceGit.Converters"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="450"
+             x:Class="SourceGit.Views.RevisionSelector"
+             x:DataType="vm:RevisionSelector">
+  <Grid RowDefinitions="28,28,Auto" Margin="0,0,0,4" ColumnDefinitions="170,Auto,*,Auto">
+    <TextBlock Grid.Row="0" Grid.Column="0"
+               HorizontalAlignment="Right" VerticalAlignment="Center"
+               Margin="0,0,8,0"
+               Text="{DynamicResource Text.RevisionSelector}"/>
+
+    <RadioButton Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3"
+                 Content="{DynamicResource Text.RevisionSelector.WorkingCopyParent}"
+                 IsChecked="{Binding UseWorkingCopyParent, Mode=TwoWay}"/>
+    <RadioButton Grid.Row="1" Grid.Column="1"
+                 Content="{DynamicResource Text.RevisionSelector.Specified}"
+                 IsChecked="{Binding !UseWorkingCopyParent, Mode=TwoWay}"/>
+
+    <TextBox Grid.Row="1" Grid.Column="2"
+             Height="26"
+             Margin="8,0,0,0"
+             VerticalAlignment="Center"
+             CornerRadius="3"
+             Text="{Binding Text, Mode=TwoWay}"
+             IsEnabled="{Binding !UseWorkingCopyParent}"/>
+    <Button Grid.Row="1" Grid.Column="3"
+            Classes="flat"
+            Width="32" Height="26"
+            Margin="6,0,0,0" Padding="0"
+            HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+            Content="..."
+            Click="OnPickCommit"
+            ToolTip.Tip="{DynamicResource Text.PickCommit}"/>
+
+    <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3"
+               Margin="22,2,0,2"
+               FontSize="12"
+               Text="{Binding Description}"
+               TextTrimming="CharacterEllipsis"
+               Foreground="{DynamicResource Brush.FG2}">
+      <TextBlock.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="IsInvalid" Converter="{x:Static BoolConverters.Not}"/>
+          <Binding Path="Description" Converter="{x:Static StringConverters.IsNotNullOrEmpty}"/>
+        </MultiBinding>
+      </TextBlock.IsVisible>
+    </TextBlock>
+    <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3"
+               Margin="22,2,0,2"
+               FontSize="12"
+               Text="{Binding Description}"
+               Foreground="Red"
+               IsVisible="{Binding IsInvalid}"/>
+  </Grid>
+</UserControl>

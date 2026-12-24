@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m="using:SourceGit.Models"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             xmlns:c="using:SourceGit.Converters"
+             mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="450"
+             x:Class="SourceGit.Views.TabbedPopup"
+             x:DataType="vm:TabbedPopup">
+  <StackPanel Orientation="Vertical" Margin="8,0">
+    <Border Classes="popup_title">
+      <TextBlock Text="{Binding Title}"/>
+    </Border>
+
+    <TabControl Classes="popup_tabs" Margin="0,8,0,0" ItemsSource="{Binding Tabs}" SelectedItem="{Binding SelectedTab, Mode=TwoWay}">
+      <TabControl.ItemTemplate>
+        <DataTemplate DataType="vm:PopupTab">
+          <StackPanel Orientation="Horizontal" Height="30">
+            <Path Width="16" Height="16" VerticalAlignment="Center" Data="{Binding Icon}" Fill="{DynamicResource Brush.Shell.Icon}"/>
+            <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding Title}"/>
+          </StackPanel>
+        </DataTemplate>
+      </TabControl.ItemTemplate>
+
+      <TabControl.ContentTemplate>
+        <DataTemplate DataType="vm:PopupTab">
+          <ContentControl Content="{Binding Content}">
+            <ContentControl.DataTemplates>
+              <v:PopupDataTemplates/>
+            </ContentControl.DataTemplates>
+          </ContentControl>
+        </DataTemplate>
+      </TabControl.ContentTemplate>
+    </TabControl>
+  </StackPanel>
+</UserControl>

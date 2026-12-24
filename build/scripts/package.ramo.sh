@@ -26,8 +26,11 @@ OUT=$(cd "${1:-$ROOT/build/dist}" && pwd)
 # O nome do produto vem do csproj, o mesmo lugar que o aplicativo usa (src/Brand.cs)
 NAME=$(sed -n 's:.*<Product>\(.*\)</Product>.*:\1:p' "$ROOT/src/SourceGit.csproj")
 ID=$(tr 'A-Z ' 'a-z-' <<< "$NAME")
-VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")+$ID${REVISION:-1}"
-MAINTAINER=${MAINTAINER:-$NAME <$ID@localhost>}
+[[ "$ID" =~ ^[a-z0-9][a-z0-9.+-]+$ ]] || { echo "<Product> do src/SourceGit.csproj não serve como nome de pacote: '$NAME'" >&2; exit 1; }
+REVISION=${REVISION:-1}
+[[ "$REVISION" =~ ^[1-9][0-9]{0,5}$ ]] || { echo "REVISION deve ser um número: $REVISION" >&2; exit 1; }
+VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")+$ID$REVISION"
+MAINTAINER=${MAINTAINER:-luizdeangeli <5221774+luizdeangeli@users.noreply.github.com>}
 
 RUNTIME=${RUNTIME:-linux-x64}
 case "$RUNTIME" in
@@ -53,7 +56,7 @@ umask 022
 
 echo "==> $NAME $VERSION ($RUNTIME, AOT=$AOT)"
 "$DOTNET" publish "$ROOT/src/SourceGit.csproj" -c Release -r "$RUNTIME" --self-contained true \
-    -nr:false -p:UseSharedCompilation=false -p:DebugType=none "${aot_args[@]}" -o "$WORK/app"
+    -nr:false -p:UseSharedCompilation=false -p:DebugType=none -p:PackageRevision="$REVISION" "${aot_args[@]}" -o "$WORK/app"
 
 rm -f "$WORK"/app/*.pdb "$WORK"/app/*.dbg "$WORK"/app/libcoreclrtraceptprovider.so # este último exigiria lttng-ust
 mv "$WORK/app/SourceGit" "$WORK/app/$ID"
@@ -91,9 +94,9 @@ SIZE=$(du -sk "$DEB" | cut -f1)
 GLIBC=$(find "$TREE/opt" -type f \( -name '*.so' -o -name "$ID" \) -exec objdump -T {} + 2> /dev/null |
     grep -o 'GLIBC_[0-9.]*' | sed 's/GLIBC_//' | sort -Vu | tail -1 || true)
 fill "$RES/control.in" "$DEB/DEBIAN/control"
-dpkg-deb -Zxz --root-owner-group --build "$DEB" "$OUT/${ID}_${VERSION}_$ARCH.deb"
+files=("${ID}_${VERSION}_$ARCH.deb")
+dpkg-deb -Zxz --root-owner-group --build "$DEB" "$OUT/${files[0]}"
 
-# AppImage: opcional, uma falha aqui não invalida o .deb
 fetch() { # fetch URL SHA256 DESTINO
     curl -4 -fsSL --retry 3 -o "$3" "$1" && echo "$2  $3" | sha256sum -c --quiet
 }
@@ -108,7 +111,10 @@ build_appimage() {
         --runtime-file "$WORK/runtime" "$TREE" "$OUT/$NAME-$VERSION-x86_64.AppImage")
 }
 if [[ $appimage == 1 ]]; then
-    build_appimage || echo "AVISO: o AppImage não foi gerado; o .deb está pronto." >&2
+    build_appimage || { echo "ERRO: o AppImage não foi gerado. O .deb está pronto; para gerar só ele, use --no-appimage." >&2; exit 1; }
+    files+=("$NAME-$VERSION-x86_64.AppImage")
 fi
+
+(cd "$OUT" && sha256sum "${files[@]}" > SHA256SUMS)
 
 ls -lh "$OUT"

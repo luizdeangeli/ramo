@@ -47,6 +47,8 @@ namespace SourceGit.ViewModels
             {
                 if (SetProperty(ref _selectedStash, value))
                 {
+                    _repo.NotifySelectedStashChanged();
+
                     if (value == null)
                     {
                         Changes = null;

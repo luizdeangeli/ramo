@@ -147,12 +147,6 @@ namespace SourceGit.ViewModels
             set;
         } = false;
 
-        public bool ShowChangesInCommitDetailByDefault
-        {
-            get;
-            set;
-        } = false;
-
         public int MaxHistoryCommits
         {
             get => _maxHistoryCommits;
@@ -346,6 +340,7 @@ namespace SourceGit.ViewModels
                 {
                     Native.OS.GitExecutable = value;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(CredentialHelperInUse));
                 }
             }
         }
@@ -366,7 +361,22 @@ namespace SourceGit.ViewModels
                 {
                     Native.OS.CredentialHelper = helper;
                     OnPropertyChanged();
+                    OnPropertyChanged(nameof(CredentialHelperInUse));
                 }
+            }
+        }
+
+        public string CredentialHelperInUse
+        {
+            get
+            {
+                var chosen = $"git-credential-{Native.OS.CredentialHelper}";
+                if (Native.OS.IsCredentialHelperInstalled)
+                    return App.Text("Preferences.Git.CredentialHelper.InUse", chosen);
+
+                return Native.OS.CanStoreGitCredentials ?
+                    App.Text("Preferences.Git.CredentialHelper.Keychain", chosen, Brand.Name) :
+                    App.Text("Preferences.Git.CredentialHelper.Missing", chosen, "git-credential-cache");
             }
         }
 
@@ -498,11 +508,20 @@ namespace SourceGit.ViewModels
             set;
         } = [];
 
-        public double LastCheckUpdateTime
+        /// <summary>
+        ///     Their tokens are in the keychain of the system, never in this file.
+        /// </summary>
+        public AvaloniaList<Models.HostingAccount> HostingAccounts
         {
-            get => _lastCheckUpdateTime;
-            set => SetProperty(ref _lastCheckUpdateTime, value);
-        }
+            get;
+            set;
+        } = [];
+
+        public bool ShowOrganizationRepositories
+        {
+            get;
+            set;
+        } = false;
 
         public void SetCanModify()
         {
@@ -517,17 +536,8 @@ namespace SourceGit.ViewModels
 
         public bool ShouldCheck4UpdateOnStartup()
         {
-            if (!_check4UpdatesOnStartup)
-                return false;
-
-            var lastCheck = DateTime.UnixEpoch.AddSeconds(LastCheckUpdateTime).ToLocalTime();
-            var now = DateTime.Now;
-
-            if (lastCheck.Year == now.Year && lastCheck.Month == now.Month && lastCheck.Day == now.Day)
-                return false;
-
-            LastCheckUpdateTime = now.Subtract(DateTime.UnixEpoch.ToLocalTime()).TotalSeconds;
-            return true;
+            // Checked on every startup. Otherwise the notice would disappear when the application is restarted on the same day.
+            return _check4UpdatesOnStartup;
         }
 
         public Workspace GetActiveWorkspace()
@@ -864,7 +874,6 @@ namespace SourceGit.ViewModels
 
         private bool _check4UpdatesOnStartup = true;
         private bool _checkRepositoryStatusOnWelcome = true;
-        private double _lastCheckUpdateTime = 0;
         private string _ignoreUpdateTag = string.Empty;
 
         private bool _showTagsInGraph = true;

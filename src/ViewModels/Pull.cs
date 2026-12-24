@@ -10,6 +10,17 @@ namespace SourceGit.ViewModels
     {
         public List<Models.Remote> Remotes => _repo.Remotes;
         public Models.Branch Current { get; }
+        public Models.MergeOptions Options { get; }
+
+        public override string SureLabel => App.Text("Pull");
+
+        public string RemoteURL => Models.Remote.HidePassword(_selectedRemote?.URL) ?? string.Empty;
+
+        public bool IsRefreshing
+        {
+            get => _isRefreshing;
+            private set => SetProperty(ref _isRefreshing, value);
+        }
 
         public bool HasSpecifiedRemoteBranch
         {
@@ -22,8 +33,8 @@ namespace SourceGit.ViewModels
             get => _selectedRemote;
             set
             {
-                if (SetProperty(ref _selectedRemote, value))
-                    PostRemoteSelected();
+                if (value != null && SetProperty(ref _selectedRemote, value))
+                    PostRemoteSelected(_repo.Branches);
             }
         }
 
@@ -51,17 +62,17 @@ namespace SourceGit.ViewModels
             set;
         }
 
-        public bool UseRebase
-        {
-            get => _repo.UIStates.PreferRebaseInsteadOfMerge;
-            set => _repo.UIStates.PreferRebaseInsteadOfMerge = value;
-        }
-
         public Pull(Repository repo, Models.Branch specifiedRemoteBranch)
         {
             _repo = repo;
             Current = repo.CurrentBranch;
             CanTerminate = true;
+
+            var config = new Commands.Config(repo.FullPath);
+            var fastForward = config.Get("pull.ff");
+            if (string.IsNullOrEmpty(fastForward))
+                fastForward = config.Get("merge.ff");
+            Options = new Models.MergeOptions() { Rebase = repo.UIStates.PreferRebaseInsteadOfMerge }.WithFastForwardConfig(fastForward);
 
             DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
                 Models.DealWithLocalChanges.StashAndReapply :
@@ -107,14 +118,37 @@ namespace SourceGit.ViewModels
                     _selectedRemote = autoSelectedRemote;
                 }
 
-                PostRemoteSelected();
+                PostRemoteSelected(_repo.Branches);
                 HasSpecifiedRemoteBranch = false;
             }
+        }
+
+        /// <summary>Asks the remote for its branches, so that the new ones can be selected.</summary>
+        public async Task RefreshRemoteBranchesAsync()
+        {
+            if (_isRefreshing || _selectedRemote == null)
+                return;
+
+            IsRefreshing = true;
+
+            var remote = _selectedRemote;
+            var log = _repo.CreateLog("Fetch");
+            await new Commands.Fetch(_repo.FullPath, remote, new Models.FetchOptions()).Use(log).ExecAsync();
+            log.Complete();
+
+            var branches = await new Commands.QueryBranches(_repo.FullPath).GetResultAsync();
+            if (remote == _selectedRemote)
+                PostRemoteSelected(branches);
+
+            _repo.MarkFetched();
+            _repo.MarkBranchesDirtyManually();
+            IsRefreshing = false;
         }
 
         public override async Task<bool> Sure()
         {
             using var lockWatcher = _repo.LockWatcher();
+            _repo.UIStates.PreferRebaseInsteadOfMerge = Options.Rebase;
 
             var log = _repo.CreateLog("Pull");
             Use(log);
@@ -160,7 +194,7 @@ namespace SourceGit.ViewModels
                     _repo.FullPath,
                     _selectedRemote,
                     target,
-                    UseRebase).WithCancellation(token).Use(log).ExecAsync();
+                    Options).WithCancellation(token).Use(log).ExecAsync();
 
                 if (rs)
                 {
@@ -189,18 +223,25 @@ namespace SourceGit.ViewModels
             var _ = _cancellation?.CancelAsync();
         }
 
-        private void PostRemoteSelected()
+        private void PostRemoteSelected(List<Models.Branch> all)
         {
+            OnPropertyChanged(nameof(RemoteURL));
+
             var remoteName = _selectedRemote.Name;
             var branches = new List<Models.Branch>();
-            foreach (var branch in _repo.Branches)
+            foreach (var branch in all)
             {
                 if (!branch.IsLocal && branch.Remote.Equals(remoteName, StringComparison.Ordinal))
                     branches.Add(branch);
             }
 
+            // Keep the selected branch when the list is refreshed.
+            var last = _selectedBranch;
             Models.Branch selected = null;
-            if (!string.IsNullOrEmpty(Current.Upstream))
+            if (last != null)
+                selected = branches.Find(x => x.FullName.Equals(last.FullName, StringComparison.Ordinal));
+
+            if (selected == null && !string.IsNullOrEmpty(Current.Upstream))
                 selected = branches.Find(x => x.FullName.Equals(Current.Upstream, StringComparison.Ordinal));
 
             if (selected == null)
@@ -215,5 +256,6 @@ namespace SourceGit.ViewModels
         private List<Models.Branch> _remoteBranches = null;
         private Models.Branch _selectedBranch = null;
         private CancellationTokenSource _cancellation = null;
+        private bool _isRefreshing = false;
     }
 }

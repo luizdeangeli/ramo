@@ -13,6 +13,9 @@ namespace SourceGit.Converters
         public static readonly FuncValueConverter<string, string> Translate =
             new FuncValueConverter<string, string>(App.Translate);
 
+        public static readonly FuncValueConverter<string, string> HidePassword =
+            new FuncValueConverter<string, string>(Models.Remote.HidePassword);
+
         public static readonly Func<object, object> TranslateError =
             error => App.Translate(error is Exception e ? e.Message : error?.ToString());
 
@@ -111,7 +114,7 @@ namespace SourceGit.Converters
 
                 var page = values[0] as string;
                 if (string.IsNullOrEmpty(page))
-                    page = "Repositories";
+                    page = App.Text("PageTabBar.Welcome.Title");
 
                 if (ViewModels.Preferences.Instance.Workspaces.Count <= 1)
                     return $"{page} - {Brand.Name}";

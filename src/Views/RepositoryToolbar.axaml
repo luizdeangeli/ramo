@@ -125,7 +125,7 @@
         </StackPanel>
       </Button>
       <Border Width="18"/>
-      <Button Classes="tb" Command="{Binding CreateNewBranch}" HotKey="{OnPlatform Ctrl+B, macOS=⌘+B}" ToolTip.Tip="{OnPlatform Ctrl+B, macOS=⌘+B}">
+      <Button Classes="tb" Command="{Binding CreateNewBranch}" HotKey="{OnPlatform Ctrl+B, macOS=⌘+B}" ToolTip.Tip="{OnPlatform Ctrl+Shift+B, macOS=⌘+⇧+B}">
         <StackPanel>
           <Grid Width="40" Height="26">
             <Path Classes="tb_icon" Data="{StaticResource Shell.Branch}"/>
@@ -150,6 +150,7 @@
           <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Stash}"/>
         </StackPanel>
       </Button>
+      <Border Width="18"/>
       <Button Classes="tb" Click="DiscardAll" IsVisible="{Binding !IsBare}" IsEnabled="{Binding LocalChangesCount, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
         <StackPanel>
           <Grid Width="40" Height="26">

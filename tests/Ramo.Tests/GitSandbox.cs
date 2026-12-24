@@ -1,0 +1,82 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+
+using SourceGit.Models;
+
+namespace Ramo.Tests
+{
+    /// <summary>
+    ///     Pasta temporária com repositórios descartáveis. Não lê a configuração do git de quem roda os testes.
+    /// </summary>
+    public sealed class GitSandbox : IDisposable
+    {
+        public string Root { get; } = Directory.CreateTempSubdirectory("ramo-tests-").FullName;
+        public List<string> Errors { get; } = [];
+
+        static GitSandbox()
+        {
+            // Vale também para os comandos executados pelo aplicativo, que herdam o ambiente.
+            Environment.SetEnvironmentVariable("GIT_CONFIG_GLOBAL", "/dev/null");
+            Environment.SetEnvironmentVariable("GIT_CONFIG_SYSTEM", "/dev/null");
+            Environment.SetEnvironmentVariable("GIT_AUTHOR_NAME", "Teste");
+            Environment.SetEnvironmentVariable("GIT_AUTHOR_EMAIL", "teste@example.com");
+            Environment.SetEnvironmentVariable("GIT_COMMITTER_NAME", "Teste");
+            Environment.SetEnvironmentVariable("GIT_COMMITTER_EMAIL", "teste@example.com");
+            SourceGit.Native.OS.GitExecutable = "git";
+        }
+
+        public GitSandbox()
+        {
+            Notification.Raised += OnNotification;
+        }
+
+        public string Init(string name, bool bare = false)
+        {
+            var path = Path.Combine(Root, name);
+            Directory.CreateDirectory(path);
+            Run(path, bare ? "init --bare -b main" : "init -b main");
+            return path;
+        }
+
+        public void Commit(string repo, string file, string content, string message)
+        {
+            File.WriteAllText(Path.Combine(repo, file), content);
+            Run(repo, $"add -- \"{file}\"");
+            Run(repo, $"commit -m \"{message}\"");
+        }
+
+        public string Run(string repo, string args, bool allowFailure = false)
+        {
+            var start = new ProcessStartInfo("git", args)
+            {
+                WorkingDirectory = repo,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+            };
+
+            using var proc = Process.Start(start)!;
+            var err = proc.StandardError.ReadToEndAsync();
+            var output = proc.StandardOutput.ReadToEnd();
+            proc.WaitForExit();
+
+            if (proc.ExitCode != 0 && !allowFailure)
+                throw new InvalidOperationException($"git {args}: {err.Result}");
+
+            return output.Trim();
+        }
+
+        public void Dispose()
+        {
+            Notification.Raised -= OnNotification;
+            Directory.Delete(Root, true);
+        }
+
+        private void OnNotification(Notification notification)
+        {
+            if (notification.Group != null && notification.Group.StartsWith(Root, StringComparison.Ordinal))
+                Errors.Add(notification.Message);
+        }
+    }
+}

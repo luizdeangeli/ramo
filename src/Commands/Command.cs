@@ -42,7 +42,7 @@ namespace SourceGit.Commands
 
         public async Task<bool> ExecAsync()
         {
-            Log?.AppendLine($"$ git {Args}\n");
+            Log?.AppendLine($"$ git {Models.Remote.HidePassword(Args)}\n");
 
             var errs = new List<string>();
 
@@ -180,10 +180,10 @@ namespace SourceGit.Commands
             if (useSetSid)
                 builder.Append(Native.OS.GitExecutable.Quoted()).Append(' ');
 
-            builder
-                .Append("--no-pager -c core.quotepath=off -c credential.helper=")
-                .Append(Native.OS.GetAvailableCredentialHelper())
-                .Append(' ');
+            builder.Append("--no-pager -c core.quotepath=off ");
+
+            foreach (var helper in Native.OS.GetCredentialHelpers())
+                builder.Append("-c credential.helper=").Append(helper).Append(' ');
 
             switch (Editor)
             {
@@ -251,7 +251,7 @@ namespace SourceGit.Commands
 
         protected void RaiseException(string error)
         {
-            Models.Notification.Send(Context, error, true);
+            Models.Notification.Send(Context, Models.Remote.HidePassword(error), true);
         }
 
         private void HandleOutput(string line, List<string> errs)

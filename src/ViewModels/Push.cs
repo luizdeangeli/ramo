@@ -109,6 +109,14 @@ namespace SourceGit.ViewModels
             set;
         }
 
+        /// <summary>
+        ///     The destination comes from `branch.<name>.pushRemote`, so it was chosen on purpose.
+        /// </summary>
+        public bool HasPreferredTarget
+        {
+            get => !string.IsNullOrEmpty(_preferredPushRemote);
+        }
+
         public Push(Repository repo, Models.Branch localBranch)
         {
             _repo = repo;
@@ -178,15 +186,19 @@ namespace SourceGit.ViewModels
             _cancellation = new CancellationTokenSource();
             var token = _cancellation.Token;
 
+            var target = new Models.PushTarget(_selectedLocalBranch.Name, _selectedRemoteBranch.Name)
+            {
+                Force = ForcePush,
+                ExpectedHead = _selectedRemoteBranch.Head,
+            };
+
             var succ = await new Commands.Push(
                 _repo.FullPath,
-                _selectedLocalBranch,
                 _selectedRemote,
-                _selectedRemoteBranch,
+                [target],
                 PushAllTags,
                 _repo.Submodules.Count > 0 && CheckSubmodules,
                 _isSetTrackOptionVisible && _tracking,
-                ForcePush,
                 NoVerify).WithCancellation(token).Use(log).ExecAsync();
 
             log.Complete();
