@@ -568,7 +568,6 @@
   <x:String x:Key="Text.Hotkeys.Repo.Commit" xml:space="preserve">Fes la comissió dels canvis preparats</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.CommitAndPush" xml:space="preserve">Fes la comissió i puja els canvis preparats</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.CommitWithAutoStage" xml:space="preserve">Prepara tots els canvis i fes-ne la comissió</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.CreateBranch" xml:space="preserve">Crea una branca nova</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.Fetch" xml:space="preserve">Obtén, s'inicia directament</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.GoToChild" xml:space="preserve">Vés al fill de la comissió seleccionada</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.GoToParent" xml:space="preserve">Vés al pare de la comissió seleccionada</x:String>
@@ -577,7 +576,6 @@
   <x:String x:Key="Text.Hotkeys.Repo.Push" xml:space="preserve">Puja, s'inicia directament</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.Refresh" xml:space="preserve">Força la recàrrega d'aquest repositori</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ToggleCommitDetailPanel" xml:space="preserve">Desplega o replega el tauler de detalls de la comissió</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.ToggleSearchCommits" xml:space="preserve">Mostra o amaga el tauler de cerca de comissions</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ViewChanges" xml:space="preserve">Canvia a «Canvis locals»</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ViewDashboard" xml:space="preserve">Canvia a «Tauler»</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ViewStashes" xml:space="preserve">Canvia a «Stashes»</x:String>

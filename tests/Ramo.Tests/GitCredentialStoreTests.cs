@@ -80,6 +80,20 @@ namespace Ramo.Tests
         }
 
         [Fact]
+        public void NaoInsisteQuandoOChaveiroFalha()
+        {
+            using var box = new GitSandbox();
+            var (store, folder) = New(box);
+            File.WriteAllText(Path.Combine(folder, "secret-tool"), "#!/bin/bash\necho x >> \"$(dirname \"$0\")/chamadas\"\necho 'Timeout was reached' >&2\nexit 1\n");
+
+            Run(store, "store", "protocol=https\nhost=exemplo.com\nusername=ana\npassword=1\n\n");
+            Assert.Single(File.ReadAllLines(Path.Combine(folder, "chamadas")));
+
+            Assert.Equal("", Run(store, "get", "protocol=https\nhost=exemplo.com\n\n"));
+            Assert.Equal(2, File.ReadAllLines(Path.Combine(folder, "chamadas")).Length);
+        }
+
+        [Fact]
         public void SoApagaASenhaRecusada()
         {
             using var box = new GitSandbox();

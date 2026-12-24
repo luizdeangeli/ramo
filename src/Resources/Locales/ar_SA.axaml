@@ -568,7 +568,6 @@
   <x:String x:Key="Text.Hotkeys.Repo.Commit" xml:space="preserve">إيداع التغييرات المجهّزة</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.CommitAndPush" xml:space="preserve">إيداع التغييرات المجهّزة ثم دفعها</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.CommitWithAutoStage" xml:space="preserve">تجهيز كل التغييرات ثم الإيداع</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.CreateBranch" xml:space="preserve">إنشاء فرع جديد</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.Fetch" xml:space="preserve">جلب، ويبدأ مباشرة</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.GoToChild" xml:space="preserve">الانتقال إلى الإيداع التابع للإيداع المحدد</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.GoToParent" xml:space="preserve">الانتقال إلى أصل الإيداع المحدد</x:String>
@@ -577,7 +576,6 @@
   <x:String x:Key="Text.Hotkeys.Repo.Push" xml:space="preserve">دفع، ويبدأ مباشرة</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.Refresh" xml:space="preserve">فرض إعادة تحميل هذا المستودع</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ToggleCommitDetailPanel" xml:space="preserve">توسيع/طيّ لوحة تفاصيل الإيداع</x:String>
-  <x:String x:Key="Text.Hotkeys.Repo.ToggleSearchCommits" xml:space="preserve">إظهار/إخفاء لوحة البحث في الإيداعات</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ViewChanges" xml:space="preserve">التبديل إلى 'التغييرات المحلية'</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ViewDashboard" xml:space="preserve">التبديل إلى 'لوحة التحكم'</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ViewStashes" xml:space="preserve">التبديل إلى 'الحفظ المؤقت'</x:String>

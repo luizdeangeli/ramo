@@ -19,6 +19,8 @@ namespace SourceGit.Native
         /// </summary>
         public void Run(string action, TextReader input, TextWriter output)
         {
+            _isUnavailable = false;
+
             var request = Parse(input);
             if (!request.ContainsKey("protocol") || !request.TryGetValue("host", out var host) || host.Length == 0)
                 return;
@@ -103,8 +105,13 @@ namespace SourceGit.Native
             // Git runs in the C locale, where `secret-tool` refuses names with accents.
             start.Environment["LC_ALL"] = "C.UTF-8";
 
+            // A keychain that doesn't answer takes 25 seconds to fail. Don't wait again in the same call.
+            if (_isUnavailable)
+                return string.Empty;
+
+            var errors = new StringBuilder();
             using var proc = Process.Start(start)!;
-            proc.ErrorDataReceived += (_, _) => { };
+            proc.ErrorDataReceived += (_, e) => errors.Append(e.Data);
             proc.BeginErrorReadLine();
 
             // The secret goes through the standard input, where other users can't see it.
@@ -114,7 +121,14 @@ namespace SourceGit.Native
 
             var output = proc.StandardOutput.ReadToEnd();
             proc.WaitForExit();
-            return proc.ExitCode == 0 ? output : string.Empty;
+            if (proc.ExitCode == 0)
+                return output;
+
+            // `secret-tool lookup` also exits with an error when there is no such secret, but without a message.
+            _isUnavailable = errors.Length > 0;
+            return string.Empty;
         }
+
+        private bool _isUnavailable = false;
     }
 }

@@ -14,6 +14,7 @@ namespace SourceGit.Views
 
         public PickCommit()
         {
+            CloseOnESC = true;
             InitializeComponent();
         }
 

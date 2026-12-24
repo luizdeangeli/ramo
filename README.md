@@ -90,8 +90,8 @@ dotnet run --project src/SourceGit.csproj
 Para gerar o `.deb` e o AppImage em `build/dist`, sem `sudo`:
 
 ```sh
-REVISION=4 AOT=0 build/scripts/package.ramo.sh                  # os dois
-REVISION=4 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
+REVISION=5 AOT=0 build/scripts/package.ramo.sh                  # os dois
+REVISION=5 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
 ```
 
 `REVISION` é o número no fim da versão do pacote. `AOT=0` gera a versão autocontida comum, a mesma dos pacotes publicados; sem essa opção, o script usa compilação nativa quando encontra o `clang`. As outras opções estão no início do script. Os demais arquivos de empacotamento em `build` são do SourceGit e não foram adaptados.
