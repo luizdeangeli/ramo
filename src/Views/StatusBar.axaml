@@ -1,0 +1,119 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:v="using:SourceGit.Views"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:c="using:SourceGit.Converters"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="24"
+             x:Class="SourceGit.Views.StatusBar"
+             x:DataType="vm:Repository">
+  <UserControl.Styles>
+    <Style Selector="Button.status_item">
+      <Setter Property="Height" Value="22"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.status_item TextBlock, TextBlock.status_text">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.status_item TextBlock">
+      <Setter Property="Margin" Value="6,0,0,0"/>
+    </Style>
+    <Style Selector="TextBlock.status_text">
+      <Setter Property="Margin" Value="8,0"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.FG2}"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Border Height="24"
+          Background="{DynamicResource Brush.ToolBar}"
+          BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border0}">
+    <Grid ColumnDefinitions="*,Auto" Margin="4,0">
+      <!-- The items that don't fit in a narrow window are cut from the right -->
+      <StackPanel Grid.Column="0" Orientation="Horizontal" ClipToBounds="True">
+        <Button Classes="status_item"
+                Click="OnGotoHead"
+                ToolTip.Tip="{DynamicResource Text.StatusBar.Branch.Tip}">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="11" Height="11" Data="{StaticResource Icons.Branch}"/>
+            <TextBlock FontWeight="Bold" MaxWidth="260" TextTrimming="CharacterEllipsis" Text="{Binding CurrentBranchDescription, Mode=OneWay}"/>
+          </StackPanel>
+        </Button>
+
+        <StackPanel Orientation="Horizontal"
+                    Background="Transparent"
+                    ToolTip.Tip="{DynamicResource Text.StatusBar.Upstream.Tip}"
+                    IsVisible="{Binding UpstreamDescription, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <Path Width="11" Height="11" Margin="8,0,0,0" Data="{StaticResource Icons.Remote}"/>
+          <TextBlock Classes="status_text" Margin="6,0,4,0" MaxWidth="240" TextTrimming="CharacterEllipsis" Text="{Binding UpstreamDescription, Mode=OneWay}"/>
+          <TextBlock Classes="status_text" Margin="0,0,8,0"
+                     FontWeight="Bold"
+                     Foreground="{DynamicResource Brush.FG1}"
+                     Text="{Binding CurrentBranch.TrackStatusDescription, Mode=OneWay, FallbackValue={x:Null}}"
+                     IsVisible="{Binding CurrentBranch.IsTrackStatusVisible, Mode=OneWay, FallbackValue=False}"/>
+        </StackPanel>
+
+        <Button Classes="status_item"
+                Click="OnOpenFileStatus"
+                IsVisible="{Binding !IsBare}"
+                ToolTip.Tip="{DynamicResource Text.Shell.FileStatus}">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="11" Height="11" Data="{StaticResource Icons.Changes}"/>
+            <TextBlock Text="{DynamicResource Text.StatusBar.Clean}"
+                       IsVisible="{Binding LocalChangesCount, Mode=OneWay, Converter={x:Static c:IntConverters.IsZero}}"/>
+            <TextBlock IsVisible="{Binding LocalChangesCount, Mode=OneWay, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+              <Run Text="{DynamicResource Text.StatusBar.Staged}"/><Run Text=" "/><Run FontWeight="Bold" Text="{Binding WorkingCopy.Staged.Count, Mode=OneWay, FallbackValue=0}"/>
+            </TextBlock>
+            <TextBlock IsVisible="{Binding LocalChangesCount, Mode=OneWay, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+              <Run Text="{DynamicResource Text.StatusBar.Unstaged}"/><Run Text=" "/><Run FontWeight="Bold" Text="{Binding WorkingCopy.Unstaged.Count, Mode=OneWay, FallbackValue=0}"/>
+            </TextBlock>
+          </StackPanel>
+        </Button>
+
+        <Button Classes="status_item"
+                Click="OnOpenFileStatus"
+                IsVisible="{Binding WorkingCopy.HasUnsolvedConflicts, Mode=OneWay, FallbackValue=False}">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="11" Height="11" Data="{StaticResource Icons.Conflict}" Fill="OrangeRed"/>
+            <TextBlock Text="{DynamicResource Text.StatusBar.Conflicts}" Foreground="OrangeRed" FontWeight="Bold"/>
+          </StackPanel>
+        </Button>
+
+        <Button Classes="status_item"
+                Click="OnOpenFileStatus"
+                ToolTip.Tip="{DynamicResource Text.StatusBar.InProgress.Tip}"
+                IsVisible="{Binding InProgressContext, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="11" Height="11" Data="{StaticResource Icons.Info}" Fill="DarkOrange"/>
+            <TextBlock Foreground="DarkOrange" FontWeight="Bold">
+              <Run Text="{DynamicResource Text.StatusBar.InProgress}"/><Run Text=" "/><Run Text="{Binding InProgressContext.Name, Mode=OneWay, FallbackValue={x:Null}}"/>
+            </TextBlock>
+          </StackPanel>
+        </Button>
+
+        <Button Classes="status_item"
+                Click="OnOpenStashes"
+                IsVisible="{Binding StashesCount, Mode=OneWay, Converter={x:Static c:IntConverters.IsGreaterThanZero}}"
+                ToolTip.Tip="{DynamicResource Text.Stashes}">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="11" Height="11" Data="{StaticResource Icons.Stashes}"/>
+            <TextBlock>
+              <Run Text="{DynamicResource Text.StatusBar.Stashes}"/><Run Text=" "/><Run FontWeight="Bold" Text="{Binding StashesCount, Mode=OneWay}"/>
+            </TextBlock>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+
+      <TextBlock Grid.Column="1"
+                 Classes="status_text"
+                 Text="{Binding LastFetchDescription, Mode=OneWay}"
+                 IsVisible="{Binding LastFetchDescription, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,165 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+
+namespace SourceGit.AI
+{
+    /// <summary>
+    ///     The changes to be sent to an AI agent, one part for each file, so that the files that may hold secrets can be left out.
+    /// </summary>
+    public partial class DiffPackage
+    {
+        public const int MaxCharsPerFile = 60_000;
+        public const int MaxChars = 200_000;
+
+        public class FileDiff
+        {
+            public string Path { get; init; } = string.Empty;
+            public string OldPath { get; init; } = string.Empty;
+            public string Text { get; init; } = string.Empty;
+            public bool IsSensitive { get; init; }
+        }
+
+        public List<FileDiff> Files { get; } = [];
+        public List<string> SensitiveFiles => Files.FindAll(x => x.IsSensitive).ConvertAll(x => x.Path);
+
+        public static DiffPackage Parse(string diff)
+        {
+            var package = new DiffPackage();
+            var lines = (diff ?? string.Empty).Split('\n');
+            var start = -1;
+
+            // The lines of a file always start with a space, a sign or `@`, so they can't be taken for a header.
+            for (var i = 0; i <= lines.Length; i++)
+            {
+                if (i < lines.Length && !lines[i].StartsWith("diff --", StringComparison.Ordinal))
+                    continue;
+
+                if (start >= 0)
+                    package.Files.Add(ParseFile(lines.AsSpan(start, i - start)));
+                start = i;
+            }
+
+            return package;
+        }
+
+        /// <summary>
+        ///     Returns the text to send, the number of files in it and whether something was cut because of the limits.
+        /// </summary>
+        public (string Text, int Count, bool IsCut) Build(bool includeSensitive)
+        {
+            var builder = new StringBuilder();
+            var omitted = new List<string>();
+            var count = 0;
+            var isCut = false;
+
+            foreach (var file in Files)
+            {
+                if (file.IsSensitive && !includeSensitive)
+                {
+                    omitted.Add(file.Path);
+                    continue;
+                }
+
+                var left = Math.Min(MaxCharsPerFile, MaxChars - builder.Length);
+                if (left <= 0)
+                {
+                    omitted.Add(file.Path);
+                    isCut = true;
+                    continue;
+                }
+
+                count++;
+                if (file.Text.Length > left)
+                {
+                    builder.Append(file.Text, 0, left).Append("\n[the rest of this file was cut]\n");
+                    isCut = true;
+                }
+                else
+                {
+                    builder.Append(file.Text).Append('\n');
+                }
+            }
+
+            if (omitted.Count > 0)
+                builder.Append("[changed files not included: ").AppendJoin(", ", omitted).Append("]\n");
+
+            return (builder.ToString(), count, isCut);
+        }
+
+        public static bool IsSensitivePath(string path)
+        {
+            var name = Path.GetFileName(path ?? string.Empty);
+            return !REG_SAMPLE_NAME().IsMatch(name) && REG_SENSITIVE_NAME().IsMatch(name);
+        }
+
+        public static bool HasSecret(string text)
+        {
+            return REG_SECRET().IsMatch(text ?? string.Empty);
+        }
+
+        private static FileDiff ParseFile(ReadOnlySpan<string> lines)
+        {
+            var path = string.Empty;
+            var old = string.Empty;
+
+            foreach (var line in lines)
+            {
+                if (line.StartsWith("@@", StringComparison.Ordinal))
+                    break;
+                if (line.StartsWith("--- ", StringComparison.Ordinal))
+                    old = CleanPath(line.Substring(4), "a/", old);
+                else if (line.StartsWith("+++ ", StringComparison.Ordinal))
+                    path = CleanPath(line.Substring(4), "b/", path);
+                else if (line.StartsWith("rename from ", StringComparison.Ordinal))
+                    old = CleanPath(line.Substring(12), null, old);
+                else if (line.StartsWith("rename to ", StringComparison.Ordinal))
+                    path = CleanPath(line.Substring(10), null, path);
+            }
+
+            // Binary, empty and combined diffs may only have the name in the header.
+            var header = lines[0];
+            if (path.Length == 0 && old.Length == 0)
+            {
+                var idx = header.LastIndexOf(" b/", StringComparison.Ordinal);
+                if (idx < 0)
+                    idx = header.LastIndexOf(" \"b/", StringComparison.Ordinal);
+                path = idx > 0
+                    ? CleanPath(header.Substring(idx + 1), "b/", header)
+                    : header.Substring(header.IndexOf(' ', 6) + 1);
+            }
+
+            if (path.Length == 0)
+                path = old;
+
+            var text = string.Join('\n', lines.ToArray()).TrimEnd('\n');
+            return new FileDiff()
+            {
+                Path = path,
+                OldPath = old,
+                Text = text,
+                IsSensitive = IsSensitivePath(path) || IsSensitivePath(old) || HasSecret(text),
+            };
+        }
+
+        private static string CleanPath(string text, string prefix, string fallback)
+        {
+            text = text.TrimEnd('\t', '\r').Trim('"');
+            if (text.Equals("/dev/null", StringComparison.Ordinal))
+                return fallback;
+            return prefix != null && text.StartsWith(prefix, StringComparison.Ordinal) ? text.Substring(prefix.Length) : text;
+        }
+
+        [GeneratedRegex(@"\.(example|sample|template|dist|md)$", RegexOptions.IgnoreCase)]
+        private static partial Regex REG_SAMPLE_NAME();
+
+        [GeneratedRegex(@"^(\.env(\..+)?|.+\.env|.+\.(pem|key|pfx|p12|jks|keystore|kdbx|ppk|ovpn|tfstate|tfvars)|id_(rsa|dsa|ecdsa|ed25519)|\.netrc|\.npmrc|\.pypirc|\.pgpass|\.htpasswd|\.git-credentials|credentials(\..+)?|secrets?\.(json|ya?ml|toml|ini|txt|php|properties)|service[-_]?account.*\.json)$", RegexOptions.IgnoreCase)]
+        private static partial Regex REG_SENSITIVE_NAME();
+
+        // Private keys and tokens with a well-known format: AWS, GitHub, GitLab, Slack, Google, OpenAI and Anthropic.
+        [GeneratedRegex(@"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}|\bgithub_pat_[A-Za-z0-9_]{40,}|\bglpat-[\w-]{20,}|\bxox[abprs]-[\w-]{10,}|\bAIza[\w-]{35}|\bsk-[A-Za-z0-9_-]{32,}")]
+        private static partial Regex REG_SECRET();
+    }
+}

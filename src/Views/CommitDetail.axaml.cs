@@ -150,6 +150,7 @@ namespace SourceGit.Views
             menu.Items.Add(history);
             menu.Items.Add(blame);
             menu.Items.Add(patch);
+            menu.AddAgentItem(this, "AIAgent.Explain", x => ViewModels.AgentTask.ExplainCommit(repo, x, commit, change));
             menu.Items.Add(new MenuItem { Header = "-" });
 
             if (!repo.IsBare)

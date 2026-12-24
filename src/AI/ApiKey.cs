@@ -11,6 +11,8 @@ namespace SourceGit.AI
     {
         EnvironmentVariable = 0,
         SystemKeychain,
+
+        // Only read from the file of older versions. `ApiKeyManager` moves these keys to the keychain.
         PlainText,
     }
 
@@ -102,6 +104,48 @@ namespace SourceGit.AI
             {
                 _keys = new List<ApiKey>();
             }
+        }
+
+        /// <summary>
+        ///     Older versions could save the keys as plain text. Moves them to the keychain, which may take a while to answer.
+        /// </summary>
+        public static void MovePlainTextKeys()
+        {
+            if (_keys.Exists(k => k.Storage == ApiKeyStorage.PlainText) && MovePlainTextKeys(_keys, Native.OS.Keychain))
+                Save();
+        }
+
+        /// <summary>
+        ///     A key that can't be moved is left as it is, so that it's not lost. It's tried again the next time the app starts.
+        /// </summary>
+        public static bool MovePlainTextKeys(List<ApiKey> keys, Native.OS.IKeychain keychain)
+        {
+            var changed = false;
+            foreach (var key in keys.FindAll(k => k.Storage == ApiKeyStorage.PlainText))
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(key.KeyToAccess))
+                    {
+                        if (keychain == null)
+                            continue;
+
+                        keychain.Store(key.Service, Brand.Name, key.KeyToAccess);
+                        if (!key.KeyToAccess.Equals(keychain.Read(key.Service, Brand.Name), StringComparison.Ordinal))
+                            continue;
+                    }
+
+                    key.Storage = ApiKeyStorage.SystemKeychain;
+                    key.KeyToAccess = string.Empty;
+                    changed = true;
+                }
+                catch
+                {
+                    // The keychain is not available.
+                }
+            }
+
+            return changed;
         }
 
         public static ApiKey Get(string service)

@@ -9,7 +9,7 @@
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="SourceGit.Views.LauncherPage"
              x:DataType="vm:LauncherPage">
-  <Grid RowDefinitions="Auto,*" Background="{DynamicResource Brush.ToolBar}">
+  <Grid RowDefinitions="Auto,*,Auto" Background="{DynamicResource Brush.ToolBar}">
     <!-- ToolBar -->
     <Border Grid.Row="0"
             Background="Transparent"
@@ -45,6 +45,26 @@
         </ContentControl.DataTemplates>
       </ContentControl>
     </Border>
+
+    <!-- Status bar -->
+    <ContentControl Grid.Row="2" Content="{Binding Data}">
+      <ContentControl.DataTemplates>
+        <DataTemplate DataType="vm:Welcome">
+          <Border Height="24" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Brush.Border0}">
+            <StackPanel Orientation="Horizontal" Margin="12,0">
+              <Path Width="11" Height="11" Data="{StaticResource Icons.Repositories}"/>
+              <TextBlock Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center">
+                <Run Text="{DynamicResource Text.StatusBar.Repositories}"/><Run Text=" "/><Run FontWeight="Bold" Text="{Binding Rows.Count, Mode=OneWay}"/>
+              </TextBlock>
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:Repository">
+          <v:StatusBar/>
+        </DataTemplate>
+      </ContentControl.DataTemplates>
+    </ContentControl>
 
     <!-- Floating -->
     <Grid Grid.Row="1" ClipToBounds="True" SizeChanged="OnFloatingAreaSizeChanged">

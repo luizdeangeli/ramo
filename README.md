@@ -77,6 +77,26 @@ Se ele não abrir por falta do FUSE, use `./Ramo-*.AppImage --appimage-extract-a
 - **Remotos HTTPS**: a senha ou o token que você digita fica no chaveiro do sistema, e o Ramo não pergunta de novo. Se o `git-credential-manager` ou o `git-credential-libsecret` estiver instalado, ele é usado no lugar. Sem o `libsecret-tools`, a senha fica só na memória, por 15 minutos.
 - **Aba Remoto**: lista os repositórios das suas contas do GitHub, GitLab e Bitbucket para clonar. Cada conta precisa de um token de acesso com permissão de leitura, que é guardado só no chaveiro e usado só para listar. A lista foi testada com servidores simulados, não com os serviços reais.
 
+## IA (opcional)
+
+Vem desligada. Em Ferramentas > Preferências > IA, escolha o Claude Code ou o Codex. O agente precisa estar instalado e com o seu login feito: o Ramo usa a ferramenta de linha de comando dele e não vê nenhuma senha ou chave.
+
+- **Escrever a mensagem de commit** e **revisar as alterações do stage**: botão de IA abaixo da mensagem de commit. A mensagem segue o estilo dos últimos commits ou as regras que você escrever nas preferências.
+- **Explicar** um commit, um arquivo alterado ou a diferença de um branch para o atual: botão direito.
+- **Abrir o agente no terminal**, na pasta do repositório: menu Ações.
+
+A IA só sugere: nada é alterado no repositório sem você. Antes de usar, saiba que:
+
+- O conteúdo das alterações é enviado à Anthropic (Claude) ou à OpenAI (Codex) e conta no seu plano. Para a mensagem de commit, vão também as últimas mensagens do repositório, sem as linhas com e-mail.
+- Arquivos que costumam ter segredos (como `.env` e chaves) e textos com formato de token conhecido são apontados antes do envio, e você escolhe se vão. A verificação não reconhece todo tipo de senha.
+- O agente recebe só esse texto, em uma pasta vazia e sem ferramentas. A exceção é a opção do terminal, em que ele trabalha no repositório com as permissões que você der.
+
+Também é possível usar um serviço compatível com a API da OpenAI para a mensagem de commit. A chave fica no chaveiro ou em uma variável de ambiente. Nesse caso, não há verificação de segredos antes do envio.
+
+## Acentos e métodos de entrada
+
+O Ramo só usa o ibus ou o fcitx quando o idioma do sistema é chinês, japonês, coreano ou vietnamita. Nos demais, eles atrapalham os acentos. Para usar um deles mesmo assim, abra o aplicativo com `AVALONIA_IM_MODULE=ibus ramo` (ou `fcitx`).
+
 ## Compilar
 
 É preciso ter o Git e o [.NET SDK 10](https://dotnet.microsoft.com/download). Baixe o código com o submódulo `depends/AvaloniaEdit` e execute:
@@ -90,8 +110,8 @@ dotnet run --project src/SourceGit.csproj
 Para gerar o `.deb` e o AppImage em `build/dist`, sem `sudo`:
 
 ```sh
-REVISION=5 AOT=0 build/scripts/package.ramo.sh                  # os dois
-REVISION=5 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
+REVISION=6 AOT=0 build/scripts/package.ramo.sh                  # os dois
+REVISION=6 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
 ```
 
 `REVISION` é o número no fim da versão do pacote. `AOT=0` gera a versão autocontida comum, a mesma dos pacotes publicados; sem essa opção, o script usa compilação nativa quando encontra o `clang`. As outras opções estão no início do script. Os demais arquivos de empacotamento em `build` são do SourceGit e não foram adaptados.

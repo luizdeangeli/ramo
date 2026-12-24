@@ -945,6 +945,7 @@ namespace SourceGit.Views
                     this.ShowWindow(new ViewModels.Compare(repo, branch, current));
                 };
                 menu.Items.Add(compareWithCurrent);
+                menu.AddAgentItem(this, "AIAgent.ExplainBranch", x => ViewModels.AgentTask.ExplainBranch(repo, x, branch, current));
 
                 if (upstream != null)
                 {
@@ -1343,6 +1344,7 @@ namespace SourceGit.Views
                 menu.Items.Add(new MenuItem() { Header = "-" });
                 menu.Items.Add(compareWithHead);
                 menu.Items.Add(compareWith);
+                menu.AddAgentItem(this, "AIAgent.ExplainBranch", x => ViewModels.AgentTask.ExplainBranch(repo, x, branch, current));
             }
 
             menu.Items.Add(new MenuItem() { Header = "-" });

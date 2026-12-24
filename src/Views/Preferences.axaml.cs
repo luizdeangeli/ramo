@@ -500,7 +500,7 @@ namespace SourceGit.Views
                 var existKey = AI.ApiKeyManager.Get(service.Server);
                 if (existKey != null)
                 {
-                    editKey.Storage = existKey.Storage;
+                    editKey.Storage = existKey.Storage == AI.ApiKeyStorage.PlainText ? AI.ApiKeyStorage.SystemKeychain : existKey.Storage;
                     editKey.KeyToAccess = existKey.Storage == AI.ApiKeyStorage.SystemKeychain ? existKey.GetRawApiKey() : existKey.KeyToAccess;
                 }
 

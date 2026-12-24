@@ -646,14 +646,15 @@ namespace SourceGit.Views
                 }
 
                 var services = repo.GetPreferredOpenAIServices();
-                if (services.Count == 0)
+                var hasAgent = ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None;
+                if (services.Count == 0 && !hasAgent)
                 {
-                    repo.SendNotification("Bad configuration for OpenAI", true);
+                    repo.SendNotification(App.Text("AIAgent.NotChosen"), true);
                     e.Handled = true;
                     return;
                 }
 
-                if (services.Count == 1)
+                if (services.Count == 1 && !hasAgent)
                 {
                     DoOpenAIAssistant(repo, services[0], vm.Staged);
                     e.Handled = true;
@@ -661,6 +662,15 @@ namespace SourceGit.Views
                 }
 
                 var menu = new ContextMenu();
+                if (hasAgent)
+                {
+                    menu.AddAgentItem(this, "AIAgent.CommitMessage", x => ViewModels.AgentTask.WriteCommitMessage(repo, x, vm.Staged));
+                    menu.AddAgentItem(this, "AIAgent.Review", x => ViewModels.AgentTask.Review(repo, x, vm.Staged));
+
+                    if (services.Count > 0)
+                        menu.Items.Add(new MenuItem() { Header = "-" });
+                }
+
                 foreach (var service in services)
                 {
                     var dup = service;

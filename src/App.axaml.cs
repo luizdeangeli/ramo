@@ -525,6 +525,7 @@ namespace SourceGit
             var pref = ViewModels.Preferences.Instance;
             pref.SetCanModify();
             pref.SaveIfNotExists();
+            Task.Run(AI.ApiKeyManager.MovePlainTextKeys);
 
             _launcher = new ViewModels.Launcher(startupRepo);
             desktop.MainWindow = new Views.Launcher() { DataContext = _launcher };

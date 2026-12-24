@@ -49,7 +49,6 @@
       <ComboBox Margin="0,4,0,0" Height="28" HorizontalAlignment="Stretch" SelectedIndex="{Binding Storage, Mode=TwoWay}">
         <ComboBoxItem Content="{DynamicResource Text.EditApiKey.Storage.Environment}"/>
         <ComboBoxItem Content="{DynamicResource Text.EditApiKey.Storage.Keychain}"/>
-        <ComboBoxItem Content="{DynamicResource Text.EditApiKey.Storage.PlainText}"/>
       </ComboBox>
 
       <TextBlock Margin="0,12,0,0"

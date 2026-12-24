@@ -344,6 +344,71 @@ namespace SourceGit.Native
             _backend.OpenTerminal(cwd, args);
         }
 
+        /// <summary>
+        ///     Opens the terminal running a program in the given folder. The shell stays open after the program ends.
+        /// </summary>
+        public static void OpenTerminal(string workdir, string program)
+        {
+            if (string.IsNullOrEmpty(ShellOrTerminal))
+            {
+                OpenTerminal(workdir);
+                return;
+            }
+
+            if (!OperatingSystem.IsLinux())
+            {
+                Models.Notification.Send(workdir, "This action is only available on Linux.", true);
+                return;
+            }
+
+            // Each terminal parses its arguments in its own way, so it only gets the path of a script. The script also goes to the
+            // folder by itself, because some terminals ignore the working directory of who started them.
+            // It deletes itself when it starts. The ones left behind belong to terminals that failed to open.
+            try
+            {
+                Directory.CreateDirectory(BasicDirectories.CacheDir);
+                foreach (var old in Directory.GetFiles(BasicDirectories.CacheDir, "terminal-*.sh"))
+                {
+                    if (File.GetLastWriteTimeUtc(old) < DateTime.UtcNow.AddMinutes(-5))
+                        File.Delete(old);
+                }
+            }
+            catch (Exception)
+            {
+                // Leftovers must not prevent the terminal from opening.
+            }
+
+            var script = Path.Combine(BasicDirectories.CacheDir, $"terminal-{Guid.NewGuid():N}.sh");
+            File.WriteAllText(script, GetTerminalScript(workdir, program));
+            File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            _backend.OpenTerminal(workdir, GetTerminalArgs(ShellOrTerminal, script));
+        }
+
+        public static string GetTerminalScript(string workdir, string program)
+        {
+            static string Quote(string text) => $"'{text.Replace("'", "'\\''")}'";
+
+            return "#!/bin/bash\n" +
+                "rm -f -- \"$0\"\n" +
+                $"cd -- {Quote(workdir)} || exit 1\n" +
+                $"{Quote(program)}\n" +
+                "exec \"${SHELL:-/bin/bash}\"\n";
+        }
+
+        public static string GetTerminalArgs(string terminal, string script)
+        {
+            var prefix = Path.GetFileName(terminal) switch
+            {
+                "gnome-terminal" or "ptyxis" => "--",
+                "wezterm" => "start --",
+                "xfce4-terminal" or "mate-terminal" => "-x",
+                "foot" or "kitty" => string.Empty,
+                _ => "-e",
+            };
+
+            return $"{prefix} {script.Quoted()}".TrimStart();
+        }
+
         public static void OpenWithDefaultEditor(string file)
         {
             _backend.OpenWithDefaultEditor(file);

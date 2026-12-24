@@ -502,6 +502,38 @@ namespace SourceGit.ViewModels
             set;
         } = [];
 
+        /// <summary>
+        ///     The AI agent of the command line. It's off until the user chooses one, because it sends the changes to its vendor.
+        /// </summary>
+        public AI.CliAgentType AIAgent
+        {
+            get => _aiAgent;
+            set
+            {
+                if (SetProperty(ref _aiAgent, value))
+                    OnPropertyChanged(nameof(AIAgentStatus));
+            }
+        }
+
+        public string AICommitRules
+        {
+            get => _aiCommitRules;
+            set => SetProperty(ref _aiCommitRules, value);
+        }
+
+        [JsonIgnore]
+        public string AIAgentStatus
+        {
+            get
+            {
+                if (_aiAgent == AI.CliAgentType.None)
+                    return App.Text("Preferences.AI.Agent.Off");
+
+                var agent = AI.CliAgent.Find(_aiAgent);
+                return agent == null ? App.Text("AIAgent.NotInstalled") : App.Text("Preferences.AI.Agent.Notice", agent.Vendor, agent.ExecFile);
+            }
+        }
+
         public AvaloniaList<AI.Service> OpenAIServices
         {
             get;
@@ -855,6 +887,8 @@ namespace SourceGit.ViewModels
         private bool _isLoading = true;
         private bool _isReadonly = true;
         private string _locale = GetSystemLocale();
+        private AI.CliAgentType _aiAgent = AI.CliAgentType.None;
+        private string _aiCommitRules = string.Empty;
         private string _theme = "Default";
         private string _themeOverrides = string.Empty;
         private string _defaultFontFamily = string.Empty;

@@ -184,6 +184,13 @@ namespace SourceGit.Views
                 case "terminal":
                     Native.OS.OpenTerminal(repo.FullPath);
                     break;
+                case "ai.review":
+                    this.RunAgent(x => ViewModels.AgentTask.Review(repo, x, repo.WorkingCopy.Staged));
+                    break;
+                case "ai.terminal":
+                    if (AgentMenu.FindAgent() is { } agent)
+                        Native.OS.OpenTerminal(repo.FullPath, agent.ExecFile);
+                    break;
                 case "createpr":
                     CreatePullRequest(repo);
                     break;
@@ -213,6 +220,8 @@ namespace SourceGit.Views
             {
                 "repo.stash" or "repo.discard" => repo.LocalChangesCount > 0,
                 "repo.merge" => repo.CurrentBranch != null,
+                "repo.ai.review" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None && repo.WorkingCopy?.Staged is { Count: > 0 },
+                "repo.ai.terminal" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None,
                 _ => true,
             };
         }
@@ -237,7 +246,7 @@ namespace SourceGit.Views
             "repo.status", "repo.stashes", "repo.pull", "repo.merge", "repo.stash", "repo.discard",
             "repo.addsubmodule", "repo.gitflow", "repo.lfs", "repo.applypatch", "repo.bisect",
             "repo.commit", "repo.checkout", "repo.file.stage", "repo.file.unstage", "repo.file.remove", "repo.file.untrack",
-            "repo.file.ignore", "repo.file.commit",
+            "repo.file.ignore", "repo.file.commit", "repo.ai.review",
         ];
 
         private MainMenuEditTarget _editTarget = null;

@@ -23,7 +23,12 @@ namespace SourceGit.Native
         public void SetupApp(AppBuilder builder)
         {
             PreloadHarfBuzz();
-            builder.With(new X11PlatformOptions() { EnableIme = true, WmClass = Brand.Id });
+
+            // With an input method such as ibus, Avalonia still lets X11 compose the dead keys. Both handle the same key and the
+            // letters with accents are lost. Without it, X11 alone composes them. The default (null) only enables it for the
+            // languages that can't be typed without one. `AVALONIA_IM_MODULE` (ibus, fcitx) enables it for the others.
+            var module = Environment.GetEnvironmentVariable("AVALONIA_IM_MODULE");
+            builder.With(new X11PlatformOptions() { EnableIme = string.IsNullOrEmpty(module) ? null : true, WmClass = Brand.Id });
         }
 
         public void SetupWindow(Window window)

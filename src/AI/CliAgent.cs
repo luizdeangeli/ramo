@@ -1,0 +1,226 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace SourceGit.AI
+{
+    public enum CliAgentType
+    {
+        None = 0,
+        Claude,
+        Codex,
+    }
+
+    /// <summary>
+    ///     An AI agent installed as a command line tool, which uses its own login. Ramo never sees any credential of it.
+    ///     It's only used to turn a text into another: it runs in an empty folder and without tools, so that a repository can't make
+    ///     it run anything (hooks, settings, MCP servers) and it can't read files that were not sent.
+    /// </summary>
+    public class CliAgent
+    {
+        public static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
+
+        public CliAgentType Type { get; }
+        public string Name { get; }
+        public string Vendor { get; }
+        public string ExecFile { get; }
+
+        public CliAgent(CliAgentType type, string execFile)
+        {
+            Type = type;
+            Name = type == CliAgentType.Claude ? "Claude Code" : "Codex";
+            Vendor = type == CliAgentType.Claude ? "Anthropic" : "OpenAI";
+            ExecFile = execFile;
+        }
+
+        /// <summary>
+        ///     Returns null when the type is `None` or its tool is not installed.
+        /// </summary>
+        public static CliAgent Find(CliAgentType type)
+        {
+            var program = type switch
+            {
+                CliAgentType.Claude => "claude",
+                CliAgentType.Codex => "codex",
+                _ => null,
+            };
+
+            var file = program == null ? null : FindProgram(program);
+            return file == null ? null : new CliAgent(type, file);
+        }
+
+        public List<string> GetArguments()
+        {
+            // The prompt goes through the standard input: arguments are visible to other processes and limited in size.
+            if (Type == CliAgentType.Claude)
+                return ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config", "--permission-prompts", "none", "--no-session-persistence", "--output-format", "text"];
+
+            return ["exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "--color", "never",
+                "--disable", "shell_tool", "--disable", "unified_exec", "--disable", "hooks", "--disable", "plugins", "--disable", "apps", "-"];
+        }
+
+        public async Task<string> AskAsync(string prompt, TimeSpan timeout, CancellationToken cancellation)
+        {
+            var folder = Directory.CreateTempSubdirectory("ramo-ai-").FullName;
+            try
+            {
+                using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+                limit.CancelAfter(timeout);
+
+                try
+                {
+                    return await RunAsync(prompt, folder, limit.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
+                {
+                    throw new TimeoutException(App.Text("AIAgent.Timeout", Name, (int)Math.Ceiling(timeout.TotalMinutes)));
+                }
+            }
+            finally
+            {
+                try
+                {
+                    Directory.Delete(folder, true);
+                }
+                catch
+                {
+                    // Ignore. It's an empty folder in the temporary directory.
+                }
+            }
+        }
+
+        private async Task<string> RunAsync(string prompt, string folder, CancellationToken cancellation)
+        {
+            var encoding = new UTF8Encoding(false);
+            var useSetSid = Native.OS.SupportSetSid();
+            var start = new ProcessStartInfo()
+            {
+                FileName = useSetSid ? Native.OS.GetSetSidExecutable() : ExecFile,
+                WorkingDirectory = folder,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardInputEncoding = encoding,
+                StandardOutputEncoding = encoding,
+                StandardErrorEncoding = encoding,
+            };
+
+            if (useSetSid)
+                start.ArgumentList.Add(ExecFile);
+            foreach (var arg in GetArguments())
+                start.ArgumentList.Add(arg);
+
+            // Tools installed by npm are scripts that look for `node` in the PATH, which is next to them.
+            var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+            start.Environment["PATH"] = $"{Path.GetDirectoryName(ExecFile)}{Path.PathSeparator}{path}";
+
+            using var proc = new Process() { StartInfo = start };
+            cancellation.ThrowIfCancellationRequested();
+            proc.Start();
+
+            try
+            {
+                var output = proc.StandardOutput.ReadToEndAsync(cancellation);
+                var error = proc.StandardError.ReadToEndAsync(cancellation);
+
+                try
+                {
+                    await proc.StandardInput.WriteAsync(prompt.AsMemory(), cancellation).ConfigureAwait(false);
+                    proc.StandardInput.Close();
+                }
+                catch (IOException)
+                {
+                    // It ended before reading everything. The reason is in its output.
+                }
+
+                await Task.WhenAll(output, error, proc.WaitForExitAsync(cancellation)).ConfigureAwait(false);
+
+                var text = (await output.ConfigureAwait(false)).Trim();
+                if (proc.ExitCode != 0)
+                {
+                    var reason = string.IsNullOrEmpty(text) ? await error.ConfigureAwait(false) : text;
+                    throw new InvalidOperationException(App.Text("AIAgent.Failed", Name, GetLastLines(reason)));
+                }
+
+                if (string.IsNullOrEmpty(text))
+                    throw new InvalidOperationException(App.Text("AIAgent.EmptyAnswer", Name));
+
+                return text;
+            }
+            catch (OperationCanceledException)
+            {
+                Terminate(proc);
+                throw;
+            }
+        }
+
+        private static void Terminate(Process proc)
+        {
+            try
+            {
+                if (proc.HasExited)
+                    return;
+
+                Native.OS.TerminateProcess(proc);
+                if (!proc.WaitForExit(1500))
+                    proc.Kill(true);
+            }
+            catch
+            {
+                // Ignore. It has already exited.
+            }
+        }
+
+        /// <summary>
+        ///     Codex repeats the whole prompt in its error output, so only the end is shown.
+        /// </summary>
+        private static string GetLastLines(string text)
+        {
+            var lines = text.Trim().Split('\n');
+            var last = string.Join('\n', lines, Math.Max(0, lines.Length - 6), Math.Min(6, lines.Length)).Trim();
+            return last.Length > 600 ? last.Substring(last.Length - 600) : last;
+        }
+
+        private static string FindProgram(string name)
+        {
+            foreach (var dir in GetFolders())
+            {
+                var file = Path.Combine(dir, name);
+                if (File.Exists(file))
+                    return file;
+            }
+
+            return null;
+        }
+
+        private static IEnumerable<string> GetFolders()
+        {
+            var path = Environment.GetEnvironmentVariable("PATH") ?? string.Empty;
+            foreach (var dir in path.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+                yield return dir;
+
+            // An app started from the menu of the system doesn't have the folders that the shell adds to the PATH.
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            yield return Path.Combine(home, ".local", "bin");
+            yield return Path.Combine(home, ".npm-global", "bin");
+            yield return Path.Combine(home, ".volta", "bin");
+            yield return Path.Combine(home, ".bun", "bin");
+            yield return "/usr/local/bin";
+
+            var nvm = Path.Combine(home, ".nvm", "versions", "node");
+            if (Directory.Exists(nvm))
+            {
+                var versions = Directory.GetDirectories(nvm);
+                Array.Sort(versions, (l, r) => Models.NumericSort.Compare(r, l));
+                foreach (var version in versions)
+                    yield return Path.Combine(version, "bin");
+            }
+        }
+    }
+}

@@ -54,7 +54,7 @@ namespace Ramo.Tests
         {
             var en = Read("en_US");
             var missing = new List<string>();
-            foreach (var folder in new[] { "Views", "ViewModels", "Models", "Commands", "Native", "Converters" })
+            foreach (var folder in new[] { "AI", "Views", "ViewModels", "Models", "Commands", "Native", "Converters" })
             {
                 foreach (var file in Directory.EnumerateFiles(Path.Combine(_source, folder), "*.*", SearchOption.AllDirectories))
                 {

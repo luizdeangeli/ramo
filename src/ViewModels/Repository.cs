@@ -247,7 +247,50 @@ namespace SourceGit.ViewModels
                         _workingCopy.UseAmend = false;
 
                     _workingCopy?.RefreshPushTarget();
+                    OnPropertyChanged(nameof(CurrentBranchDescription));
+                    OnPropertyChanged(nameof(UpstreamDescription));
+                    OnPropertyChanged(nameof(LastFetchDescription));
                 }
+            }
+        }
+
+        public string CurrentBranchDescription
+        {
+            get
+            {
+                if (_currentBranch is { IsDetachedHead: false })
+                    return _currentBranch.Name;
+
+                var head = _currentBranch?.Head ?? ReadHeadFile();
+                return head.StartsWith("ref: refs/heads/", StringComparison.Ordinal)
+                    ? head.Substring(16)
+                    : App.Text("StatusBar.Detached", head.Substring(0, Math.Min(10, head.Length)));
+            }
+        }
+
+        public string UpstreamDescription
+        {
+            get
+            {
+                if (_currentBranch == null || _currentBranch.IsDetachedHead)
+                    return string.Empty;
+                if (string.IsNullOrEmpty(_currentBranch.Upstream))
+                    return App.Text("StatusBar.NoUpstream");
+
+                var name = _currentBranch.Upstream.StartsWith("refs/remotes/", StringComparison.Ordinal) ? _currentBranch.Upstream.Substring(13) : _currentBranch.Upstream;
+                return _currentBranch.IsUpstreamGone ? App.Text("StatusBar.UpstreamGone", name) : name;
+            }
+        }
+
+        /// <summary>
+        ///     Git writes this file on every fetch. It's left empty when the fetch fails.
+        /// </summary>
+        public string LastFetchDescription
+        {
+            get
+            {
+                var file = new FileInfo(Path.Combine(GitDir, "FETCH_HEAD"));
+                return file is { Exists: true, Length: > 0 } ? App.Text("StatusBar.LastFetch", Models.DateTimeFormat.Format(file.LastWriteTime)) : string.Empty;
             }
         }
 
@@ -1124,6 +1167,7 @@ namespace SourceGit.ViewModels
         public void MarkFetched()
         {
             _lastFetchTime = DateTime.Now;
+            OnPropertyChanged(nameof(LastFetchDescription));
         }
 
         public void NavigateToCommit(string sha, bool isDelayMode = false)
@@ -2208,7 +2252,23 @@ namespace SourceGit.ViewModels
             }
 
             IsAutoFetching = false;
+            OnPropertyChanged(nameof(LastFetchDescription));
             log?.Complete();
+        }
+
+        /// <summary>
+        ///     The only place with the name of the branch while the repository has no commits.
+        /// </summary>
+        private string ReadHeadFile()
+        {
+            try
+            {
+                return File.ReadAllText(Path.Combine(GitDir, "HEAD")).Trim();
+            }
+            catch
+            {
+                return string.Empty;
+            }
         }
 
         private readonly string _gitCommonDir = null;

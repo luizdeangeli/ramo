@@ -73,10 +73,29 @@
                 <ToolTip.Tip>
                   <Grid>
                     <TextBlock Text="{DynamicResource Text.Welcome}" IsVisible="{Binding !Node.IsRepository}"/>
-                    <StackPanel Orientation="Horizontal" IsVisible="{Binding Node.IsRepository}">
-                      <TextBlock Text="{Binding Node.Id}"/>
-                      <TextBlock Text="{Binding DirtyState, Converter={x:Static c:DirtyStateConverters.ToDesc}}"
-                                 Foreground="{DynamicResource Brush.FG2}"/>
+                    <StackPanel Orientation="Vertical" IsVisible="{Binding Node.IsRepository}">
+                      <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Node.Id}"/>
+                        <TextBlock Text="{Binding DirtyState, Converter={x:Static c:DirtyStateConverters.ToDesc}}"
+                                   Foreground="{DynamicResource Brush.FG2}"/>
+                      </StackPanel>
+                      <ContentControl Content="{Binding Data}">
+                        <ContentControl.DataTemplates>
+                          <DataTemplate DataType="vm:Repository">
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                              <Path Width="11" Height="11" Data="{StaticResource Icons.Branch}"/>
+                              <TextBlock Margin="6,0,0,0" FontWeight="Bold" Text="{Binding CurrentBranchDescription, Mode=OneWay}"/>
+                              <TextBlock Margin="8,0,0,0" Text="{Binding CurrentBranch.TrackStatusDescription, Mode=OneWay, FallbackValue={x:Null}}"/>
+                              <TextBlock Margin="8,0,0,0">
+                                <Run Text="{DynamicResource Text.StatusBar.Changes}"/><Run Text=" "/><Run Text="{Binding LocalChangesCount, Mode=OneWay}"/>
+                              </TextBlock>
+                            </StackPanel>
+                          </DataTemplate>
+                          <DataTemplate DataType="vm:Welcome">
+                            <Panel/>
+                          </DataTemplate>
+                        </ContentControl.DataTemplates>
+                      </ContentControl>
                     </StackPanel>
                   </Grid>
                 </ToolTip.Tip>

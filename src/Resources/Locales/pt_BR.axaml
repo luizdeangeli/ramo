@@ -20,6 +20,31 @@
   <x:String x:Key="Text.AddWorktree.Name" xml:space="preserve">Nome da branch:</x:String>
   <x:String x:Key="Text.AddWorktree.Name.Placeholder" xml:space="preserve">Opcional. O padrão é o nome da pasta de destino.</x:String>
   <x:String x:Key="Text.AdvancedOptions" xml:space="preserve">Opções avançadas</x:String>
+  <x:String x:Key="Text.AIAgent.Again" xml:space="preserve">Perguntar de novo</x:String>
+  <x:String x:Key="Text.AIAgent.Cancelled" xml:space="preserve">Cancelado.</x:String>
+  <x:String x:Key="Text.AIAgent.CommitMessage" xml:space="preserve">Escrever mensagem de commit com IA</x:String>
+  <x:String x:Key="Text.AIAgent.Cut" xml:space="preserve">As alterações eram grandes demais e foram cortadas.</x:String>
+  <x:String x:Key="Text.AIAgent.Done" xml:space="preserve">Resposta do {0}. Enviado à {1}: {2} arquivo(s), {3}.</x:String>
+  <x:String x:Key="Text.AIAgent.EmptyAnswer" xml:space="preserve">O {0} não respondeu nada. Tente de novo.</x:String>
+  <x:String x:Key="Text.AIAgent.Explain" xml:space="preserve">Explicar alterações com IA</x:String>
+  <x:String x:Key="Text.AIAgent.ExplainBranch" xml:space="preserve">Explicar diferença para o branch atual com IA</x:String>
+  <x:String x:Key="Text.AIAgent.ExplainCommit" xml:space="preserve">Explicar commit com IA</x:String>
+  <x:String x:Key="Text.AIAgent.ExplainTitle" xml:space="preserve">Explicação: {0}</x:String>
+  <x:String x:Key="Text.AIAgent.Failed" xml:space="preserve">O {0} terminou com erro. Se você ainda não entrou na sua conta, abra o agente no terminal uma vez e faça o login.&#10;&#10;{1}</x:String>
+  <x:String x:Key="Text.AIAgent.Hint" xml:space="preserve">A IA pode errar. Confira a resposta.</x:String>
+  <x:String x:Key="Text.AIAgent.NoChanges" xml:space="preserve">Não há alterações para enviar.</x:String>
+  <x:String x:Key="Text.AIAgent.NotChosen" xml:space="preserve">Nenhum agente de IA foi escolhido. Escolha um em Preferências &gt; IA.</x:String>
+  <x:String x:Key="Text.AIAgent.NothingLeft" xml:space="preserve">Nada foi enviado: todos os arquivos podem conter segredos.</x:String>
+  <x:String x:Key="Text.AIAgent.NotInstalled" xml:space="preserve">O agente de IA escolhido não foi encontrado neste computador. Instale a ferramenta de linha de comando dele ou escolha outro em Preferências &gt; IA.</x:String>
+  <x:String x:Key="Text.AIAgent.Reading" xml:space="preserve">Lendo as alterações...</x:String>
+  <x:String x:Key="Text.AIAgent.Review" xml:space="preserve">Revisar alterações do stage com IA</x:String>
+  <x:String x:Key="Text.AIAgent.Sensitive" xml:space="preserve">Estes arquivos podem conter senhas, chaves ou tokens. Nada foi enviado ainda. O que você quer fazer?</x:String>
+  <x:String x:Key="Text.AIAgent.Sensitive.SendAll" xml:space="preserve">Enviar tudo</x:String>
+  <x:String x:Key="Text.AIAgent.Sensitive.Skip" xml:space="preserve">Enviar sem estes arquivos</x:String>
+  <x:String x:Key="Text.AIAgent.Terminal" xml:space="preserve">Abrir agente de IA no terminal</x:String>
+  <x:String x:Key="Text.AIAgent.Timeout" xml:space="preserve">O {0} não respondeu em {1} minutos.</x:String>
+  <x:String x:Key="Text.AIAgent.Use" xml:space="preserve">Usar mensagem</x:String>
+  <x:String x:Key="Text.AIAgent.Waiting" xml:space="preserve">Aguardando o {0}... Enviado à {1}: {2} arquivo(s), {3}.</x:String>
   <x:String x:Key="Text.AIAssistant" xml:space="preserve">Assistente de IA</x:String>
   <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">MODELO</x:String>
   <x:String x:Key="Text.AIAssistant.Regen" xml:space="preserve">GERAR NOVAMENTE</x:String>
@@ -482,7 +507,6 @@
   <x:String x:Key="Text.EditApiKey.Storage" xml:space="preserve">Armazenamento</x:String>
   <x:String x:Key="Text.EditApiKey.Storage.Environment" xml:space="preserve">Variável de ambiente</x:String>
   <x:String x:Key="Text.EditApiKey.Storage.Keychain" xml:space="preserve">Chaveiro do sistema</x:String>
-  <x:String x:Key="Text.EditApiKey.Storage.PlainText" xml:space="preserve">Texto puro</x:String>
   <x:String x:Key="Text.EditBranchDescription" xml:space="preserve">Editar descrição da branch</x:String>
   <x:String x:Key="Text.EditBranchDescription.Target" xml:space="preserve">Alvo:</x:String>
   <x:String x:Key="Text.EditRepositoryNode.Bookmark" xml:space="preserve">Favorito:</x:String>
@@ -821,13 +845,20 @@
   <x:String x:Key="Text.Preferences" xml:space="preserve">Preferências</x:String>
   <x:String x:Key="Text.Preferences.AI" xml:space="preserve">IA</x:String>
   <x:String x:Key="Text.Preferences.AI.AdditionalPrompt" xml:space="preserve">Prompt adicional (use `-` para listar seus requisitos)</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent" xml:space="preserve">AGENTE NA LINHA DE COMANDO</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.None" xml:space="preserve">Desligado</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Notice" xml:space="preserve">Ao usar uma ação de IA, o conteúdo das alterações é enviado à {0}, com o seu próprio login e dentro dos limites do seu plano. Programa: {1}</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Off" xml:space="preserve">Escolha um agente para escrever mensagens de commit, revisar e explicar alterações. Ele precisa estar instalado e com o seu login feito.</x:String>
   <x:String x:Key="Text.Preferences.AI.ApiKey" xml:space="preserve">Chave da API</x:String>
+  <x:String x:Key="Text.Preferences.AI.CommitRules" xml:space="preserve">Regras da mensagem de commit</x:String>
+  <x:String x:Key="Text.Preferences.AI.CommitRules.Placeholder" xml:space="preserve">Vazio: segue o estilo dos últimos commits do repositório.</x:String>
   <x:String x:Key="Text.Preferences.AI.ExtraHeaders" xml:space="preserve">Cabeçalhos extras (um `Name: Value` por linha)</x:String>
   <x:String x:Key="Text.Preferences.AI.Model" xml:space="preserve">Modelo</x:String>
   <x:String x:Key="Text.Preferences.AI.Model.AutoFetchAvailableModels" xml:space="preserve">Obter os modelos disponíveis automaticamente</x:String>
   <x:String x:Key="Text.Preferences.AI.Name" xml:space="preserve">Nome</x:String>
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Nível de esforço de raciocínio</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Servidor</x:String>
+  <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVIÇOS COM CHAVE DE API (só mensagem de commit)</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">APARÊNCIA</x:String>
   <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">Fonte padrão</x:String>
   <x:String x:Key="Text.Preferences.Appearance.EditorTabWidth" xml:space="preserve">Largura da tabulação no editor</x:String>
@@ -1219,6 +1250,21 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Statistics.TopAuthors.Tip" xml:space="preserve">Autores com menos de 1% dos commits serão agrupados em Outros.</x:String>
   <x:String x:Key="Text.Statistics.TotalAuthors" xml:space="preserve">AUTORES: </x:String>
   <x:String x:Key="Text.Statistics.TotalCommits" xml:space="preserve">COMMITS: </x:String>
+  <x:String x:Key="Text.StatusBar.Branch.Tip" xml:space="preserve">Branch atual. Clique para mostrar o último commit.</x:String>
+  <x:String x:Key="Text.StatusBar.Changes" xml:space="preserve">Alterações locais:</x:String>
+  <x:String x:Key="Text.StatusBar.Clean" xml:space="preserve">Nada para o commit</x:String>
+  <x:String x:Key="Text.StatusBar.Conflicts" xml:space="preserve">Conflitos para resolver</x:String>
+  <x:String x:Key="Text.StatusBar.Detached" xml:space="preserve">HEAD solto em {0}</x:String>
+  <x:String x:Key="Text.StatusBar.InProgress" xml:space="preserve">Em andamento:</x:String>
+  <x:String x:Key="Text.StatusBar.InProgress.Tip" xml:space="preserve">Há uma operação para concluir ou cancelar.</x:String>
+  <x:String x:Key="Text.StatusBar.LastFetch" xml:space="preserve">Última busca: {0}</x:String>
+  <x:String x:Key="Text.StatusBar.NoUpstream" xml:space="preserve">sem branch remoto</x:String>
+  <x:String x:Key="Text.StatusBar.Repositories" xml:space="preserve">Repositórios:</x:String>
+  <x:String x:Key="Text.StatusBar.Staged" xml:space="preserve">No stage:</x:String>
+  <x:String x:Key="Text.StatusBar.Stashes" xml:space="preserve">Stashes:</x:String>
+  <x:String x:Key="Text.StatusBar.Unstaged" xml:space="preserve">Fora do stage:</x:String>
+  <x:String x:Key="Text.StatusBar.Upstream.Tip" xml:space="preserve">Branch remoto. ↑ commits a enviar, ↓ commits a receber.</x:String>
+  <x:String x:Key="Text.StatusBar.UpstreamGone" xml:space="preserve">{0} (apagado)</x:String>
   <x:String x:Key="Text.Submodule" xml:space="preserve">SUBMÓDULOS</x:String>
   <x:String x:Key="Text.Submodule.Add" xml:space="preserve">Adicionar submódulo</x:String>
   <x:String x:Key="Text.Submodule.Branch" xml:space="preserve">BRANCH</x:String>

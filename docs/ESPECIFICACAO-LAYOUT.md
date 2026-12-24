@@ -6,6 +6,10 @@ Referência: Sourcetree para Windows 2.x/3.x, a partir de imagens públicas ofic
 - Faixa azul no topo: linha 1 com ícone e menus (Arquivo, Editar, Exibir, Repositório, Ações, Ferramentas, Ajuda) e botões da janela; linha 2 com as abas dos repositórios e o botão +.
 - Aba ativa clara, sem espaço entre ela e a barra de ferramentas.
 
+## Barra inferior (própria do Ramo)
+
+Resumo do repositório da aba aberta: branch atual, branch remoto com commits a enviar e a receber, arquivos no stage e fora dele, conflitos, operação em andamento, stashes e última busca. Clicar em um item abre a tela dele. Em uma aba nova, mostra o número de repositórios. A dica de cada aba traz o resumo dos outros repositórios abertos.
+
 ## Barra de ferramentas do repositório (ícone sobre rótulo, cerca de 60 px)
 - Esquerda: Commit | Pull, Push, Fetch | Branch, Merge | Stash | Discard, Tag. Pull e Push mostram contador.
 - Direita: Git-flow, Remoto, Terminal, Explorador, Configurações.

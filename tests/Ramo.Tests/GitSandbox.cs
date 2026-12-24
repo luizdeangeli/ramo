@@ -67,6 +67,22 @@ namespace Ramo.Tests
             return output.Trim();
         }
 
+        /// <summary>
+        ///     Grava um script executável. Quem grava é outro processo: se fosse este, um teste paralelo que iniciasse um programa
+        ///     naquele instante herdaria o arquivo aberto, e a execução falharia com "Text file busy".
+        /// </summary>
+        public static void WriteScript(string file, string content)
+        {
+            var start = new ProcessStartInfo("/bin/bash", ["-c", "cat > \"$1\" && chmod 700 \"$1\"", "bash", file]) { RedirectStandardInput = true };
+            using var proc = Process.Start(start)!;
+            proc.StandardInput.Write(content.ReplaceLineEndings("\n"));
+            proc.StandardInput.Close();
+            proc.WaitForExit();
+
+            if (proc.ExitCode != 0)
+                throw new InvalidOperationException($"Não gravou {file}");
+        }
+
         public void Dispose()
         {
             Notification.Raised -= OnNotification;

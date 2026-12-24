@@ -1444,6 +1444,7 @@ namespace SourceGit.Views
                 e.Handled = true;
             };
             menu.Items.Add(saveToPatch);
+            menu.AddAgentItem(this, "AIAgent.ExplainCommit", x => ViewModels.AgentTask.ExplainCommit(repo, x, commit));
 
             var archive = new MenuItem();
             archive.Icon = this.CreateMenuIcon("Icons.Archive");
