@@ -4,6 +4,7 @@
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:v="using:SourceGit.Views"
                     xmlns:vm="using:SourceGit.ViewModels"
+                    xmlns:c="using:SourceGit.Converters"
                     mc:Ignorable="d" d:DesignWidth="520" d:DesignHeight="400"
                     x:Class="SourceGit.Views.AIAssistant"
                     x:DataType="vm:AIAssistant"
@@ -43,6 +44,40 @@
                       BorderBrush="{DynamicResource Brush.Border2}"
                       Background="{DynamicResource Brush.Contents}"
                       Content="{Binding Text}"/>
+
+    <!-- Files that may hold secrets -->
+    <Border Grid.Row="1"
+            Margin="8"
+            Padding="16"
+            BorderThickness="1"
+            BorderBrush="{DynamicResource Brush.Border2}"
+            Background="{DynamicResource Brush.Contents}"
+            IsVisible="{Binding SensitiveFiles.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
+      <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Grid.Row="0" Text="{DynamicResource Text.AIAgent.Sensitive}" TextWrapping="Wrap"/>
+
+        <ScrollViewer Grid.Row="1" Margin="0,12" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+          <ItemsControl ItemsSource="{Binding SensitiveFiles}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock Margin="0,2" Text="{Binding}" FontFamily="{DynamicResource Fonts.Monospace}"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Classes="flat primary"
+                  Height="28" Padding="12,0"
+                  Content="{DynamicResource Text.AIAgent.Sensitive.Skip}"
+                  Click="OnSendWithoutSensitive"/>
+          <Button Classes="flat"
+                  Height="28" Margin="8,0,0,0" Padding="12,0"
+                  Content="{DynamicResource Text.AIAgent.Sensitive.SendAll}"
+                  Click="OnSendAll"/>
+        </StackPanel>
+      </Grid>
+    </Border>
 
     <!-- Options -->
     <Grid Grid.Row="2" Margin="8,0,8,8" ColumnDefinitions="Auto,*,18,Auto,Auto">

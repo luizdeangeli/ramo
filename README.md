@@ -91,7 +91,7 @@ A IA só sugere: nada é alterado no repositório sem você. Antes de usar, saib
 - Arquivos que costumam ter segredos (como `.env` e chaves) e textos com formato de token conhecido são apontados antes do envio, e você escolhe se vão. A verificação não reconhece todo tipo de senha.
 - O agente recebe só esse texto, em uma pasta vazia e sem ferramentas. A exceção é a opção do terminal, em que ele trabalha no repositório com as permissões que você der.
 
-Também é possível usar um serviço compatível com a API da OpenAI para a mensagem de commit. A chave fica no chaveiro ou em uma variável de ambiente. Nesse caso, não há verificação de segredos antes do envio.
+Também é possível usar um serviço compatível com a API da OpenAI para a mensagem de commit. A chave fica no chaveiro ou em uma variável de ambiente. A verificação de segredos antes do envio é a mesma.
 
 ## Acentos e métodos de entrada
 
@@ -110,8 +110,8 @@ dotnet run --project src/SourceGit.csproj
 Para gerar o `.deb` e o AppImage em `build/dist`, sem `sudo`:
 
 ```sh
-REVISION=6 AOT=0 build/scripts/package.ramo.sh                  # os dois
-REVISION=6 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
+REVISION=7 AOT=0 build/scripts/package.ramo.sh                  # os dois
+REVISION=7 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
 ```
 
 `REVISION` é o número no fim da versão do pacote. `AOT=0` gera a versão autocontida comum, a mesma dos pacotes publicados; sem essa opção, o script usa compilação nativa quando encontra o `clang`. As outras opções estão no início do script. Os demais arquivos de empacotamento em `build` são do SourceGit e não foram adaptados.

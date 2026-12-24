@@ -161,6 +161,44 @@ namespace Ramo.Tests
             Assert.Equal("a.sql", Assert.Single(some.Files).Path);
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task OServicoComChaveSoRecebeOQueFoiLiberado(bool includeSensitive)
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("a");
+            File.WriteAllText(Path.Combine(repo, ".env"), "SENHA=segredo123\n");
+            File.WriteAllText(Path.Combine(repo, "a.txt"), "conteudo-comum\n");
+            box.Run(repo, "add -A");
+            var package = DiffPackage.Parse(await ReadForAI.Staged(repo, null, null).ReadAsync(CancellationToken.None));
+
+            // O serviço insiste: pede o arquivo deixado de fora, de outras formas, e a pasta inteira.
+            string[] asked = [".env", "./.env", ".", "*", "../a/.env", "a.txt"];
+            var calls = string.Join(',', asked.Select((x, i) => $$$"""{"id":"c{{{i}}}","type":"function","function":{"name":"GetDetailChangesInFile","arguments":"{\"file\":\"{{{x}}}\"}"}}"""));
+            var count = 0;
+            using var server = new FakeHostingServer((_, response) => FakeHostingServer.Reply(response, Interlocked.Increment(ref count) == 1
+                ? $$$"""{"id":"1","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"finish_reason":"tool_calls","message":{"role":"assistant","content":null,"tool_calls":[{{{calls}}}]}}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}"""
+                : """{"id":"2","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","content":"Adicionar arquivo"}}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}"""));
+
+            var service = new Service() { Server = server.URL, Model = "m", CachedApiKey = "chave", ReasoningEffortLevel = Options.IgnoredReasoningEffortLevel };
+            var output = new List<string>();
+            await new Agent(service).GenerateCommitMessageAsync("main", "A\ta.txt", package, includeSensitive, output.Add, CancellationToken.None);
+
+            Assert.True(package.TryRead(" ./a.txt ", false, out _));
+            Assert.False(package.TryRead("./.env", false, out _));
+
+            var sent = string.Concat(server.Requests.Select(x => x.Body));
+            Assert.Equal(2, server.Requests.Count);
+            Assert.Contains("Adicionar arquivo", output);
+            Assert.Contains("Read changes in file: a.txt", output);
+            Assert.Contains(includeSensitive ? "Read changes in file: .env" : "Not sent: .env", output);
+            Assert.Contains("Not sent: .", output);
+            Assert.Contains("conteudo-comum", sent);
+            Assert.Equal(includeSensitive, sent.Contains("segredo123"));
+            Assert.DoesNotContain(box.Root, sent);
+        }
+
         [Fact]
         public async Task LeAsOutrasOrigens()
         {

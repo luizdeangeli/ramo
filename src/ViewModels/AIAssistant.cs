@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -50,6 +51,15 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _response, value);
         }
 
+        /// <summary>
+        ///     Files that may hold secrets. While it's not empty, nothing was sent and the user must choose what to do.
+        /// </summary>
+        public List<string> SensitiveFiles
+        {
+            get => _sensitiveFiles;
+            private set => SetProperty(ref _sensitiveFiles, value);
+        }
+
         public AIAssistant(Repository repo, AI.Service service, List<Models.Change> changes)
         {
             _repo = repo;
@@ -57,13 +67,21 @@ namespace SourceGit.ViewModels
             _selectedModel = service.Model;
             _cancel = new CancellationTokenSource();
 
-            var builder = new StringBuilder();
-            foreach (var c in changes)
-                SerializeChange(c, builder);
-            _changeList = builder.ToString();
+            _changes = changes;
 
             if (changes.Count > 0 && changes[0].DataForAmend is { } amend)
                 _amendParent = amend.ParentSHA;
+        }
+
+        /// <summary>
+        ///     Continues after the user has decided about the files that may hold secrets. The decision is valid for these files
+        ///     while the window is open.
+        /// </summary>
+        public async Task ContinueAsync(bool includeSensitive)
+        {
+            _decidedFiles = SensitiveFiles;
+            _includeSensitive = includeSensitive;
+            await GenAsync();
         }
 
         public async Task GenAsync()
@@ -71,6 +89,7 @@ namespace SourceGit.ViewModels
             if (_cancel is { IsCancellationRequested: false })
                 _cancel.Cancel();
             _cancel = new CancellationTokenSource();
+            var token = _cancel.Token;
 
             var builder = new StringBuilder();
             var responseBuilder = new StringBuilder();
@@ -79,10 +98,27 @@ namespace SourceGit.ViewModels
 
             Text = string.Empty;
             Response = string.Empty;
+            SensitiveFiles = [];
             IsGenerating = true;
 
             try
             {
+                var package = AI.DiffPackage.Parse(await Commands.ReadForAI.Staged(_repo.FullPath, _amendParent, GetPaths()).ReadAsync(token));
+                token.ThrowIfCancellationRequested();
+                if (package.Files.Count == 0)
+                    throw new Exception(App.Text("AIAgent.NoChanges"));
+
+                var sensitive = package.SensitiveFiles;
+                if (sensitive.Count > 0 && !sensitive.SequenceEqual(_decidedFiles))
+                {
+                    SensitiveFiles = sensitive;
+                    IsGenerating = false;
+                    return;
+                }
+
+                if (!_includeSensitive && sensitive.Count == package.Files.Count)
+                    throw new Exception(App.Text("AIAgent.NothingLeft"));
+
                 if (_service.AutoFetchAvailableModels)
                 {
                     if (_service.CachedAvailableModels.Count == 0)
@@ -125,7 +161,7 @@ namespace SourceGit.ViewModels
                 builder.AppendLine("Asking AI to generate commit message...").AppendLine();
                 Text = builder.ToString();
 
-                await new AI.Agent(_service).GenerateCommitMessageAsync(_repo.FullPath, currentBranchName, _changeList, _amendParent, message =>
+                await new AI.Agent(_service).GenerateCommitMessageAsync(currentBranchName, SerializeChanges(sensitive), package, _includeSensitive, message =>
                 {
                     builder.AppendLine(message);
 
@@ -142,7 +178,7 @@ namespace SourceGit.ViewModels
                     }
 
                     Dispatcher.UIThread.Post(() => Text = builder.ToString());
-                }, _cancel.Token);
+                }, token);
 
                 Response = responseBuilder.ToString().Trim();
             }
@@ -175,6 +211,31 @@ namespace SourceGit.ViewModels
             _cancel?.Cancel();
         }
 
+        private List<string> GetPaths()
+        {
+            var paths = new List<string>();
+            foreach (var c in _changes)
+            {
+                if (!string.IsNullOrEmpty(c.OriginalPath) && !c.OriginalPath.Equals(c.Path, StringComparison.Ordinal))
+                    paths.Add(c.OriginalPath);
+                paths.Add(c.Path);
+            }
+
+            return paths;
+        }
+
+        private string SerializeChanges(List<string> sensitive)
+        {
+            var builder = new StringBuilder();
+            foreach (var c in _changes)
+            {
+                if (_includeSensitive || !sensitive.Contains(c.Path))
+                    SerializeChange(c, builder);
+            }
+
+            return builder.ToString();
+        }
+
         private void SerializeChange(Models.Change c, StringBuilder builder)
         {
             var status = c.Index switch
@@ -198,8 +259,11 @@ namespace SourceGit.ViewModels
 
         private readonly Repository _repo = null;
         private readonly AI.Service _service = null;
-        private readonly string _changeList = null;
+        private readonly List<Models.Change> _changes = null;
         private readonly string _amendParent = null;
+        private List<string> _sensitiveFiles = [];
+        private List<string> _decidedFiles = [];
+        private bool _includeSensitive = false;
         private string _selectedModel = string.Empty;
         private bool _isFetchingModels = false;
         private CancellationTokenSource _cancel = null;

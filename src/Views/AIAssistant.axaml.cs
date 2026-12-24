@@ -164,6 +164,20 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private async void OnSendWithoutSensitive(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (DataContext is ViewModels.AIAssistant vm)
+                await vm.ContinueAsync(false);
+        }
+
+        private async void OnSendAll(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (DataContext is ViewModels.AIAssistant vm)
+                await vm.ContinueAsync(true);
+        }
+
         private async void OnRegenClicked(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.AIAssistant vm)

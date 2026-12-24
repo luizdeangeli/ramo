@@ -14,7 +14,7 @@ namespace SourceGit.AI
             _service = service;
         }
 
-        public async Task GenerateCommitMessageAsync(string repo, string currentBranch, string changeList, string amendParent, Action<string> onUpdate, CancellationToken cancellation)
+        public async Task GenerateCommitMessageAsync(string currentBranch, string changeList, DiffPackage package, bool includeSensitive, Action<string> onUpdate, CancellationToken cancellation)
         {
             var chatClient = _service.GetOpenAIClient().GetChatClient(_service.Model);
             if (chatClient == null)
@@ -32,7 +32,6 @@ namespace SourceGit.AI
                 .AppendLine("- Read all given changed files before generating. Only binary files (such as images, audios ...) can be skipped.")
                 .AppendLine("- Output the conventional commit message (with detail changes in list) directly. Do not explain your output nor introduce your answer.")
                 .AppendLine(_service.AdditionalPrompt)
-                .Append("Repository path: ").AppendLine(repo.Quoted())
                 .Append("Current branch: ").AppendLine(currentBranch.Quoted())
                 .AppendLine("Changed files ('A' means added, 'M' means modified, 'D' means deleted, 'T' means type changed, 'R' means renamed, 'C' means copied): ")
                 .Append(changeList);
@@ -100,8 +99,7 @@ namespace SourceGit.AI
 
                             foreach (var call in completion.ToolCalls)
                             {
-                                var result = await ChatTools.ProcessAsync(call, repo, amendParent, onUpdate);
-                                messages.Add(result);
+                                messages.Add(ChatTools.Process(call, package, includeSensitive, onUpdate));
                             }
 
                             inProgress = true;

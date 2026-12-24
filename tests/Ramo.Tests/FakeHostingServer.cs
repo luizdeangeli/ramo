@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
@@ -13,7 +14,7 @@ namespace Ramo.Tests
     /// </summary>
     public sealed class FakeHostingServer : IDisposable
     {
-        public sealed record Request(string Path, string Query, string Authorization, string PrivateToken, string UserAgent);
+        public sealed record Request(string Path, string Query, string Authorization, string PrivateToken, string UserAgent, string Body);
 
         public string URL { get; }
         public ConcurrentQueue<Request> Requests { get; } = new();
@@ -56,7 +57,7 @@ namespace Ramo.Tests
                 {
                     var context = _listener.GetContext();
                     var headers = context.Request.Headers;
-                    var request = new Request(context.Request.Url.AbsolutePath, context.Request.Url.Query, headers["Authorization"], headers["PRIVATE-TOKEN"], headers["User-Agent"]);
+                    var request = new Request(context.Request.Url.AbsolutePath, context.Request.Url.Query, headers["Authorization"], headers["PRIVATE-TOKEN"], headers["User-Agent"], new StreamReader(context.Request.InputStream, Encoding.UTF8).ReadToEnd());
                     Requests.Enqueue(request);
                     onRequest(request, context.Response);
                     context.Response.Close();

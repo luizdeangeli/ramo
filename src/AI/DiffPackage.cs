@@ -89,6 +89,36 @@ namespace SourceGit.AI
             return (builder.ToString(), count, isCut);
         }
 
+        /// <summary>
+        ///     Gets the changes of one file, or why they can't be sent. Used by the agents that ask for one file at a time, which
+        ///     may ask for a file that was left out or for a whole folder.
+        /// </summary>
+        public bool TryRead(string path, bool includeSensitive, out string text)
+        {
+            var name = (path ?? string.Empty).Trim().Trim('"', '\'', '`');
+            if (name.StartsWith("./", StringComparison.Ordinal))
+                name = name.Substring(2);
+
+            var found = Files.FindAll(x => x.Path.Equals(name, StringComparison.Ordinal));
+            if (found.Count == 0)
+                found = Files.FindAll(x => x.OldPath.Equals(name, StringComparison.Ordinal));
+
+            if (found.Count == 0)
+            {
+                text = "[there are no changes in this file]";
+                return false;
+            }
+
+            if (!includeSensitive && found.Exists(x => x.IsSensitive))
+            {
+                text = "[not included: this file may hold secrets]";
+                return false;
+            }
+
+            text = string.Join('\n', found.ConvertAll(x => x.Text));
+            return true;
+        }
+
         public static bool IsSensitivePath(string path)
         {
             var name = Path.GetFileName(path ?? string.Empty);
