@@ -54,6 +54,8 @@
         public string OriginalPath { get; set; } = "";
         public ChangeDataForAmend DataForAmend { get; set; } = null;
         public ConflictReason ConflictReason { get; set; } = ConflictReason.None;
+        public bool IsSubmoduleInHead { get; set; } = false;
+        public bool IsSubmoduleInIndex { get; set; } = false;
 
         public bool IsConflicted => WorkTree == ChangeState.Conflicted;
         public string ConflictMarker => CONFLICT_MARKERS[(int)ConflictReason];

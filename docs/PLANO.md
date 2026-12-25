@@ -21,11 +21,11 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 
 - [x] **1. Só o arquivo escolhido muda.** Nomes com `[`, `*`, `?`, `:` no início, aspas, barra invertida ou quebra de linha não atingem mais outros arquivos. Vale para preparar, retirar, descartar, remover, stash parcial, conflitos, volta a uma revisão, diff e patch.
 - [x] **2. O commit corresponde à confirmação.** Com filtro ativo, o aviso conta também os arquivos ocultos que serão preparados. Se a preparação falhar, não há commit nem envio, e a mensagem é mantida.
-- [x] **3. Descarte recuperável.** Arquivos novos vão para a lixeira. Repositórios internos nunca são apagados. O estado é relido antes de agir, e a operação para na primeira falha.
+- [x] **3. Descarte recuperável.** Vão para a lixeira os arquivos novos, os renomeados e os que deixaram de ser rastreados. Submódulos e repositórios internos são recusados. Se um arquivo rastreado mudar com a janela aberta, o Ramo pede outra confirmação. Vale também para a opção "Descartar" do pull, do checkout e da criação de branch, que não usa mais `git checkout --force`. Tudo é conferido antes da primeira alteração, e a operação para na primeira falha.
 - [x] **4. Falha de leitura não parece repositório limpo.** A última lista conhecida é mantida, com um aviso.
 - [ ] Publicar a revisão 8, com notas em `docs/releases/ramo-2026.26-8.md`.
 
-Limites conhecidos: a releitura do item 3 compara o tipo da alteração, não o conteúdo do arquivo. O item 4 avisa, mas ainda não marca a lista como desatualizada nem bloqueia ações nela.
+Limites conhecidos: o item 3 compara tamanho e data do arquivo, e recusa nomes fora de UTF-8. O reset pelo menu do histórico, no modo "Hard", segue o comportamento do Git e não usa a lixeira. O descarte de trechos no diff não pede confirmação. O item 4 avisa, mas ainda não marca a lista como desatualizada nem bloqueia ações nela.
 
 ## B. Credenciais
 

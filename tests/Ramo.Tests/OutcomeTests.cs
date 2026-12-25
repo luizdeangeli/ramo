@@ -289,7 +289,7 @@ namespace Ramo.Tests
             return (path, remote);
         }
 
-        private static async Task<Repository> Open(string path)
+        internal static async Task<Repository> Open(string path)
         {
             var branches = await new QueryBranches(path).GetResultAsync();
             var repo = new Repository(false, path, path + "/.git");

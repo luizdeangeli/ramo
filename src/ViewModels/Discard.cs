@@ -54,6 +54,7 @@ namespace SourceGit.ViewModels
         public Discard(Repository repo)
         {
             _repo = repo;
+            _preview = Commands.DiscardPreview.CaptureAsync(repo.FullPath);
             Mode = new DiscardAllMode();
         }
 
@@ -62,6 +63,7 @@ namespace SourceGit.ViewModels
             _repo = repo;
             _changes = changes;
             _next = next;
+            _preview = Commands.DiscardPreview.CaptureAsync(repo.FullPath, changes);
 
             if (_changes == null)
                 Mode = new DiscardAllMode();
@@ -93,14 +95,18 @@ namespace SourceGit.ViewModels
             Models.DiscardResult rs;
             if (Mode is DiscardAllMode all)
             {
-                rs = await Commands.Discard.AllAsync(_repo.FullPath, all.IncludeModified, all.IncludeUntracked, all.IncludeIgnored, log);
+                rs = await Commands.Discard.AllAsync(_repo.FullPath, await _preview, all.IncludeModified, all.IncludeUntracked, all.IncludeIgnored, log);
                 if (rs.IsSuccess && all.IncludeModified)
                     _repo.ClearCommitMessage();
             }
             else
             {
-                rs = await Commands.Discard.ChangesAsync(_repo.FullPath, _changes, log);
+                rs = await Commands.Discard.ChangesAsync(_repo.FullPath, _changes, await _preview, log);
             }
+
+            // The dialog stays open. Confirming again accepts the files as they are now.
+            if (rs.Status == Models.DiscardStatus.Outdated)
+                _preview = Commands.DiscardPreview.CaptureAsync(_repo.FullPath, _changes);
 
             log.Complete();
 
@@ -118,5 +124,6 @@ namespace SourceGit.ViewModels
         private readonly Repository _repo = null;
         private readonly List<Models.Change> _changes = null;
         private readonly Models.Change _next = null;
+        private Task<Commands.DiscardPreview> _preview = null;
     }
 }
