@@ -26,12 +26,12 @@ namespace SourceGit.Commands
                 if (!CheckGitConfiguration())
                     return;
 
-                Args = $"difftool -g --no-prompt {_option}";
+                Args = $"--literal-pathspecs difftool -g --no-prompt {_option}";
             }
             else
             {
                 var cmd = $"{tool.Exec.Quoted()} {tool.Cmd}";
-                Args = $"-c difftool.sourcegit.cmd={cmd.Quoted()} difftool --tool=sourcegit --no-prompt {_option}";
+                Args = $"--literal-pathspecs -c difftool.sourcegit.cmd={cmd.Quoted()} difftool --tool=sourcegit --no-prompt {_option}";
             }
 
             try

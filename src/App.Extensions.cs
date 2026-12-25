@@ -11,12 +11,29 @@ namespace SourceGit
     {
         public static string Quoted(this string value)
         {
-            return $"\"{Escaped(value)}\"";
+            // Backslashes at the end would escape the closing quote.
+            var trailing = value.Length - value.TrimEnd('\\').Length;
+            return $"\"{Escaped(value)}{new string('\\', trailing)}\"";
         }
 
         public static string Escaped(this string value)
         {
-            return value.Replace("\"", "\\\"", StringComparison.Ordinal);
+            if (!value.Contains('"'))
+                return value;
+
+            // In a command line, backslashes are only special when they are followed by a quote.
+            var builder = new StringBuilder(value.Length + 8);
+            var backslashes = 0;
+            foreach (var c in value)
+            {
+                if (c == '"')
+                    builder.Append('\\', backslashes + 1);
+
+                backslashes = c == '\\' ? backslashes + 1 : 0;
+                builder.Append(c);
+            }
+
+            return builder.ToString();
         }
 
         public static string EscapeForBRE(this string value)

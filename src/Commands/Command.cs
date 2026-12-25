@@ -259,7 +259,7 @@ namespace SourceGit.Commands
             if (line == null)
                 return;
 
-            Log?.AppendLine(line);
+            Log?.AppendLine(Models.Remote.HidePassword(line));
 
             // Lines to hide in error message.
             if (line.Length > 0)

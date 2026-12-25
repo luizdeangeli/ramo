@@ -510,12 +510,15 @@ namespace SourceGit.ViewModels
         /// <param name="changes">Changes to stage</param>
         /// <param name="next">Change to select after it</param>
         /// <param name="keepSelected">Changes that stay selected instead of `next`, when the staged ones were not the selection</param>
-        public async Task StageChangesAsync(List<Models.Change> changes, Models.Change next, List<Models.Change> keepSelected = null)
+        /// <returns>False when nothing could be staged, so that the caller does not go on to commit</returns>
+        public async Task<bool> StageChangesAsync(List<Models.Change> changes, Models.Change next, List<Models.Change> keepSelected = null)
         {
+            if (changes.Count == 0)
+                return true;
+
             var canStaged = await GetCanStageChangesAsync(changes);
-            var count = canStaged.Count;
-            if (count == 0)
-                return;
+            if (canStaged.Count == 0)
+                return false;
 
             IsStaging = true;
 
@@ -524,15 +527,9 @@ namespace SourceGit.ViewModels
                 using var lockWatcher = _repo.LockWatcher();
 
                 var log = _repo.CreateLog("Stage");
-                var pathSpecFile = Path.GetTempFileName();
-                await using (var writer = new StreamWriter(pathSpecFile))
-                {
-                    foreach (var c in canStaged)
-                        await writer.WriteLineAsync(c.Path);
-                }
-
-                var succ = await new Commands.Add(_repo.FullPath, pathSpecFile).Use(log).ExecAsync();
-                File.Delete(pathSpecFile);
+                var succ = await Commands.PathspecFile.UseAsync(
+                    canStaged.ConvertAll(x => x.Path),
+                    file => new Commands.Add(_repo.FullPath, file).Use(log).ExecAsync());
                 log.Complete();
 
                 if (succ)
@@ -540,6 +537,8 @@ namespace SourceGit.ViewModels
                     _selectedUnstaged = new(keepSelected ?? (next != null ? [next] : null));
                     _repo.MarkWorkingCopyDirtyManually();
                 }
+
+                return succ;
             }
             finally
             {
@@ -571,19 +570,17 @@ namespace SourceGit.ViewModels
                 }
                 else
                 {
-                    var pathSpecFile = Path.GetTempFileName();
-                    await using (var writer = new StreamWriter(pathSpecFile))
+                    var paths = new List<string>();
+                    foreach (var c in changes)
                     {
-                        foreach (var c in changes)
-                        {
-                            await writer.WriteLineAsync(c.Path);
-                            if (c.Index == Models.ChangeState.Renamed)
-                                await writer.WriteLineAsync(c.OriginalPath);
-                        }
+                        paths.Add(c.Path);
+                        if (c.Index == Models.ChangeState.Renamed)
+                            paths.Add(c.OriginalPath);
                     }
 
-                    succ = await new Commands.Reset(_repo.FullPath, pathSpecFile).Use(log).ExecAsync();
-                    File.Delete(pathSpecFile);
+                    succ = await Commands.PathspecFile.UseAsync(
+                        paths,
+                        file => new Commands.Reset(_repo.FullPath, file).Use(log).ExecAsync());
                 }
                 log.Complete();
 
@@ -671,10 +668,9 @@ namespace SourceGit.ViewModels
 
             if (needStage.Count > 0)
             {
-                var pathSpecFile = Path.GetTempFileName();
-                await File.WriteAllLinesAsync(pathSpecFile, needStage);
-                await new Commands.Add(_repo.FullPath, pathSpecFile).Use(log).ExecAsync();
-                File.Delete(pathSpecFile);
+                await Commands.PathspecFile.UseAsync(
+                    needStage,
+                    file => new Commands.Add(_repo.FullPath, file).Use(log).ExecAsync());
             }
 
             log.Complete();
@@ -717,10 +713,9 @@ namespace SourceGit.ViewModels
 
             if (needStage.Count > 0)
             {
-                var pathSpecFile = Path.GetTempFileName();
-                await File.WriteAllLinesAsync(pathSpecFile, needStage);
-                await new Commands.Add(_repo.FullPath, pathSpecFile).Use(log).ExecAsync();
-                File.Delete(pathSpecFile);
+                await Commands.PathspecFile.UseAsync(
+                    needStage,
+                    file => new Commands.Add(_repo.FullPath, file).Use(log).ExecAsync());
             }
 
             log.Complete();
@@ -857,13 +852,8 @@ namespace SourceGit.ViewModels
                     return;
             }
 
-            if (!string.IsNullOrEmpty(_filter) && _staged.Count > _visibleStaged.Count)
-            {
-                var msg = App.Text("WorkingCopy.ConfirmCommitWithFilter", _staged.Count, _visibleStaged.Count, _staged.Count - _visibleStaged.Count);
-                var sure = await App.AskConfirmAsync(msg);
-                if (!sure)
-                    return;
-            }
+            // Keeps the list that is shown to the user, because it can be refreshed while a dialog is open.
+            var toStage = autoStage ? _unstaged : [];
 
             if (!_useAmend)
             {
@@ -874,9 +864,23 @@ namespace SourceGit.ViewModels
                         return;
 
                     if (rs == Models.ConfirmEmptyCommitResult.StageAllAndCommit)
-                        autoStage = true;
+                        toStage = _unstaged;
                     else if (rs == Models.ConfirmEmptyCommitResult.StageSelectedAndCommit)
-                        await StageChangesAsync(_selectedUnstaged.Changes, null);
+                        toStage = _selectedUnstaged.Changes;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(_filter))
+            {
+                var scope = new Models.CommitScope(_staged, toStage, _filter);
+                if (scope.HasHidden)
+                {
+                    var msg = scope.ToStage == 0
+                        ? App.Text("WorkingCopy.ConfirmCommitWithFilter", scope.Staged, scope.Staged - scope.HiddenStaged, scope.HiddenStaged)
+                        : App.Text("WorkingCopy.ConfirmStageAndCommitWithFilter", scope.Total, scope.Staged, scope.HiddenStaged, scope.ToStage, scope.HiddenToStage);
+                    var sure = await App.AskConfirmAsync(msg);
+                    if (!sure)
+                        return;
                 }
             }
 
@@ -884,8 +888,14 @@ namespace SourceGit.ViewModels
             IsCommitting = true;
             _repo.UIStates.AddRecentCommitMessage(_commitMessage);
 
-            if (autoStage && _unstaged.Count > 0)
-                await StageChangesAsync(_unstaged, null);
+            // Without all the changes that were asked for, the commit (and the push after it) would be incomplete.
+            if (!await StageChangesAsync(toStage, null))
+            {
+                _repo.SendNotification(App.Text("WorkingCopy.CommitCanceledByStage"), true);
+                _repo.MarkWorkingCopyDirtyManually();
+                IsCommitting = false;
+                return;
+            }
 
             var log = _repo.CreateLog("Commit");
             var succ = await new Commands.Commit(_repo.FullPath, _commitMessage, EnableSignOff, NoVerifyOnCommit, _useAmend, _resetAuthor)
@@ -927,7 +937,7 @@ namespace SourceGit.ViewModels
 
             foreach (var c in changes)
             {
-                if (c.Path.Contains(_filter, StringComparison.OrdinalIgnoreCase))
+                if (Models.CommitScope.IsVisible(c, _filter))
                     visible.Add(c);
             }
 

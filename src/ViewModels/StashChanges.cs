@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading.Tasks;
 
 namespace SourceGit.ViewModels
@@ -79,9 +78,14 @@ namespace SourceGit.ViewModels
                     }
                     else
                     {
-                        var all = await new Commands.QueryLocalChanges(_repo.FullPath, false)
-                            .Use(log)
-                            .GetResultAsync();
+                        var query = new Commands.QueryLocalChanges(_repo.FullPath, false).Use(log);
+                        var all = await query.GetResultAsync();
+                        if (!string.IsNullOrEmpty(query.Error))
+                        {
+                            log.Complete();
+                            _repo.SendNotification(query.Error, true);
+                            return false;
+                        }
 
                         var staged = new List<Models.Change>();
                         foreach (var c in all)
@@ -135,17 +139,9 @@ namespace SourceGit.ViewModels
             var succ = false;
             if (Native.OS.GitVersion >= Models.GitVersions.STASH_PUSH_WITH_PATHSPECFILE)
             {
-                var paths = new List<string>();
-                foreach (var c in changes)
-                    paths.Add(c.Path);
-
-                var pathSpecFile = Path.GetTempFileName();
-                await File.WriteAllLinesAsync(pathSpecFile, paths);
-                succ = await new Commands.Stash(_repo.FullPath)
-                    .Use(log)
-                    .PushAsync(Message, pathSpecFile, keepIndex)
-                    .ConfigureAwait(false);
-                File.Delete(pathSpecFile);
+                succ = await Commands.PathspecFile.UseAsync(
+                    changes.ConvertAll(x => x.Path),
+                    file => new Commands.Stash(_repo.FullPath).Use(log).PushAsync(Message, file, keepIndex)).ConfigureAwait(false);
             }
             else
             {

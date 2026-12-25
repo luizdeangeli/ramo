@@ -1617,12 +1617,22 @@ namespace SourceGit.ViewModels
                 List<Models.Change> changes = null;
                 try
                 {
-                    changes = await new Commands.QueryLocalChanges(FullPath, _uiStates.IncludeUntrackedInLocalChanges, noOptionalLocks)
-                        .WithCancellation(token)
-                        .GetResultAsync()
-                        .ConfigureAwait(false);
+                    var query = new Commands.QueryLocalChanges(FullPath, _uiStates.IncludeUntrackedInLocalChanges, noOptionalLocks)
+                        .WithCancellation(token);
+                    var result = await query.GetResultAsync().ConfigureAwait(false);
 
-                    changes.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
+                    // Keeps the last known state on failure, instead of showing that there is nothing to commit.
+                    if (string.IsNullOrEmpty(query.Error))
+                    {
+                        result.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
+                        changes = result;
+                        _isLocalChangesErrorSent = false;
+                    }
+                    else if (!token.IsCancellationRequested && !_isLocalChangesErrorSent)
+                    {
+                        _isLocalChangesErrorSent = true;
+                        Dispatcher.UIThread.Post(() => SendNotification(App.Text("WorkingCopy.StateNotUpdated", query.Error), true));
+                    }
                 }
                 finally
                 {
@@ -2315,6 +2325,7 @@ namespace SourceGit.ViewModels
         private CancellationTokenSource _cancellationRefreshWorkingCopyChanges = null;
         private int _isRefreshingWorkingCopyChanges = 0;
         private int _pendingRefreshWorkingCopyChanges = 0;
+        private bool _isLocalChangesErrorSent = false;
         private CancellationTokenSource _cancellationRefreshCommits = null;
         private CancellationTokenSource _cancellationRefreshStashes = null;
     }

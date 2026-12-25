@@ -489,8 +489,14 @@
   <x:String x:Key="Text.Discard.IncludeIgnored" xml:space="preserve">Incluir arquivos ignorados</x:String>
   <x:String x:Key="Text.Discard.IncludeModified" xml:space="preserve">Incluir arquivos modificados/excluídos</x:String>
   <x:String x:Key="Text.Discard.IncludeUntracked" xml:space="preserve">Incluir arquivos não rastreados</x:String>
+  <x:String x:Key="Text.Discard.Kept" xml:space="preserve">Repositórios dentro da pasta não são apagados e foram mantidos: {0}</x:String>
+  <x:String x:Key="Text.Discard.NestedRepository" xml:space="preserve">"{0}" é outro repositório Git. Nada foi alterado. Desmarque-o ou apague-o pelo gerenciador de arquivos.</x:String>
+  <x:String x:Key="Text.Discard.Nothing" xml:space="preserve">Marque pelo menos uma opção.</x:String>
+  <x:String x:Key="Text.Discard.Outdated" xml:space="preserve">"{0}" mudou depois que a lista foi exibida. Nada foi alterado. Confira os arquivos e tente de novo.</x:String>
+  <x:String x:Key="Text.Discard.StateUnknown" xml:space="preserve">Não foi possível ler o estado do repositório. Nada foi alterado. {0}</x:String>
   <x:String x:Key="Text.Discard.Total" xml:space="preserve">{0} alterações serão descartadas</x:String>
-  <x:String x:Key="Text.Discard.Warning" xml:space="preserve">Você não pode desfazer esta ação!!!</x:String>
+  <x:String x:Key="Text.Discard.TrashFailed" xml:space="preserve">Não foi possível mover "{0}" para a lixeira: {1}&#x0a;A operação parou aqui. Arquivos que já estão na lixeira: {2}.</x:String>
+  <x:String x:Key="Text.Discard.Warning" xml:space="preserve">As alterações em arquivos rastreados não podem ser recuperadas. Para guardá-las, use o stash. Os arquivos novos vão para a lixeira, e os ignorados são apagados de vez.</x:String>
   <x:String x:Key="Text.DiscardDialog.All" xml:space="preserve">Redefinir tudo</x:String>
   <x:String x:Key="Text.DiscardDialog.All.Sure" xml:space="preserve">Redefinir tudo</x:String>
   <x:String x:Key="Text.DiscardDialog.Files" xml:space="preserve">Descartar arquivos</x:String>
@@ -1014,7 +1020,7 @@
   <x:String x:Key="Text.RemoveFiles.Question" xml:space="preserve">Excluir os arquivos abaixo da cópia de trabalho?</x:String>
   <x:String x:Key="Text.RemoveFiles.Running" xml:space="preserve">Excluindo arquivos ...</x:String>
   <x:String x:Key="Text.RemoveFiles.Sure" xml:space="preserve">Excluir</x:String>
-  <x:String x:Key="Text.RemoveFiles.Warning" xml:space="preserve">Os arquivos serão apagados do disco. O que não estiver em um commit será perdido.</x:String>
+  <x:String x:Key="Text.RemoveFiles.Warning" xml:space="preserve">Os arquivos vão para a lixeira do sistema.</x:String>
   <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">Confirmar remoção do worktree</x:String>
   <x:String x:Key="Text.RemoveWorktree.Force" xml:space="preserve">Ativar opção `--force`</x:String>
   <x:String x:Key="Text.RemoveWorktree.Target" xml:space="preserve">Alvo:</x:String>
@@ -1378,6 +1384,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.WorkingCopy.CollapseSidebar" xml:space="preserve">Ocultar barra lateral</x:String>
   <x:String x:Key="Text.WorkingCopy.Commit" xml:space="preserve">COMMIT</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitAndPush" xml:space="preserve">COMMIT &amp; PUSH</x:String>
+  <x:String x:Key="Text.WorkingCopy.CommitCanceledByStage" xml:space="preserve">O commit não foi feito, porque nem todos os arquivos puderam ser preparados. A mensagem foi mantida.</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitMessageHelper" xml:space="preserve">Modelo/Histórico</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitOptions" xml:space="preserve">Opções de commit</x:String>
   <x:String x:Key="Text.WorkingCopy.CommitTip" xml:space="preserve">Acionar o clique do botão</x:String>
@@ -1385,6 +1392,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.WorkingCopy.CommitWithAutoStage" xml:space="preserve">Adicionar tudo ao stage e fazer commit</x:String>
   <x:String x:Key="Text.WorkingCopy.ConfirmCommitWithDetachedHead" xml:space="preserve">Você está criando um commit com o HEAD desanexado (detached). Deseja continuar?</x:String>
   <x:String x:Key="Text.WorkingCopy.ConfirmCommitWithFilter" xml:space="preserve">Há {0} arquivo(s) staged, mas só {1} arquivo(s) visível(is) ({2} arquivos ocultos pelo filtro). Deseja continuar?</x:String>
+  <x:String x:Key="Text.WorkingCopy.ConfirmStageAndCommitWithFilter" xml:space="preserve">O commit vai incluir {0} arquivo(s): {1} já em stage ({2} oculto(s) pelo filtro) e {3} que serão adicionados agora ({4} oculto(s) pelo filtro). Deseja continuar?</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts" xml:space="preserve">CONFLITOS DETECTADOS</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.Merge" xml:space="preserve">MERGE</x:String>
   <x:String x:Key="Text.WorkingCopy.Conflicts.MergeExternal" xml:space="preserve">Merge com ferramenta externa</x:String>
@@ -1415,6 +1423,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.WorkingCopy.StagedFiles" xml:space="preserve">No stage</x:String>
   <x:String x:Key="Text.WorkingCopy.StagedFiles.UnstageAll" xml:space="preserve">Unstage tudo</x:String>
   <x:String x:Key="Text.WorkingCopy.StagedFiles.UnstageSelected" xml:space="preserve">Unstage seleção</x:String>
+  <x:String x:Key="Text.WorkingCopy.StateNotUpdated" xml:space="preserve">Não foi possível atualizar as alterações locais. A lista pode estar desatualizada. {0}</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged" xml:space="preserve">UNSTAGED</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged.Stage" xml:space="preserve">STAGE</x:String>
   <x:String x:Key="Text.WorkingCopy.Unstaged.StageAll" xml:space="preserve">STAGE DE TUDO</x:String>

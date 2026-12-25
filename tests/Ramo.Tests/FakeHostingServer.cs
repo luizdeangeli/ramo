@@ -21,13 +21,27 @@ namespace Ramo.Tests
 
         public FakeHostingServer(Action<Request, HttpListenerResponse> onRequest)
         {
-            var probe = new TcpListener(IPAddress.Loopback, 0);
-            probe.Start();
-            URL = $"http://127.0.0.1:{((IPEndPoint)probe.LocalEndpoint).Port}";
-            probe.Stop();
+            // O HttpListener não escolhe uma porta livre sozinho. Outro teste pode ocupar a escolhida antes dele.
+            for (var attempt = 1; ; attempt++)
+            {
+                var probe = new TcpListener(IPAddress.Loopback, 0);
+                probe.Start();
+                URL = $"http://127.0.0.1:{((IPEndPoint)probe.LocalEndpoint).Port}";
+                probe.Stop();
 
-            _listener.Prefixes.Add($"{URL}/");
-            _listener.Start();
+                _listener = new HttpListener();
+                _listener.Prefixes.Add($"{URL}/");
+                try
+                {
+                    _listener.Start();
+                    break;
+                }
+                catch (HttpListenerException) when (attempt < 10)
+                {
+                    _listener.Close();
+                }
+            }
+
             Task.Run(() => Run(onRequest));
         }
 
@@ -69,6 +83,6 @@ namespace Ramo.Tests
             }
         }
 
-        private readonly HttpListener _listener = new();
+        private readonly HttpListener _listener;
     }
 }

@@ -100,12 +100,16 @@ namespace SourceGit.ViewModels
                     changes.Add(file.Change);
             }
 
-            await Commands.Discard.ChangesAsync(_repo.FullPath, changes, log);
+            var rs = await Commands.Discard.ChangesAsync(_repo.FullPath, changes, log);
 
             log.Complete();
+
+            if (rs.Describe() is { Length: > 0 } message)
+                _repo.SendNotification(message, !rs.IsSuccess);
+
             _repo.WorkingCopy.SelectedUnstaged = new ChangeSelection(null);
             _repo.MarkWorkingCopyDirtyManually();
-            return true;
+            return rs.IsSuccess;
         }
 
         private void OnFileChanged(object sender, PropertyChangedEventArgs e)

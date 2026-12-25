@@ -71,6 +71,17 @@ namespace SourceGit.ViewModels
                 Mode = new DiscardMultipleFiles() { Count = _changes.Count };
         }
 
+        public override bool Check()
+        {
+            if (Mode is DiscardAllMode { IncludeModified: false, IncludeUntracked: false, IncludeIgnored: false })
+            {
+                _repo.SendNotification(App.Text("Discard.Nothing"), true);
+                return false;
+            }
+
+            return base.Check();
+        }
+
         public override async Task<bool> Sure()
         {
             using var lockWatcher = _repo.LockWatcher();
@@ -79,24 +90,29 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog("Discard Changes");
             Use(log);
 
+            Models.DiscardResult rs;
             if (Mode is DiscardAllMode all)
             {
-                await Commands.Discard.AllAsync(_repo.FullPath, all.IncludeModified, all.IncludeUntracked, all.IncludeIgnored, log);
-                _repo.ClearCommitMessage();
+                rs = await Commands.Discard.AllAsync(_repo.FullPath, all.IncludeModified, all.IncludeUntracked, all.IncludeIgnored, log);
+                if (rs.IsSuccess && all.IncludeModified)
+                    _repo.ClearCommitMessage();
             }
             else
             {
-                await Commands.Discard.ChangesAsync(_repo.FullPath, _changes, log);
+                rs = await Commands.Discard.ChangesAsync(_repo.FullPath, _changes, log);
             }
 
             log.Complete();
+
+            if (rs.Describe() is { Length: > 0 } message)
+                _repo.SendNotification(message, !rs.IsSuccess);
 
             var selection = new ChangeSelection(null);
             if (_next != null)
                 selection.Changes.Add(_next);
             _repo.WorkingCopy.SelectedUnstaged = selection;
             _repo.MarkWorkingCopyDirtyManually();
-            return true;
+            return rs.IsSuccess;
         }
 
         private readonly Repository _repo = null;

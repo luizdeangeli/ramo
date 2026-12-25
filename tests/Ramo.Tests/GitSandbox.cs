@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 
 using SourceGit.Models;
 
@@ -12,6 +13,7 @@ namespace Ramo.Tests
     /// </summary>
     public sealed class GitSandbox : IDisposable
     {
+        public static string DataHome { get; } = Directory.CreateTempSubdirectory("ramo-tests-data-").FullName;
         public string Root { get; } = Directory.CreateTempSubdirectory("ramo-tests-").FullName;
         public List<string> Errors { get; } = [];
 
@@ -24,6 +26,9 @@ namespace Ramo.Tests
             Environment.SetEnvironmentVariable("GIT_AUTHOR_EMAIL", "teste@example.com");
             Environment.SetEnvironmentVariable("GIT_COMMITTER_NAME", "Teste");
             Environment.SetEnvironmentVariable("GIT_COMMITTER_EMAIL", "teste@example.com");
+            // Os testes que descartam arquivos não podem usar a lixeira de quem os executa.
+            Environment.SetEnvironmentVariable("XDG_DATA_HOME", DataHome);
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => Directory.Delete(DataHome, true);
             SourceGit.Native.OS.GitExecutable = "git";
         }
 
@@ -86,7 +91,20 @@ namespace Ramo.Tests
         public void Dispose()
         {
             Notification.Raised -= OnNotification;
-            Directory.Delete(Root, true);
+
+            // O aplicativo relê o estado em segundo plano, e esse `git status` pode gravar no `.git` enquanto a pasta é apagada.
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    Directory.Delete(Root, true);
+                    return;
+                }
+                catch (IOException) when (attempt < 50)
+                {
+                    Thread.Sleep(20);
+                }
+            }
         }
 
         private void OnNotification(Notification notification)
