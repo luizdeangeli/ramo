@@ -78,7 +78,10 @@
   <x:String x:Key="Text.Askpass.Passphrase" xml:space="preserve">Enter passphrase:</x:String>
   <x:String x:Key="Text.AssumeUnchanged" xml:space="preserve">FILES ASSUME UNCHANGED</x:String>
   <x:String x:Key="Text.AssumeUnchanged.Empty" xml:space="preserve">NO FILES ASSUMED AS UNCHANGED</x:String>
+  <x:String x:Key="Text.AutoStash.Conflicts" xml:space="preserve">Your changes were brought back, but with conflicts. Resolve them in the files. The stash '{0}' was kept as a copy: don't apply it again, or the changes will be duplicated. Drop it when you finish.</x:String>
   <x:String x:Key="Text.AutoStash.Kept" xml:space="preserve">Your changes were not brought back. They are safe in the stash '{0}'. When the repository is ready, select it in STASHES and apply it.</x:String>
+  <x:String x:Key="Text.AutoStash.NotDropped" xml:space="preserve">Your changes were brought back, but the stash '{0}' could not be dropped. Don't apply it again: check the files and drop it.</x:String>
+  <x:String x:Key="Text.AutoStash.Unknown" xml:space="preserve">The list of stashes could not be read, so the operation was not started. Your changes may be in the stash '{0}'. {1}</x:String>
   <x:String x:Key="Text.Avatar.Load" xml:space="preserve">Load Image...</x:String>
   <x:String x:Key="Text.Avatar.Refetch" xml:space="preserve">Refresh</x:String>
   <x:String x:Key="Text.Bisect">Bisect</x:String>
@@ -144,6 +147,7 @@
   <x:String x:Key="Text.BranchRemoval.Deleted" xml:space="preserve">Deleted ({0}):</x:String>
   <x:String x:Key="Text.BranchRemoval.Failed" xml:space="preserve">Not deleted ({0}):</x:String>
   <x:String x:Key="Text.BranchRemoval.NoReason" xml:space="preserve">Git did not give a reason.</x:String>
+  <x:String x:Key="Text.BranchRemoval.RemoteChanged" xml:space="preserve">The branch in the remote has changed since the last fetch, so it was not deleted. Fetch it and check the new commits.</x:String>
   <x:String x:Key="Text.BranchRemoval.Uncertain" xml:space="preserve">The remote did not confirm the deletion. Fetch it to see whether the branch is still there. {0}</x:String>
   <x:String x:Key="Text.BranchRemoval.Unknown" xml:space="preserve">The remote did not answer, so nothing was deleted. {0}</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit(s) ahead</x:String>
@@ -966,12 +970,15 @@
   <x:String x:Key="Text.Push.Local" xml:space="preserve">Local Branch:</x:String>
   <x:String x:Key="Text.Push.New" xml:space="preserve">NEW</x:String>
   <x:String x:Key="Text.Push.NoVerify" xml:space="preserve">Bypass the pre-push hook</x:String>
+  <x:String x:Key="Text.Push.NotSent" xml:space="preserve">The push was canceled before reaching '{0}'. Nothing was changed there.</x:String>
   <x:String x:Key="Text.Push.Remote" xml:space="preserve">Remote:</x:String>
   <x:String x:Key="Text.Push.Revision" xml:space="preserve">Revision:</x:String>
   <x:String x:Key="Text.Push.Revision.Title" xml:space="preserve">Push Revision To Remote</x:String>
+  <x:String x:Key="Text.Push.Sent" xml:space="preserve">The push has reached '{0}', although it was interrupted: {1}. Fetch to update the list of branches.</x:String>
   <x:String x:Key="Text.Push.Title" xml:space="preserve">Push Changes To Remote</x:String>
   <x:String x:Key="Text.Push.To" xml:space="preserve">Remote Branch:</x:String>
   <x:String x:Key="Text.Push.Tracking" xml:space="preserve">Set as tracking branch</x:String>
+  <x:String x:Key="Text.Push.Unconfirmed" xml:space="preserve">It was not possible to confirm whether the push has reached '{0}': {1}. Fetch before trying again.</x:String>
   <x:String x:Key="Text.Push.WithAllTags" xml:space="preserve">Push all tags</x:String>
   <x:String x:Key="Text.PushBranches.Behind" xml:space="preserve">{0}: the remote has {1} commit(s) that are not here. Pull them first.</x:String>
   <x:String x:Key="Text.PushBranches.Branches" xml:space="preserve">Branches to push</x:String>
@@ -1257,6 +1264,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.StashCM.CopyMessage" xml:space="preserve">Copy Message</x:String>
   <x:String x:Key="Text.StashCM.Drop" xml:space="preserve">Drop</x:String>
   <x:String x:Key="Text.StashCM.SaveAsPatch" xml:space="preserve">Save as Patch...</x:String>
+  <x:String x:Key="Text.StashChanges.NotBroughtBack" xml:space="preserve">The changes were stashed, but the list of stashes could not be read to bring them back. They are safe in the most recent stash. {0}</x:String>
   <x:String x:Key="Text.StashDialog" xml:space="preserve">Stash Changes?</x:String>
   <x:String x:Key="Text.StashDialog.KeepAll" xml:space="preserve">Keep all changes in the working copy</x:String>
   <x:String x:Key="Text.StashDialog.KeepStaged" xml:space="preserve">Keep staged changes</x:String>

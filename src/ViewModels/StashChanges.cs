@@ -64,7 +64,19 @@ namespace SourceGit.ViewModels
 
             var mode = (DealWithChangesAfterStashing)_repo.UIStates.ChangesAfterStashing;
             var keepIndex = mode == DealWithChangesAfterStashing.KeepIndex;
-            var before = mode == DealWithChangesAfterStashing.KeepAll ? await new Commands.QueryStashes(_repo.FullPath).GetResultAsync() : null;
+            List<Models.Stash> before = null;
+            if (mode == DealWithChangesAfterStashing.KeepAll)
+            {
+                var stashes = new Commands.QueryStashes(_repo.FullPath);
+                before = await stashes.GetResultAsync();
+                if (stashes.Error.Length > 0)
+                {
+                    log.Complete();
+                    _repo.SendNotification(stashes.Error, true);
+                    return false;
+                }
+            }
+
             bool succ;
 
             if (_changes == null)
@@ -125,7 +137,14 @@ namespace SourceGit.ViewModels
         /// </summary>
         private async Task<bool> ApplyNewAsync(List<Models.Stash> before, CommandLog log)
         {
-            var created = await new Commands.QueryStashes(_repo.FullPath).GetResultAsync();
+            var query = new Commands.QueryStashes(_repo.FullPath);
+            var created = await query.GetResultAsync();
+            if (query.Error.Length > 0)
+            {
+                _repo.SendNotification(App.Text("StashChanges.NotBroughtBack", query.Error), true);
+                return true;
+            }
+
             created.RemoveAll(x => before.Exists(y => y.SHA.Equals(x.SHA, StringComparison.Ordinal)));
             if (created.Count > _pushed)
             {

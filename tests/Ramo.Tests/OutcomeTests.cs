@@ -64,8 +64,50 @@ namespace Ramo.Tests
 
             // Terminou bem, mas há conflito.
             box.Commit(repo, "a.txt", "deles\n", "Conflitante");
+            box.Errors.Clear();
             Assert.False(await stash.RestoreAsync(true));
             Assert.Contains("PULL_AUTO_STASH", Assert.Single(box.Run(repo, "stash list").Split('\n')));
+
+            // O trabalho já está no arquivo, então o aviso não pode mandar aplicar de novo.
+            Assert.Contains("meu", File.ReadAllText(file));
+            Assert.Contains(box.Errors, x => x.Contains("AutoStash.Conflicts"));
+            Assert.DoesNotContain(box.Errors, x => x.Contains("AutoStash.Kept"));
+        }
+
+        [Fact]
+        public async Task SemLerAListaDeStashesOTrabalhoNaoSomeEmSilencio()
+        {
+            using var box = new GitSandbox();
+            var repo = Prepare(box);
+            Assert.Empty(await Read(repo, false));
+
+            File.WriteAllText(Path.Combine(repo, "a.txt"), "meu\n");
+            var stash = await AutoStash.CreateAsync(repo, "PULL_AUTO_STASH", null);
+
+            // O valor inválido só atinge a listagem.
+            box.Run(repo, "config log.date invalido");
+            Assert.Empty(await Read(repo, true));
+
+            var sha = box.Run(repo, "rev-parse refs/stash");
+            Assert.False(await new SourceGit.Commands.Stash(repo).DropCommitAsync(sha));
+            Assert.Single(box.Errors);
+
+            // Voltou, mas o stash ficou.
+            Assert.True(await stash.RestoreAsync(true));
+            Assert.Equal("meu\n", File.ReadAllText(Path.Combine(repo, "a.txt")));
+            Assert.Contains(box.Errors, x => x.Contains("AutoStash.NotDropped"));
+            Assert.Equal(sha, box.Run(repo, "rev-parse refs/stash"));
+
+            Assert.Null(await AutoStash.CreateAsync(repo, "PULL_AUTO_STASH", null));
+            Assert.Contains(box.Errors, x => x.Contains("AutoStash.Unknown"));
+
+            static async Task<List<Stash>> Read(string repo, bool fails)
+            {
+                var query = new QueryStashes(repo);
+                var all = await query.GetResultAsync();
+                Assert.Equal(fails, query.Error.Length > 0);
+                return all;
+            }
         }
 
         [Fact]
@@ -215,6 +257,107 @@ namespace Ramo.Tests
         }
 
         [Fact]
+        public async Task ABranchRemotaComCommitsNaoVistosNaoEExcluida()
+        {
+            using var box = new GitSandbox();
+            var (path, remote) = WithRemote(box, "tarefa");
+            var repo = await Open(path);
+            var seen = repo.Branches.Find(x => x.FriendlyName == "origin/tarefa");
+
+            var other = Path.Combine(box.Root, "outra");
+            box.Run(box.Root, $"clone -q \"{remote}\" outra");
+            box.Commit(other, "c.txt", "x\n", "De outra pessoa");
+            box.Run(other, "push -q origin HEAD:tarefa");
+            box.Run(path, "fetch -q origin");
+
+            var removal = new BranchRemoval(repo, true, new CommandLog("x"));
+            Assert.False(await removal.DeleteAsync(seen));
+            removal.Report();
+            Assert.Contains("BranchRemoval.RemoteChanged", Assert.Single(box.Errors));
+            Assert.Equal("De outra pessoa", box.Run(remote, "log -1 --format=%s tarefa"));
+            Assert.Contains("remotes/origin/tarefa", box.Run(path, "for-each-ref"));
+        }
+
+        [Theory]
+        [InlineData("committed", true, "Push.Sent")]
+        [InlineData("prepared", false, "Push.Unconfirmed")]
+        public async Task ConexaoPerdidaNoPushConsultaORemoto(string state, bool isSent, string message)
+        {
+            using var box = new GitSandbox();
+            var (path, remote) = WithRemote(box);
+            var repo = await Open(path);
+            box.Commit(path, "c.txt", "x\n", "Novo");
+            GitSandbox.WriteScript(Path.Combine(remote, "hooks", "reference-transaction"), $"#!/bin/bash\n[ \"$1\" != {state} ] || kill -9 $PPID\n");
+
+            Assert.Equal(isSent, await Popup(box, repo).Sure());
+            Assert.Contains(box.Errors, x => x.Contains(message));
+            Assert.Equal(isSent, box.Run(remote, "rev-parse main") == box.Run(path, "rev-parse main"));
+
+            // Sem poder perguntar, não há como afirmar nada.
+            box.Errors.Clear();
+            foreach (var file in Directory.GetFiles(remote, "*.lock", SearchOption.AllDirectories))
+                File.Delete(file);
+            box.Commit(path, "c.txt", "y\n", "Outro");
+            repo.Remotes[0].PushURL = box.Root + "/nao-existe";
+            Assert.False(await Popup(box, repo).Sure());
+            Assert.Contains(box.Errors, x => x.Contains("Push.Unconfirmed"));
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task AsJanelasDePushTambemConsultamORemoto(bool isMany)
+        {
+            using var box = new GitSandbox();
+            var (path, remote) = WithRemote(box);
+            box.Commit(path, "c.txt", "x\n", "Novo");
+            var repo = await Open(path);
+            GitSandbox.WriteScript(Path.Combine(remote, "hooks", "reference-transaction"), "#!/bin/bash\n[ \"$1\" != committed ] || kill -9 $PPID\n");
+
+            Popup popup = isMany ? new PushBranches(repo, repo.Remotes[0], null) : new SourceGit.ViewModels.Push(repo, repo.Branches.Find(x => x.IsLocal)) { Tracking = true };
+            Assert.True(await popup.Sure(), string.Join('\n', box.Errors));
+            Assert.Contains(box.Errors, x => x.Contains("Push.Sent"));
+            Assert.Equal(box.Run(path, "rev-parse main"), box.Run(remote, "rev-parse main"));
+            Assert.Equal("origin/main", box.Run(path, "rev-parse --abbrev-ref main@{upstream}"));
+        }
+
+        [Theory]
+        [InlineData(true, "Push.NotSent")]
+        [InlineData(false, "Push.Unconfirmed")]
+        public async Task PushCanceladoDizOQueSeSabe(bool isBefore, string message)
+        {
+            using var box = new GitSandbox();
+            var (path, remote) = WithRemote(box);
+            var repo = await Open(path);
+            box.Commit(path, "c.txt", "x\n", "Novo");
+            GitSandbox.WriteScript(isBefore ? Path.Combine(path, ".git", "hooks", "pre-push") : Path.Combine(remote, "hooks", "pre-receive"),
+                $"#!/bin/bash\necho $$ > '{box.Root}/pid'\nsleep 60\n");
+
+            var popup = Popup(box, repo);
+            var task = popup.Sure();
+            await WaitFor(() => File.Exists(Path.Combine(box.Root, "pid")));
+            await Task.Delay(200);
+            popup.Terminate();
+
+            Assert.False(await task.WaitAsync(TimeSpan.FromSeconds(20)));
+            Assert.Contains(message, Assert.Single(box.Errors));
+            Assert.NotEqual(box.Run(path, "rev-parse main"), box.Run(remote, "rev-parse main"));
+        }
+
+        [Fact]
+        public async Task ARecusaDoRemotoNaoPareceIncerta()
+        {
+            using var box = new GitSandbox();
+            var (path, remote) = WithRemote(box);
+            var repo = await Open(path);
+            box.Commit(path, "c.txt", "x\n", "Novo");
+            GitSandbox.WriteScript(Path.Combine(remote, "hooks", "update"), "#!/bin/bash\nexit 1\n");
+
+            Assert.False(await Popup(box, repo).Sure());
+            Assert.Contains("hook declined", Assert.Single(box.Errors));
+        }
+
+        [Fact]
         public async Task OEnvioForcadoExigeODestinoVistoNaDecisao()
         {
             using var box = new GitSandbox();
@@ -284,6 +427,12 @@ namespace Ramo.Tests
 
             // Sem conseguir copiar, o original não pode ser alterado.
             Assert.False(SettingsFile.Preserve(Path.Combine(box.Root, "nao-existe")));
+        }
+
+        private static PushRevision Popup(GitSandbox box, Repository repo)
+        {
+            var commit = new SourceGit.Models.Commit() { SHA = box.Run(repo.FullPath, "rev-parse HEAD") };
+            return new PushRevision(repo, commit, repo.Branches.Find(x => x.FriendlyName == "origin/main"));
         }
 
         private static string Prepare(GitSandbox box)

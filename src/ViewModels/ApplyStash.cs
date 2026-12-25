@@ -40,18 +40,16 @@ namespace SourceGit.ViewModels
                 .Use(log)
                 .ApplyAsync(Stash.SHA, RestoreIndex);
 
-            if (succ)
+            // With conflicts, the files were changed too.
+            _repo.MarkWorkingCopyDirtyManually();
+
+            if (succ && DropAfterApply)
             {
-                _repo.MarkWorkingCopyDirtyManually();
+                await new Commands.Stash(_repo.FullPath)
+                    .Use(log)
+                    .DropCommitAsync(Stash.SHA);
 
-                if (DropAfterApply)
-                {
-                    await new Commands.Stash(_repo.FullPath)
-                        .Use(log)
-                        .DropCommitAsync(Stash.SHA);
-
-                    _repo.MarkStashesDirtyManually();
-                }
+                _repo.MarkStashesDirtyManually();
             }
 
             log.Complete();

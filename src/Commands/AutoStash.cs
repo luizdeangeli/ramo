@@ -27,9 +27,16 @@ namespace SourceGit.Commands
                 return null;
 
             // Nothing is stashed when the only changes are inside submodules.
-            var all = await new QueryStashes(repo).GetResultAsync().ConfigureAwait(false);
+            var query = new QueryStashes(repo);
+            var all = await query.GetResultAsync().ConfigureAwait(false);
+            if (query.Error.Length > 0)
+            {
+                Models.Notification.Send(repo, App.Text("AutoStash.Unknown", stash._message, query.Error), true);
+                return null;
+            }
+
             stash._sha = all.Find(x => x.Message.Contains(stash._message, StringComparison.Ordinal))?.SHA;
-            stash._remaining = await new CountLocalChanges(repo, false).GetResultAsync().ConfigureAwait(false);
+            stash._remaining = await ReadStatusAsync(repo).ConfigureAwait(false);
             return stash;
         }
 
@@ -44,8 +51,21 @@ namespace SourceGit.Commands
 
             if (isOperationDone || await IsUntouchedAsync().ConfigureAwait(false))
             {
-                if (await new Stash(_repo).Use(_log).PopCommitAsync(_sha).ConfigureAwait(false))
+                var before = await ReadStatusAsync(_repo).ConfigureAwait(false);
+                if (await new Stash(_repo).Use(_log).ApplyAsync(_sha, true).ConfigureAwait(false))
+                {
+                    if (!await new Stash(_repo).Use(_log).DropCommitAsync(_sha).ConfigureAwait(false))
+                        Models.Notification.Send(_repo, App.Text("AutoStash.NotDropped", _message), true);
                     return true;
+                }
+
+                // With conflicts, git brings the changes back and keeps the stash. Applying it again would duplicate them.
+                var after = await ReadStatusAsync(_repo).ConfigureAwait(false);
+                if (after == null || !after.Equals(before, StringComparison.Ordinal))
+                {
+                    Models.Notification.Send(_repo, App.Text("AutoStash.Conflicts", _message), true);
+                    return false;
+                }
             }
 
             Models.Notification.Send(_repo, App.Text("AutoStash.Kept", _message), true);
@@ -58,7 +78,13 @@ namespace SourceGit.Commands
             if (string.IsNullOrEmpty(head) || !head.Equals(_head, StringComparison.Ordinal))
                 return false;
 
-            return await new CountLocalChanges(_repo, false).GetResultAsync().ConfigureAwait(false) == _remaining;
+            var status = await ReadStatusAsync(_repo).ConfigureAwait(false);
+            return status != null && status.Equals(_remaining, StringComparison.Ordinal);
+        }
+
+        private static Task<string> ReadStatusAsync(string repo)
+        {
+            return new CountLocalChanges(repo, false).GetStatusAsync();
         }
 
         /// <summary>
@@ -74,6 +100,6 @@ namespace SourceGit.Commands
         private string _message = string.Empty;
         private string _head = string.Empty;
         private string _sha = string.Empty;
-        private int _remaining = 0;
+        private string _remaining = null;
     }
 }

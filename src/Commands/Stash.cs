@@ -86,14 +86,18 @@ namespace SourceGit.Commands
         /// <summary>
         ///     The position of a stash (`stash@{0}`) changes when another one is created or dropped, but its commit doesn't.
         /// </summary>
-        public async Task<bool> PopCommitAsync(string sha)
-        {
-            return await ApplyAsync(sha, true).ConfigureAwait(false) && await DropCommitAsync(sha).ConfigureAwait(false);
-        }
-
         public async Task<bool> DropCommitAsync(string sha)
         {
-            var name = await FindNameAsync(sha).ConfigureAwait(false);
+            var query = new QueryStashes(WorkingDirectory);
+            var all = await query.GetResultAsync().ConfigureAwait(false);
+            if (query.Error.Length > 0)
+            {
+                RaiseException(query.Error);
+                return false;
+            }
+
+            // It may have been dropped by another program.
+            var name = all.Find(x => x.SHA.Equals(sha, StringComparison.Ordinal))?.Name;
             return name == null || await DropAsync(name).ConfigureAwait(false);
         }
 
