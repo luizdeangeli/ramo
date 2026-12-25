@@ -339,6 +339,16 @@
 
       <v:LoadingIcon Grid.Row="1" Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
 
+      <Border Grid.Row="1"
+              Margin="0,0,0,8" Padding="8,4"
+              CornerRadius="4"
+              Background="{DynamicResource Brush.Popup}"
+              BorderBrush="OrangeRed" BorderThickness="1"
+              HorizontalAlignment="Center" VerticalAlignment="Bottom"
+              IsVisible="{Binding IsUnreadable}">
+        <TextBlock Text="{DynamicResource Text.Histories.Unreadable}" Foreground="{DynamicResource Brush.FG1}"/>
+      </Border>
+
       <!-- Search page. It covers the list; the details of the selected result are shown in the panel below. -->
       <v:CommitSearchView Grid.Row="0" Grid.RowSpan="2"
                           Background="{DynamicResource Brush.Window}"

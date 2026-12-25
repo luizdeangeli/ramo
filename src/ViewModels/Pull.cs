@@ -53,7 +53,7 @@ namespace SourceGit.ViewModels
 
         public bool HasLocalChanges
         {
-            get => _repo.LocalChangesCount > 0;
+            get => _repo.MayHaveLocalChanges;
         }
 
         public Models.DealWithLocalChanges DealWithLocalChanges
@@ -189,6 +189,7 @@ namespace SourceGit.ViewModels
             }
 
             bool rs = false;
+            var leftovers = await Commands.PullLeftovers.CaptureAsync(_repo.FullPath);
             if (!token.IsCancellationRequested)
             {
                 var target = _selectedBranch;
@@ -203,6 +204,14 @@ namespace SourceGit.ViewModels
 
                 if (rs)
                     await _repo.AutoUpdateSubmodulesAsync(log);
+            }
+
+            // An unfinished merge or rebase has its own buttons to abort it, which clean up the files.
+            if (!rs && token.IsCancellationRequested && !_repo.IsMergeOrRebaseInProgress())
+            {
+                var files = await leftovers.FindAsync();
+                if (files.Count > 0)
+                    _repo.SendNotification(App.Text("Pull.Leftovers", files.Count, SummarizeFiles(files)), true);
             }
 
             if (stash != null && !await stash.RestoreAsync(rs))
@@ -224,6 +233,13 @@ namespace SourceGit.ViewModels
         {
             // Just fire cancel event and UI will auto wait the `Sure` complete
             var _ = _cancellation?.CancelAsync();
+        }
+
+        private static string SummarizeFiles(List<string> files)
+        {
+            var shown = files.Count > MAX_FILES ? files.GetRange(0, MAX_FILES) : files;
+            var text = string.Join('\n', shown);
+            return files.Count > MAX_FILES ? $"{text}\n…" : text;
         }
 
         private void PostRemoteSelected(List<Models.Branch> all)
@@ -253,6 +269,8 @@ namespace SourceGit.ViewModels
             RemoteBranches = branches;
             SelectedBranch = selected;
         }
+
+        private const int MAX_FILES = 10;
 
         private readonly Repository _repo = null;
         private readonly SafeDiscard _discard = null;

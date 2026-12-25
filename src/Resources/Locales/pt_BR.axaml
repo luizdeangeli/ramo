@@ -83,7 +83,9 @@
   <x:String x:Key="Text.AssumeUnchanged" xml:space="preserve">ARQUIVOS CONSIDERADOS SEM ALTERAÇÕES</x:String>
   <x:String x:Key="Text.AssumeUnchanged.Empty" xml:space="preserve">NENHUM ARQUIVO CONSIDERADO SEM ALTERAÇÕES</x:String>
   <x:String x:Key="Text.AutoStash.Conflicts" xml:space="preserve">Suas alterações voltaram, mas com conflitos. Resolva-os nos arquivos. O stash '{0}' foi mantido como cópia: não o aplique de novo, ou as alterações ficarão duplicadas. Exclua-o quando terminar.</x:String>
+  <x:String x:Key="Text.AutoStash.Interrupted" xml:space="preserve">O aplicativo foi fechado antes de trazer suas alterações de volta. Elas estão guardadas no stash '{0}'. Confira o repositório, selecione o stash em STASHES e aplique.</x:String>
   <x:String x:Key="Text.AutoStash.Kept" xml:space="preserve">Suas alterações não foram trazidas de volta. Elas estão guardadas no stash '{0}'. Quando o repositório estiver pronto, selecione-o em STASHES e aplique.</x:String>
+  <x:String x:Key="Text.AutoStash.KeptForCommit" xml:space="preserve">O que acabou de chegar está no stage, aguardando um commit, por isso suas alterações não foram trazidas de volta. Elas estão guardadas no stash '{0}'. Faça o commit e depois selecione o stash em STASHES e aplique.</x:String>
   <x:String x:Key="Text.AutoStash.NotDropped" xml:space="preserve">Suas alterações voltaram, mas o stash '{0}' não pôde ser excluído. Não o aplique de novo: confira os arquivos e exclua-o.</x:String>
   <x:String x:Key="Text.AutoStash.Unknown" xml:space="preserve">Não foi possível ler a lista de stashes, por isso a operação não começou. Suas alterações podem estar no stash '{0}'. {1}</x:String>
   <x:String x:Key="Text.Avatar.Load" xml:space="preserve">Carregar imagem...</x:String>
@@ -661,6 +663,7 @@
   <x:String x:Key="Text.Histories.JumpTo" xml:space="preserve">Ir para:</x:String>
   <x:String x:Key="Text.Histories.JumpTo.NotFound" xml:space="preserve">Nenhuma branch, tag ou commit corresponde a '{0}'.</x:String>
   <x:String x:Key="Text.Histories.JumpTo.Watermark" xml:space="preserve">SHA, branch ou tag</x:String>
+  <x:String x:Key="Text.Histories.NotUpdated" xml:space="preserve">Não foi possível ler o histórico. A lista pode estar desatualizada ou incompleta. {0}</x:String>
   <x:String x:Key="Text.Histories.Order.ByDate" xml:space="preserve">Por data</x:String>
   <x:String x:Key="Text.Histories.Order.Topo" xml:space="preserve">Topológica</x:String>
   <x:String x:Key="Text.Histories.Selected" xml:space="preserve">{0} COMMITS SELECIONADOS</x:String>
@@ -669,6 +672,7 @@
   <x:String x:Key="Text.Histories.Tips" xml:space="preserve">Segure 'Ctrl' ou 'Shift' para selecionar vários commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.MacOS" xml:space="preserve">Segure ⌘ ou ⇧ para selecionar vários commits.</x:String>
   <x:String x:Key="Text.Histories.Tips.Prefix" xml:space="preserve">DICAS:</x:String>
+  <x:String x:Key="Text.Histories.Unreadable" xml:space="preserve">Não foi possível ler o histórico. Pressione F5 para tentar de novo.</x:String>
   <x:String x:Key="Text.HistoriesDetailsStandalone" xml:space="preserve">Abrir em outra janela</x:String>
   <x:String x:Key="Text.HistoriesDetailsStandalone.CommitDetail" xml:space="preserve">Detalhes do commit</x:String>
   <x:String x:Key="Text.HistoriesDetailsStandalone.RevisionCompare" xml:space="preserve">Comparação de revisões</x:String>
@@ -775,6 +779,7 @@
   <x:String x:Key="Text.Keychain.NotConfirmed" xml:space="preserve">O chaveiro não confirmou que guardou o valor. Tente de novo.</x:String>
   <x:String x:Key="Text.Keychain.Timeout" xml:space="preserve">O chaveiro do sistema não respondeu. Verifique se ele está desbloqueado e tente de novo.</x:String>
   <x:String x:Key="Text.Launcher.Commands" xml:space="preserve">Comandos</x:String>
+  <x:String x:Key="Text.Launcher.ConfirmClose" xml:space="preserve">Há uma operação em andamento.&#x0a;{0}&#x0a;&#x0a;Fechar agora pode interrompê-la. Se ela tiver guardado suas alterações em um stash, elas continuarão nele.&#x0a;&#x0a;Fechar mesmo assim?</x:String>
   <x:String x:Key="Text.Launcher.Error" xml:space="preserve">ERRO</x:String>
   <x:String x:Key="Text.Launcher.Info" xml:space="preserve">AVISO</x:String>
   <x:String x:Key="Text.Launcher.NewVersion" xml:space="preserve">Nova versão disponível</x:String>
@@ -964,6 +969,7 @@
   <x:String x:Key="Text.Pull" xml:space="preserve">Pull</x:String>
   <x:String x:Key="Text.Pull.Branch" xml:space="preserve">Branch remota do pull:</x:String>
   <x:String x:Key="Text.Pull.Into" xml:space="preserve">Para a branch local:</x:String>
+  <x:String x:Key="Text.Pull.Leftovers" xml:space="preserve">O pull foi cancelado no meio e deixou {0} arquivo(s) no repositório. Os novos podem impedir o próximo pull. Confira e descarte os que não forem seus:&#x0a;{1}</x:String>
   <x:String x:Key="Text.Pull.LocalChanges" xml:space="preserve">Alterações locais:</x:String>
   <x:String x:Key="Text.Pull.Refresh" xml:space="preserve">Atualizar</x:String>
   <x:String x:Key="Text.Pull.Remote" xml:space="preserve">Pull do remoto:</x:String>
@@ -1306,6 +1312,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.StatusBar.Repositories" xml:space="preserve">Repositórios:</x:String>
   <x:String x:Key="Text.StatusBar.Staged" xml:space="preserve">No stage:</x:String>
   <x:String x:Key="Text.StatusBar.Stashes" xml:space="preserve">Stashes:</x:String>
+  <x:String x:Key="Text.StatusBar.Unreadable" xml:space="preserve">Estado não lido</x:String>
   <x:String x:Key="Text.StatusBar.Unstaged" xml:space="preserve">Fora do stage:</x:String>
   <x:String x:Key="Text.StatusBar.Upstream.Tip" xml:space="preserve">Branch remoto. ↑ commits a enviar, ↓ commits a receber.</x:String>
   <x:String x:Key="Text.StatusBar.UpstreamGone" xml:space="preserve">{0} (apagado)</x:String>

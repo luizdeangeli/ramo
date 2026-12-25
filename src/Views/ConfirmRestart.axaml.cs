@@ -12,8 +12,11 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
-        private void Restart(object _1, RoutedEventArgs _2)
+        private async void Restart(object _1, RoutedEventArgs _2)
         {
+            if (App.GetLauncher() is { IsBusy: true } launcher && !await launcher.ConfirmCloseAsync())
+                return;
+
             var selfExecFile = Environment.ProcessPath;
             Process.Start(selfExecFile);
             App.Quit(-1);

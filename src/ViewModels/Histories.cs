@@ -26,6 +26,15 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _isLoading, value);
         }
 
+        /// <summary>
+        ///     The last read has failed, so the list may be out of date or incomplete.
+        /// </summary>
+        public bool IsUnreadable
+        {
+            get => _isUnreadable;
+            set => SetProperty(ref _isUnreadable, value);
+        }
+
         public bool IsSearchingCommits
         {
             get => _isSearchingCommits;
@@ -666,6 +675,7 @@ namespace SourceGit.ViewModels
         private Models.Branch _currentBranch = null;
         private bool _hasSingleRemote = false;
         private CommitDetailSharedData _commitDetailSharedData = null;
+        private bool _isUnreadable = false;
         private bool _isLoading = true;
         private List<Models.Commit> _commits = [];
         private Models.CommitGraph _graph = null;

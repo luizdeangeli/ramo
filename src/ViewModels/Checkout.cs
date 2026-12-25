@@ -11,7 +11,7 @@ namespace SourceGit.ViewModels
 
         public bool HasLocalChanges
         {
-            get => _repo.LocalChangesCount > 0;
+            get => _repo.MayHaveLocalChanges;
         }
 
         public Models.DealWithLocalChanges DealWithLocalChanges

@@ -115,7 +115,7 @@ namespace SourceGit.Views
                     App.OpenAboutCommand.Execute(null);
                     break;
                 case "app.quit":
-                    App.Quit(0);
+                    App.RequestQuit();
                     break;
             }
         }
