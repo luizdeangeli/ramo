@@ -41,7 +41,8 @@ Limites conhecidos: a senha em uma URL exclusiva de push gera o aviso, mas não 
   *Aceite:* HTTP externo é bloqueado antes da conexão, e um marcador presente só no histórico não sai sem autorização.
 - [x] **8. Limites e cancelamento.** Limitar rodadas e volume lido, e cancelar também a consulta de modelos e os processos.
   *Aceite:* cada limite interrompe o trabalho, e nada continua em segundo plano após o cancelamento.
-- [ ] Aprovar os limites da tabela abaixo e publicar junto com a próxima revisão.
+- [x] Limites da tabela abaixo aprovados pelo dono do projeto.
+- [ ] Publicar junto com a próxima revisão e conferir com um agente real.
 
 | Limite | Valor | Ao atingir |
 |---|---|---|
@@ -86,4 +87,4 @@ Limites conhecidos: servidores de IA em outro computador da rede local também p
 | Alterações em arquivos rastreados | Sem cópia automática, porque ela pode reter dados sensíveis. O aviso sugere o stash |
 | Arquivos ignorados | Só com a opção própria marcada, e apagados de vez |
 
-**Dependem do dono do projeto:** publicar cada revisão e promovê-la a estável, liberar contas de teste (15) e aprovar os limites da IA (8).
+**Dependem do dono do projeto:** publicar cada revisão e promovê-la a estável e liberar contas de teste (15).
