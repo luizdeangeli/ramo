@@ -16,6 +16,14 @@ namespace SourceGit.ViewModels
             get;
         }
 
+        /// <summary>
+        ///     Where the remote branch was when the user has decided. If it has moved since then, a forced push is refused.
+        /// </summary>
+        public string ExpectedHead
+        {
+            get;
+        }
+
         public bool Force
         {
             get;
@@ -27,6 +35,7 @@ namespace SourceGit.ViewModels
             _repo = repo;
             Revision = revision;
             RemoteBranch = remoteBranch;
+            ExpectedHead = remoteBranch.Head;
             Force = false;
             CanTerminate = true;
         }
@@ -48,7 +57,11 @@ namespace SourceGit.ViewModels
                 Revision,
                 remote,
                 RemoteBranch,
-                Force).WithCancellation(token).Use(log).ExecAsync();
+                Force ? ExpectedHead : null).WithCancellation(token).Use(log).ExecAsync();
+
+            // The error of git doesn't say that nothing was overwritten nor what to do.
+            if (!succ && log.Content.Contains("(stale info)", StringComparison.Ordinal))
+                _repo.SendNotification(App.Text("PushBranches.RemoteChanged"), true);
 
             log.Complete();
 

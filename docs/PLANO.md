@@ -13,7 +13,7 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 | **A. Proteger o trabalho local** | 1 a 4 | M | Implementada, falta publicar |
 | **B. Credenciais** | 5 e 6 | M | Implementada, falta publicar |
 | **C. IA** | 7 e 8 | M | Implementada, falta publicar |
-| **D. Falhas, cancelamento e stash** | 9 a 12 | M | A fazer |
+| **D. Falhas, cancelamento e stash** | 9 a 12 | M | Implementada, falta publicar |
 | **E. Pacotes e publicação** | 13 e 14 | M | A fazer |
 | **F. Evolução** | 15 a 20 | P/M | Depois da estabilização |
 
@@ -56,11 +56,13 @@ Limites conhecidos: servidores de IA em outro computador da rede local também p
 
 ## D. Falhas, cancelamento e stash
 
-- [ ] **9. Stash automático pela identidade.** O pull reaplica `stash@{0}`, que pode ser outro, e não avisa quando o trabalho fica guardado após uma falha. Guardar o SHA, reaplicar só esse e avisar como recuperar. Conferir o mesmo padrão em checkout e criação de branch.
-  *Aceite:* com um segundo stash criado durante o pull, só o correto é aplicado.
-- [ ] **10. Cancelamento não é sucesso.** `ExecAsync` devolve sucesso após cancelar. Separar concluído, falhou e cancelado, e encerrar os processos de leitura.
-- [ ] **11. Resultado remoto incerto.** Mostrar o resultado por item na exclusão de branches. No envio forçado de uma revisão, exigir o destino conhecido no momento da decisão.
-- [ ] **12. Preferências ilegíveis.** Preservar o arquivo original e avisar, em vez de gravar os valores iniciais por cima.
+- [x] **9. Stash automático pela identidade.** Pull, checkout e criação de branch reaplicam só o stash que criaram, identificado pelo commit. Se a operação falhar sem mudar nada, o trabalho volta na hora. Se não der para reaplicar, um aviso diz em qual stash ele está. Aplicar e excluir um stash pela lista também usam o commit, não a posição.
+- [x] **10. Cancelamento não é sucesso.** Os comandos distinguem concluído, falhou e cancelado. Cancelar encerra o Git e os processos filhos, com até 10 segundos para ele remover os arquivos de trava. As leituras do histórico, da busca, do blame e dos detalhes do commit também são encerradas.
+- [x] **11. Resultado remoto incerto.** A exclusão de branches mostra o que foi e o que não foi excluído, com o motivo. Se o remoto não responder, nada é excluído. O envio forçado de uma revisão exige que o destino esteja no commit mostrado na janela.
+- [x] **12. Configurações ilegíveis.** O arquivo original é copiado antes de qualquer gravação, com aviso. Se a cópia falhar, nada é gravado sobre ele. Vale para as preferências, a lista de chaves de API e as configurações do repositório.
+- [ ] Publicar junto com a próxima revisão.
+
+Limites conhecidos: o estado da interface de cada repositório (filtros e últimas mensagens) ainda volta ao inicial se o arquivo estiver ilegível. As leituras de branches, tags e stashes, que são curtas, terminam sozinhas após o cancelamento.
 
 ## E. Pacotes e publicação
 

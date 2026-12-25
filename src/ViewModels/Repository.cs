@@ -1531,8 +1531,12 @@ namespace SourceGit.ViewModels
                 }
 
                 var commits = await new Commands.QueryCommits(FullPath, builder.ToString())
+                    .WithCancellation(token)
                     .GetResultAsync()
                     .ConfigureAwait(false);
+
+                if (token.IsCancellationRequested)
+                    return;
 
                 Commands.QueryCommits.PropagateMerged(commits);
 
@@ -1786,10 +1790,10 @@ namespace SourceGit.ViewModels
                 ShowPopup(new DeleteBranch(this, branch));
         }
 
-        public void DeleteMultipleBranches(List<Models.Branch> branches, bool isLocal)
+        public void DeleteMultipleBranches(List<Models.Branch> branches)
         {
             if (CanCreatePopup())
-                ShowPopup(new DeleteMultipleBranches(this, branches, isLocal));
+                ShowPopup(new DeleteMultipleBranches(this, branches));
         }
 
         public void MergeMultipleBranches(List<Models.Branch> branches)

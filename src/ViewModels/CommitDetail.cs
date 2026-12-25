@@ -521,6 +521,7 @@ namespace SourceGit.ViewModels
                 await Task.Delay(delay, token).ConfigureAwait(false);
 
                 var changes = await new Commands.CompareRevisions(_repo.FullPath, commit.FirstParentToCompare, commit.SHA)
+                    .WithCancellation(token)
                     .ReadAsync()
                     .ConfigureAwait(false);
 

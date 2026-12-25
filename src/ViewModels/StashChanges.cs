@@ -64,6 +64,7 @@ namespace SourceGit.ViewModels
 
             var mode = (DealWithChangesAfterStashing)_repo.UIStates.ChangesAfterStashing;
             var keepIndex = mode == DealWithChangesAfterStashing.KeepIndex;
+            var before = mode == DealWithChangesAfterStashing.KeepAll ? await new Commands.QueryStashes(_repo.FullPath).GetResultAsync() : null;
             bool succ;
 
             if (_changes == null)
@@ -109,15 +110,36 @@ namespace SourceGit.ViewModels
                 succ = await StashWithChangesAsync(_changes, keepIndex, log);
             }
 
-            if (mode == DealWithChangesAfterStashing.KeepAll && succ)
-                succ = await new Commands.Stash(_repo.FullPath)
-                    .Use(log)
-                    .ApplyAsync("stash@{0}", true);
+            if (before != null && succ)
+                succ = await ApplyNewAsync(before, log);
 
             log.Complete();
             _repo.MarkWorkingCopyDirtyManually();
             _repo.MarkStashesDirtyManually();
             return succ;
+        }
+
+        /// <summary>
+        ///     Applies what has just been stashed. When another stash was created at the same time, it's not possible to know which
+        ///     one is it.
+        /// </summary>
+        private async Task<bool> ApplyNewAsync(List<Models.Stash> before, CommandLog log)
+        {
+            var created = await new Commands.QueryStashes(_repo.FullPath).GetResultAsync();
+            created.RemoveAll(x => before.Exists(y => y.SHA.Equals(x.SHA, StringComparison.Ordinal)));
+            if (created.Count > _pushed)
+            {
+                _repo.SendNotification(App.Text("AutoStash.Kept", created[^1].Subject), true);
+                return true;
+            }
+
+            for (var i = created.Count - 1; i >= 0; i--)
+            {
+                if (!await new Commands.Stash(_repo.FullPath).Use(log).ApplyAsync(created[i].SHA, true))
+                    return false;
+            }
+
+            return true;
         }
 
         private void SetChangesAfterStashing(DealWithChangesAfterStashing mode, bool enabled)
@@ -155,6 +177,8 @@ namespace SourceGit.ViewModels
                         .ConfigureAwait(false);
                     if (!succ)
                         break;
+
+                    _pushed = i / 32 + 1;
                 }
             }
 
@@ -170,5 +194,6 @@ namespace SourceGit.ViewModels
 
         private readonly Repository _repo = null;
         private readonly List<Models.Change> _changes = null;
+        private int _pushed = 1;
     }
 }

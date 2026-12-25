@@ -90,8 +90,11 @@ namespace SourceGit.AI
 
     public static class ApiKeyManager
     {
+        private static readonly bool _canSave;
+
         static ApiKeyManager()
         {
+            _canSave = true;
             _saveTo = Path.Combine(
                 Native.OS.BasicDirectories.ConfigDir,
                 "api_keys.json");
@@ -100,10 +103,11 @@ namespace SourceGit.AI
             {
                 try
                 {
-                    _keys = JsonSerializer.Deserialize(File.ReadAllText(_saveTo), JsonCodeGen.Default.ListApiKey);
+                    _keys = JsonSerializer.Deserialize(File.ReadAllText(_saveTo), JsonCodeGen.Default.ListApiKey) ?? throw new JsonException();
                 }
                 catch
                 {
+                    _canSave = Models.SettingsFile.Preserve(_saveTo);
                     _keys = new List<ApiKey>();
                 }
             }
@@ -207,10 +211,10 @@ namespace SourceGit.AI
 
         private static void Save()
         {
-            var content = JsonSerializer.Serialize(_keys, JsonCodeGen.Default.ListApiKey);
-            var tmpfile = $"{_saveTo}.tmp";
-            File.WriteAllText(tmpfile, content);
-            File.Move(tmpfile, _saveTo, true);
+            if (!_canSave)
+                throw new InvalidOperationException(App.Text("SettingsFile.NotSaved", _saveTo));
+
+            Models.SettingsFile.Write(_saveTo, JsonSerializer.Serialize(_keys, JsonCodeGen.Default.ListApiKey));
         }
 
         private static List<ApiKey> _keys = null;

@@ -39,6 +39,11 @@
       <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal">
         <Path Width="14" Height="14" Data="{StaticResource Icons.Branch}"/>
         <TextBlock VerticalAlignment="Center" Text="{Binding RemoteBranch.FriendlyName}" Margin="8,0,0,0"/>
+        <TextBlock VerticalAlignment="Center"
+                   FontFamily="{DynamicResource Fonts.Monospace}"
+                   Text="{Binding ExpectedHead, Converter={x:Static c:StringConverters.ToShortSHA}}"
+                   Foreground="{DynamicResource Brush.FG2}"
+                   Margin="8,0,0,0"/>
       </StackPanel>
 
       <CheckBox Grid.Row="2" Grid.Column="1"

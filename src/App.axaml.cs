@@ -528,6 +528,7 @@ namespace SourceGit
             Task.Run(AI.ApiKeyManager.MovePlainTextKeys);
 
             _launcher = new ViewModels.Launcher(startupRepo);
+            Models.SettingsFile.StartNotifying();
             desktop.MainWindow = new Views.Launcher() { DataContext = _launcher };
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
 

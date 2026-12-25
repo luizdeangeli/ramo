@@ -88,20 +88,14 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog("Delete Branches");
             Use(log);
 
+            var removal = new BranchRemoval(_repo, Force, log);
             foreach (var item in Branches)
             {
-                if (!item.IsChecked)
-                    continue;
-
-                var branch = item.Branch;
-                var succ = branch.IsLocal ?
-                    await new Commands.Branch(_repo.FullPath, branch.Name).Use(log).DeleteLocalAsync(Force) :
-                    await DeleteMultipleBranches.DeleteRemoteBranchAsync(_repo, branch, Force, log);
-
-                if (succ)
-                    _repo.UIStates.RemoveHistoryFilter(branch.FullName, branch.IsLocal ? Models.FilterType.LocalBranch : Models.FilterType.RemoteBranch);
+                if (item.IsChecked)
+                    await removal.DeleteAsync(item.Branch);
             }
 
+            removal.Report();
             log.Complete();
             _repo.MarkBranchesDirtyManually();
             return true;

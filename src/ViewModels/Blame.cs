@@ -192,6 +192,7 @@ namespace SourceGit.ViewModels
             Task.Run(async () =>
             {
                 var result = await new Commands.Blame(_repo, rev.File, rev.SHA, _ignoreWhitespace)
+                    .WithCancellation(token)
                     .ReadAsync()
                     .ConfigureAwait(false);
 

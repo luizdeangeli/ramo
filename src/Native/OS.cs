@@ -454,7 +454,7 @@ namespace SourceGit.Native
         /// <summary>
         ///     Ends a process started with `setsid` and all of its children, by force if they don't end by themselves.
         /// </summary>
-        public static async Task StopProcessAsync(Process proc)
+        public static async Task StopProcessAsync(Process proc, int grace = 1500)
         {
             try
             {
@@ -462,7 +462,7 @@ namespace SourceGit.Native
                 {
                     _backend.TerminateProcess(proc);
 
-                    using var limit = new CancellationTokenSource(1500);
+                    using var limit = new CancellationTokenSource(grace);
                     await proc.WaitForExitAsync(limit.Token).ConfigureAwait(false);
                 }
             }
@@ -475,6 +475,9 @@ namespace SourceGit.Native
             {
                 // The children may still be running after it has exited.
                 _backend.TerminateProcess(proc, true);
+
+                using var limit = new CancellationTokenSource(2000);
+                await proc.WaitForExitAsync(limit.Token).ConfigureAwait(false);
             }
             catch
             {
