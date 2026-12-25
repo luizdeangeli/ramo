@@ -5,7 +5,7 @@ Cliente Git para Ubuntu, derivado do SourceGit (C#, .NET 10, Avalonia). O layout
 - O repositório é público: não incluir dados pessoais, caminhos locais nem capturas com dados reais.
 - Não usar nome, logotipo ou ícone da Atlassian. O nome do produto muda só em `<Product>`, no `src/SourceGit.csproj`.
 - Testar com repositório descartável, nunca nos repositórios reais do usuário.
-- Release: enviar a tag `ramo-<VERSION>-<revisão>`; o `.github/workflows/ramo.yml` testa, gera os pacotes e publica, com as notas de `docs/releases/<tag>.md`. Não enviar as tags `v*` do `upstream`.
+- Release: enviar a tag `ramo-<VERSION>-<revisão>`; o `.github/workflows/ramo.yml` testa, gera os pacotes, confere se abrem e publica uma pré-release, com as notas de `docs/releases/<tag>.md`. Só o usuário promove, na página da release. Não enviar as tags `v*` do `upstream`.
 - Senhas e tokens ficam só no chaveiro do sistema: nunca em preferências, registros ou argumentos de processo.
 
 ## Comandos

@@ -1,6 +1,7 @@
 name: Ramo
 
-# Compila e testa a cada envio. Uma tag ramo-<VERSION>-<REVISÃO>, como ramo-2026.26-4, também publica a release.
+# Compila, testa, gera os pacotes e confere se eles abrem a cada envio. Uma tag ramo-<VERSION>-<REVISÃO>, como
+# ramo-2026.26-4, também publica uma pré-release, que é promovida à mão na página dela.
 on:
   push:
     branches: [main]
@@ -43,7 +44,6 @@ jobs:
   package:
     name: Gerar os pacotes
     needs: test
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -69,8 +69,20 @@ jobs:
       - name: Instalar o .deb
         run: |
           sudo apt-get update
-          sudo apt-get install -y ./build/dist/ramo_*_amd64.deb
+          sudo apt-get install -y ./build/dist/ramo_*_amd64.deb fuse3 xvfb xauth xdotool imagemagick
           dpkg -s ramo | grep -E '^(Status|Version)'
+      - name: Abrir o .deb instalado
+        run: build/scripts/smoke.ramo.sh telas/deb.png ramo
+      - name: Abrir o AppImage
+        run: |
+          chmod +x build/dist/*.AppImage
+          build/scripts/smoke.ramo.sh telas/appimage.png build/dist/*.AppImage
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: telas
+          path: telas/*
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v7
         with:
           name: pacotes
@@ -90,12 +102,12 @@ jobs:
         with:
           name: pacotes
           path: dist
-      - name: Criar a release
+      - name: Criar a pré-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd dist && sha256sum -c SHA256SUMS)
           notes="docs/releases/$GITHUB_REF_NAME.md"
           if [[ -f "$notes" ]]; then args=(--notes-file "$notes"); else args=(--generate-notes); fi
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease \
             --title "Ramo $(tr -d '[:space:]' < VERSION) (revisão ${GITHUB_REF_NAME##*-})" "${args[@]}"

@@ -48,5 +48,15 @@ namespace Ramo.Tests
             Assert.True(dev.CompareTo(new PackageVersion(2026, 26, 999)) > 0);
             Assert.True(dev.CompareTo(new PackageVersion(2026, 27, 1)) < 0);
         }
+
+        [Theory]
+        [InlineData("""{"tag_name":"ramo-9999.1-1"}""", true)]
+        [InlineData("""{"tag_name":"ramo-9999.1-1","prerelease":false}""", true)]
+        [InlineData("""{"tag_name":"ramo-9999.1-1","prerelease":true}""", false)]
+        [InlineData("""{"tag_name":"ramo-1.1-1","prerelease":false}""", false)]
+        public void SoAnunciaVersaoPromovida(string json, bool expected)
+        {
+            Assert.Equal(expected, System.Text.Json.JsonSerializer.Deserialize<Version>(json)!.IsNewVersion);
+        }
     }
 }
