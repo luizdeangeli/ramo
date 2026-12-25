@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 
 namespace SourceGit.Native
 {
@@ -10,7 +12,7 @@ namespace SourceGit.Native
     ///     git-credential-manager nor git-credential-libsecret is installed. It's this same program, called by git as
     ///     `--git-credential get|store|erase`. See https://git-scm.com/docs/gitcredentials.
     /// </summary>
-    public class GitCredentialStore(string secretTool)
+    public class GitCredentialStore(string secretTool, TimeSpan? timeout = null)
     {
         public const string Argument = "--git-credential";
 
@@ -119,10 +121,20 @@ namespace SourceGit.Native
                 proc.StandardInput.Write(secret);
             proc.StandardInput.Close();
 
-            var output = proc.StandardOutput.ReadToEnd();
-            proc.WaitForExit();
+            // It may be waiting for the user to unlock the keychain, or be stuck.
+            var output = proc.StandardOutput.ReadToEndAsync();
+            if (!Task.WhenAll(output, proc.WaitForExitAsync()).Wait(timeout ?? TimeSpan.FromSeconds(60)))
+            {
+                proc.Kill(true);
+                _isUnavailable = true;
+
+                // Git shows it to the user. There are no translations here, because the interface is not loaded.
+                Console.Error.WriteLine($"{Brand.Name}: the system keychain did not answer in time");
+                return string.Empty;
+            }
+
             if (proc.ExitCode == 0)
-                return output;
+                return output.Result;
 
             // `secret-tool lookup` also exits with an error when there is no such secret, but without a message.
             _isUnavailable = errors.Length > 0;

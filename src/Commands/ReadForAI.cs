@@ -15,7 +15,8 @@ namespace SourceGit.Commands
     {
         public const int MaxChars = 10_000_000;
 
-        private const string DIFF_OPTIONS = "--no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/";
+        // A text converter may decrypt what the repository keeps encrypted.
+        private const string DIFF_OPTIONS = "--no-color --no-ext-diff --no-textconv --src-prefix=a/ --dst-prefix=b/";
 
         private ReadForAI(string repo, string args)
         {

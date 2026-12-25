@@ -1,3 +1,5 @@
+using System;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.Versioning;
 
@@ -89,6 +91,22 @@ namespace Ramo.Tests
             Assert.Single(File.ReadAllLines(Path.Combine(folder, "chamadas")));
 
             Assert.Equal("", Run(store, "get", "protocol=https\nhost=exemplo.com\n\n"));
+            Assert.Equal(2, File.ReadAllLines(Path.Combine(folder, "chamadas")).Length);
+        }
+
+        [Fact]
+        public void ChaveiroParadoNaoPrendeOGit()
+        {
+            using var box = new GitSandbox();
+            var (_, folder) = New(box);
+            var tool = Path.Combine(folder, "secret-tool");
+            GitSandbox.WriteScript(tool, "#!/bin/bash\necho x >> \"$(dirname \"$0\")/chamadas\"\nsleep 30\n");
+
+            var clock = Stopwatch.StartNew();
+            var store = new GitCredentialStore(tool, TimeSpan.FromSeconds(1));
+            Assert.Equal("", Run(store, "get", "protocol=https\nhost=exemplo.com\n\n"));
+            Run(store, "store", "protocol=https\nhost=exemplo.com\nusername=ana\npassword=1\n\n");
+            Assert.True(clock.Elapsed < TimeSpan.FromSeconds(10));
             Assert.Equal(2, File.ReadAllLines(Path.Combine(folder, "chamadas")).Length);
         }
 

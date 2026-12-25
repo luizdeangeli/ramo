@@ -30,6 +30,13 @@ namespace SourceGit.Models
         [GeneratedRegex(@"^([a-zA-Z][a-zA-Z0-9+.\-]*://)(?:([^/?#]*)|([^/?#:@\[]*:(?!\d*(?:[/?#]|$)).*))@")]
         private static partial Regex REG_PASSWORD_IN_URL();
 
+        // `http.extraHeader` as an argument or as a line of the configuration. It goes to the end of the quotes.
+        [GeneratedRegex(@"(extraheader[""']?(?:\s*=\s*|\s+)[""']?[^\s:""'=]+:)[^""'\r\n]+", RegexOptions.IgnoreCase)]
+        private static partial Regex REG_EXTRA_HEADER();
+
+        [GeneratedRegex(@"(\b(?:(?:proxy-)?authorization|private-token|(?:[\w]+-)*(?:api-?key|token|secret))\s*:\s*)(?!\*\*\*)(?:(?:basic|bearer|token|negotiate)\s+)?[^\s""']+", RegexOptions.IgnoreCase)]
+        private static partial Regex REG_SECRET_HEADER();
+
         private static readonly Regex[] URL_FORMATS = [
             REG_HTTPS(),
             REG_GIT(),
@@ -58,6 +65,18 @@ namespace SourceGit.Models
             return single.Success ?
                 HideCredentials(single) + REG_URL_CREDENTIALS().Replace(url[single.Length..], HideCredentials) :
                 REG_URL_CREDENTIALS().Replace(url, HideCredentials);
+        }
+
+        /// <summary>
+        ///     For what is shown or logged: besides the passwords in URLs, hides the values of the HTTP headers that identify the user.
+        /// </summary>
+        public static string HideSecrets(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+                return text;
+
+            text = REG_EXTRA_HEADER().Replace(HidePassword(text), "$1***");
+            return REG_SECRET_HEADER().Replace(text, "$1***");
         }
 
         private static string HideCredentials(Match m)

@@ -30,14 +30,14 @@ Limites conhecidos: o item 3 compara tamanho e data do arquivo, e recusa nomes f
 ## B. Credenciais
 
 - [x] **5. URLs com senha ou token.** São recusadas ao clonar e ao criar ou editar remotos e submódulos. Nos remotos que já existem, há um aviso ao abrir o repositório, e a edição do remoto oferece mover a senha para o chaveiro. Isso inclui senhas com espaço, aspas, `/`, `?` ou `#`. A URL só muda depois que o Git confirma que a senha foi guardada em um lugar definitivo: o `cache`, que a esquece em minutos, não conta.
-- [x] **6. Chaveiro sem travar a janela.** As chaves de API são lidas e gravadas fora da interface, com prazo de 60 segundos. O salvamento relê o valor; se ele não conferir ou o chaveiro der erro, a edição continua aberta e o valor anterior é reposto. Sem chaveiro, a chave não é mais descartada em silêncio.
+- [x] **6. Chaveiro sem travar a janela.** As chaves de API são lidas e gravadas fora da interface, com prazo de 60 segundos. O salvamento relê o valor; se ele não conferir ou o chaveiro der erro, a edição continua aberta e o valor anterior é reposto. Sem chaveiro, a chave não é mais descartada em silêncio. Uma chave digitada no lugar do nome da variável de ambiente é recusada, em vez de ir para o arquivo de configuração. O ajudante de senhas do Git também desiste depois de 60 segundos.
 - [ ] Publicar junto com a próxima revisão e conferir com o chaveiro real do Ubuntu.
 
-Limites conhecidos: uma senha com `/`, `?` ou `#` que começa só com números antes desse caractere parece uma porta e não é reconhecida. Se ela também tiver `@`, é recusada, mas não é movida. A senha em uma URL exclusiva de push gera o aviso, mas não é movida; o Git a pede de novo. Argumentos extras digitados no clone não são verificados.
+Limites conhecidos: uma senha com `/`, `?` ou `#` que começa só com números antes desse caractere parece uma porta e não é reconhecida. Se ela também tiver `@`, é recusada, mas não é movida. A senha em uma URL exclusiva de push gera o aviso, mas não é movida; o Git a pede de novo. Argumentos extras digitados no clone não são verificados, mas os cabeçalhos de autorização são ocultados no registro.
 
 ## C. IA
 
-- [x] **7. Destino e consentimento.** Exigir HTTPS fora do próprio computador, não repassar a autorização em redirecionamentos e deixar o histórico de commits opcional e desligado. A decisão vale para o conteúdo exato e para o servidor: se um deles mudar, perguntar de novo. A chave de um servidor não é usada em outro, e endereços deste computador não passam por proxy.
+- [x] **7. Destino e consentimento.** Exigir HTTPS fora do próprio computador, não repassar a autorização em redirecionamentos e deixar o histórico de commits opcional e desligado. A decisão vale para o conteúdo exato e para o servidor: se um deles mudar, perguntar de novo. A chave de um servidor não é usada em outro, e endereços deste computador não passam por proxy. O que o repositório guarda cifrado não é decifrado para a IA. A verificação de segredos também reconhece senhas em URLs e tokens de outros serviços.
   *Aceite:* HTTP externo é bloqueado antes da conexão, e um marcador presente só no histórico não sai sem autorização.
 - [x] **8. Limites e cancelamento.** Limitar rodadas e volume lido, e cancelar também a consulta de modelos e os processos.
   *Aceite:* cada limite interrompe o trabalho, e nada continua em segundo plano após o cancelamento.

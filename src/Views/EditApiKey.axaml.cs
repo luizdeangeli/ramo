@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 
 namespace SourceGit.Views
@@ -30,6 +31,12 @@ namespace SourceGit.Views
                 return;
 
             Close(true);
+        }
+
+        private void OnStorageChanged(object sender, SelectionChangedEventArgs _)
+        {
+            if (DataContext is AI.ApiKey apiKey && sender is ComboBox { SelectedIndex: >= 0 } box)
+                apiKey.SwitchStorage((AI.ApiKeyStorage)box.SelectedIndex);
         }
 
         private void CloseWindow(object _1, RoutedEventArgs _2)

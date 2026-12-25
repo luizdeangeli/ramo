@@ -144,7 +144,7 @@ namespace SourceGit.AI
         public static bool IsSensitivePath(string path)
         {
             var name = Path.GetFileName(path ?? string.Empty);
-            return !REG_SAMPLE_NAME().IsMatch(name) && REG_SENSITIVE_NAME().IsMatch(name);
+            return !REG_SAMPLE_NAME().IsMatch(name) && (REG_SENSITIVE_NAME().IsMatch(name) || REG_SENSITIVE_PATH().IsMatch(path ?? string.Empty));
         }
 
         public static bool HasSecret(string text)
@@ -207,11 +207,15 @@ namespace SourceGit.AI
         [GeneratedRegex(@"\.(example|sample|template|dist|md)$", RegexOptions.IgnoreCase)]
         private static partial Regex REG_SAMPLE_NAME();
 
-        [GeneratedRegex(@"^(\.env(\..+)?|.+\.env|.+\.(pem|key|pfx|p12|jks|keystore|kdbx|ppk|ovpn|tfstate|tfvars)|id_(rsa|dsa|ecdsa|ed25519)|\.netrc|\.npmrc|\.pypirc|\.pgpass|\.htpasswd|\.git-credentials|credentials(\..+)?|secrets?\.(json|ya?ml|toml|ini|txt|php|properties)|service[-_]?account.*\.json)$", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"^(\.env(\..+)?|.+\.env|\.envrc|.+\.(pem|key|p8|pfx|p12|jks|keystore|kdbx|ppk|ovpn|tfstate|tfvars)|id_(rsa|dsa|ecdsa|ed25519)|\.netrc|\.npmrc|\.pypirc|\.pgpass|\.htpasswd|\.git-credentials|\.vault_pass|kubeconfig|.+\.kubeconfig|credentials(\..+)?|secrets?\.(json|ya?ml|toml|ini|txt|php|properties)|service[-_]?account.*\.json)$", RegexOptions.IgnoreCase)]
         private static partial Regex REG_SENSITIVE_NAME();
 
-        // Private keys and tokens with a well-known format: AWS, GitHub, GitLab, Slack, Google, OpenAI and Anthropic.
-        [GeneratedRegex(@"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}|\bgithub_pat_[A-Za-z0-9_]{40,}|\bglpat-[\w-]{20,}|\bxox[abprs]-[\w-]{10,}|\bAIza[\w-]{35}|\bsk-[A-Za-z0-9_-]{32,}")]
+        [GeneratedRegex(@"(^|/)(\.kube/config|\.docker/config\.json)$", RegexOptions.IgnoreCase)]
+        private static partial Regex REG_SENSITIVE_PATH();
+
+        // Private keys, tokens with a well-known format (AWS, GitHub, GitLab, Slack, Google, OpenAI, Anthropic, Stripe, npm, Hugging
+        // Face, SendGrid and Azure Storage) and passwords in a URL, except when a variable or a mark is in the place of the password.
+        [GeneratedRegex(@"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}|\bgithub_pat_[A-Za-z0-9_]{40,}|\bglpat-[\w-]{20,}|\bxox[abprs]-[\w-]{10,}|\bAIza[\w-]{35}|\bsk-[A-Za-z0-9_-]{32,}|\b[sr]k_live_[A-Za-z0-9]{16,}|\bnpm_[A-Za-z0-9]{36}|\bhf_[A-Za-z0-9]{30,}|\bSG\.[\w-]{16,}\.[\w-]{16,}|\bAccountKey=[A-Za-z0-9+/]{40,}|\b[A-Za-z][A-Za-z0-9+.-]*://[^\s/:@""'<>]*:(?!\$\{|\$\(|\$[A-Za-z_]+@|[<{%*])[^\s/@""'<>]+@")]
         private static partial Regex REG_SECRET();
     }
 }

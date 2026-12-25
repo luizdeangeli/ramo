@@ -529,6 +529,7 @@
   <x:String x:Key="Text.EditApiKey.ApiKey" xml:space="preserve">Chave da API</x:String>
   <x:String x:Key="Text.EditApiKey.EnvironmentVariable" xml:space="preserve">Variável de ambiente</x:String>
   <x:String x:Key="Text.EditApiKey.InvalidStorage" xml:space="preserve">Para armazenar a chave no gerenciador de credenciais do sistema no Linux, instale o `secret-tool`</x:String>
+  <x:String x:Key="Text.EditApiKey.InvalidVariable" xml:space="preserve">Digite só o nome da variável de ambiente, com letras, números e `_`. A chave em si não pode ser salva aqui: para guardá-la, escolha o chaveiro do sistema.</x:String>
   <x:String x:Key="Text.EditApiKey.Server" xml:space="preserve">Servidor</x:String>
   <x:String x:Key="Text.EditApiKey.Storage" xml:space="preserve">Armazenamento</x:String>
   <x:String x:Key="Text.EditApiKey.Storage.Environment" xml:space="preserve">Variável de ambiente</x:String>

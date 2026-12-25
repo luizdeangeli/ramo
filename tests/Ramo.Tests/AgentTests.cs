@@ -106,6 +106,13 @@ namespace Ramo.Tests
         [InlineData("home/id_ed25519", true)]
         [InlineData("config/secrets.yml", true)]
         [InlineData("config/credentials.json", true)]
+        [InlineData(".envrc", true)]
+        [InlineData(".kube/config", true)]
+        [InlineData("casa/.docker/config.json", true)]
+        [InlineData("kubeconfig", true)]
+        [InlineData("chaves/AuthKey.p8", true)]
+        [InlineData("src/config", false)]
+        [InlineData("web/config.json", false)]
         [InlineData(".env.example", false)]
         [InlineData("id_ed25519.pub", false)]
         [InlineData("src/environment.ts", false)]
@@ -124,6 +131,35 @@ namespace Ramo.Tests
             Assert.True(DiffPackage.HasSecret("+AKIA" + "ABCDEFGHIJKLMNOP"));
             Assert.False(DiffPackage.HasSecret("+task-force-to-check-the-long-name-of-something-else"));
             Assert.False(DiffPackage.HasSecret("+var password = Read();"));
+
+            // Montados aqui, para que nenhum verificador os tome por segredos do projeto.
+            Assert.True(DiffPackage.HasSecret("+DATABASE_URL=postgres" + "://app:s3nha@banco:5432/loja"));
+            Assert.True(DiffPackage.HasSecret("+redis" + "://:s3nha@cache:6379"));
+            Assert.True(DiffPackage.HasSecret("+sk_" + "live_" + new string('a', 24)));
+            Assert.True(DiffPackage.HasSecret("+//registry.npmjs.org/:_authToken=npm_" + new string('a', 36)));
+            Assert.False(DiffPackage.HasSecret("+postgres://app:${SENHA}@banco:5432/loja"));
+            Assert.False(DiffPackage.HasSecret("+postgres://app:$SENHA@banco/loja"));
+            Assert.False(DiffPackage.HasSecret("+https://usuario:<senha>@host"));
+            Assert.False(DiffPackage.HasSecret("+http://localhost:8080/x e ana@example.com"));
+            Assert.False(DiffPackage.HasSecret("+ssh://git@host:2222/a.git"));
+        }
+
+        [Fact]
+        public async Task OConteudoDecifradoNaoVaiParaAIA()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("a");
+            box.Commit(repo, ".gitattributes", "*.cifrado diff=cofre\n", "Início");
+            box.Commit(repo, "a.cifrado", "um\n", "Arquivo");
+            box.Run(repo, "config diff.cofre.textconv \"sed s/^/MARCADOR/\"");
+            File.WriteAllText(Path.Combine(repo, "a.cifrado"), "dois\n");
+            Assert.Contains("MARCADOR", box.Run(repo, "diff"));
+            Assert.DoesNotContain("MARCADOR", await ReadForAI.Unstaged(repo, null).ReadAsync(CancellationToken.None));
+
+            box.Run(repo, "commit -am Outro");
+            var shown = await ReadForAI.Commit(repo, "HEAD", null).ReadAsync(CancellationToken.None);
+            Assert.Contains("dois", shown);
+            Assert.DoesNotContain("MARCADOR", shown);
         }
 
         [Fact]

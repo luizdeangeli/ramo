@@ -190,11 +190,12 @@ namespace Ramo.Tests
             // O git demora porque chama outro programa, que também precisa terminar.
             var tool = Path.Combine(box.Root, "lento");
             GitSandbox.WriteScript(tool, $"#!/bin/bash\ntrap '' TERM\necho $$ > '{box.Root}/pid'\nsleep 60\n");
-            File.WriteAllText(Path.Combine(repo, ".gitattributes"), "a.txt diff=lento\n");
-            box.Run(repo, $"config diff.lento.textconv \"{tool}\"");
+            File.WriteAllText(Path.Combine(repo, ".gitattributes"), "a.txt filter=lento\n");
+            box.Run(repo, $"config filter.lento.clean \"{tool}\"");
 
             using var cancel = new CancellationTokenSource();
-            var task = ReadForAI.Staged(repo, null, null).ReadAsync(cancel.Token);
+            File.WriteAllText(Path.Combine(repo, "a.txt"), "y");
+            var task = ReadForAI.Unstaged(repo, null).ReadAsync(cancel.Token);
             await AssertEndsAfter(box, () => cancel.Cancel());
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);
         }
