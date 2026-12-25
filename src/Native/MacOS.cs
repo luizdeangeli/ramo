@@ -142,7 +142,7 @@ namespace SourceGit.Native
             return _setsidExecutable;
         }
 
-        public void TerminateProcess(Process proc)
+        public void TerminateProcess(Process proc, bool force = false)
         {
             if (!SupportSetSid())
             {
@@ -150,7 +150,7 @@ namespace SourceGit.Native
                 return;
             }
 
-            if (kill(-proc.Id, 15) != 0)
+            if (kill(-proc.Id, force ? 9 : 15) != 0)
             {
                 // If the process already exited, we can just ignore the error.
                 if (Marshal.GetLastPInvokeError() == 3 /* ESRCH */)

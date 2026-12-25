@@ -9,6 +9,9 @@ namespace SourceGit.AI
 {
     public class Agent
     {
+        public const int MaxRounds = 20;
+        public static readonly TimeSpan MaxTime = TimeSpan.FromMinutes(10);
+
         public Agent(Service service)
         {
             _service = service;
@@ -16,7 +19,11 @@ namespace SourceGit.AI
 
         public async Task GenerateCommitMessageAsync(string currentBranch, string changeList, DiffPackage package, bool includeSensitive, Action<string> onUpdate, CancellationToken cancellation)
         {
-            var chatClient = (await _service.GetOpenAIClientAsync()).GetChatClient(_service.Model);
+            if (changeList.Length >= DiffPackage.MaxChars)
+                throw new Exception(App.Text("AIAgent.TooLarge"));
+
+            var reader = new DiffReader(package, includeSensitive, changeList.Length);
+            var chatClient = (await _service.GetOpenAIClientAsync(cancellation)).GetChatClient(_service.Model);
             if (chatClient == null)
                 throw new Exception("Failed to fetch available models from this service. Please check your configuration and try again.");
 
@@ -38,8 +45,12 @@ namespace SourceGit.AI
 
             var messages = new List<ChatMessage>() { new UserChatMessage(userMessageBuilder.ToString()) };
 
-            do
+            for (var round = 1; ; round++)
             {
+                // The last round must be the answer.
+                if (round == MaxRounds)
+                    options.ToolChoice = ChatToolChoice.CreateNoneChoice();
+
                 ChatCompletion completion = await chatClient.CompleteChatAsync(messages, options, cancellation);
                 var inProgress = false;
 
@@ -48,6 +59,9 @@ namespace SourceGit.AI
                     case ChatFinishReason.Stop:
                         if (onUpdate != null)
                         {
+                            if (reader.IsCut)
+                                onUpdate.Invoke(App.Text("AIAgent.Cut"));
+
                             onUpdate.Invoke(string.Empty);
                             onUpdate.Invoke("# Assistant");
                             if (completion.Content.Count > 0)
@@ -84,6 +98,9 @@ namespace SourceGit.AI
                         throw new Exception("The response was cut off because it reached the maximum length. Consider increasing the max tokens limit.");
                     case ChatFinishReason.ToolCalls:
                         {
+                            if (round >= MaxRounds)
+                                throw new Exception(App.Text("AIAssistant.TooManyRounds", MaxRounds));
+
                             var message = new AssistantChatMessage(completion);
 #pragma warning disable SCME0001
                             var hasReasoningContent = completion.Patch.TryGetValue("$.choices[0].message.reasoning_content"u8, out string reasoning);
@@ -99,7 +116,7 @@ namespace SourceGit.AI
 
                             foreach (var call in completion.ToolCalls)
                             {
-                                messages.Add(ChatTools.Process(call, package, includeSensitive, onUpdate));
+                                messages.Add(ChatTools.Process(call, reader, onUpdate));
                             }
 
                             inProgress = true;
@@ -113,7 +130,7 @@ namespace SourceGit.AI
 
                 if (!inProgress)
                     break;
-            } while (true);
+            }
         }
 
         private readonly Service _service;

@@ -23,7 +23,7 @@ namespace SourceGit.AI
             }
             """)), false);
 
-        public static ToolChatMessage Process(ChatToolCall call, DiffPackage package, bool includeSensitive, Action<string> output)
+        public static ToolChatMessage Process(ChatToolCall call, DiffReader reader, Action<string> output)
         {
             using var doc = JsonDocument.Parse(call.FunctionArguments);
 
@@ -34,7 +34,7 @@ namespace SourceGit.AI
                     throw new ArgumentException("file", "The file argument is required");
 
                 // Only what was already read and checked can be sent, whatever the path that was asked for.
-                var wasRead = package.TryRead(filePath.GetString(), includeSensitive, out var text);
+                var wasRead = reader.TryRead(filePath.GetString(), out var text);
                 output?.Invoke($"{(wasRead ? "Read changes in file" : "Not sent")}: {filePath.GetString()}");
                 return new ToolChatMessage(call.Id, text);
             }

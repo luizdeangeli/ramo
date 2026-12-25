@@ -867,6 +867,9 @@
                        Watermark="{DynamicResource Text.Preferences.AI.CommitRules.Placeholder}"
                        AcceptsReturn="True"
                        TextWrapping="Wrap"/>
+              <CheckBox Margin="0,4,0,0"
+                        Content="{DynamicResource Text.Preferences.AI.SendRecentMessages}"
+                        IsChecked="{Binding AISendRecentMessages, Mode=TwoWay}"/>
 
               <TextBlock Classes="bold" Margin="0,16,0,6" Text="{DynamicResource Text.Preferences.AI.Services}"/>
               <Grid MinHeight="240">
@@ -970,6 +973,11 @@
                             </StackPanel>
                           </Button>
                         </Grid>
+                        <TextBlock Margin="0,4,0,0"
+                                   Text="{DynamicResource Text.AIAssistant.UnsafeServer}"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Conflict}"
+                                   IsVisible="{Binding HasUnsafeServer, Mode=OneWay}"/>
 
                         <TextBlock Margin="0,12,0,0" Text="{DynamicResource Text.Preferences.AI.Model}"/>
                         <TextBox Margin="0,4,0,0"

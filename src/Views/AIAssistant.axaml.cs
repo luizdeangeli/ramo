@@ -178,6 +178,12 @@ namespace SourceGit.Views
                 await vm.ContinueAsync(true);
         }
 
+        private void OnCancelClicked(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            (DataContext as ViewModels.AIAssistant)?.Cancel();
+        }
+
         private async void OnRegenClicked(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.AIAssistant vm)

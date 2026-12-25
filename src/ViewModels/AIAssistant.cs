@@ -1,6 +1,6 @@
 ﻿using System;
+using System.ClientModel;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -74,12 +74,12 @@ namespace SourceGit.ViewModels
         }
 
         /// <summary>
-        ///     Continues after the user has decided about the files that may hold secrets. The decision is valid for these files
-        ///     while the window is open.
+        ///     Continues after the user has decided about the files that may hold secrets. The decision is only valid for what is in
+        ///     these files now: if it changes, the user is asked again.
         /// </summary>
         public async Task ContinueAsync(bool includeSensitive)
         {
-            _decidedFiles = SensitiveFiles;
+            _decidedContent = _askedContent;
             _includeSensitive = includeSensitive;
             await GenAsync();
         }
@@ -90,6 +90,7 @@ namespace SourceGit.ViewModels
                 _cancel.Cancel();
             _cancel = new CancellationTokenSource();
             var token = _cancel.Token;
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
 
             var builder = new StringBuilder();
             var responseBuilder = new StringBuilder();
@@ -109,8 +110,10 @@ namespace SourceGit.ViewModels
                     throw new Exception(App.Text("AIAgent.NoChanges"));
 
                 var sensitive = package.SensitiveFiles;
-                if (sensitive.Count > 0 && !sensitive.SequenceEqual(_decidedFiles))
+                var content = package.GetSensitiveContentId();
+                if (sensitive.Count > 0 && !content.Equals(_decidedContent, StringComparison.Ordinal))
                 {
+                    _askedContent = content;
                     SensitiveFiles = sensitive;
                     IsGenerating = false;
                     return;
@@ -119,15 +122,17 @@ namespace SourceGit.ViewModels
                 if (!_includeSensitive && sensitive.Count == package.Files.Count)
                     throw new Exception(App.Text("AIAgent.NothingLeft"));
 
+                limit.CancelAfter(AI.Agent.MaxTime);
                 if (_service.AutoFetchAvailableModels)
                 {
                     if (_service.CachedAvailableModels.Count == 0)
                     {
-                        _isFetchingModels = true;
                         builder.AppendLine("Fetching available models...");
                         Text = builder.ToString();
 
-                        var models = await (await _service.GetOpenAIClientAsync()).GetOpenAIModelClient().GetModelsAsync();
+                        var models = await (await _service.GetOpenAIClientAsync(limit.Token)).GetOpenAIModelClient().GetModelsAsync(limit.Token);
+                        token.ThrowIfCancellationRequested();
+
                         var availableModels = new List<string>();
                         foreach (var m in models.Value)
                             availableModels.Add(m.Id);
@@ -135,6 +140,7 @@ namespace SourceGit.ViewModels
                         if (availableModels.Count == 0)
                             throw new Exception("No available models found. Please check your OpenAI API key and network connection.");
 
+                        _isFetchingModels = true;
                         var lastUsedModel = _selectedModel;
                         _service.CachedAvailableModels = availableModels;
                         OnPropertyChanged(nameof(AvailableModels));
@@ -177,12 +183,17 @@ namespace SourceGit.ViewModels
                         foundResponse = true;
                     }
 
-                    Dispatcher.UIThread.Post(() => Text = builder.ToString());
-                }, token);
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!token.IsCancellationRequested)
+                            Text = builder.ToString();
+                    });
+                }, limit.Token);
+                token.ThrowIfCancellationRequested();
 
                 Response = responseBuilder.ToString().Trim();
             }
-            catch (OperationCanceledException)
+            catch (Exception) when (token.IsCancellationRequested)
             {
                 // Do nothing and leave `IsGenerating` to current (may already changed), so that the UI can update accordingly.
                 return;
@@ -192,7 +203,7 @@ namespace SourceGit.ViewModels
                 builder
                     .AppendLine()
                     .AppendLine("[ERROR]")
-                    .Append(e.Message);
+                    .Append(GetReason(e));
 
                 Text = builder.ToString();
                 Response = string.Empty;
@@ -209,6 +220,21 @@ namespace SourceGit.ViewModels
         public void Cancel()
         {
             _cancel?.Cancel();
+            if (IsGenerating)
+            {
+                IsGenerating = false;
+                Text = App.Text("AIAgent.Cancelled");
+            }
+        }
+
+        private string GetReason(Exception e)
+        {
+            return e switch
+            {
+                OperationCanceledException => App.Text("AIAgent.Timeout", _service.Name, (int)AI.Agent.MaxTime.TotalMinutes),
+                ClientResultException { Status: >= 300 and < 400 } => App.Text("AIAssistant.Redirected"),
+                _ => e.Message,
+            };
         }
 
         private List<string> GetPaths()
@@ -262,7 +288,8 @@ namespace SourceGit.ViewModels
         private readonly List<Models.Change> _changes = null;
         private readonly string _amendParent = null;
         private List<string> _sensitiveFiles = [];
-        private List<string> _decidedFiles = [];
+        private string _askedContent = string.Empty;
+        private string _decidedContent = string.Empty;
         private bool _includeSensitive = false;
         private string _selectedModel = string.Empty;
         private bool _isFetchingModels = false;

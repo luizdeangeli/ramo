@@ -12,7 +12,7 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 |---|---|---|---|
 | **A. Proteger o trabalho local** | 1 a 4 | M | Implementada, falta publicar |
 | **B. Credenciais** | 5 e 6 | M | Implementada, falta publicar |
-| **C. IA** | 7 e 8 | M | A fazer |
+| **C. IA** | 7 e 8 | M | Implementada, falta publicar |
 | **D. Falhas, cancelamento e stash** | 9 a 12 | M | A fazer |
 | **E. Pacotes e publicação** | 13 e 14 | M | A fazer |
 | **F. Evolução** | 15 a 20 | P/M | Depois da estabilização |
@@ -37,10 +37,22 @@ Limites conhecidos: a senha em uma URL exclusiva de push gera o aviso, mas não 
 
 ## C. IA
 
-- [ ] **7. Destino e consentimento.** Exigir HTTPS fora do próprio computador, não repassar a autorização em redirecionamentos e deixar o histórico de commits opcional e desligado. A decisão vale para o conteúdo exato: se ele mudar, perguntar de novo.
+- [x] **7. Destino e consentimento.** Exigir HTTPS fora do próprio computador, não repassar a autorização em redirecionamentos e deixar o histórico de commits opcional e desligado. A decisão vale para o conteúdo exato: se ele mudar, perguntar de novo.
   *Aceite:* HTTP externo é bloqueado antes da conexão, e um marcador presente só no histórico não sai sem autorização.
-- [ ] **8. Limites e cancelamento.** Limitar rodadas e volume lido, e cancelar também a consulta de modelos e os processos.
+- [x] **8. Limites e cancelamento.** Limitar rodadas e volume lido, e cancelar também a consulta de modelos e os processos.
   *Aceite:* cada limite interrompe o trabalho, e nada continua em segundo plano após o cancelamento.
+- [x] Limites da tabela abaixo aprovados pelo dono do projeto.
+- [ ] Publicar junto com a próxima revisão e conferir com um agente real.
+
+| Limite | Valor | Ao atingir |
+|---|---|---|
+| Leitura das alterações no Git | 10 milhões de caracteres | Nada é enviado, com aviso |
+| Conteúdo enviado por pedido | 200 mil caracteres, 60 mil por arquivo | O restante é cortado, com aviso |
+| Mensagens de commit enviadas junto | 20 mil caracteres | O restante é cortado, com aviso |
+| Rodadas no serviço com chave | 20 | A última exige a resposta; sem ela, para com erro |
+| Tempo | 10 minutos no serviço com chave, 5 nos agentes | Para com erro |
+
+Limites conhecidos: servidores de IA em outro computador da rede local também precisam de HTTPS. Os cabeçalhos extras do serviço ficam nas preferências, então não devem conter senhas. Cancelar não fecha um pedido de desbloqueio do chaveiro já aberto, que termina sozinho em até 60 segundos.
 
 ## D. Falhas, cancelamento e stash
 
@@ -75,4 +87,4 @@ Limites conhecidos: a senha em uma URL exclusiva de push gera o aviso, mas não 
 | Alterações em arquivos rastreados | Sem cópia automática, porque ela pode reter dados sensíveis. O aviso sugere o stash |
 | Arquivos ignorados | Só com a opção própria marcada, e apagados de vez |
 
-**Dependem do dono do projeto:** publicar cada revisão e promovê-la a estável, liberar contas de teste (15) e aprovar os limites da IA (8).
+**Dependem do dono do projeto:** publicar cada revisão e promovê-la a estável e liberar contas de teste (15).

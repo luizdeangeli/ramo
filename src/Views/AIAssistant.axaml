@@ -111,8 +111,16 @@
               Height="28"
               Padding="12,0"
               Content="{DynamicResource Text.AIAssistant.Regen}"
-              IsEnabled="{Binding !IsGenerating}"
+              IsVisible="{Binding !IsGenerating}"
               Click="OnRegenClicked"/>
+
+      <Button Grid.Column="4"
+              Classes="flat"
+              Height="28"
+              Padding="12,0"
+              Content="{DynamicResource Text.Cancel}"
+              IsVisible="{Binding IsGenerating}"
+              Click="OnCancelClicked"/>
     </Grid>
   </Grid>
 </v:ChromelessWindow>

@@ -2,7 +2,10 @@
 using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
 using System.Text.Json.Serialization;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Azure.AI.OpenAI;
@@ -25,7 +28,10 @@ namespace SourceGit.AI
             set
             {
                 if (SetProperty(ref _server, value))
+                {
                     OnPropertyChanged(nameof(HasValidApiKey));
+                    OnPropertyChanged(nameof(HasUnsafeServer));
+                }
             }
         }
 
@@ -33,6 +39,12 @@ namespace SourceGit.AI
         public bool HasValidApiKey
         {
             get => ApiKeyManager.Get(Server) != null;
+        }
+
+        [JsonIgnore]
+        public bool HasUnsafeServer
+        {
+            get => !string.IsNullOrWhiteSpace(Server) && !IsSafeServer(Server);
         }
 
         [JsonIgnore]
@@ -100,8 +112,19 @@ namespace SourceGit.AI
             set;
         } = string.Empty;
 
-        public async Task<OpenAIClient> GetOpenAIClientAsync()
+        /// <summary>
+        ///     The code and the key can't go without encryption, unless they don't leave this computer.
+        /// </summary>
+        public static bool IsSafeServer(string server)
         {
+            return Uri.TryCreate(server, UriKind.Absolute, out var uri) && Models.HostingAccount.IsSafe(uri);
+        }
+
+        public async Task<OpenAIClient> GetOpenAIClientAsync(CancellationToken cancellation)
+        {
+            if (!IsSafeServer(Server))
+                throw new InvalidOperationException(App.Text("AIAssistant.UnsafeServer"));
+
             if (string.IsNullOrEmpty(CachedApiKey))
             {
                 var apiKey = ApiKeyManager.Get(Server);
@@ -114,7 +137,7 @@ namespace SourceGit.AI
                 }
 
                 // `GetRawApiKey` may return null when the environment variable is missing.
-                CachedApiKey = await Task.Run(apiKey.GetRawApiKey) ?? string.Empty;
+                CachedApiKey = await Task.Run(apiKey.GetRawApiKey, cancellation).WaitAsync(cancellation) ?? string.Empty;
                 if (string.IsNullOrEmpty(CachedApiKey))
                 {
                     throw new InvalidOperationException(apiKey.Storage switch
@@ -132,19 +155,29 @@ namespace SourceGit.AI
             var credential = new ApiKeyCredential(CachedApiKey);
             if (Server.Contains("openai.azure.com/", StringComparison.Ordinal))
             {
-                if (string.IsNullOrEmpty(ExtraHeaders))
-                    return new AzureOpenAIClient(new Uri(Server), credential);
-
-                var azureOptions = new AzureOpenAIClientOptions();
-                azureOptions.AddPolicy(new ExtraHeadersPolicy(ExtraHeaders), PipelinePosition.PerCall);
+                var azureOptions = new AzureOpenAIClientOptions() { Transport = _transport };
+                if (!string.IsNullOrEmpty(ExtraHeaders))
+                    azureOptions.AddPolicy(new ExtraHeadersPolicy(ExtraHeaders), PipelinePosition.PerCall);
                 return new AzureOpenAIClient(new Uri(Server), credential, azureOptions);
             }
 
-            var options = new OpenAIClientOptions() { Endpoint = new Uri(Server) };
+            var options = new OpenAIClientOptions() { Endpoint = new Uri(Server), Transport = _transport };
             if (!string.IsNullOrEmpty(ExtraHeaders))
                 options.AddPolicy(new ExtraHeadersPolicy(ExtraHeaders), PipelinePosition.PerCall);
             return new OpenAIClient(credential, options);
         }
+
+        // A redirect would take the code and the extra headers to a server that the user didn't choose.
+        private static readonly HttpClientPipelineTransport _transport = new(new HttpClient(new SocketsHttpHandler()
+        {
+            AllowAutoRedirect = false,
+            UseCookies = false,
+            AutomaticDecompression = DecompressionMethods.All,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+        })
+        {
+            Timeout = Timeout.InfiniteTimeSpan, // The client has its own limit.
+        });
 
         private string _name = string.Empty;
         private string _server = string.Empty;

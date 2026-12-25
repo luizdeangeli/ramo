@@ -39,16 +39,21 @@
   <x:String x:Key="Text.AIAgent.Reading" xml:space="preserve">Lendo as alterações...</x:String>
   <x:String x:Key="Text.AIAgent.Review" xml:space="preserve">Revisar alterações do stage com IA</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive" xml:space="preserve">Estes arquivos podem conter senhas, chaves ou tokens. Nada foi enviado ainda. O que você quer fazer?</x:String>
+  <x:String x:Key="Text.AIAgent.Sensitive.Messages" xml:space="preserve">(mensagens de commit)</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.SendAll" xml:space="preserve">Enviar tudo</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Skip" xml:space="preserve">Enviar sem estes arquivos</x:String>
   <x:String x:Key="Text.AIAgent.Terminal" xml:space="preserve">Abrir agente de IA no terminal</x:String>
   <x:String x:Key="Text.AIAgent.Timeout" xml:space="preserve">O {0} não respondeu em {1} minutos.</x:String>
+  <x:String x:Key="Text.AIAgent.TooLarge" xml:space="preserve">Nada foi enviado: há alterações demais. Escolha menos arquivos.</x:String>
   <x:String x:Key="Text.AIAgent.Use" xml:space="preserve">Usar mensagem</x:String>
   <x:String x:Key="Text.AIAgent.Waiting" xml:space="preserve">Aguardando o {0}... Enviado à {1}: {2} arquivo(s), {3}.</x:String>
   <x:String x:Key="Text.AIAssistant" xml:space="preserve">Assistente de IA</x:String>
   <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">MODELO</x:String>
+  <x:String x:Key="Text.AIAssistant.Redirected" xml:space="preserve">O servidor tentou mandar o pedido para outro endereço, e o Ramo não segue esse desvio. Confira o endereço em Preferências &gt; IA.</x:String>
   <x:String x:Key="Text.AIAssistant.Regen" xml:space="preserve">GERAR NOVAMENTE</x:String>
   <x:String x:Key="Text.AIAssistant.Tip" xml:space="preserve">Usar IA para gerar a mensagem de commit</x:String>
+  <x:String x:Key="Text.AIAssistant.TooManyRounds" xml:space="preserve">O serviço pediu arquivos {0} vezes sem escrever a mensagem e foi interrompido.</x:String>
+  <x:String x:Key="Text.AIAssistant.UnsafeServer" xml:space="preserve">O endereço do servidor precisa começar com https://. Só um servidor neste computador pode usar http://.</x:String>
   <x:String x:Key="Text.AIAssistant.Use" xml:space="preserve">Usar</x:String>
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Ocultar o SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Ocultar outros</x:String>
@@ -859,12 +864,13 @@
   <x:String x:Key="Text.Preferences.AI.Agent.Off" xml:space="preserve">Escolha um agente para escrever mensagens de commit, revisar e explicar alterações. Ele precisa estar instalado e com o seu login feito.</x:String>
   <x:String x:Key="Text.Preferences.AI.ApiKey" xml:space="preserve">Chave da API</x:String>
   <x:String x:Key="Text.Preferences.AI.CommitRules" xml:space="preserve">Regras da mensagem de commit</x:String>
-  <x:String x:Key="Text.Preferences.AI.CommitRules.Placeholder" xml:space="preserve">Vazio: segue o estilo dos últimos commits do repositório.</x:String>
+  <x:String x:Key="Text.Preferences.AI.CommitRules.Placeholder" xml:space="preserve">Vazio: uma linha curta, com detalhes só se ajudarem.</x:String>
   <x:String x:Key="Text.Preferences.AI.ExtraHeaders" xml:space="preserve">Cabeçalhos extras (um `Name: Value` por linha)</x:String>
   <x:String x:Key="Text.Preferences.AI.Model" xml:space="preserve">Modelo</x:String>
   <x:String x:Key="Text.Preferences.AI.Model.AutoFetchAvailableModels" xml:space="preserve">Obter os modelos disponíveis automaticamente</x:String>
   <x:String x:Key="Text.Preferences.AI.Name" xml:space="preserve">Nome</x:String>
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Nível de esforço de raciocínio</x:String>
+  <x:String x:Key="Text.Preferences.AI.SendRecentMessages" xml:space="preserve">Sem regras, enviar também as últimas mensagens de commit para seguir o estilo delas</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Servidor</x:String>
   <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVIÇOS COM CHAVE DE API (só mensagem de commit)</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">APARÊNCIA</x:String>

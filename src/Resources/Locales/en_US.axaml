@@ -35,16 +35,21 @@
   <x:String x:Key="Text.AIAgent.Reading" xml:space="preserve">Reading the changes...</x:String>
   <x:String x:Key="Text.AIAgent.Review" xml:space="preserve">Review Staged Changes with AI</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive" xml:space="preserve">These files may hold passwords, keys or tokens. Nothing was sent yet. What do you want to do?</x:String>
+  <x:String x:Key="Text.AIAgent.Sensitive.Messages" xml:space="preserve">(commit messages)</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.SendAll" xml:space="preserve">Send Everything</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Skip" xml:space="preserve">Send without These Files</x:String>
   <x:String x:Key="Text.AIAgent.Terminal" xml:space="preserve">Open AI Agent in Terminal</x:String>
   <x:String x:Key="Text.AIAgent.Timeout" xml:space="preserve">{0} did not answer in {1} minutes.</x:String>
+  <x:String x:Key="Text.AIAgent.TooLarge" xml:space="preserve">Nothing was sent: there are too many changes. Choose fewer files.</x:String>
   <x:String x:Key="Text.AIAgent.Use" xml:space="preserve">Use Message</x:String>
   <x:String x:Key="Text.AIAgent.Waiting" xml:space="preserve">Waiting for {0}... Sent to {1}: {2} file(s), {3}.</x:String>
   <x:String x:Key="Text.AIAssistant" xml:space="preserve">AI Assistant</x:String>
   <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">MODEL</x:String>
+  <x:String x:Key="Text.AIAssistant.Redirected" xml:space="preserve">The server tried to send the request to another address, which is not followed. Check the server address in Preferences &gt; AI.</x:String>
   <x:String x:Key="Text.AIAssistant.Regen" xml:space="preserve">RE-GENERATE</x:String>
   <x:String x:Key="Text.AIAssistant.Tip" xml:space="preserve">Use AI to generate commit message</x:String>
+  <x:String x:Key="Text.AIAssistant.TooManyRounds" xml:space="preserve">The service asked for files {0} times without writing the message. It was stopped.</x:String>
+  <x:String x:Key="Text.AIAssistant.UnsafeServer" xml:space="preserve">The server address must start with https://. Only a server on this computer can use http://.</x:String>
   <x:String x:Key="Text.AIAssistant.Use" xml:space="preserve">Use</x:String>
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Hide SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Hide Others</x:String>
@@ -855,12 +860,13 @@
   <x:String x:Key="Text.Preferences.AI.Agent.Off" xml:space="preserve">Choose an agent to write commit messages, review and explain changes. It must be installed, and you must be signed in to it.</x:String>
   <x:String x:Key="Text.Preferences.AI.ApiKey" xml:space="preserve">API Key</x:String>
   <x:String x:Key="Text.Preferences.AI.CommitRules" xml:space="preserve">Rules for the commit message</x:String>
-  <x:String x:Key="Text.Preferences.AI.CommitRules.Placeholder" xml:space="preserve">Empty: follows the style of the last commits of the repository.</x:String>
+  <x:String x:Key="Text.Preferences.AI.CommitRules.Placeholder" xml:space="preserve">Empty: a short line, with details only if they help.</x:String>
   <x:String x:Key="Text.Preferences.AI.ExtraHeaders" xml:space="preserve">Extra Headers (one `Name: Value` per line)</x:String>
   <x:String x:Key="Text.Preferences.AI.Model" xml:space="preserve">Model</x:String>
   <x:String x:Key="Text.Preferences.AI.Model.AutoFetchAvailableModels" xml:space="preserve">Fetch available model-ids automatically</x:String>
   <x:String x:Key="Text.Preferences.AI.Name" xml:space="preserve">Name</x:String>
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Reasoning Effort Level</x:String>
+  <x:String x:Key="Text.Preferences.AI.SendRecentMessages" xml:space="preserve">Without rules, also send the last commit messages so that the style is followed</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Server</x:String>
   <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVICES WITH AN API KEY (commit message only)</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">APPEARANCE</x:String>
