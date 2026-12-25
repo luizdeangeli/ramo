@@ -29,6 +29,11 @@ namespace SourceGit.AI
             {
                 if (SetProperty(ref _server, value))
                 {
+                    // They belong to the other server.
+                    CachedApiKey = string.Empty;
+                    if (_autoFetchAvailableModels)
+                        CachedAvailableModels = [];
+
                     OnPropertyChanged(nameof(HasValidApiKey));
                     OnPropertyChanged(nameof(HasUnsafeServer));
                 }
@@ -120,48 +125,55 @@ namespace SourceGit.AI
             return Uri.TryCreate(server, UriKind.Absolute, out var uri) && Models.HostingAccount.IsSafe(uri);
         }
 
-        public async Task<OpenAIClient> GetOpenAIClientAsync(CancellationToken cancellation)
+        /// <summary>
+        ///     The user can change the address while something is being sent. The caller gives the one that was accepted.
+        /// </summary>
+        public async Task<OpenAIClient> GetOpenAIClientAsync(string server, CancellationToken cancellation)
         {
-            if (!IsSafeServer(Server))
+            if (!IsSafeServer(server))
                 throw new InvalidOperationException(App.Text("AIAssistant.UnsafeServer"));
 
-            if (string.IsNullOrEmpty(CachedApiKey))
+            var secret = server.Equals(Server, StringComparison.Ordinal) ? CachedApiKey : string.Empty;
+            if (string.IsNullOrEmpty(secret))
             {
-                var apiKey = ApiKeyManager.Get(Server);
+                var apiKey = ApiKeyManager.Get(server);
                 if (apiKey == null)
                 {
                     throw new InvalidOperationException(
-                        $"No API key configured for '{Server}'. " +
+                        $"No API key configured for '{server}'. " +
                         "Please set it in Preferences → AI. " +
                         "If you upgraded from an older version, your previous key was not migrated and must be re-configured.");
                 }
 
                 // `GetRawApiKey` may return null when the environment variable is missing.
-                CachedApiKey = await Task.Run(apiKey.GetRawApiKey, cancellation).WaitAsync(cancellation) ?? string.Empty;
-                if (string.IsNullOrEmpty(CachedApiKey))
+                secret = await Task.Run(apiKey.GetRawApiKey, cancellation).WaitAsync(cancellation) ?? string.Empty;
+                if (string.IsNullOrEmpty(secret))
                 {
                     throw new InvalidOperationException(apiKey.Storage switch
                     {
                         ApiKeyStorage.EnvironmentVariable =>
                             $"Environment variable '{apiKey.KeyToAccess}' is not set or is empty.",
                         ApiKeyStorage.SystemKeychain =>
-                            $"Failed to read the API key for '{Server}' from the system keychain.",
+                            $"Failed to read the API key for '{server}' from the system keychain.",
                         _ =>
-                            $"The API key for '{Server}' is empty. Please re-configure it in Preferences → AI.",
+                            $"The API key for '{server}' is empty. Please re-configure it in Preferences → AI.",
                     });
                 }
+
+                if (server.Equals(Server, StringComparison.Ordinal))
+                    CachedApiKey = secret;
             }
 
-            var credential = new ApiKeyCredential(CachedApiKey);
-            if (Server.Contains("openai.azure.com/", StringComparison.Ordinal))
+            var credential = new ApiKeyCredential(secret);
+            if (server.Contains("openai.azure.com/", StringComparison.Ordinal))
             {
                 var azureOptions = new AzureOpenAIClientOptions() { Transport = _transport };
                 if (!string.IsNullOrEmpty(ExtraHeaders))
                     azureOptions.AddPolicy(new ExtraHeadersPolicy(ExtraHeaders), PipelinePosition.PerCall);
-                return new AzureOpenAIClient(new Uri(Server), credential, azureOptions);
+                return new AzureOpenAIClient(new Uri(server), credential, azureOptions);
             }
 
-            var options = new OpenAIClientOptions() { Endpoint = new Uri(Server), Transport = _transport };
+            var options = new OpenAIClientOptions() { Endpoint = new Uri(server), Transport = _transport };
             if (!string.IsNullOrEmpty(ExtraHeaders))
                 options.AddPolicy(new ExtraHeadersPolicy(ExtraHeaders), PipelinePosition.PerCall);
             return new OpenAIClient(credential, options);
@@ -172,6 +184,7 @@ namespace SourceGit.AI
         {
             AllowAutoRedirect = false,
             UseCookies = false,
+            Proxy = Models.LocalBypassProxy.Instance,
             AutomaticDecompression = DecompressionMethods.All,
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
         })

@@ -71,6 +71,20 @@ namespace Ramo.Tests
             Assert.Equal(("", "nova"), (key.KeyToAccess, keychain.Value));
         }
 
+        [Theory]
+        [InlineData(true, false)]
+        [InlineData(false, true)]
+        public void ErroNoChaveiroMantemOValorAnterior(bool failOnStore, bool failOnRead)
+        {
+            foreach (var previous in new[] { "antiga", "" })
+            {
+                var keychain = new FakeKeychain() { Value = previous, FailAfterStore = failOnStore, FailOnReadBack = failOnRead };
+                var error = Assert.Throws<InvalidOperationException>(() => keychain.StoreAndConfirm("a", "b", "nova"));
+                Assert.IsType<TimeoutException>(error.InnerException);
+                Assert.Equal(previous, keychain.Value);
+            }
+        }
+
         private static string Tool(GitSandbox box, string script)
         {
             var file = Path.Combine(box.Root, "secret-tool");
@@ -83,8 +97,17 @@ namespace Ramo.Tests
             public string Value { get; set; } = "";
             public string Corrupt { get; set; }
 
-            public void Store(string host, string username, string password) => Value = password == Corrupt ? "outra" : password;
-            public string Read(string host, string username) => Value;
+            public bool FailAfterStore { get; set; }
+            public bool FailOnReadBack { get; set; }
+
+            public void Store(string host, string username, string password)
+            {
+                Value = password == Corrupt ? "outra" : password;
+                if (FailAfterStore && password == "nova")
+                    throw new TimeoutException();
+            }
+
+            public string Read(string host, string username) => FailOnReadBack && Value == "nova" ? throw new TimeoutException() : Value;
             public void Erase(string host, string username) => Value = "";
         }
     }

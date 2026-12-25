@@ -25,6 +25,15 @@ namespace Ramo.Tests
         [InlineData("https://ana.beatriz.2020%40example.com@host/b.git", "https://ana.beatriz.2020%40example.com@host/b.git")]
         // A senha pode ter uma arroba
         [InlineData("https://ana:se@gredo@host/b.git", "https://ana@host/b.git")]
+        // Caracteres que deveriam estar codificados
+        [InlineData("https://ana:se'gr\"edo@host/b.git", "https://ana@host/b.git")]
+        [InlineData("https://ana:se gredo@host/b.git", "https://ana@host/b.git")]
+        [InlineData("https://ana:se/gredo@host/b.git", "https://ana@host/b.git")]
+        [InlineData("https://ana:se?gredo@host/b.git", "https://ana@host/b.git")]
+        [InlineData("https://ana:se#gredo@host/b.git", "https://ana@host/b.git")]
+        [InlineData("https://ana:se/gr@edo@host/b.git", "https://ana@host/b.git")]
+        [InlineData("https://host:8443/a@b/c.git", "https://host:8443/a@b/c.git")]
+        [InlineData("http://[::1]:8080/a@b.git", "http://[::1]:8080/a@b.git")]
         [InlineData("", "")]
         [InlineData(null, null)]
         public void EscondeASenha(string url, string expected)
@@ -35,6 +44,8 @@ namespace Ramo.Tests
         [Theory]
         [InlineData("clone --progress \"https://ana:segredo@host/a.git\" destino", "clone --progress \"https://ana@host/a.git\" destino")]
         [InlineData("remote add origin https://ghp_abc@github.com/a/b.git\nremote add outro ssh://git@host/a.git", "remote add origin https://***@github.com/a/b.git\nremote add outro ssh://git@host/a.git")]
+        [InlineData("remote set-url origin \"https://ana:se gr'edo@host/a.git\"", "remote set-url origin \"https://ana@host/a.git\"")]
+        [InlineData("erro em https://ana:se/gr#edo@host/a.git e https://host:80/x?y@z", "erro em https://ana@host/a.git e https://host:80/x?y@z")]
         [InlineData("commit --file=\"/tmp/a\" ana@example.com", "commit --file=\"/tmp/a\" ana@example.com")]
         public void EscondeASenhaDentroDeUmTexto(string text, string expected)
         {

@@ -261,6 +261,65 @@ namespace Ramo.Tests
             Assert.Contains("and 400 more", package.Build(false).Text);
         }
 
+        [Fact]
+        public async Task TrocarOServidorPedeOutraChaveEOutraDecisao()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("a");
+            File.WriteAllText(Path.Combine(repo, ".env"), "SENHA=x\n");
+            File.WriteAllText(Path.Combine(repo, "a.txt"), "comum\n");
+            box.Run(repo, "add -A");
+            using var first = new FakeHostingServer((_, response) => FakeHostingServer.Reply(response, Answer("Primeiro")));
+            using var second = new FakeHostingServer((_, response) => FakeHostingServer.Reply(response, Answer("Segundo")));
+            var service = Fake(first.URL);
+            var vm = new AIAssistant(Open(repo), service, [Added(".env"), Added("a.txt")]);
+            await vm.GenAsync();
+            await vm.ContinueAsync(true);
+            Assert.Equal("Primeiro", vm.Response);
+
+            // O mesmo conteúdo, para outro servidor.
+            service.Server = second.URL;
+            Assert.Empty(service.CachedApiKey);
+            await vm.GenAsync();
+            Assert.Equal([".env"], vm.SensitiveFiles);
+
+            // Mesmo com a permissão, falta a chave do novo servidor.
+            await vm.ContinueAsync(true);
+            Assert.Contains("[ERROR]", vm.Text);
+            Assert.Empty(second.Requests);
+
+            // Trocado depois da permissão, o pedido não leva a chave de um para o outro.
+            service.CachedApiKey = "chave do segundo";
+            await Assert.ThrowsAsync<InvalidOperationException>(() => service.GetOpenAIClientAsync(first.URL, CancellationToken.None));
+            await vm.ContinueAsync(true);
+            Assert.Equal("Segundo", vm.Response);
+            Assert.Equal("Bearer chave do segundo", Assert.Single(second.Requests).Authorization);
+            Assert.Single(first.Requests);
+        }
+
+        [Fact]
+        public void EnderecoDesteComputadorNaoPassaPorProxy()
+        {
+            var old = System.Net.Http.HttpClient.DefaultProxy;
+            try
+            {
+                System.Net.Http.HttpClient.DefaultProxy = new WebProxy("http://proxy.exemplo.com:3128");
+                foreach (var local in new[] { "http://localhost:11434/v1", "http://127.0.0.1:1", "http://[::1]:1" })
+                {
+                    Assert.True(LocalBypassProxy.Instance.IsBypassed(new Uri(local)));
+                    Assert.Null(LocalBypassProxy.Instance.GetProxy(new Uri(local)));
+                }
+
+                // Os demais continuam a usar o proxy do sistema.
+                Assert.Equal("proxy.exemplo.com", LocalBypassProxy.Instance.GetProxy(new Uri("https://api.exemplo.com"))!.Host);
+                Assert.False(LocalBypassProxy.Instance.IsBypassed(new Uri("https://api.exemplo.com")));
+            }
+            finally
+            {
+                System.Net.Http.HttpClient.DefaultProxy = old;
+            }
+        }
+
         private static async Task AssertEndsAfter(GitSandbox box, Action cancel)
         {
             var file = Path.Combine(box.Root, "pid");
@@ -293,7 +352,7 @@ namespace Ramo.Tests
         private static async Task<List<string>> Generate(Service service, DiffPackage package, string changes = "A\ta.txt")
         {
             var output = new List<string>();
-            await new Agent(service).GenerateCommitMessageAsync("main", changes, package, false, output.Add, CancellationToken.None);
+            await new Agent(service, service.Server).GenerateCommitMessageAsync("main", changes, package, false, output.Add, CancellationToken.None);
             return output;
         }
 

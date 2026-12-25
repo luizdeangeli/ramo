@@ -183,7 +183,7 @@ namespace Ramo.Tests
 
             var service = new Service() { Server = server.URL, Model = "m", CachedApiKey = "chave", ReasoningEffortLevel = Options.IgnoredReasoningEffortLevel };
             var output = new List<string>();
-            await new Agent(service).GenerateCommitMessageAsync("main", "A\ta.txt", package, includeSensitive, output.Add, CancellationToken.None);
+            await new Agent(service, service.Server).GenerateCommitMessageAsync("main", "A\ta.txt", package, includeSensitive, output.Add, CancellationToken.None);
 
             Assert.True(package.TryRead(" ./a.txt ", false, out _));
             Assert.False(package.TryRead("./.env", false, out _));

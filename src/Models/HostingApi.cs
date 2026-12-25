@@ -387,6 +387,7 @@ namespace SourceGit.Models
         {
             AllowAutoRedirect = false,
             UseCookies = false,
+            Proxy = LocalBypassProxy.Instance,
             AutomaticDecompression = DecompressionMethods.All,
             PooledConnectionLifetime = TimeSpan.FromMinutes(5),
         })

@@ -107,7 +107,7 @@ namespace SourceGit.AI
                 }
                 catch
                 {
-                    _canSave = Models.SettingsFile.Preserve(_saveTo);
+                    _canSave = Models.SettingsFile.Preserve(_saveTo, true);
                     _keys = new List<ApiKey>();
                 }
             }
@@ -141,9 +141,7 @@ namespace SourceGit.AI
                         if (keychain == null)
                             continue;
 
-                        keychain.Store(key.Service, Brand.Name, key.KeyToAccess);
-                        if (!key.KeyToAccess.Equals(keychain.Read(key.Service, Brand.Name), StringComparison.Ordinal))
-                            continue;
+                        keychain.StoreAndConfirm(key.Service, Brand.Name, key.KeyToAccess);
                     }
 
                     key.Storage = ApiKeyStorage.SystemKeychain;
@@ -214,7 +212,7 @@ namespace SourceGit.AI
             if (!_canSave)
                 throw new InvalidOperationException(App.Text("SettingsFile.NotSaved", _saveTo));
 
-            Models.SettingsFile.Write(_saveTo, JsonSerializer.Serialize(_keys, JsonCodeGen.Default.ListApiKey));
+            Models.SettingsFile.Write(_saveTo, JsonSerializer.Serialize(_keys, JsonCodeGen.Default.ListApiKey), true);
         }
 
         private static List<ApiKey> _keys = null;
