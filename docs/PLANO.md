@@ -11,7 +11,7 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 | Entrega | Itens | Esforço | Situação |
 |---|---|---|---|
 | **A. Proteger o trabalho local** | 1 a 4 | M | Implementada, falta publicar |
-| **B. Credenciais** | 5 e 6 | M | A fazer |
+| **B. Credenciais** | 5 e 6 | M | Implementada, falta publicar |
 | **C. IA** | 7 e 8 | M | A fazer |
 | **D. Falhas, cancelamento e stash** | 9 a 12 | M | A fazer |
 | **E. Pacotes e publicação** | 13 e 14 | M | A fazer |
@@ -29,10 +29,11 @@ Limites conhecidos: a releitura do item 3 compara o tipo da alteração, não o 
 
 ## B. Credenciais
 
-- [ ] **5. URLs com senha ou token.** Recusar ao clonar e ao criar ou editar remotos e submódulos. Nos remotos que já existem, avisar e oferecer a migração, sem alterar a configuração por conta própria. A saída do Git já é mascarada no registro de comandos desde a entrega A.
-  *Aceite:* um marcador fictício não aparece em argumentos, configuração nova, registros ou avisos.
-- [ ] **6. Chaveiro sem travar a janela.** Executar fora da interface, com prazo de espera, e só confirmar o salvamento depois de reler o valor.
-  *Aceite:* com chaveiro ausente, lento ou com resposta errada, a janela continua utilizável e o valor anterior é preservado.
+- [x] **5. URLs com senha ou token.** São recusadas ao clonar e ao criar ou editar remotos e submódulos. Nos remotos que já existem, há um aviso ao abrir o repositório, e a edição do remoto oferece mover a senha para o chaveiro. A URL só muda depois que o Git confirma que a senha foi guardada.
+- [x] **6. Chaveiro sem travar a janela.** As chaves de API são lidas e gravadas fora da interface, com prazo de 60 segundos. O salvamento relê o valor; se ele não conferir, a edição continua aberta e o valor anterior é reposto. Sem chaveiro, a chave não é mais descartada em silêncio.
+- [ ] Publicar junto com a próxima revisão e conferir com o chaveiro real do Ubuntu.
+
+Limites conhecidos: a senha em uma URL exclusiva de push gera o aviso, mas não é movida; o Git a pede de novo. Argumentos extras digitados no clone não são verificados.
 
 ## C. IA
 

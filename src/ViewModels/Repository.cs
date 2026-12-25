@@ -1424,6 +1424,7 @@ namespace SourceGit.ViewModels
                         return;
 
                     Remotes = remotes;
+                    WarnAboutPasswordsInURL();
                     Branches = branches;
                     CurrentBranch = branches.Find(x => x.IsCurrent);
                     LocalBranchTrees = builder.Locals;
@@ -1449,6 +1450,21 @@ namespace SourceGit.ViewModels
                     GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasPendingPullOrPush, !hasPendingPullOrPush);
                 });
             }, token);
+        }
+
+        private void WarnAboutPasswordsInURL()
+        {
+            if (_isPasswordInURLWarned)
+                return;
+
+            var names = _remotes
+                .FindAll(x => Models.Remote.HasPassword(x.URL) || Models.Remote.HasPassword(x.PushURL))
+                .ConvertAll(x => x.Name);
+            if (names.Count == 0)
+                return;
+
+            _isPasswordInURLWarned = true;
+            SendNotification(App.Text("Remote.PasswordInURL", string.Join(", ", names)));
         }
 
         public void RefreshWorktrees()
@@ -2326,6 +2342,7 @@ namespace SourceGit.ViewModels
         private int _isRefreshingWorkingCopyChanges = 0;
         private int _pendingRefreshWorkingCopyChanges = 0;
         private bool _isLocalChangesErrorSent = false;
+        private bool _isPasswordInURLWarned = false;
         private CancellationTokenSource _cancellationRefreshCommits = null;
         private CancellationTokenSource _cancellationRefreshStashes = null;
     }

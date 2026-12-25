@@ -12,7 +12,7 @@
       <TextBlock Text="{DynamicResource Text.Remote.EditTitle}"/>
     </Border>
 
-    <Grid Margin="0,16,0,0" RowDefinitions="32,32,Auto,Auto" ColumnDefinitions="150,*">
+    <Grid Margin="0,16,0,0" RowDefinitions="32,32,Auto,Auto,Auto" ColumnDefinitions="150,*">
       <TextBlock Grid.Row="0" Grid.Column="0"
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
@@ -84,6 +84,13 @@
                 Content="{DynamicResource Text.Remote.ResetPushURL}"
                 IsChecked="{Binding ResetPushURL, Mode=TwoWay}"
                 IsVisible="{Binding IsResetPushURLVisible, Mode=OneWay}"/>
+
+      <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,4,0,0" IsVisible="{Binding HasPasswordInURL, Mode=OneTime}">
+        <TextBlock Text="{DynamicResource Text.Remote.PasswordInURL.Tip}" TextWrapping="Wrap" Foreground="DarkOrange"/>
+        <CheckBox Height="32"
+                  Content="{DynamicResource Text.Remote.PasswordInURL.Move}"
+                  IsChecked="{Binding MovePasswordToKeychain, Mode=TwoWay}"/>
+      </StackPanel>
     </Grid>
   </StackPanel>
 </UserControl>

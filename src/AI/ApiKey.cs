@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SourceGit.Native;
 
 namespace SourceGit.AI
 {
@@ -51,19 +53,24 @@ namespace SourceGit.AI
             }
         }
 
-        public void PrepareForSaving()
+        /// <summary>
+        ///     Throws if the key could not be saved, and it's still in this object.
+        /// </summary>
+        public async Task PrepareForSavingAsync(Native.OS.IKeychain keychain)
         {
             if (Storage == ApiKeyStorage.SystemKeychain)
             {
-                Native.OS.Keychain?.Store(Service, Brand.Name, KeyToAccess);
+                // The keychain may ask the user to unlock it, so it can't be used from the UI thread.
+                await Task.Run(() => keychain.StoreAndConfirm(Service, Brand.Name, KeyToAccess));
                 KeyToAccess = string.Empty;
             }
         }
 
-        public void CleanupForRemove()
+        public Task CleanupForRemoveAsync()
         {
-            if (Storage == ApiKeyStorage.SystemKeychain)
-                Native.OS.Keychain?.Erase(Service, Brand.Name);
+            return Storage == ApiKeyStorage.SystemKeychain ?
+                Task.Run(() => Native.OS.Keychain?.Erase(Service, Brand.Name)) :
+                Task.CompletedTask;
         }
 
         public string GetRawApiKey()
@@ -153,9 +160,9 @@ namespace SourceGit.AI
             return _keys.Find(k => k.Service.Equals(service, StringComparison.Ordinal));
         }
 
-        public static void AddOrUpdate(ApiKey key)
+        public static async Task AddOrUpdateAsync(ApiKey key)
         {
-            key.PrepareForSaving();
+            await key.PrepareForSavingAsync(Native.OS.Keychain);
 
             var changed = true;
             var existed = false;
@@ -185,17 +192,17 @@ namespace SourceGit.AI
                 Save();
         }
 
-        public static void Remove(string service)
+        public static async Task RemoveAsync(string service)
         {
             var apiKey = _keys.Find(k => k.Service.Equals(service, StringComparison.Ordinal));
             if (apiKey == null)
                 return;
 
-            // Save first because `ApiKey.CleanupForRemove` may raise exception.
+            // Save first because `ApiKey.CleanupForRemoveAsync` may raise exception.
             _keys.Remove(apiKey);
             Save();
 
-            apiKey.CleanupForRemove();
+            await apiKey.CleanupForRemoveAsync();
         }
 
         private static void Save()

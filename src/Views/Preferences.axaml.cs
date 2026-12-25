@@ -478,7 +478,7 @@ namespace SourceGit.Views
             {
                 try
                 {
-                    AI.ApiKeyManager.Remove(server);
+                    await AI.ApiKeyManager.RemoveAsync(server);
                 }
                 catch (Exception ex)
                 {
@@ -491,9 +491,10 @@ namespace SourceGit.Views
 
         private async void OnEditApiKey(object sender, RoutedEventArgs e)
         {
-            if (sender is not Button { DataContext: AI.Service service })
+            if (sender is not Button { DataContext: AI.Service service } button)
                 return;
 
+            button.IsEnabled = false;
             try
             {
                 var editKey = new AI.ApiKey { Service = service.Server };
@@ -501,15 +502,27 @@ namespace SourceGit.Views
                 if (existKey != null)
                 {
                     editKey.Storage = existKey.Storage == AI.ApiKeyStorage.PlainText ? AI.ApiKeyStorage.SystemKeychain : existKey.Storage;
-                    editKey.KeyToAccess = existKey.Storage == AI.ApiKeyStorage.SystemKeychain ? existKey.GetRawApiKey() : existKey.KeyToAccess;
+                    editKey.KeyToAccess = existKey.Storage == AI.ApiKeyStorage.SystemKeychain ? await Task.Run(existKey.GetRawApiKey) : existKey.KeyToAccess;
                 }
 
-                var dialog = new EditApiKey(editKey);
-                var ok = await dialog.ShowDialog<bool>(this);
-                if (!ok)
-                    return;
+                while (true)
+                {
+                    var dialog = new EditApiKey(editKey);
+                    var ok = await dialog.ShowDialog<bool>(this);
+                    if (!ok)
+                        return;
 
-                AI.ApiKeyManager.AddOrUpdate(editKey);
+                    try
+                    {
+                        await AI.ApiKeyManager.AddOrUpdateAsync(editKey);
+                        break;
+                    }
+                    catch (Exception ex)
+                    {
+                        // Opens the dialog again, so that the key does not have to be typed twice.
+                        await new Alert().ShowAsync(this, ex.Message, true);
+                    }
+                }
 
                 // Clear all cached API keys for the service to ensure that the new key is used
                 foreach (var s in ViewModels.Preferences.Instance.OpenAIServices)
@@ -524,6 +537,10 @@ namespace SourceGit.Views
             catch (Exception ex)
             {
                 await new Alert().ShowAsync(this, ex.Message, true);
+            }
+            finally
+            {
+                button.IsEnabled = true;
             }
         }
 

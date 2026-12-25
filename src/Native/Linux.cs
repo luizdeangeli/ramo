@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Text;
+using System.Threading.Tasks;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -254,101 +256,84 @@ namespace SourceGit.Native
     }
 
     [SupportedOSPlatform("linux")]
-    public class SecretTool : OS.IKeychain
+    public class SecretTool(string toolPath, int timeoutInSeconds = 60) : OS.IKeychain
     {
-        public SecretTool(string toolPath)
-        {
-            _toolPath = toolPath;
-        }
-
         public void Store(string host, string username, string password)
         {
-            var label = $"{Brand.Id}:{host}:{username}";
-
-            var psi = new ProcessStartInfo
-            {
-                FileName = _toolPath,
-                Arguments = $"store --label={label.Quoted()} service {Brand.Id.Quoted()} host {host.Quoted()} account {username.Quoted()}",
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using (var proc = Process.Start(psi))
-            {
-                if (proc == null)
-                    throw new Exception($"Failed to start credential helper: {_toolPath}");
-
-                proc.StandardInput.WriteLine(password);
-                proc.StandardInput.Close();
-
-                var err = proc.StandardError.ReadToEnd();
-                proc.WaitForExit();
-
-                if (proc.ExitCode != 0)
-                    throw new Exception($"Credential helper exited with code {proc.ExitCode}: {err}");
-            }
+            var (code, _, err) = Run(password, "store", $"--label={Brand.Id}:{host}:{username}", "service", Brand.Id, "host", host, "account", username);
+            if (code != 0)
+                throw new Exception($"Credential helper exited with code {code}: {err}");
         }
 
         public string Read(string host, string username)
         {
-            var psi = new ProcessStartInfo
-            {
-                FileName = _toolPath,
-                Arguments = $"lookup service {Brand.Id.Quoted()} host {host.Quoted()} account {username.Quoted()}",
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
+            var (code, output, err) = Run(null, "lookup", "service", Brand.Id, "host", host, "account", username);
 
-            using (var proc = Process.Start(psi))
-            {
-                if (proc == null)
-                    throw new Exception($"Failed to start credential helper: {_toolPath}");
+            // `secret-tool lookup` exits with 1 and no message when there is no such secret.
+            if (code == 1 && string.IsNullOrWhiteSpace(err))
+                return string.Empty;
 
-                var output = proc.StandardOutput.ReadToEnd();
-                var err = proc.StandardError.ReadToEnd();
-                proc.WaitForExit();
+            if (code != 0)
+                throw new Exception($"Credential helper exited with code {code}: {err}");
 
-                // `secret-tool lookup` exits with 1 and no message when there is no such secret.
-                if (proc.ExitCode == 1 && string.IsNullOrWhiteSpace(err))
-                    return string.Empty;
-
-                if (proc.ExitCode != 0)
-                    throw new Exception($"Credential helper exited with code {proc.ExitCode}: {err}");
-
-                return output.TrimEnd('\r', '\n');
-            }
+            return output.TrimEnd('\r', '\n');
         }
 
         public void Erase(string host, string username)
         {
-            var psi = new ProcessStartInfo
-            {
-                FileName = _toolPath,
-                Arguments = $"clear service {Brand.Id.Quoted()} host {host.Quoted()} account {username.Quoted()}",
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using (var proc = Process.Start(psi))
-            {
-                if (proc == null)
-                    throw new Exception($"Failed to start credential helper: {_toolPath}");
-
-                var err = proc.StandardError.ReadToEnd();
-                proc.WaitForExit();
-
-                if (proc.ExitCode != 0)
-                    throw new Exception($"Credential helper exited with code {proc.ExitCode}: {err}");
-            }
+            var (code, _, err) = Run(null, "clear", "service", Brand.Id, "host", host, "account", username);
+            if (code != 0)
+                throw new Exception($"Credential helper exited with code {code}: {err}");
         }
 
-        private string _toolPath;
+        /// <summary>
+        ///     The secret goes through the standard input, where other users can't see it. The time limit is long, because the user may
+        ///     have to type the password that unlocks the keychain.
+        /// </summary>
+        private (int Code, string Output, string Error) Run(string secret, params string[] args)
+        {
+            var start = new ProcessStartInfo(toolPath, args)
+            {
+                RedirectStandardInput = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                StandardInputEncoding = new UTF8Encoding(false),
+                StandardOutputEncoding = Encoding.UTF8,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            };
+
+            using var proc = Process.Start(start) ?? throw new Exception($"Failed to start credential helper: {toolPath}");
+            var output = proc.StandardOutput.ReadToEndAsync();
+            var err = proc.StandardError.ReadToEndAsync();
+
+            try
+            {
+                if (secret != null)
+                    proc.StandardInput.Write(secret);
+                proc.StandardInput.Close();
+            }
+            catch (IOException)
+            {
+                // It has already exited, and the reason is in the error output.
+            }
+
+            var limit = TimeSpan.FromSeconds(timeoutInSeconds);
+            if (!proc.WaitForExit(limit) || !Task.WaitAll([output, err], limit))
+            {
+                try
+                {
+                    proc.Kill(true);
+                }
+                catch (Exception)
+                {
+                    // It has just exited.
+                }
+
+                throw new TimeoutException(App.Text("Keychain.Timeout"));
+            }
+
+            return (proc.ExitCode, output.Result, err.Result);
+        }
     }
 }

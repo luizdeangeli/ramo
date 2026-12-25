@@ -22,13 +22,16 @@ namespace SourceGit.ViewModels
         {
             _repo = repo;
             _remote = remote;
-            _pushURL = string.IsNullOrEmpty(remote.PushURL) ? remote.URL : remote.PushURL;
+            _pushURL = WithoutPassword(string.IsNullOrEmpty(remote.PushURL) ? remote.URL : remote.PushURL);
         }
 
         public static ValidationResult ValidatePushURL(string url, ValidationContext ctx)
         {
             if (ctx.ObjectInstance is SetPushURL set)
             {
+                if (Models.Remote.HasPassword(url))
+                    return new ValidationResult("Passwords and tokens are not allowed in the URL");
+
                 if (!string.IsNullOrEmpty(url) && !Models.Remote.IsValidURL(url))
                     return new ValidationResult("Bad remote URL format!!!");
             }
@@ -48,12 +51,12 @@ namespace SourceGit.ViewModels
             if (string.IsNullOrEmpty(_pushURL))
             {
                 succ = await new Commands.Remote(_repo.FullPath)
-                    .SetURLAsync(_remote.Name, _remote.PushURL, true, true);
+                    .SetURLAsync(_remote.Name, ".*", true, true);
             }
-            else if (_pushURL.Equals(_remote.URL, StringComparison.Ordinal))
+            else if (_pushURL.Equals(WithoutPassword(_remote.URL), StringComparison.Ordinal))
             {
                 if (!string.IsNullOrEmpty(_remote.PushURL))
-                    succ = await new Commands.Remote(_repo.FullPath).SetURLAsync(_remote.Name, _remote.PushURL, true, true);
+                    succ = await new Commands.Remote(_repo.FullPath).SetURLAsync(_remote.Name, ".*", true, true);
                 else
                     succ = true;
 
@@ -69,6 +72,11 @@ namespace SourceGit.ViewModels
                 _remote.PushURL = _pushURL;
 
             return succ;
+        }
+
+        private static string WithoutPassword(string url)
+        {
+            return Models.Remote.ExtractPassword(url)?.CleanURL ?? url;
         }
 
         private readonly Repository _repo;

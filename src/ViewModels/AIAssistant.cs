@@ -127,7 +127,7 @@ namespace SourceGit.ViewModels
                         builder.AppendLine("Fetching available models...");
                         Text = builder.ToString();
 
-                        var models = await _service.GetOpenAIClient().GetOpenAIModelClient().GetModelsAsync();
+                        var models = await (await _service.GetOpenAIClientAsync()).GetOpenAIModelClient().GetModelsAsync();
                         var availableModels = new List<string>();
                         foreach (var m in models.Value)
                             availableModels.Add(m.Id);

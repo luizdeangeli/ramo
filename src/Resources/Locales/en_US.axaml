@@ -747,6 +747,8 @@
   <x:String x:Key="Text.InteractiveRebase.Target" xml:space="preserve">Target Branch:</x:String>
   <x:String x:Key="Text.IssueLinkCM.CopyLink" xml:space="preserve">Copy Link</x:String>
   <x:String x:Key="Text.IssueLinkCM.OpenInBrowser" xml:space="preserve">Open in Browser</x:String>
+  <x:String x:Key="Text.Keychain.NotConfirmed" xml:space="preserve">The keychain did not confirm that it kept the value. Try again.</x:String>
+  <x:String x:Key="Text.Keychain.Timeout" xml:space="preserve">The system keychain did not answer. Check that it's unlocked and try again.</x:String>
   <x:String x:Key="Text.Launcher.Commands" xml:space="preserve">Commands</x:String>
   <x:String x:Key="Text.Launcher.Error" xml:space="preserve">ERROR</x:String>
   <x:String x:Key="Text.Launcher.Info" xml:space="preserve">NOTICE</x:String>
@@ -989,6 +991,10 @@
   <x:String x:Key="Text.Remote.EditTitle" xml:space="preserve">Edit Remote</x:String>
   <x:String x:Key="Text.Remote.Name" xml:space="preserve">Name:</x:String>
   <x:String x:Key="Text.Remote.Name.Placeholder" xml:space="preserve">Remote name</x:String>
+  <x:String x:Key="Text.Remote.PasswordInURL" xml:space="preserve">The URL of these remotes keeps a password or token as plain text: {0}. Edit the remote to move it to the keychain.</x:String>
+  <x:String x:Key="Text.Remote.PasswordInURL.Move" xml:space="preserve">Move it to the keychain and take it out of the URL</x:String>
+  <x:String x:Key="Text.Remote.PasswordInURL.Tip" xml:space="preserve">The current URL keeps a password or token as plain text. It is shown above without it.</x:String>
+  <x:String x:Key="Text.Remote.PasswordNotMoved" xml:space="preserve">The keychain did not confirm that it kept the password. The remote was not changed. Check that the keychain is unlocked, or uncheck the option to move it.</x:String>
   <x:String x:Key="Text.Remote.ResetPushURL" xml:space="preserve">Reset push URL to this repository URL</x:String>
   <x:String x:Key="Text.Remote.URL" xml:space="preserve">Repository URL:</x:String>
   <x:String x:Key="Text.Remote.URL.Placeholder" xml:space="preserve">Remote git repository URL</x:String>
