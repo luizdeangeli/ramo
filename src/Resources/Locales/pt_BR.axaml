@@ -39,6 +39,7 @@
   <x:String x:Key="Text.AIAgent.Reading" xml:space="preserve">Lendo as alterações...</x:String>
   <x:String x:Key="Text.AIAgent.Review" xml:space="preserve">Revisar alterações do stage com IA</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive" xml:space="preserve">Estes arquivos podem conter senhas, chaves ou tokens. Nada foi enviado ainda. O que você quer fazer?</x:String>
+  <x:String x:Key="Text.AIAgent.Sensitive.Destination" xml:space="preserve">Destino: {0} ({1})</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Messages" xml:space="preserve">(mensagens de commit)</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.SendAll" xml:space="preserve">Enviar tudo</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Skip" xml:space="preserve">Enviar sem estes arquivos</x:String>
@@ -1171,6 +1172,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.SettingsFile.NotPreserved" xml:space="preserve">As configurações em '{0}' não puderam ser lidas nem copiadas ({1}). Os valores iniciais estão em uso, e nada será gravado sobre esse arquivo.</x:String>
   <x:String x:Key="Text.SettingsFile.NotSaved" xml:space="preserve">Nada foi salvo, porque '{0}' não pôde ser lido nem copiado.</x:String>
   <x:String x:Key="Text.SettingsFile.Preserved" xml:space="preserve">As configurações em '{0}' não puderam ser lidas, então os valores iniciais estão em uso. O arquivo original foi guardado em '{1}'.</x:String>
+  <x:String x:Key="Text.SettingsFile.PreservedKeys" xml:space="preserve">As chaves de API em '{0}' não puderam ser lidas. O arquivo original foi guardado em '{1}'. Ele pode ter chaves em texto aberto: cadastre as chaves de novo e depois apague essa cópia.</x:String>
   <x:String x:Key="Text.SetUpstream" xml:space="preserve">Definir branch de rastreamento</x:String>
   <x:String x:Key="Text.SetUpstream.Local" xml:space="preserve">Branch:</x:String>
   <x:String x:Key="Text.SetUpstream.Unset" xml:space="preserve">Remover upstream</x:String>

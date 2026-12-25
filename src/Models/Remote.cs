@@ -22,10 +22,12 @@ namespace SourceGit.Models
         [GeneratedRegex(@"^git@([\w\.\-]+):([\w\.\-/~%]+/[\w\-\.%]+)\.git$")]
         private static partial Regex REG_TO_VISIT_URL_CAPTURE();
 
-        [GeneratedRegex(@"([a-zA-Z][a-zA-Z0-9+.\-]*://)([^\s/?#""']*)@")]
+        // In a text. A password with `/`, `?` or `#` is only recognized after the name of the user, and one with a space only inside quotes.
+        [GeneratedRegex(@"([a-zA-Z][a-zA-Z0-9+.\-]*://)([^\s/?#]*|[^\s/?#:@\[]*:(?!\d+(?:[/?#\s""']|$))[^\s]*|(?<=""[a-zA-Z][a-zA-Z0-9+.\-]*://)[^/?#""]*)@")]
         private static partial Regex REG_URL_CREDENTIALS();
 
-        [GeneratedRegex(@"^([a-zA-Z][a-zA-Z0-9+.\-]*://)([^\s/?#]*)@")]
+        // In a single URL. When the password has `/`, `?` or `#`, what comes before looks like a host with a port that is not a number.
+        [GeneratedRegex(@"^([a-zA-Z][a-zA-Z0-9+.\-]*://)(?:([^/?#]*)|([^/?#:@\[]*:(?!\d*(?:[/?#]|$)).*))@")]
         private static partial Regex REG_PASSWORD_IN_URL();
 
         private static readonly Regex[] URL_FORMATS = [
@@ -49,13 +51,21 @@ namespace SourceGit.Models
         /// </summary>
         public static string HidePassword(string url)
         {
-            return string.IsNullOrEmpty(url) ? url : REG_URL_CREDENTIALS().Replace(url, static m =>
-            {
-                var scheme = m.Groups[1].Value;
-                var user = m.Groups[2].Value.Split(':', 2)[0];
-                var isHTTP = scheme.StartsWith("http", StringComparison.OrdinalIgnoreCase);
-                return user.Length == 0 || (isHTTP && LooksLikeToken(user)) ? $"{scheme}***@" : $"{scheme}{user}@";
-            });
+            if (string.IsNullOrEmpty(url))
+                return url;
+
+            var single = REG_PASSWORD_IN_URL().Match(url);
+            return single.Success ?
+                HideCredentials(single) + REG_URL_CREDENTIALS().Replace(url[single.Length..], HideCredentials) :
+                REG_URL_CREDENTIALS().Replace(url, HideCredentials);
+        }
+
+        private static string HideCredentials(Match m)
+        {
+            var scheme = m.Groups[1].Value;
+            var user = m.Value[scheme.Length..^1].Split(':', 2)[0];
+            var isHTTP = scheme.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+            return user.Length == 0 || (isHTTP && LooksLikeToken(user)) ? $"{scheme}***@" : $"{scheme}{user}@";
         }
 
         public static bool HasPassword(string url)
@@ -73,8 +83,13 @@ namespace SourceGit.Models
 
             var match = REG_PASSWORD_IN_URL().Match(url);
             var scheme = match.Groups[1].Value;
-            var parts = match.Groups[2].Value.Split(':', 2);
+            var parts = match.Value[scheme.Length..^1].Split(':', 2);
             var rest = url.Substring(match.Length);
+
+            // It's not possible to know which `@` ends the password, and a part of it could be lost.
+            if (match.Groups[3].Success && match.Groups[3].Value.Contains('@'))
+                return null;
+
             var user = Uri.UnescapeDataString(parts[0]);
             var password = parts.Length > 1 ? Uri.UnescapeDataString(parts[1]) : string.Empty;
 

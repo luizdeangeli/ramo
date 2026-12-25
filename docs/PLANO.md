@@ -29,15 +29,15 @@ Limites conhecidos: o item 3 compara tamanho e data do arquivo, e recusa nomes f
 
 ## B. Credenciais
 
-- [x] **5. URLs com senha ou token.** São recusadas ao clonar e ao criar ou editar remotos e submódulos. Nos remotos que já existem, há um aviso ao abrir o repositório, e a edição do remoto oferece mover a senha para o chaveiro. A URL só muda depois que o Git confirma que a senha foi guardada.
-- [x] **6. Chaveiro sem travar a janela.** As chaves de API são lidas e gravadas fora da interface, com prazo de 60 segundos. O salvamento relê o valor; se ele não conferir, a edição continua aberta e o valor anterior é reposto. Sem chaveiro, a chave não é mais descartada em silêncio.
+- [x] **5. URLs com senha ou token.** São recusadas ao clonar e ao criar ou editar remotos e submódulos. Nos remotos que já existem, há um aviso ao abrir o repositório, e a edição do remoto oferece mover a senha para o chaveiro. Isso inclui senhas com espaço, aspas, `/`, `?` ou `#`. A URL só muda depois que o Git confirma que a senha foi guardada em um lugar definitivo: o `cache`, que a esquece em minutos, não conta.
+- [x] **6. Chaveiro sem travar a janela.** As chaves de API são lidas e gravadas fora da interface, com prazo de 60 segundos. O salvamento relê o valor; se ele não conferir ou o chaveiro der erro, a edição continua aberta e o valor anterior é reposto. Sem chaveiro, a chave não é mais descartada em silêncio.
 - [ ] Publicar junto com a próxima revisão e conferir com o chaveiro real do Ubuntu.
 
-Limites conhecidos: a senha em uma URL exclusiva de push gera o aviso, mas não é movida; o Git a pede de novo. Argumentos extras digitados no clone não são verificados.
+Limites conhecidos: uma senha com `/`, `?` ou `#` que começa só com números antes desse caractere parece uma porta e não é reconhecida. Se ela também tiver `@`, é recusada, mas não é movida. A senha em uma URL exclusiva de push gera o aviso, mas não é movida; o Git a pede de novo. Argumentos extras digitados no clone não são verificados.
 
 ## C. IA
 
-- [x] **7. Destino e consentimento.** Exigir HTTPS fora do próprio computador, não repassar a autorização em redirecionamentos e deixar o histórico de commits opcional e desligado. A decisão vale para o conteúdo exato: se ele mudar, perguntar de novo.
+- [x] **7. Destino e consentimento.** Exigir HTTPS fora do próprio computador, não repassar a autorização em redirecionamentos e deixar o histórico de commits opcional e desligado. A decisão vale para o conteúdo exato e para o servidor: se um deles mudar, perguntar de novo. A chave de um servidor não é usada em outro, e endereços deste computador não passam por proxy.
   *Aceite:* HTTP externo é bloqueado antes da conexão, e um marcador presente só no histórico não sai sem autorização.
 - [x] **8. Limites e cancelamento.** Limitar rodadas e volume lido, e cancelar também a consulta de modelos e os processos.
   *Aceite:* cada limite interrompe o trabalho, e nada continua em segundo plano após o cancelamento.
@@ -59,7 +59,7 @@ Limites conhecidos: servidores de IA em outro computador da rede local também p
 - [x] **9. Stash automático pela identidade.** Pull, checkout e criação de branch reaplicam só o stash que criaram, identificado pelo commit. Se a operação falhar sem mudar nada, o trabalho volta na hora. Se não der para reaplicar, um aviso diz em qual stash ele está. Aplicar e excluir um stash pela lista também usam o commit, não a posição.
 - [x] **10. Cancelamento não é sucesso.** Os comandos distinguem concluído, falhou e cancelado. Cancelar encerra o Git e os processos filhos, com até 10 segundos para ele remover os arquivos de trava. As leituras do histórico, da busca, do blame e dos detalhes do commit também são encerradas.
 - [x] **11. Resultado remoto incerto.** A exclusão de branches mostra o que foi e o que não foi excluído, com o motivo. Se o remoto não responder, nada é excluído. O envio forçado de uma revisão exige que o destino esteja no commit mostrado na janela.
-- [x] **12. Configurações ilegíveis.** O arquivo original é copiado antes de qualquer gravação, com aviso. Se a cópia falhar, nada é gravado sobre ele. Vale para as preferências, a lista de chaves de API e as configurações do repositório.
+- [x] **12. Configurações ilegíveis.** O arquivo original é copiado antes de qualquer gravação, com aviso. Se a cópia falhar, nada é gravado sobre ele. A cópia não se repete a cada abertura, e só o dono do arquivo pode lê-la. Vale para as preferências, a lista de chaves de API e as configurações do repositório.
 - [ ] Publicar junto com a próxima revisão.
 
 Limites conhecidos: o estado da interface de cada repositório (filtros e últimas mensagens) ainda volta ao inicial se o arquivo estiver ilegível. As leituras de branches, tags e stashes, que são curtas, terminam sozinhas após o cancelamento.

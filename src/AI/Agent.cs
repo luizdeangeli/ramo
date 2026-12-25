@@ -12,9 +12,10 @@ namespace SourceGit.AI
         public const int MaxRounds = 20;
         public static readonly TimeSpan MaxTime = TimeSpan.FromMinutes(10);
 
-        public Agent(Service service)
+        public Agent(Service service, string server)
         {
             _service = service;
+            _server = server;
         }
 
         public async Task GenerateCommitMessageAsync(string currentBranch, string changeList, DiffPackage package, bool includeSensitive, Action<string> onUpdate, CancellationToken cancellation)
@@ -23,7 +24,7 @@ namespace SourceGit.AI
                 throw new Exception(App.Text("AIAgent.TooLarge"));
 
             var reader = new DiffReader(package, includeSensitive, changeList.Length);
-            var chatClient = (await _service.GetOpenAIClientAsync(cancellation)).GetChatClient(_service.Model);
+            var chatClient = (await _service.GetOpenAIClientAsync(_server, cancellation)).GetChatClient(_service.Model);
             if (chatClient == null)
                 throw new Exception("Failed to fetch available models from this service. Please check your configuration and try again.");
 
@@ -134,5 +135,6 @@ namespace SourceGit.AI
         }
 
         private readonly Service _service;
+        private readonly string _server;
     }
 }

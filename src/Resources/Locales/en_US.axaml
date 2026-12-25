@@ -35,6 +35,7 @@
   <x:String x:Key="Text.AIAgent.Reading" xml:space="preserve">Reading the changes...</x:String>
   <x:String x:Key="Text.AIAgent.Review" xml:space="preserve">Review Staged Changes with AI</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive" xml:space="preserve">These files may hold passwords, keys or tokens. Nothing was sent yet. What do you want to do?</x:String>
+  <x:String x:Key="Text.AIAgent.Sensitive.Destination" xml:space="preserve">Destination: {0} ({1})</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Messages" xml:space="preserve">(commit messages)</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.SendAll" xml:space="preserve">Send Everything</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Skip" xml:space="preserve">Send without These Files</x:String>
@@ -1167,6 +1168,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.SettingsFile.NotPreserved" xml:space="preserve">The settings in '{0}' could not be read nor copied ({1}). The default values are in use, and nothing will be saved over this file.</x:String>
   <x:String x:Key="Text.SettingsFile.NotSaved" xml:space="preserve">Nothing was saved, because '{0}' could not be read nor copied.</x:String>
   <x:String x:Key="Text.SettingsFile.Preserved" xml:space="preserve">The settings in '{0}' could not be read, so the default values are in use. The original file was kept in '{1}'.</x:String>
+  <x:String x:Key="Text.SettingsFile.PreservedKeys" xml:space="preserve">The API keys in '{0}' could not be read. The original file was kept in '{1}'. It may have keys in plain text: register the keys again, and then delete this copy.</x:String>
   <x:String x:Key="Text.SetUpstream" xml:space="preserve">Set Tracking Branch</x:String>
   <x:String x:Key="Text.SetUpstream.Local" xml:space="preserve">Branch:</x:String>
   <x:String x:Key="Text.SetUpstream.Unset" xml:space="preserve">Unset upstream</x:String>

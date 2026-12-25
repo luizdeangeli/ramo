@@ -60,6 +60,11 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _sensitiveFiles, value);
         }
 
+        public string Destination
+        {
+            get => App.Text("AIAgent.Sensitive.Destination", _service.Name, _service.Server);
+        }
+
         public AIAssistant(Repository repo, AI.Service service, List<Models.Change> changes)
         {
             _repo = repo;
@@ -75,7 +80,7 @@ namespace SourceGit.ViewModels
 
         /// <summary>
         ///     Continues after the user has decided about the files that may hold secrets. The decision is only valid for what is in
-        ///     these files now: if it changes, the user is asked again.
+        ///     these files now and for this server: if any of them changes, the user is asked again.
         /// </summary>
         public async Task ContinueAsync(bool includeSensitive)
         {
@@ -104,16 +109,18 @@ namespace SourceGit.ViewModels
 
             try
             {
+                var server = _service.Server;
                 var package = AI.DiffPackage.Parse(await Commands.ReadForAI.Staged(_repo.FullPath, _amendParent, GetPaths()).ReadAsync(token));
                 token.ThrowIfCancellationRequested();
                 if (package.Files.Count == 0)
                     throw new Exception(App.Text("AIAgent.NoChanges"));
 
                 var sensitive = package.SensitiveFiles;
-                var content = package.GetSensitiveContentId();
+                var content = $"{package.GetSensitiveContentId()} {server}";
                 if (sensitive.Count > 0 && !content.Equals(_decidedContent, StringComparison.Ordinal))
                 {
                     _askedContent = content;
+                    OnPropertyChanged(nameof(Destination));
                     SensitiveFiles = sensitive;
                     IsGenerating = false;
                     return;
@@ -130,7 +137,7 @@ namespace SourceGit.ViewModels
                         builder.AppendLine("Fetching available models...");
                         Text = builder.ToString();
 
-                        var models = await (await _service.GetOpenAIClientAsync(limit.Token)).GetOpenAIModelClient().GetModelsAsync(limit.Token);
+                        var models = await (await _service.GetOpenAIClientAsync(server, limit.Token)).GetOpenAIModelClient().GetModelsAsync(limit.Token);
                         token.ThrowIfCancellationRequested();
 
                         var availableModels = new List<string>();
@@ -167,7 +174,7 @@ namespace SourceGit.ViewModels
                 builder.AppendLine("Asking AI to generate commit message...").AppendLine();
                 Text = builder.ToString();
 
-                await new AI.Agent(_service).GenerateCommitMessageAsync(currentBranchName, SerializeChanges(sensitive), package, _includeSensitive, message =>
+                await new AI.Agent(_service, server).GenerateCommitMessageAsync(currentBranchName, SerializeChanges(sensitive), package, _includeSensitive, message =>
                 {
                     builder.AppendLine(message);
 

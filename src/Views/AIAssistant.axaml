@@ -54,7 +54,10 @@
             Background="{DynamicResource Brush.Contents}"
             IsVisible="{Binding SensitiveFiles.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}">
       <Grid RowDefinitions="Auto,*,Auto">
-        <TextBlock Grid.Row="0" Text="{DynamicResource Text.AIAgent.Sensitive}" TextWrapping="Wrap"/>
+        <StackPanel Grid.Row="0">
+          <TextBlock Text="{DynamicResource Text.AIAgent.Sensitive}" TextWrapping="Wrap"/>
+          <TextBlock Margin="0,8,0,0" Text="{Binding Destination}" TextWrapping="Wrap"/>
+        </StackPanel>
 
         <ScrollViewer Grid.Row="1" Margin="0,12" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
           <ItemsControl ItemsSource="{Binding SensitiveFiles}">

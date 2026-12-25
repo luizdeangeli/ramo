@@ -12,18 +12,36 @@ namespace SourceGit.Models
     {
         /// <summary>
         ///     Copies a file that could not be read. When it returns false, the original is the only copy and must not be changed.
+        ///     The file is read again each time the app starts, so an equal copy is not repeated.
         /// </summary>
-        public static bool Preserve(string file)
+        public static bool Preserve(string file, bool hasSecrets = false)
         {
+            var preserved = hasSecrets ? "SettingsFile.PreservedKeys" : "SettingsFile.Preserved";
+
             try
             {
+                var content = File.ReadAllBytes(file);
+                foreach (var old in Directory.GetFiles(Path.GetDirectoryName(Path.GetFullPath(file))!, $"{Path.GetFileName(file)}.unreadable-*"))
+                {
+                    if (content.AsSpan().SequenceEqual(File.ReadAllBytes(old)))
+                    {
+                        Notify(App.Text(preserved, file, old));
+                        return true;
+                    }
+                }
+
                 var name = $"{file}.unreadable-{DateTime.Now:yyyyMMdd-HHmmss}";
                 var copy = name;
                 for (var i = 2; File.Exists(copy); i++)
                     copy = $"{name}-{i}";
 
-                File.Copy(file, copy);
-                Notify(App.Text("SettingsFile.Preserved", file, copy));
+                using (var stream = new FileStream(copy, NewFile(true)))
+                {
+                    stream.Write(content);
+                    stream.Flush(true);
+                }
+
+                Notify(App.Text(preserved, file, copy));
                 return true;
             }
             catch (Exception e)
@@ -36,10 +54,13 @@ namespace SourceGit.Models
         /// <summary>
         ///     Writes to another file first, and only replaces the original after the content is in the disk.
         /// </summary>
-        public static void Write(string file, string content)
+        public static void Write(string file, string content, bool isPrivate = false)
         {
+            // The permissions are only set on a new file.
             var tmp = $"{file}.tmp";
-            using (var stream = new FileStream(tmp, FileMode.Create, FileAccess.Write))
+            File.Delete(tmp);
+
+            using (var stream = new FileStream(tmp, NewFile(isPrivate)))
             {
                 stream.Write(new UTF8Encoding(false).GetBytes(content));
                 stream.Flush(true);
@@ -60,6 +81,14 @@ namespace SourceGit.Models
                     Notification.Send(null, message, true);
                 _pending.Clear();
             }
+        }
+
+        private static FileStreamOptions NewFile(bool isPrivate)
+        {
+            var options = new FileStreamOptions() { Mode = FileMode.CreateNew, Access = FileAccess.Write };
+            if (isPrivate && !OperatingSystem.IsWindows())
+                options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+            return options;
         }
 
         private static void Notify(string message)

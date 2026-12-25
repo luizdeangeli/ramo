@@ -241,6 +241,7 @@ namespace Ramo.Tests
             Assert.Equal(commit.SHA, box.Run(remote, "rev-parse main"));
         }
 
+        [System.Runtime.Versioning.SupportedOSPlatform("linux")]
         [Theory]
         [InlineData("{ \"Locale\": \"pt_BR\", ")]
         [InlineData("")]
@@ -266,6 +267,20 @@ namespace Ramo.Tests
             File.WriteAllText(pref, "{}");
             Assert.False(Preferences.Load(pref).IsUnreadable);
             Assert.False(Preferences.Load(pref + "-nao-existe").IsUnreadable);
+
+            // A cada abertura o arquivo ilegível é lido de novo, mas a cópia não se repete.
+            var keys = Path.Combine(box.Root, "chaves.json");
+            File.WriteAllText(keys, "{ sk-ficticia");
+            for (var i = 0; i < 3; i++)
+                Assert.True(SettingsFile.Preserve(keys, true));
+            var saved = Assert.Single(Directory.GetFiles(box.Root, "chaves.json.unreadable-*"));
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(saved));
+            File.WriteAllText(keys, "{ outra");
+            Assert.True(SettingsFile.Preserve(keys, true));
+            Assert.Equal(2, Directory.GetFiles(box.Root, "chaves.json.unreadable-*").Length);
+
+            SettingsFile.Write(keys, "[]", true);
+            Assert.Equal(UnixFileMode.UserRead | UnixFileMode.UserWrite, File.GetUnixFileMode(keys));
 
             // Sem conseguir copiar, o original não pode ser alterado.
             Assert.False(SettingsFile.Preserve(Path.Combine(box.Root, "nao-existe")));
