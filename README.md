@@ -118,7 +118,19 @@ REVISION=7 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
 
 `REVISION` é o número no fim da versão do pacote. `AOT=0` gera a versão autocontida comum, a mesma dos pacotes publicados; sem essa opção, o script usa compilação nativa quando encontra o `clang`. As outras opções estão no início do script. Os demais arquivos de empacotamento em `build` são do SourceGit e não foram adaptados.
 
-Os testes automáticos rodam com `dotnet test tests/Ramo.Tests`. O [workflow](.github/workflows/ramo.yml) compila, testa e gera os pacotes a cada envio à `main`; uma tag como `ramo-2026.26-4` também publica a release.
+Os testes automáticos rodam com `dotnet test tests/Ramo.Tests`. O [workflow](.github/workflows/ramo.yml) compila, testa, gera os pacotes e confere se eles abrem, a cada PR e envio à `main`. Para fazer a mesma conferência no seu computador, com `xvfb`, `xauth`, `xdotool` e `imagemagick` instalados:
+
+```sh
+build/scripts/smoke.ramo.sh tela.png build/dist/Ramo-*.AppImage
+```
+
+### Publicar uma versão
+
+1. Escreva as notas em `docs/releases/ramo-<VERSION>-<revisão>.md` e envie uma tag com o mesmo nome, como `ramo-2026.26-9`. O workflow publica uma **pré-release**, que não aparece como a mais recente nem no aviso de atualização do Ramo.
+2. Baixe os pacotes da página da pré-release e confira em um Ubuntu real: abrir, clonar com senha do chaveiro, fazer commit e enviar.
+3. Para promover, edite a release no GitHub, desmarque "Set as a pre-release" e marque "Set as the latest release". Os arquivos são os mesmos que você conferiu.
+
+Se houver um problema, não promova: corrija e publique a revisão seguinte.
 
 ## Dados do usuário
 

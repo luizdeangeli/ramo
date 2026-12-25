@@ -68,6 +68,9 @@ namespace SourceGit.Models
         [JsonPropertyName("tag_name")]
         public string TagName { get; set; }
 
+        [JsonPropertyName("prerelease")]
+        public bool IsPrerelease { get; set; }
+
         [JsonPropertyName("published_at")]
         public DateTime PublishedAt { get; set; }
 
@@ -83,9 +86,9 @@ namespace SourceGit.Models
         [JsonIgnore]
         public string NewVersionStr => PackageVersion.TryParse(TagName, Brand.Id, out var ver) ? ver.ToString() : TagName;
 
-        // Tags in other formats are not packages of this product.
+        // Tags in other formats are not packages of this product, and a pre-release is still being checked.
         [JsonIgnore]
-        public bool IsNewVersion => PackageVersion.TryParse(TagName, Brand.Id, out var ver) && ver.CompareTo(CurrentVersion) > 0;
+        public bool IsNewVersion => !IsPrerelease && PackageVersion.TryParse(TagName, Brand.Id, out var ver) && ver.CompareTo(CurrentVersion) > 0;
 
         [JsonIgnore]
         public string ReleaseDateStr => DateTimeFormat.Format(PublishedAt, true);

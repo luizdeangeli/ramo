@@ -14,7 +14,7 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 | **B. Credenciais** | 5 e 6 | M | Implementada, falta publicar |
 | **C. IA** | 7 e 8 | M | Implementada, falta publicar |
 | **D. Falhas, cancelamento e stash** | 9 a 12 | M | Implementada, falta publicar |
-| **E. Pacotes e publicação** | 13 e 14 | M | A fazer |
+| **E. Pacotes e publicação** | 13 e 14 | M | Implementada, falta a primeira pré-release |
 | **F. Evolução** | 15 a 20 | P/M | Depois da estabilização |
 
 ## A. Proteger o trabalho local
@@ -66,8 +66,11 @@ Limites conhecidos: o estado da interface de cada repositório (filtros e últim
 
 ## E. Pacotes e publicação
 
-- [ ] **13. Provar que os pacotes abrem.** No workflow, abrir o `.deb` instalado e o AppImage em uma tela virtual, com um repositório descartável, e reprovar se a janela não aparecer.
-- [ ] **14. Pré-release com promoção manual.** Publicar como pré-release e promover após a conferência em um Ubuntu real. O aviso de atualização não pode anunciar a candidata.
+- [x] **13. Provar que os pacotes abrem.** A cada PR e envio à `main`, o workflow abre o `.deb` instalado e o AppImage em uma tela virtual, com um repositório descartável. Reprova se a janela não aparecer com o repositório aberto, se ela estiver em branco ou se o aplicativo fechar. As imagens das telas ficam nos artefatos da execução.
+- [x] **14. Pré-release com promoção manual.** A tag publica uma pré-release, que o aviso de atualização não anuncia. Depois da conferência em um Ubuntu real, a promoção é feita na página da release (ver "Publicar uma versão" no `README.md`).
+- [ ] Publicar a revisão 9 como primeira pré-release, conferir e promover.
+
+Limites conhecidos: a conferência automática usa o Ubuntu do GitHub Actions, sem área de trabalho, sem Wayland e sem chaveiro. A tag da revisão 8 aponta para um commit anterior a esta entrega, então ela é publicada direto como versão final.
 
 ## F. Evolução
 
