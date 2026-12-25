@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Threading;
 
 using SourceGit.Models;
 
@@ -90,7 +91,20 @@ namespace Ramo.Tests
         public void Dispose()
         {
             Notification.Raised -= OnNotification;
-            Directory.Delete(Root, true);
+
+            // O aplicativo relê o estado em segundo plano, e esse `git status` pode gravar no `.git` enquanto a pasta é apagada.
+            for (var attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    Directory.Delete(Root, true);
+                    return;
+                }
+                catch (IOException) when (attempt < 50)
+                {
+                    Thread.Sleep(20);
+                }
+            }
         }
 
         private void OnNotification(Notification notification)
