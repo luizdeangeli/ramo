@@ -26,6 +26,7 @@ namespace SourceGit.ViewModels
             _revision = commit.SHA;
 
             Target = commit;
+            _discard = new SafeDiscard(repo);
             DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
                 Models.DealWithLocalChanges.StashAndReapply :
                 Models.DealWithLocalChanges.DoNothing;
@@ -37,6 +38,7 @@ namespace SourceGit.ViewModels
             _revision = tag.SHA;
 
             Target = tag;
+            _discard = new SafeDiscard(repo);
             DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
                 Models.DealWithLocalChanges.StashAndReapply :
                 Models.DealWithLocalChanges.DoNothing;
@@ -69,7 +71,7 @@ namespace SourceGit.ViewModels
             {
                 succ = await new Commands.Checkout(_repo.FullPath)
                     .Use(log)
-                    .CommitAsync(_revision, false);
+                    .CommitAsync(_revision);
             }
             else if (DealWithLocalChanges == Models.DealWithLocalChanges.StashAndReapply)
             {
@@ -87,13 +89,20 @@ namespace SourceGit.ViewModels
 
                 succ = await new Commands.Checkout(_repo.FullPath)
                     .Use(log)
-                    .CommitAsync(_revision, false);
+                    .CommitAsync(_revision);
             }
             else
             {
+                if (!await _discard.RunAsync(log))
+                {
+                    log.Complete();
+                    _repo.MarkWorkingCopyDirtyManually();
+                    return false;
+                }
+
                 succ = await new Commands.Checkout(_repo.FullPath)
                     .Use(log)
-                    .CommitAsync(_revision, true);
+                    .CommitAsync(_revision);
             }
 
             if (succ)
@@ -107,6 +116,7 @@ namespace SourceGit.ViewModels
         }
 
         private readonly Repository _repo = null;
+        private readonly SafeDiscard _discard = null;
         private readonly string _revision = string.Empty;
     }
 }

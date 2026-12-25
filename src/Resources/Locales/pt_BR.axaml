@@ -497,17 +497,20 @@
   <x:String x:Key="Text.DirtyState.UpToDate" xml:space="preserve">Já está atualizado</x:String>
   <x:String x:Key="Text.Discard" xml:space="preserve">Descartar alterações</x:String>
   <x:String x:Key="Text.Discard.All" xml:space="preserve">Todas as alterações locais na cópia de trabalho.</x:String>
+  <x:String x:Key="Text.Discard.Blocked" xml:space="preserve">"{0}" está no lugar de um arquivo ou de uma pasta que o Git rastreia, e o descarte o apagaria. Nada foi alterado. Mova-o para outro lugar e tente de novo.</x:String>
   <x:String x:Key="Text.Discard.Changes" xml:space="preserve">Alterações:</x:String>
+  <x:String x:Key="Text.Discard.DirtySubmodule" xml:space="preserve">O submódulo "{0}" tem alterações sem commit. Nada foi alterado. Abra o submódulo e faça o commit ou o descarte por lá.</x:String>
   <x:String x:Key="Text.Discard.IncludeIgnored" xml:space="preserve">Incluir arquivos ignorados</x:String>
   <x:String x:Key="Text.Discard.IncludeModified" xml:space="preserve">Incluir arquivos modificados/excluídos</x:String>
   <x:String x:Key="Text.Discard.IncludeUntracked" xml:space="preserve">Incluir arquivos não rastreados</x:String>
   <x:String x:Key="Text.Discard.Kept" xml:space="preserve">Repositórios dentro da pasta não são apagados e foram mantidos: {0}</x:String>
-  <x:String x:Key="Text.Discard.NestedRepository" xml:space="preserve">"{0}" é outro repositório Git. Nada foi alterado. Desmarque-o ou apague-o pelo gerenciador de arquivos.</x:String>
+  <x:String x:Key="Text.Discard.NestedRepository" xml:space="preserve">"{0}" é um submódulo ou outro repositório Git. Nada foi alterado. Tire-o da seleção. Para excluí-lo, use o menu de submódulos ou o gerenciador de arquivos.</x:String>
   <x:String x:Key="Text.Discard.Nothing" xml:space="preserve">Marque pelo menos uma opção.</x:String>
-  <x:String x:Key="Text.Discard.Outdated" xml:space="preserve">"{0}" mudou depois que a lista foi exibida. Nada foi alterado. Confira os arquivos e tente de novo.</x:String>
+  <x:String x:Key="Text.Discard.Outdated" xml:space="preserve">"{0}" mudou depois que a janela foi aberta. Nada foi alterado. Confira o arquivo e confirme de novo.</x:String>
   <x:String x:Key="Text.Discard.StateUnknown" xml:space="preserve">Não foi possível ler o estado do repositório. Nada foi alterado. {0}</x:String>
   <x:String x:Key="Text.Discard.Total" xml:space="preserve">{0} alterações serão descartadas</x:String>
   <x:String x:Key="Text.Discard.TrashFailed" xml:space="preserve">Não foi possível mover "{0}" para a lixeira: {1}&#x0a;A operação parou aqui. Arquivos que já estão na lixeira: {2}.</x:String>
+  <x:String x:Key="Text.Discard.UnsupportedName" xml:space="preserve">O nome de "{0}" não está em UTF-8, e o Ramo não consegue tratá-lo com segurança. Nada foi alterado. Use o terminal para esse arquivo.</x:String>
   <x:String x:Key="Text.Discard.Warning" xml:space="preserve">As alterações em arquivos rastreados não podem ser recuperadas. Para guardá-las, use o stash. Os arquivos novos vão para a lixeira, e os ignorados são apagados de vez.</x:String>
   <x:String x:Key="Text.DiscardDialog.All" xml:space="preserve">Redefinir tudo</x:String>
   <x:String x:Key="Text.DiscardDialog.All.Sure" xml:space="preserve">Redefinir tudo</x:String>

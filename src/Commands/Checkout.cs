@@ -12,24 +12,20 @@ namespace SourceGit.Commands
             Context = repo;
         }
 
-        public async Task<bool> BranchAsync(string branch, bool force)
+        public async Task<bool> BranchAsync(string branch)
         {
             var builder = new StringBuilder();
             builder.Append("checkout --progress ");
-            if (force)
-                builder.Append("--force ");
             builder.Append(branch);
 
             Args = builder.ToString();
             return await ExecAsync().ConfigureAwait(false);
         }
 
-        public async Task<bool> BranchAsync(string branch, string basedOn, bool force, bool allowOverwrite)
+        public async Task<bool> BranchAsync(string branch, string basedOn, bool allowOverwrite)
         {
             var builder = new StringBuilder();
             builder.Append("checkout --progress ");
-            if (force)
-                builder.Append("--force ");
             builder.Append(allowOverwrite ? "-B " : "-b ");
             builder.Append(branch);
             builder.Append(" ");
@@ -39,10 +35,9 @@ namespace SourceGit.Commands
             return await ExecAsync().ConfigureAwait(false);
         }
 
-        public async Task<bool> CommitAsync(string commitId, bool force)
+        public async Task<bool> CommitAsync(string commitId)
         {
-            var option = force ? "--force" : string.Empty;
-            Args = $"checkout {option} --detach --progress {commitId}";
+            Args = $"checkout --detach --progress {commitId}";
             return await ExecAsync().ConfigureAwait(false);
         }
 

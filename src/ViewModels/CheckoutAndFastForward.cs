@@ -31,6 +31,7 @@ namespace SourceGit.ViewModels
             LocalBranch = localBranch;
             RemoteBranch = remoteBranch;
 
+            _discard = new SafeDiscard(repo);
             DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
                 Models.DealWithLocalChanges.StashAndReapply :
                 Models.DealWithLocalChanges.DoNothing;
@@ -63,7 +64,7 @@ namespace SourceGit.ViewModels
             {
                 succ = await new Commands.Checkout(_repo.FullPath)
                     .Use(log)
-                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, false, true);
+                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, true);
             }
             else if (DealWithLocalChanges == Models.DealWithLocalChanges.StashAndReapply)
             {
@@ -81,13 +82,20 @@ namespace SourceGit.ViewModels
 
                 succ = await new Commands.Checkout(_repo.FullPath)
                     .Use(log)
-                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, false, true);
+                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, true);
             }
             else
             {
+                if (!await _discard.RunAsync(log))
+                {
+                    log.Complete();
+                    _repo.MarkWorkingCopyDirtyManually();
+                    return false;
+                }
+
                 succ = await new Commands.Checkout(_repo.FullPath)
                     .Use(log)
-                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, true, true);
+                    .BranchAsync(LocalBranch.Name, RemoteBranch.Head, true);
             }
 
             if (succ)
@@ -114,5 +122,6 @@ namespace SourceGit.ViewModels
         }
 
         private Repository _repo;
+        private readonly SafeDiscard _discard = null;
     }
 }

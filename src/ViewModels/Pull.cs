@@ -74,6 +74,7 @@ namespace SourceGit.ViewModels
                 fastForward = config.Get("merge.ff");
             Options = new Models.MergeOptions() { Rebase = repo.UIStates.PreferRebaseInsteadOfMerge }.WithFastForwardConfig(fastForward);
 
+            _discard = new SafeDiscard(repo);
             DealWithLocalChanges = Preferences.Instance.UseStashAndReapplyByDefault ?
                 Models.DealWithLocalChanges.StashAndReapply :
                 Models.DealWithLocalChanges.DoNothing;
@@ -177,12 +178,8 @@ namespace SourceGit.ViewModels
                 }
                 else
                 {
-                    var discarded = await Commands.Discard.AllAsync(_repo.FullPath, true, false, false, log);
-                    if (!discarded.IsSuccess)
+                    if (!await _discard.RunAsync(log))
                     {
-                        if (discarded.Describe() is { Length: > 0 } message)
-                            _repo.SendNotification(message, true);
-
                         log.Complete();
                         _repo.MarkWorkingCopyDirtyManually();
                         _cancellation = null;
@@ -258,6 +255,7 @@ namespace SourceGit.ViewModels
         }
 
         private readonly Repository _repo = null;
+        private readonly SafeDiscard _discard = null;
         private Models.Remote _selectedRemote = null;
         private List<Models.Branch> _remoteBranches = null;
         private Models.Branch _selectedBranch = null;

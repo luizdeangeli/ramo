@@ -493,17 +493,20 @@
   <x:String x:Key="Text.DirtyState.UpToDate" xml:space="preserve">Already Up-To-Date</x:String>
   <x:String x:Key="Text.Discard" xml:space="preserve">Discard Changes</x:String>
   <x:String x:Key="Text.Discard.All" xml:space="preserve">All local changes in working copy.</x:String>
+  <x:String x:Key="Text.Discard.Blocked" xml:space="preserve">"{0}" took the place of a tracked file or folder, and discarding would delete it. Nothing was changed. Move it to another place and try again.</x:String>
   <x:String x:Key="Text.Discard.Changes" xml:space="preserve">Changes:</x:String>
+  <x:String x:Key="Text.Discard.DirtySubmodule" xml:space="preserve">The submodule "{0}" has changes that were not committed. Nothing was changed. Open the submodule and commit or discard them there.</x:String>
   <x:String x:Key="Text.Discard.IncludeIgnored" xml:space="preserve">Include ignored files</x:String>
   <x:String x:Key="Text.Discard.IncludeModified" xml:space="preserve">Include modified/deleted files</x:String>
   <x:String x:Key="Text.Discard.IncludeUntracked" xml:space="preserve">Include untracked files</x:String>
   <x:String x:Key="Text.Discard.Kept" xml:space="preserve">Repositories inside this folder are not deleted and were kept: {0}</x:String>
-  <x:String x:Key="Text.Discard.NestedRepository" xml:space="preserve">"{0}" is another Git repository. Nothing was changed. Uncheck it, or delete it with the file manager.</x:String>
+  <x:String x:Key="Text.Discard.NestedRepository" xml:space="preserve">"{0}" is a submodule or another Git repository. Nothing was changed. Leave it out of the selection. To delete it, use the submodule menu or the file manager.</x:String>
   <x:String x:Key="Text.Discard.Nothing" xml:space="preserve">Check at least one option.</x:String>
-  <x:String x:Key="Text.Discard.Outdated" xml:space="preserve">"{0}" changed after the list was shown. Nothing was changed. Check the files and try again.</x:String>
+  <x:String x:Key="Text.Discard.Outdated" xml:space="preserve">"{0}" changed after the dialog was opened. Nothing was changed. Check the file and confirm again.</x:String>
   <x:String x:Key="Text.Discard.StateUnknown" xml:space="preserve">Couldn't read the state of the repository. Nothing was changed. {0}</x:String>
   <x:String x:Key="Text.Discard.Total" xml:space="preserve">{0} changes will be discarded</x:String>
   <x:String x:Key="Text.Discard.TrashFailed" xml:space="preserve">Couldn't move "{0}" to the trash: {1}&#x0a;The operation stopped here. Files already in the trash: {2}.</x:String>
+  <x:String x:Key="Text.Discard.UnsupportedName" xml:space="preserve">The name of "{0}" is not valid UTF-8, and Ramo can't handle it safely. Nothing was changed. Use the terminal for this file.</x:String>
   <x:String x:Key="Text.Discard.Warning" xml:space="preserve">Changes to tracked files can't be recovered. To keep them, use a stash. New files go to the trash, and ignored files are deleted for good.</x:String>
   <x:String x:Key="Text.DiscardDialog.All" xml:space="preserve">Reset All</x:String>
   <x:String x:Key="Text.DiscardDialog.All.Sure" xml:space="preserve">Reset All</x:String>

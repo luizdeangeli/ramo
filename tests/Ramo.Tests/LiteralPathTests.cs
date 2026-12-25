@@ -67,7 +67,8 @@ namespace Ramo.Tests
             using var box = new GitSandbox();
             var repo = Setup(box);
 
-            var rs = await SourceGit.Commands.Discard.ChangesAsync(repo, [new Change() { Path = name, WorkTree = ChangeState.Modified }], null);
+            List<Change> changes = [new Change() { Path = name, WorkTree = ChangeState.Modified }];
+            var rs = await SourceGit.Commands.Discard.ChangesAsync(repo, changes, await DiscardPreview.CaptureAsync(repo, changes), null);
             Assert.True(rs.IsSuccess, string.Join('\n', box.Errors));
             AssertOnly(repo, name, "original");
         }

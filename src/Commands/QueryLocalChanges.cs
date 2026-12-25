@@ -120,6 +120,8 @@ namespace SourceGit.Commands
                 change.Path = ordinary[8];
                 change.Index = index;
                 change.WorkTree = worktree;
+                change.IsSubmoduleInHead = ordinary[3] == SUBMODULE_MODE;
+                change.IsSubmoduleInIndex = ordinary[4] == SUBMODULE_MODE;
                 return change;
             }
 
@@ -134,6 +136,8 @@ namespace SourceGit.Commands
                 change.Path = renamed[9];
                 change.Index = Models.Change.ParseState(line[2]);
                 change.WorkTree = Models.Change.ParseState(line[3]);
+                change.IsSubmoduleInHead = renamed[3] == SUBMODULE_MODE;
+                change.IsSubmoduleInIndex = renamed[4] == SUBMODULE_MODE;
                 hasOriginalPath = true;
                 return change;
             }
@@ -164,5 +168,7 @@ namespace SourceGit.Commands
 
             return null;
         }
+
+        private const string SUBMODULE_MODE = "160000";
     }
 }

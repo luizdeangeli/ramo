@@ -8,6 +8,9 @@ namespace SourceGit.Models
         StateUnknown,
         Outdated,
         NestedRepository,
+        DirtySubmodule,
+        Blocked,
+        UnsupportedName,
         TrashFailed,
         GitFailed,
     }
@@ -29,7 +32,7 @@ namespace SourceGit.Models
         public int Trashed { get; init; } = 0;
 
         /// <summary>
-        ///     Nested repositories, which are never deleted.
+        ///     Nested repositories and submodules, which are never deleted.
         /// </summary>
         public List<string> Kept { get; init; } = [];
 
@@ -45,6 +48,9 @@ namespace SourceGit.Models
                 DiscardStatus.StateUnknown => App.Text("Discard.StateUnknown", Error),
                 DiscardStatus.Outdated => App.Text("Discard.Outdated", Path),
                 DiscardStatus.NestedRepository => App.Text("Discard.NestedRepository", Path),
+                DiscardStatus.DirtySubmodule => App.Text("Discard.DirtySubmodule", Path),
+                DiscardStatus.Blocked => App.Text("Discard.Blocked", Path),
+                DiscardStatus.UnsupportedName => App.Text("Discard.UnsupportedName", Path),
                 DiscardStatus.TrashFailed => App.Text("Discard.TrashFailed", Path, Error, Trashed),
                 DiscardStatus.Done when Kept.Count > 0 => App.Text("Discard.Kept", string.Join(", ", Kept)),
                 _ => string.Empty,

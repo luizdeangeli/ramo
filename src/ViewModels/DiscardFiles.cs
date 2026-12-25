@@ -76,6 +76,7 @@ namespace SourceGit.ViewModels
                 Files.Add(file);
             }
 
+            _preview = Commands.DiscardPreview.CaptureAsync(repo.FullPath, Files.ConvertAll(x => x.Change));
             _isAllChecked = Files.Count > 0 && Files.TrueForAll(x => x.IsChecked);
         }
 
@@ -100,7 +101,11 @@ namespace SourceGit.ViewModels
                     changes.Add(file.Change);
             }
 
-            var rs = await Commands.Discard.ChangesAsync(_repo.FullPath, changes, log);
+            var rs = await Commands.Discard.ChangesAsync(_repo.FullPath, changes, await _preview, log);
+
+            // The dialog stays open. Confirming again accepts the files as they are now.
+            if (rs.Status == Models.DiscardStatus.Outdated)
+                _preview = Commands.DiscardPreview.CaptureAsync(_repo.FullPath, Files.ConvertAll(x => x.Change));
 
             log.Complete();
 
@@ -122,6 +127,7 @@ namespace SourceGit.ViewModels
         }
 
         private readonly Repository _repo = null;
+        private Task<Commands.DiscardPreview> _preview = null;
         private bool _isAllChecked = false;
         private bool _isUpdatingAll = false;
         private bool _isNothingChecked = false;
