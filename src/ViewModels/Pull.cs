@@ -179,7 +179,17 @@ namespace SourceGit.ViewModels
                 }
                 else
                 {
-                    await Commands.Discard.AllAsync(_repo.FullPath, true, false, false, log);
+                    var discarded = await Commands.Discard.AllAsync(_repo.FullPath, true, false, false, log);
+                    if (!discarded.IsSuccess)
+                    {
+                        if (discarded.Describe() is { Length: > 0 } message)
+                            _repo.SendNotification(message, true);
+
+                        log.Complete();
+                        _repo.MarkWorkingCopyDirtyManually();
+                        _cancellation = null;
+                        return false;
+                    }
                 }
             }
 

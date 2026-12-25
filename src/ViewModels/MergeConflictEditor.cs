@@ -201,10 +201,9 @@ namespace SourceGit.ViewModels
                 await File.WriteAllTextAsync(fullPath, builder.ToString());
 
                 // Stage the file
-                var pathSpecFile = Path.GetTempFileName();
-                await File.WriteAllTextAsync(pathSpecFile, _filePath);
-                await new Commands.Add(_repo.FullPath, pathSpecFile).ExecAsync();
-                File.Delete(pathSpecFile);
+                await Commands.PathspecFile.UseAsync(
+                    [_filePath],
+                    file => new Commands.Add(_repo.FullPath, file).ExecAsync());
 
                 _repo.MarkWorkingCopyDirtyManually();
                 return true;

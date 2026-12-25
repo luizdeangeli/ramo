@@ -1,6 +1,4 @@
-using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading.Tasks;
 
 namespace SourceGit.ViewModels
@@ -31,38 +29,15 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog("Remove Files");
             Use(log);
 
-            var tracked = new List<string>();
-            var succ = true;
-            try
-            {
-                foreach (var change in Files)
-                {
-                    if (change.WorkTree != Models.ChangeState.Untracked)
-                    {
-                        tracked.Add(change.Path);
-                        continue;
-                    }
-
-                    var fullPath = Native.OS.GetAbsPath(_repo.FullPath, change.Path);
-                    if (Directory.Exists(fullPath))
-                        Directory.Delete(fullPath, true);
-                    else
-                        File.Delete(fullPath);
-                }
-            }
-            catch (Exception e)
-            {
-                _repo.SendNotification(e.Message, true);
-                succ = false;
-            }
-
-            if (succ && tracked.Count > 0)
-                succ = await new Commands.Remove(_repo.FullPath, tracked).Use(log).ExecAsync();
-
+            var rs = await Commands.Discard.RemoveAsync(_repo.FullPath, Files, log);
             log.Complete();
+
+            if (rs.Describe() is { Length: > 0 } message)
+                _repo.SendNotification(message, !rs.IsSuccess);
+
             _repo.WorkingCopy.SelectedUnstaged = new ChangeSelection(null);
             _repo.MarkWorkingCopyDirtyManually();
-            return succ;
+            return rs.IsSuccess;
         }
 
         private readonly Repository _repo = null;

@@ -12,6 +12,7 @@ namespace Ramo.Tests
     /// </summary>
     public sealed class GitSandbox : IDisposable
     {
+        public static string DataHome { get; } = Directory.CreateTempSubdirectory("ramo-tests-data-").FullName;
         public string Root { get; } = Directory.CreateTempSubdirectory("ramo-tests-").FullName;
         public List<string> Errors { get; } = [];
 
@@ -24,6 +25,9 @@ namespace Ramo.Tests
             Environment.SetEnvironmentVariable("GIT_AUTHOR_EMAIL", "teste@example.com");
             Environment.SetEnvironmentVariable("GIT_COMMITTER_NAME", "Teste");
             Environment.SetEnvironmentVariable("GIT_COMMITTER_EMAIL", "teste@example.com");
+            // Os testes que descartam arquivos não podem usar a lixeira de quem os executa.
+            Environment.SetEnvironmentVariable("XDG_DATA_HOME", DataHome);
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => Directory.Delete(DataHome, true);
             SourceGit.Native.OS.GitExecutable = "git";
         }
 

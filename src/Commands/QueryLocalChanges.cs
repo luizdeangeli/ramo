@@ -25,6 +25,11 @@ namespace SourceGit.Commands
             Args = builder.ToString();
         }
 
+        /// <summary>
+        ///     Not empty when the state could not be read. In this case, the result does not mean that there are no changes.
+        /// </summary>
+        public string Error { get; private set; } = string.Empty;
+
         public async Task<List<Models.Change>> GetResultAsync()
         {
             var outs = new List<Models.Change>();
@@ -57,6 +62,7 @@ namespace SourceGit.Commands
                     });
                 }
 
+                var stderr = proc.StandardError.ReadToEndAsync(CancellationToken);
                 using var ms = new MemoryStream();
                 await proc.StandardOutput.BaseStream.CopyToAsync(ms, CancellationToken).ConfigureAwait(false);
 
@@ -90,14 +96,19 @@ namespace SourceGit.Commands
                     }
                 }
 
+                var err = await stderr.ConfigureAwait(false);
+                await proc.WaitForExitAsync(CancellationToken).ConfigureAwait(false);
+                if (proc.ExitCode != 0)
+                    Error = string.IsNullOrWhiteSpace(err) ? $"git status: {proc.ExitCode}" : err.Trim();
+
                 lock (capturedLock)
                 {
                     captured.Process = null;
                 }
             }
-            catch
+            catch (Exception e)
             {
-                // Ignore exceptions.
+                Error = e.Message;
             }
 
             return outs;

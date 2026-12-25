@@ -11,7 +11,7 @@ namespace SourceGit.Commands
             Context = repo;
 
             var builder = new StringBuilder();
-            builder.Append(keepInWorkTree ? "rm -f --cached --" : "rm -f --");
+            builder.Append(keepInWorkTree ? "--literal-pathspecs rm -f --cached --" : "--literal-pathspecs rm -f --");
             foreach (var file in files)
                 builder.Append(' ').Append(file.Quoted());
 
