@@ -71,10 +71,10 @@ namespace Ramo.Tests
         [InlineData(null)]
         [InlineData("---")]
         [InlineData("")]
-        public void SemConhecerORemotoOForceUsaAReferenciaLocal(string head)
+        public void SemConhecerORemotoOForceExigeQueABranchNaoExista(string head)
         {
             var target = new PushTarget("a", "b") { Force = true, ExpectedHead = head };
-            Assert.Equal("--force-with-lease=refs/heads/b", target.ToLease());
+            Assert.Equal("--force-with-lease=refs/heads/b:", target.ToLease());
             Assert.Equal(string.Empty, new PushTarget("a", "b") { ExpectedHead = new string('a', 40) }.ToLease());
         }
 
@@ -154,15 +154,24 @@ namespace Ramo.Tests
         }
 
         [Fact]
-        public async Task ForceDeUmaBranchSoSemConhecerOCommitDoRemoto()
+        public async Task ForceDeUmaBranchNovaNaoSobrescreveAQueOutraPessoaCriou()
         {
             using var box = new GitSandbox();
             var (repo, server) = Setup(box);
-            box.Run(repo, "commit --amend -m trocado");
+            var target = new PushTarget("nova", "nova") { Force = true };
 
-            Assert.False(await Push(repo, new PushTarget("main", "main")).ExecAsync());
-            Assert.True(await Push(repo, new PushTarget("main", "main") { Force = true, ExpectedHead = "---" }).ExecAsync());
-            Assert.Equal(box.Run(repo, "rev-parse main"), box.Run(server, "rev-parse main"));
+            // Outra pessoa cria a branch, e o fetch automático a traz enquanto o diálogo está aberto.
+            var other = Clone(box, server);
+            box.Commit(other, "b.txt", "b\n", "de outra pessoa");
+            box.Run(other, "push origin main:nova");
+            box.Run(repo, "fetch origin");
+
+            Assert.False(await Push(repo, target).ExecAsync());
+            Assert.Contains("stale info", Assert.Single(box.Errors));
+            Assert.Equal(box.Run(other, "rev-parse main"), box.Run(server, "rev-parse nova"));
+
+            Assert.True(await Push(repo, new PushTarget("nova", "outra") { Force = true, ExpectedHead = "---" }).ExecAsync());
+            Assert.Equal(box.Run(repo, "rev-parse nova"), box.Run(server, "rev-parse outra"));
         }
 
         [Fact]

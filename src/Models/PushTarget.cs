@@ -11,8 +11,8 @@ namespace SourceGit.Models
         public string Remote { get; }
 
         /// <summary>
-        ///     Overwrites the remote branch, but only while it's still at `ExpectedHead` (or at the remote-tracking branch
-        ///     when it's not known).
+        ///     Overwrites the remote branch, but only while it's still at `ExpectedHead`. When there is none, the
+        ///     branch was not known when the user has decided, so it must still not exist.
         /// </summary>
         public bool Force { get; init; } = false;
         public string ExpectedHead { get; init; } = null;
@@ -40,7 +40,7 @@ namespace SourceGit.Models
                 return string.Empty;
 
             var lease = $"--force-with-lease=refs/heads/{Remote}";
-            return ExpectedHead != null && REG_SHA().IsMatch(ExpectedHead) ? $"{lease}:{ExpectedHead}" : lease;
+            return ExpectedHead != null && REG_SHA().IsMatch(ExpectedHead) ? $"{lease}:{ExpectedHead}" : $"{lease}:";
         }
 
         [GeneratedRegex(@"^[0-9a-f]{40,64}$")]

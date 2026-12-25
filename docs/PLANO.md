@@ -56,13 +56,13 @@ Limites conhecidos: servidores de IA em outro computador da rede local também p
 
 ## D. Falhas, cancelamento e stash
 
-- [x] **9. Stash automático pela identidade.** Pull, checkout e criação de branch reaplicam só o stash que criaram, identificado pelo commit. Se a operação falhar sem mudar nada, o trabalho volta na hora. Se não der para reaplicar, um aviso diz em qual stash ele está. Aplicar e excluir um stash pela lista também usam o commit, não a posição.
+- [x] **9. Stash automático pela identidade.** Pull, checkout e criação de branch reaplicam só o stash que criaram, identificado pelo commit. Se a operação falhar sem mudar nada, o trabalho volta na hora. Se não der para reaplicar, um aviso diz em qual stash ele está. Se voltar com conflitos, o aviso diz para não aplicar o stash de novo. Se a lista de stashes não puder ser lida, a operação não começa. Aplicar e excluir um stash pela lista também usam o commit, não a posição.
 - [x] **10. Cancelamento não é sucesso.** Os comandos distinguem concluído, falhou e cancelado. Cancelar encerra o Git e os processos filhos, com até 10 segundos para ele remover os arquivos de trava. As leituras do histórico, da busca, do blame e dos detalhes do commit também são encerradas.
-- [x] **11. Resultado remoto incerto.** A exclusão de branches mostra o que foi e o que não foi excluído, com o motivo. Se o remoto não responder, nada é excluído. O envio forçado de uma revisão exige que o destino esteja no commit mostrado na janela.
+- [x] **11. Resultado remoto incerto.** A exclusão de branches mostra o que foi e o que não foi excluído, com o motivo. Se o remoto não responder, nada é excluído. Um branch remoto só é excluído se ainda estiver no commit que o Ramo conhece. Todo envio forçado exige que o destino esteja no commit mostrado na janela ou, se for um branch novo, que ele ainda não exista. Depois de um push cancelado ou interrompido, o Ramo consulta o remoto e diz se chegou, se não chegou ou se não foi possível confirmar.
 - [x] **12. Configurações ilegíveis.** O arquivo original é copiado antes de qualquer gravação, com aviso. Se a cópia falhar, nada é gravado sobre ele. A cópia não se repete a cada abertura, e só o dono do arquivo pode lê-la. Vale para as preferências, a lista de chaves de API e as configurações do repositório.
 - [ ] Publicar junto com a próxima revisão.
 
-Limites conhecidos: o estado da interface de cada repositório (filtros e últimas mensagens) ainda volta ao inicial se o arquivo estiver ilegível. As leituras de branches, tags e stashes, que são curtas, terminam sozinhas após o cancelamento.
+Limites conhecidos: a consulta depois do push não pede senha, então sem senha guardada o resultado é "não confirmado", assim como o das tags enviadas junto. O estado da interface de cada repositório (filtros e últimas mensagens) ainda volta ao inicial se o arquivo estiver ilegível. As leituras de branches, tags e stashes, que são curtas, terminam sozinhas após o cancelamento.
 
 ## E. Pacotes e publicação
 

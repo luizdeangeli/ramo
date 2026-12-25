@@ -52,16 +52,20 @@ namespace SourceGit.ViewModels
             var token = _cancellation.Token;
 
             var remote = _repo.Remotes.Find(x => x.Name.Equals(RemoteBranch.Remote, StringComparison.Ordinal));
-            var succ = await new Commands.Push(
+            var push = new Commands.Push(
                 _repo.FullPath,
                 Revision,
                 remote,
                 RemoteBranch,
-                Force ? ExpectedHead : null).WithCancellation(token).Use(log).ExecAsync();
+                Force ? ExpectedHead : null);
+            var succ = await push.WithCancellation(token).Use(log).ExecAsync();
 
             // The error of git doesn't say that nothing was overwritten nor what to do.
             if (!succ && log.Content.Contains("(stale info)", StringComparison.Ordinal))
                 _repo.SendNotification(App.Text("PushBranches.RemoteChanged"), true);
+
+            if (!succ)
+                succ = await PushConfirmation.CheckAsync(_repo, remote, new() { [RemoteBranch.Name] = Revision.SHA }, false, push, log);
 
             log.Complete();
 

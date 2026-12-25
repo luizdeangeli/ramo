@@ -326,22 +326,31 @@ namespace SourceGit.ViewModels
                     await item.QueryBehindAsync(_repo.FullPath);
             }
 
-            var succ = await new Commands.Push(
+            var push = new Commands.Push(
                 _repo.FullPath,
                 _selectedRemote,
                 selected.ConvertAll(x => x.ToPushTarget(force)),
                 PushAllTags,
                 IsCheckSubmodulesVisible && CheckSubmodules,
                 false,
-                NoVerify).WithCancellation(token).Use(log).ExecAsync();
+                NoVerify);
+            var succ = await push.WithCancellation(token).Use(log).ExecAsync();
 
             // A lease was refused: there are new commits in the remote that the user didn't see when choosing to force the push.
             if (!succ && log.Content.Contains("(stale info)", StringComparison.Ordinal))
                 Error = App.Text("PushBranches.RemoteChanged");
 
+            if (!succ)
+            {
+                var targets = new Dictionary<string, string>();
+                foreach (var item in selected)
+                    targets[item.Target] = $"refs/heads/{item.Local.Name}";
+                succ = await PushConfirmation.CheckAsync(_repo, _selectedRemote, targets, PushAllTags, push, log);
+            }
+
             // `git push -u` applies to every refspec. Set the upstream of the chosen branches here instead of running a second push,
             // which would ask for the credentials again.
-            if (!token.IsCancellationRequested)
+            if (succ || !token.IsCancellationRequested)
             {
                 foreach (var item in selected)
                 {

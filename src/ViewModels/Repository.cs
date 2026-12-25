@@ -1692,7 +1692,15 @@ namespace SourceGit.ViewModels
 
             Task.Run(async () =>
             {
-                var stashes = await new Commands.QueryStashes(FullPath).GetResultAsync().ConfigureAwait(false);
+                var query = new Commands.QueryStashes(FullPath);
+                var stashes = await query.GetResultAsync().ConfigureAwait(false);
+                if (query.Error.Length > 0)
+                {
+                    // An empty list would look like the stashes were lost.
+                    SendNotification(query.Error, true);
+                    return;
+                }
+
                 Dispatcher.UIThread.Post(() =>
                 {
                     if (token.IsCancellationRequested)

@@ -192,14 +192,34 @@ namespace SourceGit.ViewModels
                 ExpectedHead = _selectedRemoteBranch.Head,
             };
 
-            var succ = await new Commands.Push(
+            var push = new Commands.Push(
                 _repo.FullPath,
                 _selectedRemote,
                 [target],
                 PushAllTags,
                 _repo.Submodules.Count > 0 && CheckSubmodules,
                 _isSetTrackOptionVisible && _tracking,
-                NoVerify).WithCancellation(token).Use(log).ExecAsync();
+                NoVerify);
+            var succ = await push.WithCancellation(token).Use(log).ExecAsync();
+
+            // The error of git doesn't say that nothing was overwritten nor what to do.
+            if (!succ && log.Content.Contains("(stale info)", StringComparison.Ordinal))
+                _repo.SendNotification(App.Text("PushBranches.RemoteChanged"), true);
+
+            if (!succ)
+            {
+                var targets = new Dictionary<string, string>() { [target.Remote] = $"refs/heads/{target.Local}" };
+                succ = await PushConfirmation.CheckAsync(_repo, _selectedRemote, targets, PushAllTags, push, log);
+
+                // Git only does it at the end.
+                if (succ && _isSetTrackOptionVisible && _tracking)
+                {
+                    var config = new Commands.Config(_repo.FullPath);
+                    config.Use(log);
+                    await config.SetAsync($"branch.{target.Local}.remote", _selectedRemote.Name);
+                    await config.SetAsync($"branch.{target.Local}.merge", $"refs/heads/{target.Remote}");
+                }
+            }
 
             log.Complete();
 

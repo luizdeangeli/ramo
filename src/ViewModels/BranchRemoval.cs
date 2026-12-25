@@ -69,9 +69,13 @@ namespace SourceGit.ViewModels
 
                 if (exists == true)
                 {
-                    var push = new Commands.Push(_repo.FullPath, remote, $"refs/heads/{branch.Name}", true) { RaiseError = false }.Use(_log);
+                    var push = new Commands.Push(_repo.FullPath, remote, branch, branch.Head) { RaiseError = false }.Use(_log);
                     if (await push.ExecAsync())
                         return null;
+
+                    // It has commits that were not here when the user has decided.
+                    if (push.Error.Contains("(stale info)", StringComparison.Ordinal))
+                        return App.Text("BranchRemoval.RemoteChanged");
 
                     // The connection may have been lost after the remote had deleted it.
                     exists = await query.GetResultAsync();

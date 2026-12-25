@@ -52,6 +52,19 @@ namespace SourceGit.Commands
             Args = builder.ToString();
         }
 
+        /// <summary>
+        ///     Deletes a remote branch, but only while it's still at `expectedHead`.
+        /// </summary>
+        public Push(string repo, Models.Remote remote, Models.Branch remoteBranch, string expectedHead)
+        {
+            WorkingDirectory = repo;
+            Context = repo;
+            SSHKey = remote.PrivateSSHKey;
+
+            var name = $"refs/heads/{remoteBranch.Name}";
+            Args = $"push --delete {$"--force-with-lease={name}:{expectedHead}".Quoted()} {remote.Name} {name.Quoted()}";
+        }
+
         public Push(string repo, Models.Remote remote, string refname, bool isDelete)
         {
             WorkingDirectory = repo;

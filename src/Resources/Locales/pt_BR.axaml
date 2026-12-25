@@ -82,7 +82,10 @@
   <x:String x:Key="Text.Askpass.Passphrase" xml:space="preserve">Digite a senha:</x:String>
   <x:String x:Key="Text.AssumeUnchanged" xml:space="preserve">ARQUIVOS CONSIDERADOS SEM ALTERAÇÕES</x:String>
   <x:String x:Key="Text.AssumeUnchanged.Empty" xml:space="preserve">NENHUM ARQUIVO CONSIDERADO SEM ALTERAÇÕES</x:String>
+  <x:String x:Key="Text.AutoStash.Conflicts" xml:space="preserve">Suas alterações voltaram, mas com conflitos. Resolva-os nos arquivos. O stash '{0}' foi mantido como cópia: não o aplique de novo, ou as alterações ficarão duplicadas. Exclua-o quando terminar.</x:String>
   <x:String x:Key="Text.AutoStash.Kept" xml:space="preserve">Suas alterações não foram trazidas de volta. Elas estão guardadas no stash '{0}'. Quando o repositório estiver pronto, selecione-o em STASHES e aplique.</x:String>
+  <x:String x:Key="Text.AutoStash.NotDropped" xml:space="preserve">Suas alterações voltaram, mas o stash '{0}' não pôde ser excluído. Não o aplique de novo: confira os arquivos e exclua-o.</x:String>
+  <x:String x:Key="Text.AutoStash.Unknown" xml:space="preserve">Não foi possível ler a lista de stashes, por isso a operação não começou. Suas alterações podem estar no stash '{0}'. {1}</x:String>
   <x:String x:Key="Text.Avatar.Load" xml:space="preserve">Carregar imagem...</x:String>
   <x:String x:Key="Text.Avatar.Refetch" xml:space="preserve">Atualizar</x:String>
   <x:String x:Key="Text.Bisect" xml:space="preserve">Bisect</x:String>
@@ -148,6 +151,7 @@
   <x:String x:Key="Text.BranchRemoval.Deleted" xml:space="preserve">Excluídos ({0}):</x:String>
   <x:String x:Key="Text.BranchRemoval.Failed" xml:space="preserve">Não excluídos ({0}):</x:String>
   <x:String x:Key="Text.BranchRemoval.NoReason" xml:space="preserve">O Git não informou o motivo.</x:String>
+  <x:String x:Key="Text.BranchRemoval.RemoteChanged" xml:space="preserve">O branch mudou no remoto depois do último fetch, por isso não foi excluído. Faça fetch e confira os commits novos.</x:String>
   <x:String x:Key="Text.BranchRemoval.Uncertain" xml:space="preserve">O remoto não confirmou a exclusão. Faça um fetch para ver se o branch ainda está lá. {0}</x:String>
   <x:String x:Key="Text.BranchRemoval.Unknown" xml:space="preserve">O remoto não respondeu, então nada foi excluído. {0}</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit(s) à frente</x:String>
@@ -970,12 +974,15 @@
   <x:String x:Key="Text.Push.Local" xml:space="preserve">Branch local:</x:String>
   <x:String x:Key="Text.Push.New" xml:space="preserve">NOVA</x:String>
   <x:String x:Key="Text.Push.NoVerify" xml:space="preserve">Ignorar o hook pre-push</x:String>
+  <x:String x:Key="Text.Push.NotSent" xml:space="preserve">O push foi cancelado antes de chegar a '{0}'. Nada mudou lá.</x:String>
   <x:String x:Key="Text.Push.Remote" xml:space="preserve">Remoto:</x:String>
   <x:String x:Key="Text.Push.Revision" xml:space="preserve">Revisão:</x:String>
   <x:String x:Key="Text.Push.Revision.Title" xml:space="preserve">Push da revisão para o remoto</x:String>
+  <x:String x:Key="Text.Push.Sent" xml:space="preserve">O push chegou a '{0}', mesmo tendo sido interrompido: {1}. Faça fetch para atualizar a lista de branches.</x:String>
   <x:String x:Key="Text.Push.Title" xml:space="preserve">Push das alterações para o remoto</x:String>
   <x:String x:Key="Text.Push.To" xml:space="preserve">Branch remota:</x:String>
   <x:String x:Key="Text.Push.Tracking" xml:space="preserve">Definir como branch de rastreamento</x:String>
+  <x:String x:Key="Text.Push.Unconfirmed" xml:space="preserve">Não foi possível confirmar se o push chegou a '{0}': {1}. Faça fetch antes de repetir.</x:String>
   <x:String x:Key="Text.Push.WithAllTags" xml:space="preserve">Fazer push de todas as tags</x:String>
   <x:String x:Key="Text.PushBranches.Behind" xml:space="preserve">{0}: o remoto tem {1} commit(s) que não estão aqui. Faça pull antes.</x:String>
   <x:String x:Key="Text.PushBranches.Branches" xml:space="preserve">Branches para enviar</x:String>
@@ -1261,6 +1268,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.StashCM.CopyMessage" xml:space="preserve">Copiar mensagem</x:String>
   <x:String x:Key="Text.StashCM.Drop" xml:space="preserve">Descartar</x:String>
   <x:String x:Key="Text.StashCM.SaveAsPatch" xml:space="preserve">Salvar como patch...</x:String>
+  <x:String x:Key="Text.StashChanges.NotBroughtBack" xml:space="preserve">As alterações foram guardadas, mas não foi possível ler a lista de stashes para trazê-las de volta. Elas estão no stash mais recente. {0}</x:String>
   <x:String x:Key="Text.StashDialog" xml:space="preserve">Guardar alterações em stash?</x:String>
   <x:String x:Key="Text.StashDialog.KeepAll" xml:space="preserve">Manter todas as alterações na cópia de trabalho</x:String>
   <x:String x:Key="Text.StashDialog.KeepStaged" xml:space="preserve">Manter as alterações em stage</x:String>

@@ -13,12 +13,16 @@ namespace SourceGit.Commands
             Args = "stash list -z --no-show-signature --format=\"%H%n%P%n%ct%n%gd%n%B\"";
         }
 
+        /// <returns>An empty list when it has failed too. Check `Error` before concluding that a stash does not exist.</returns>
         public async Task<List<Models.Stash>> GetResultAsync()
         {
             var outs = new List<Models.Stash>();
             var rs = await ReadToEndAsync().ConfigureAwait(false);
             if (!rs.IsSuccess)
+            {
+                Error = string.IsNullOrWhiteSpace(rs.StdErr) ? "git stash list" : rs.StdErr.Trim();
                 return outs;
+            }
 
             var items = rs.StdOut.Split('\0', StringSplitOptions.RemoveEmptyEntries);
             foreach (var item in items)
