@@ -71,6 +71,9 @@ namespace SourceGit.ViewModels
         {
             if (ctx.ObjectInstance is AddRemote add)
             {
+                if (Models.Remote.HasPassword(url))
+                    return new ValidationResult("Passwords and tokens are not allowed in the URL");
+
                 if (!Models.Remote.IsValidURL(url))
                     return new ValidationResult("Bad remote URL format!!!");
 

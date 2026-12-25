@@ -22,12 +22,15 @@ namespace SourceGit.ViewModels
         public ChangeSubmoduleUrl(Repository repo, Models.Submodule submodule)
         {
             _repo = repo;
-            _url = submodule.URL;
+            _url = Models.Remote.ExtractPassword(submodule.URL)?.CleanURL ?? submodule.URL;
             Submodule = submodule;
         }
 
         public static ValidationResult ValidateUrl(string url, ValidationContext ctx)
         {
+            if (Models.Remote.HasPassword(url))
+                return new ValidationResult("Passwords and tokens are not allowed in the URL");
+
             if (!Models.Remote.IsValidURL(url))
                 return new ValidationResult("Invalid repository URL format");
 

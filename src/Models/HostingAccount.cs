@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using SourceGit.Native;
 
 namespace SourceGit.Models
 {
@@ -127,8 +128,7 @@ namespace SourceGit.Models
         {
             return Task.Run(() =>
             {
-                var keychain = Native.OS.Keychain ?? throw new InvalidOperationException(App.Text("HostingAccount.NoKeychain"));
-                keychain.Store(KeychainEntry, _username, token);
+                Native.OS.Keychain.StoreAndConfirm(KeychainEntry, _username, token);
             });
         }
 

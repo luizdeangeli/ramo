@@ -34,6 +34,9 @@ namespace SourceGit.ViewModels
 
         public static ValidationResult ValidateURL(string url, ValidationContext ctx)
         {
+            if (Models.Remote.HasPassword(url))
+                return new ValidationResult("Passwords and tokens are not allowed in the URL");
+
             if (!Models.Remote.IsValidURL(url))
                 return new ValidationResult("Invalid repository URL format");
 

@@ -25,6 +25,9 @@ namespace SourceGit.Models
         [GeneratedRegex(@"([a-zA-Z][a-zA-Z0-9+.\-]*://)([^\s/?#""']*)@")]
         private static partial Regex REG_URL_CREDENTIALS();
 
+        [GeneratedRegex(@"^([a-zA-Z][a-zA-Z0-9+.\-]*://)([^\s/?#]*)@")]
+        private static partial Regex REG_PASSWORD_IN_URL();
+
         private static readonly Regex[] URL_FORMATS = [
             REG_HTTPS(),
             REG_GIT(),
@@ -53,6 +56,38 @@ namespace SourceGit.Models
                 var isHTTP = scheme.StartsWith("http", StringComparison.OrdinalIgnoreCase);
                 return user.Length == 0 || (isHTTP && LooksLikeToken(user)) ? $"{scheme}***@" : $"{scheme}{user}@";
             });
+        }
+
+        public static bool HasPassword(string url)
+        {
+            return !string.IsNullOrEmpty(url) && REG_PASSWORD_IN_URL().IsMatch(url) && HidePassword(url) != url;
+        }
+
+        /// <summary>
+        ///     Takes the password or the token out of an HTTP(S) URL. Returns null if there is none.
+        /// </summary>
+        public static URLCredential ExtractPassword(string url)
+        {
+            if (!HasPassword(url) || !url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            var match = REG_PASSWORD_IN_URL().Match(url);
+            var scheme = match.Groups[1].Value;
+            var parts = match.Groups[2].Value.Split(':', 2);
+            var rest = url.Substring(match.Length);
+            var user = Uri.UnescapeDataString(parts[0]);
+            var password = parts.Length > 1 ? Uri.UnescapeDataString(parts[1]) : string.Empty;
+
+            // The services take any user name with a token, except Bitbucket.
+            var tokenUser = rest.StartsWith("bitbucket.org", StringComparison.OrdinalIgnoreCase) ? "x-token-auth" : "x-access-token";
+            var isToken = LooksLikeToken(parts[0]);
+            if (isToken && password is "" or "x-oauth-basic")
+                return new() { CleanURL = scheme + rest, Username = tokenUser, Password = user };
+
+            if (user.Length == 0)
+                return new() { CleanURL = scheme + rest, Username = tokenUser, Password = password };
+
+            return new() { CleanURL = isToken ? scheme + rest : $"{scheme}{parts[0]}@{rest}", Username = user, Password = password };
         }
 
         /// <summary>

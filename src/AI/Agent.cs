@@ -16,7 +16,7 @@ namespace SourceGit.AI
 
         public async Task GenerateCommitMessageAsync(string currentBranch, string changeList, DiffPackage package, bool includeSensitive, Action<string> onUpdate, CancellationToken cancellation)
         {
-            var chatClient = _service.GetOpenAIClient().GetChatClient(_service.Model);
+            var chatClient = (await _service.GetOpenAIClientAsync()).GetChatClient(_service.Model);
             if (chatClient == null)
                 throw new Exception("Failed to fetch available models from this service. Please check your configuration and try again.");
 

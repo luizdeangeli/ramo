@@ -3,6 +3,7 @@ using System.ClientModel;
 using System.ClientModel.Primitives;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 
 using Azure.AI.OpenAI;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -99,7 +100,7 @@ namespace SourceGit.AI
             set;
         } = string.Empty;
 
-        public OpenAIClient GetOpenAIClient()
+        public async Task<OpenAIClient> GetOpenAIClientAsync()
         {
             if (string.IsNullOrEmpty(CachedApiKey))
             {
@@ -113,7 +114,7 @@ namespace SourceGit.AI
                 }
 
                 // `GetRawApiKey` may return null when the environment variable is missing.
-                CachedApiKey = apiKey.GetRawApiKey() ?? string.Empty;
+                CachedApiKey = await Task.Run(apiKey.GetRawApiKey) ?? string.Empty;
                 if (string.IsNullOrEmpty(CachedApiKey))
                 {
                     throw new InvalidOperationException(apiKey.Storage switch

@@ -49,6 +49,20 @@ namespace SourceGit.ViewModels
             get => !string.IsNullOrEmpty(_remote.PushURL);
         }
 
+        /// <summary>
+        ///     Older configurations can have the password in the URL.
+        /// </summary>
+        public bool HasPasswordInURL
+        {
+            get => _credential != null;
+        }
+
+        public bool MovePasswordToKeychain
+        {
+            get;
+            set;
+        } = true;
+
         public bool ResetPushURL
         {
             get;
@@ -60,7 +74,8 @@ namespace SourceGit.ViewModels
             _repo = repo;
             _remote = remote;
             _name = remote.Name;
-            _url = remote.URL;
+            _credential = Models.Remote.ExtractPassword(remote.URL);
+            _url = _credential?.CleanURL ?? remote.URL;
             _useSSH = Models.Remote.IsSSH(remote.URL);
             _sshkey = remote.PrivateSSHKey;
             ResetPushURL = true;
@@ -84,6 +99,9 @@ namespace SourceGit.ViewModels
         {
             if (ctx.ObjectInstance is EditRemote edit)
             {
+                if (Models.Remote.HasPassword(url))
+                    return new ValidationResult("Passwords and tokens are not allowed in the URL");
+
                 if (!Models.Remote.IsValidURL(url))
                     return new ValidationResult("Bad remote URL format!!!");
 
@@ -113,6 +131,20 @@ namespace SourceGit.ViewModels
             using var lockWatcher = _repo.LockWatcher();
             ProgressDescription = $"Editing remote '{_remote.Name}' ...";
 
+            var keepURL = _remote.URL == _url;
+            if (_credential != null && _credential.IsSameServer(_url))
+            {
+                if (!MovePasswordToKeychain)
+                {
+                    keepURL = _credential.CleanURL == _url;
+                }
+                else if (_credential.Password.Length > 0 && !await Commands.StoreCredential.RunAsync(_repo.FullPath, _credential))
+                {
+                    _repo.SendNotification(App.Text("Remote.PasswordNotMoved"), true);
+                    return false;
+                }
+            }
+
             if (_remote.Name != _name)
             {
                 var succ = await new Commands.Remote(_repo.FullPath).RenameAsync(_remote.Name, _name);
@@ -120,7 +152,7 @@ namespace SourceGit.ViewModels
                     _remote.Name = _name;
             }
 
-            if (_remote.URL != _url)
+            if (!keepURL)
             {
                 var succ = await new Commands.Remote(_repo.FullPath).SetURLAsync(_name, _url, false, false);
                 if (succ)
@@ -129,7 +161,7 @@ namespace SourceGit.ViewModels
 
             if (IsResetPushURLVisible && ResetPushURL)
             {
-                var succ = await new Commands.Remote(_repo.FullPath).SetURLAsync(_name, _remote.PushURL, true, true);
+                var succ = await new Commands.Remote(_repo.FullPath).SetURLAsync(_name, ".*", true, true);
                 if (succ)
                     _remote.PushURL = null;
             }
@@ -147,6 +179,7 @@ namespace SourceGit.ViewModels
 
         private readonly Repository _repo = null;
         private readonly Models.Remote _remote = null;
+        private readonly Models.URLCredential _credential = null;
         private string _name = null;
         private string _url = null;
         private bool _useSSH = false;

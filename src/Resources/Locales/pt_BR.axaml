@@ -751,6 +751,8 @@
   <x:String x:Key="Text.InteractiveRebase.Target" xml:space="preserve">Branch alvo:</x:String>
   <x:String x:Key="Text.IssueLinkCM.CopyLink" xml:space="preserve">Copiar link</x:String>
   <x:String x:Key="Text.IssueLinkCM.OpenInBrowser" xml:space="preserve">Abrir no navegador</x:String>
+  <x:String x:Key="Text.Keychain.NotConfirmed" xml:space="preserve">O chaveiro não confirmou que guardou o valor. Tente de novo.</x:String>
+  <x:String x:Key="Text.Keychain.Timeout" xml:space="preserve">O chaveiro do sistema não respondeu. Verifique se ele está desbloqueado e tente de novo.</x:String>
   <x:String x:Key="Text.Launcher.Commands" xml:space="preserve">Comandos</x:String>
   <x:String x:Key="Text.Launcher.Error" xml:space="preserve">ERRO</x:String>
   <x:String x:Key="Text.Launcher.Info" xml:space="preserve">AVISO</x:String>
@@ -993,6 +995,10 @@
   <x:String x:Key="Text.Remote.EditTitle" xml:space="preserve">Editar remoto</x:String>
   <x:String x:Key="Text.Remote.Name" xml:space="preserve">Nome:</x:String>
   <x:String x:Key="Text.Remote.Name.Placeholder" xml:space="preserve">Nome do remoto</x:String>
+  <x:String x:Key="Text.Remote.PasswordInURL" xml:space="preserve">A URL deste(s) remoto(s) guarda uma senha ou um token em texto aberto: {0}. Edite o remoto para movê-la para o chaveiro.</x:String>
+  <x:String x:Key="Text.Remote.PasswordInURL.Move" xml:space="preserve">Mover para o chaveiro e retirar da URL</x:String>
+  <x:String x:Key="Text.Remote.PasswordInURL.Tip" xml:space="preserve">A URL atual guarda uma senha ou um token em texto aberto. Ela aparece acima sem esse dado.</x:String>
+  <x:String x:Key="Text.Remote.PasswordNotMoved" xml:space="preserve">O chaveiro não confirmou que guardou a senha. O remoto não foi alterado. Verifique se o chaveiro está desbloqueado, ou desmarque a opção de mover.</x:String>
   <x:String x:Key="Text.Remote.ResetPushURL" xml:space="preserve">Redefinir a URL de push para a URL deste repositório</x:String>
   <x:String x:Key="Text.Remote.URL" xml:space="preserve">URL do repositório:</x:String>
   <x:String x:Key="Text.Remote.URL.Placeholder" xml:space="preserve">URL do repositório git remoto</x:String>
@@ -1571,6 +1577,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Msg.Passphrase and confirmation do not match" xml:space="preserve">A senha da chave e a confirmação são diferentes.</x:String>
   <x:String x:Key="Msg.Passphrase can only contain letters, numbers, and special characters: _ + - = @ # $ % ! &amp;" xml:space="preserve">A senha da chave só pode ter letras, números e os caracteres especiais: _ + - = @ # $ % ! &amp;</x:String>
   <x:String x:Key="Msg.Passphrase is required" xml:space="preserve">Informe a senha da chave.</x:String>
+  <x:String x:Key="Msg.Passwords and tokens are not allowed in the URL" xml:space="preserve">A URL não pode ter senha nem token. Retire-os: o Git pede a senha quando precisar e a guarda no chaveiro.</x:String>
   <x:String x:Key="Msg.Patch" xml:space="preserve">Patch</x:String>
   <x:String x:Key="Msg.Path is required" xml:space="preserve">Informe o caminho.</x:String>
   <x:String x:Key="Msg.Please select a patch file" xml:space="preserve">Selecione um arquivo de patch.</x:String>
