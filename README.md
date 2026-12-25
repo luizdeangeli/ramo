@@ -81,17 +81,19 @@ Se ele não abrir por falta do FUSE, use `./Ramo-*.AppImage --appimage-extract-a
 
 Vem desligada. Em Ferramentas > Preferências > IA, escolha o Claude Code ou o Codex. O agente precisa estar instalado e com o seu login feito: o Ramo usa a ferramenta de linha de comando dele e não vê nenhuma senha ou chave.
 
-- **Escrever a mensagem de commit** e **revisar as alterações do stage**: botão de IA abaixo da mensagem de commit. A mensagem segue o estilo dos últimos commits ou as regras que você escrever nas preferências.
+- **Escrever a mensagem de commit** e **revisar as alterações do stage**: botão de IA abaixo da mensagem de commit. A mensagem segue as regras que você escrever nas preferências ou, se você autorizar, o estilo dos últimos commits.
 - **Explicar** um commit, um arquivo alterado ou a diferença de um branch para o atual: botão direito.
 - **Abrir o agente no terminal**, na pasta do repositório: menu Ações.
 
 A IA só sugere: nada é alterado no repositório sem você. Antes de usar, saiba que:
 
-- O conteúdo das alterações é enviado à Anthropic (Claude) ou à OpenAI (Codex) e conta no seu plano. Para a mensagem de commit, vão também as últimas mensagens do repositório, sem as linhas com e-mail.
-- Arquivos que costumam ter segredos (como `.env` e chaves) e textos com formato de token conhecido são apontados antes do envio, e você escolhe se vão. A verificação não reconhece todo tipo de senha.
+- O conteúdo das alterações é enviado à Anthropic (Claude) ou à OpenAI (Codex) e conta no seu plano. As últimas mensagens de commit só vão se você marcar essa opção nas preferências, sem as linhas com e-mail e sem as mensagens com formato de token conhecido. Ao explicar um commit ou um branch, vão também as mensagens dele.
+- Arquivos que costumam ter segredos (como `.env` e chaves) e textos com formato de token conhecido são apontados antes do envio, e você escolhe se vão. Se esse conteúdo mudar, o Ramo pergunta de novo. A verificação não reconhece todo tipo de senha.
 - O agente recebe só esse texto, em uma pasta vazia e sem ferramentas. A exceção é a opção do terminal, em que ele trabalha no repositório com as permissões que você der.
 
-Também é possível usar um serviço compatível com a API da OpenAI para a mensagem de commit. A chave fica no chaveiro ou em uma variável de ambiente. A verificação de segredos antes do envio é a mesma.
+Também é possível usar um serviço compatível com a API da OpenAI para a mensagem de commit. A chave fica no chaveiro ou em uma variável de ambiente. A verificação de segredos antes do envio é a mesma. O endereço precisa usar HTTPS, a não ser que o servidor esteja no próprio computador, e redirecionamentos não são seguidos.
+
+Limites de cada pedido: 200 mil caracteres de alterações, até 60 mil por arquivo. No serviço com chave, também 20 rodadas e 10 minutos; nos agentes, 5 minutos.
 
 ## Acentos e métodos de entrada
 

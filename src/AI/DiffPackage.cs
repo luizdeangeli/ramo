@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -13,6 +14,7 @@ namespace SourceGit.AI
     {
         public const int MaxCharsPerFile = 60_000;
         public const int MaxChars = 200_000;
+        public const int MaxOmittedNames = 100;
 
         public class FileDiff
         {
@@ -43,6 +45,21 @@ namespace SourceGit.AI
             }
 
             return package;
+        }
+
+        /// <summary>
+        ///     Identifies the files that may hold secrets and what is in them. A decision of the user is only valid for the same value.
+        /// </summary>
+        public string GetSensitiveContentId()
+        {
+            var builder = new StringBuilder();
+            foreach (var file in Files)
+            {
+                if (file.IsSensitive)
+                    builder.Append(file.Path).Append('\0').Append(file.Text).Append('\0');
+            }
+
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(builder.ToString())));
         }
 
         /// <summary>
@@ -84,7 +101,12 @@ namespace SourceGit.AI
             }
 
             if (omitted.Count > 0)
-                builder.Append("[changed files not included: ").AppendJoin(", ", omitted).Append("]\n");
+            {
+                builder.Append("[changed files not included: ").AppendJoin(", ", omitted.GetRange(0, Math.Min(omitted.Count, MaxOmittedNames)));
+                if (omitted.Count > MaxOmittedNames)
+                    builder.Append($" and {omitted.Count - MaxOmittedNames} more");
+                builder.Append("]\n");
+            }
 
             return (builder.ToString(), count, isCut);
         }

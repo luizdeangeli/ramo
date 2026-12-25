@@ -230,8 +230,14 @@ namespace SourceGit.Native
             return null;
         }
 
-        public void TerminateProcess(Process proc)
+        public void TerminateProcess(Process proc, bool force = false)
         {
+            if (force)
+            {
+                proc.Kill(true);
+                return;
+            }
+
             try
             {
                 var pid = proc.Id;

@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -6,10 +8,13 @@ using System.Threading.Tasks;
 namespace SourceGit.Commands
 {
     /// <summary>
-    ///     Reads what is sent to an AI agent.
+    ///     Reads what is sent to an AI agent. The whole text must fit in the limit, since a file that was read only in part could
+    ///     hold a secret in the other part.
     /// </summary>
     public class ReadForAI : Command
     {
+        public const int MaxChars = 10_000_000;
+
         private const string DIFF_OPTIONS = "--no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/";
 
         private ReadForAI(string repo, string args)
@@ -53,17 +58,57 @@ namespace SourceGit.Commands
             return new ReadForAI(repo, $"log --format=%s -n 100 {from}..{target} --");
         }
 
-        public static ReadForAI RecentMessages(string repo)
+        public static ReadForAI Message(string repo, string sha)
         {
-            return new ReadForAI(repo, "log --format=%B%x00 --no-merges -n 8");
+            return new ReadForAI(repo, $"show --no-show-signature --format=%B -s {sha}");
         }
 
-        public async Task<string> ReadAsync(CancellationToken cancellation)
+        public static ReadForAI RecentMessages(string repo)
         {
-            // `diff --no-index` returns 1 when the files are different, so the exit code is not checked.
-            CancellationToken = cancellation;
-            var rs = await ReadToEndAsync().ConfigureAwait(false);
-            return rs.StdOut ?? string.Empty;
+            // It fails when there are no commits yet.
+            return new ReadForAI(repo, "log --format=%B%x00 --no-merges -n 8") { _ignoreFailure = true };
+        }
+
+        public async Task<string> ReadAsync(CancellationToken cancellation, int maxChars = MaxChars)
+        {
+            cancellation.ThrowIfCancellationRequested();
+
+            // Always cancelable, so that it runs in its own group and can be ended with its children.
+            using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+            CancellationToken = source.Token;
+
+            using var proc = new Process() { StartInfo = CreateGitStartInfo(true) };
+            proc.Start();
+
+            try
+            {
+                var error = proc.StandardError.ReadToEndAsync(CancellationToken);
+                var builder = new StringBuilder();
+                var buffer = new char[16 * 1024];
+
+                while (true)
+                {
+                    var count = await proc.StandardOutput.ReadAsync(buffer, CancellationToken).ConfigureAwait(false);
+                    if (count == 0)
+                        break;
+                    if (builder.Length + count > maxChars)
+                        throw new InvalidOperationException(App.Text("AIAgent.TooLarge"));
+                    builder.Append(buffer, 0, count);
+                }
+
+                await Task.WhenAll(error, proc.WaitForExitAsync(CancellationToken)).ConfigureAwait(false);
+
+                // `diff --no-index` returns 1 when the files are different.
+                if (proc.ExitCode > 1 && !_ignoreFailure)
+                    throw new InvalidOperationException((await error.ConfigureAwait(false)).Trim());
+
+                return builder.ToString();
+            }
+            catch
+            {
+                await Native.OS.StopProcessAsync(proc).ConfigureAwait(false);
+                throw;
+            }
         }
 
         private static string ToPathspec(List<string> files)
@@ -73,5 +118,7 @@ namespace SourceGit.Commands
                 builder.Append(' ').Append(file.Quoted());
             return builder.ToString();
         }
+
+        private bool _ignoreFailure = false;
     }
 }

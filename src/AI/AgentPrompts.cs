@@ -73,6 +73,14 @@ namespace SourceGit.AI
             return first >= text.Length - 4 ? string.Empty : text.Substring(first + 1, text.Length - first - 5).Trim();
         }
 
+        /// <summary>
+        ///     Leaves out the recent messages that may hold secrets. There is no need to ask, since the others are enough.
+        /// </summary>
+        public static string RemoveSecrets(string recent)
+        {
+            return string.Join('\0', Array.FindAll(recent.Split('\0'), x => !DiffPackage.HasSecret(x)));
+        }
+
         private static StringBuilder Start(string language)
         {
             return new StringBuilder()

@@ -153,27 +153,10 @@ namespace SourceGit.AI
 
                 return text;
             }
-            catch (OperationCanceledException)
-            {
-                Terminate(proc);
-                throw;
-            }
-        }
-
-        private static void Terminate(Process proc)
-        {
-            try
-            {
-                if (proc.HasExited)
-                    return;
-
-                Native.OS.TerminateProcess(proc);
-                if (!proc.WaitForExit(1500))
-                    proc.Kill(true);
-            }
             catch
             {
-                // Ignore. It has already exited.
+                await Native.OS.StopProcessAsync(proc).ConfigureAwait(false);
+                throw;
             }
         }
 

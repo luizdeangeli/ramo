@@ -521,6 +521,15 @@ namespace SourceGit.ViewModels
             set => SetProperty(ref _aiCommitRules, value);
         }
 
+        /// <summary>
+        ///     Off by default: the recent messages are not part of what the user chose to send.
+        /// </summary>
+        public bool AISendRecentMessages
+        {
+            get => _aiSendRecentMessages;
+            set => SetProperty(ref _aiSendRecentMessages, value);
+        }
+
         [JsonIgnore]
         public string AIAgentStatus
         {
@@ -889,6 +898,7 @@ namespace SourceGit.ViewModels
         private string _locale = GetSystemLocale();
         private AI.CliAgentType _aiAgent = AI.CliAgentType.None;
         private string _aiCommitRules = string.Empty;
+        private bool _aiSendRecentMessages = false;
         private string _theme = "Default";
         private string _themeOverrides = string.Empty;
         private string _defaultFontFamily = string.Empty;

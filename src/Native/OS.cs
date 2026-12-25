@@ -37,7 +37,7 @@ namespace SourceGit.Native
 
             bool SupportSetSid();
             string GetSetSidExecutable();
-            void TerminateProcess(Process proc);
+            void TerminateProcess(Process proc, bool force = false);
         }
 
         public interface IKeychain
@@ -449,6 +449,37 @@ namespace SourceGit.Native
         public static void TerminateProcess(Process proc)
         {
             _backend.TerminateProcess(proc);
+        }
+
+        /// <summary>
+        ///     Ends a process started with `setsid` and all of its children, by force if they don't end by themselves.
+        /// </summary>
+        public static async Task StopProcessAsync(Process proc)
+        {
+            try
+            {
+                if (!proc.HasExited)
+                {
+                    _backend.TerminateProcess(proc);
+
+                    using var limit = new CancellationTokenSource(1500);
+                    await proc.WaitForExitAsync(limit.Token).ConfigureAwait(false);
+                }
+            }
+            catch
+            {
+                // Ignore. It's going to be killed.
+            }
+
+            try
+            {
+                // The children may still be running after it has exited.
+                _backend.TerminateProcess(proc, true);
+            }
+            catch
+            {
+                // Ignore. It has already exited.
+            }
         }
 
         private static bool IsGitCommandInstalled(string command)
