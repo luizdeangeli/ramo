@@ -71,6 +71,28 @@ namespace Ramo.Tests
             Assert.Equal(("", "nova"), (key.KeyToAccess, keychain.Value));
         }
 
+        [Fact]
+        public async Task AChaveNaoViraNomeDeVariavel()
+        {
+            var key = new ApiKey() { Service = "https://a", Storage = ApiKeyStorage.SystemKeychain, KeyToAccess = "chave-ficticia" };
+            key.SwitchStorage(ApiKeyStorage.EnvironmentVariable);
+            Assert.Equal("", key.KeyToAccess);
+            key.KeyToAccess = "MINHA_CHAVE";
+            key.SwitchStorage(ApiKeyStorage.EnvironmentVariable);
+            await key.PrepareForSavingAsync(null);
+
+            // Voltar atrás não perde o que foi digitado.
+            key.SwitchStorage(ApiKeyStorage.SystemKeychain);
+            Assert.Equal("chave-ficticia", key.KeyToAccess);
+
+            foreach (var typed in new[] { "", "sk-ficticia-123", "ghp_" + new string('a', 36), "1A", "A B", "A\n" })
+            {
+                key = new ApiKey() { Service = "https://a", KeyToAccess = typed };
+                var error = await Assert.ThrowsAsync<InvalidOperationException>(() => key.PrepareForSavingAsync(null));
+                Assert.Contains("EditApiKey.InvalidVariable", error.Message);
+            }
+        }
+
         [Theory]
         [InlineData(true, false)]
         [InlineData(false, true)]

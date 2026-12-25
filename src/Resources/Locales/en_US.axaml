@@ -525,6 +525,7 @@
   <x:String x:Key="Text.EditApiKey.ApiKey" xml:space="preserve">API Key</x:String>
   <x:String x:Key="Text.EditApiKey.EnvironmentVariable" xml:space="preserve">Environment Variable</x:String>
   <x:String x:Key="Text.EditApiKey.InvalidStorage" xml:space="preserve">To store key in system credential manager on Linux, you should install `secret-tool`</x:String>
+  <x:String x:Key="Text.EditApiKey.InvalidVariable" xml:space="preserve">Type only the name of the environment variable, with letters, numbers and `_`. The key itself can't be saved here: to save it, choose the system keychain.</x:String>
   <x:String x:Key="Text.EditApiKey.Server" xml:space="preserve">Server</x:String>
   <x:String x:Key="Text.EditApiKey.Storage" xml:space="preserve">Storage</x:String>
   <x:String x:Key="Text.EditApiKey.Storage.Environment" xml:space="preserve">Environment Variable</x:String>

@@ -53,6 +53,21 @@ namespace Ramo.Tests
         }
 
         [Theory]
+        [InlineData("clone -c http.extraHeader=\"Authorization: Bearer MARCADOR\" \"https://host/a.git\"", "clone -c http.extraHeader=\"Authorization:***\" \"https://host/a.git\"")]
+        [InlineData("clone -c \"http.https://host/.extraheader=X-Qualquer: MARCADOR final\" \"https://host/a.git\"", "clone -c \"http.https://host/.extraheader=X-Qualquer:***\" \"https://host/a.git\"")]
+        [InlineData("config http.extraHeader 'PRIVATE-TOKEN: MARCADOR'", "config http.extraHeader 'PRIVATE-TOKEN:***'")]
+        [InlineData("> Authorization: Basic MARCADOR", "> Authorization: ***")]
+        [InlineData("X-Api-Key: MARCADOR fim", "X-Api-Key: *** fim")]
+        [InlineData("push https://ana:MARCADOR@host/a.git", "push https://ana@host/a.git")]
+        [InlineData("Compressing objects: 100% (3/3)", "Compressing objects: 100% (3/3)")]
+        [InlineData("error: src refspec main", "error: src refspec main")]
+        [InlineData(null, null)]
+        public void EscondeOsCabecalhosDeAutorizacao(string text, string expected)
+        {
+            Assert.Equal(expected, Remote.HideSecrets(text));
+        }
+
+        [Theory]
         [InlineData("https://host/grupo/repo.git", true)]
         [InlineData("git@host:grupo/repo.git", true)]
         [InlineData("git@host:/caminho/absoluto/repo.git", true)]

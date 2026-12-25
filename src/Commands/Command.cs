@@ -54,7 +54,7 @@ namespace SourceGit.Commands
             if (IsCanceled)
                 return false;
 
-            Log?.AppendLine($"$ git {Models.Remote.HidePassword(Args)}\n");
+            Log?.AppendLine($"$ git {Models.Remote.HideSecrets(Args)}\n");
 
             var errs = new List<string>();
 
@@ -104,7 +104,7 @@ namespace SourceGit.Commands
             if (!succ)
             {
                 lock (errs)
-                    Error = Models.Remote.HidePassword(string.Join("\n", errs).Trim());
+                    Error = Models.Remote.HideSecrets(string.Join("\n", errs).Trim());
 
                 if (RaiseError && !string.IsNullOrEmpty(Error))
                     RaiseException(Error);
@@ -252,7 +252,7 @@ namespace SourceGit.Commands
 
         protected void RaiseException(string error)
         {
-            Models.Notification.Send(Context, Models.Remote.HidePassword(error), true);
+            Models.Notification.Send(Context, Models.Remote.HideSecrets(error), true);
         }
 
         private void HandleOutput(string line, List<string> errs)
@@ -260,7 +260,7 @@ namespace SourceGit.Commands
             if (line == null)
                 return;
 
-            Log?.AppendLine(Models.Remote.HidePassword(line));
+            Log?.AppendLine(Models.Remote.HideSecrets(line));
 
             // Lines to hide in error message.
             if (line.Length > 0)

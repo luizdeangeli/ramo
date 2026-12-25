@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SourceGit.Native;
@@ -18,7 +19,7 @@ namespace SourceGit.AI
         PlainText,
     }
 
-    public class ApiKey : ObservableObject
+    public partial class ApiKey : ObservableObject
     {
         public string Service
         {
@@ -54,6 +55,19 @@ namespace SourceGit.AI
         }
 
         /// <summary>
+        ///     While it's being edited, what was typed for one storage is not used in the other: a key in the place of the name of a
+        ///     variable would be saved as plain text.
+        /// </summary>
+        public void SwitchStorage(ApiKeyStorage storage)
+        {
+            if (storage == _storage)
+                return;
+
+            Storage = storage;
+            (KeyToAccess, _otherKeyToAccess) = (_otherKeyToAccess, KeyToAccess);
+        }
+
+        /// <summary>
         ///     Throws if the key could not be saved, and it's still in this object.
         /// </summary>
         public async Task PrepareForSavingAsync(Native.OS.IKeychain keychain)
@@ -63,6 +77,11 @@ namespace SourceGit.AI
                 // The keychain may ask the user to unlock it, so it can't be used from the UI thread.
                 await Task.Run(() => keychain.StoreAndConfirm(Service, Brand.Name, KeyToAccess));
                 KeyToAccess = string.Empty;
+            }
+            else if (!REG_VARIABLE().IsMatch(KeyToAccess ?? string.Empty) || DiffPackage.HasSecret(KeyToAccess))
+            {
+                // Don't show what was typed, since it may be the key.
+                throw new InvalidOperationException(App.Text("EditApiKey.InvalidVariable"));
             }
         }
 
@@ -86,6 +105,10 @@ namespace SourceGit.AI
 
         private ApiKeyStorage _storage = ApiKeyStorage.EnvironmentVariable;
         private string _keyToAccess = string.Empty;
+        private string _otherKeyToAccess = string.Empty;
+
+        [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]*\z")]
+        private static partial Regex REG_VARIABLE();
     }
 
     public static class ApiKeyManager
