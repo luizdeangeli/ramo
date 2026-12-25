@@ -176,7 +176,9 @@ namespace SourceGit.Commands
         {
             var useSetSid = CancellationToken.CanBeCanceled && Native.OS.SupportSetSid();
             var selfExecFile = Environment.ProcessPath;
+            var program = selfExecFile.ShellQuoted();
             var builder = new StringBuilder(2048);
+            void AppendConfig(string key, string value) => builder.Append("-c ").Append($"{key}={value}".Quoted()).Append(' ');
 
             if (useSetSid)
                 builder.Append(Native.OS.GitExecutable.Quoted()).Append(' ');
@@ -189,10 +191,12 @@ namespace SourceGit.Commands
             switch (Editor)
             {
                 case EditorType.CoreEditor:
-                    builder.Append($"""-c core.editor="\"{selfExecFile}\" --core-editor" """);
+                    AppendConfig("core.editor", $"{program} --core-editor");
                     break;
                 case EditorType.RebaseEditor:
-                    builder.Append($"""-c core.editor="\"{selfExecFile}\" --rebase-message-editor" -c sequence.editor="\"{selfExecFile}\" --rebase-todo-editor" -c rebase.abbreviateCommands=true """);
+                    AppendConfig("core.editor", $"{program} --rebase-message-editor");
+                    AppendConfig("sequence.editor", $"{program} --rebase-todo-editor");
+                    AppendConfig("rebase.abbreviateCommands", "true");
                     break;
                 default:
                     builder.Append("-c core.editor=true ");
@@ -234,7 +238,7 @@ namespace SourceGit.Commands
 
             // If an SSH private key was provided, sets the environment.
             if (!start.Environment.ContainsKey("GIT_SSH_COMMAND") && !string.IsNullOrEmpty(SSHKey))
-                start.Environment.Add("GIT_SSH_COMMAND", $"ssh -i '{SSHKey}' -o IdentitiesOnly=yes -o AddKeysToAgent=yes");
+                start.Environment.Add("GIT_SSH_COMMAND", $"ssh -i {SSHKey.ShellQuoted()} -o IdentitiesOnly=yes -o AddKeysToAgent=yes");
 
             // Force the C locale on Unix, so that git's output (including fatal errors) can always be parsed.
             if (!OperatingSystem.IsWindows())

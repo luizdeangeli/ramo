@@ -36,6 +36,15 @@ namespace SourceGit
             return builder.ToString();
         }
 
+        /// <summary>
+        ///     A single word for `sh`, where nothing is special between single quotes. Git runs through it the editor, the SSH command
+        ///     and the credential helpers.
+        /// </summary>
+        public static string ShellQuoted(this string value)
+        {
+            return $"'{value.Replace("'", "'\\''", StringComparison.Ordinal)}'";
+        }
+
         public static string EscapeForBRE(this string value)
         {
             return value

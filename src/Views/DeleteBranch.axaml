@@ -32,6 +32,7 @@
       </StackPanel>
       
       <CheckBox Grid.Row="1" Grid.Column="1"
+                AutomationProperties.Name="{Binding DeleteUpstreamTip, Mode=OneWay}"
                 Height="32"
                 IsChecked="{Binding DeleteUpstream, Mode=TwoWay}"
                 IsVisible="{Binding Upstream, Mode=OneWay, Converter={x:Static ObjectConverters.IsNotNull}}">

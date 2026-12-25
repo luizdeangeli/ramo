@@ -56,7 +56,7 @@ namespace SourceGit.Models
 
         public void Launch(string args)
         {
-            if (File.Exists(ExecFile))
+            try
             {
                 Process.Start(new ProcessStartInfo()
                 {
@@ -65,6 +65,10 @@ namespace SourceGit.Models
                     UseShellExecute = false,
                     CreateNoWindow = true,
                 });
+            }
+            catch (Exception e)
+            {
+                Native.ProgramLauncher.NotifyFailure(ExecFile, args, e.Message);
             }
         }
 

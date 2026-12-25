@@ -82,6 +82,7 @@
 
             <TextBox.InnerRightContent>
               <Button Classes="icon_button"
+                      ToolTip.Tip="{DynamicResource Text.Button.Clear}"
                       Focusable="False"
                       Width="16"
                       Margin="0,0,6,0"
@@ -453,6 +454,7 @@
                             KeyboardNavigation.IsTabStop="False" />
 
                     <Button x:Name="PART_SecondaryButton"
+                            ToolTip.Tip="{DynamicResource Text.Button.MoreOptions}"
                             Grid.Column="2"
                             Classes="flat primary"
                             Width="32"

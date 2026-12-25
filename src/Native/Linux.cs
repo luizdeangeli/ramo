@@ -117,20 +117,20 @@ namespace SourceGit.Native
             var browser = Environment.GetEnvironmentVariable("BROWSER");
             if (string.IsNullOrEmpty(browser))
                 browser = "xdg-open";
-            Process.Start(browser, url.Quoted());
+            _ = ProgramLauncher.OpenAsync(browser, url, false);
         }
 
         public void OpenInFileManager(string path)
         {
             if (Directory.Exists(path))
             {
-                Process.Start("xdg-open", path.Quoted());
+                _ = ProgramLauncher.OpenAsync("xdg-open", path);
             }
             else
             {
                 var dir = Path.GetDirectoryName(path);
                 if (Directory.Exists(dir))
-                    Process.Start("xdg-open", dir.Quoted());
+                    _ = ProgramLauncher.OpenAsync("xdg-open", dir);
             }
         }
 
@@ -153,16 +153,7 @@ namespace SourceGit.Native
 
         public void OpenWithDefaultEditor(string file)
         {
-            var proc = Process.Start("xdg-open", file.Quoted());
-            if (proc != null)
-            {
-                proc.WaitForExit();
-
-                if (proc.ExitCode != 0)
-                    Models.Notification.Send("", $"Failed to open: {file}", true);
-
-                proc.Close();
-            }
+            _ = ProgramLauncher.OpenAsync("xdg-open", file);
         }
 
         public bool SupportSetSid()

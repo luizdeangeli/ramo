@@ -62,6 +62,7 @@
                 Margin="{Binding Depth, Converter={x:Static c:IntConverters.ToTreeMargin}}"
                 ClipToBounds="True">
             <ToggleButton Grid.Column="0"
+                          AutomationProperties.Name="{DynamicResource Text.Button.Expand}"
                           Classes="tree_expander"
                           Focusable="False"
                           HorizontalAlignment="Center"
@@ -69,6 +70,7 @@
                           IsHitTestVisible="False"/>
 
             <ToggleButton Grid.Column="1"
+                          AutomationProperties.Name="{DynamicResource Text.Button.Expand}"
                           Classes="folder"
                           Focusable="False"
                           Width="14" Height="14"

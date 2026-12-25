@@ -53,7 +53,7 @@ namespace SourceGit.Views
                     break;
                 case "ignore":
                     if (repo.CanCreatePopup())
-                        repo.ShowPopup(new ViewModels.AddToIgnore(repo, selected.Files[0].Path));
+                        repo.ShowPopup(new ViewModels.AddToIgnore(repo, Models.GitIgnoreFile.GetRuleOfPath(selected.Files[0].Path, false)));
                     break;
                 case "untrack":
                     await repo.WorkingCopy.StopTrackingAsync(selected.Files);

@@ -46,7 +46,7 @@
                Text="{Binding CustomDir, Mode=TwoWay}"
                IsVisible="{Binding UseCustomDir, Mode=OneWay}">
         <TextBox.InnerRightContent>
-          <Button Classes="icon_button" Width="30" Height="30" Click="OnSelectRootDir">
+          <Button Classes="icon_button" Width="30" Height="30" Click="OnSelectRootDir" ToolTip.Tip="{DynamicResource Text.Button.Browse}">
             <Path Data="{StaticResource Icons.Folder.Open}" Fill="{DynamicResource Brush.FG1}"/>
           </Button>
         </TextBox.InnerRightContent>

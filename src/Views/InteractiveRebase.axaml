@@ -152,6 +152,7 @@
                   <!-- Subject -->
                   <Grid Grid.Column="3" ColumnDefinitions="Auto,*" ClipToBounds="True">
                     <Button Grid.Column="0"
+                            ToolTip.Tip="{DynamicResource Text.Button.Edit}"
                             Classes="icon_button"
                             Margin="0,0,6,0" Padding="0"
                             IsVisible="{Binding ShowEditMessageButton, Mode=OneWay}"

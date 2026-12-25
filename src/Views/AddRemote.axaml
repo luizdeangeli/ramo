@@ -72,7 +72,7 @@
                   Fill="{DynamicResource Brush.FG1}"/>
           </TextBox.InnerLeftContent>
           <TextBox.InnerRightContent>
-            <Button Classes="icon_button" Width="30" Height="30" Click="SelectSSHKey">
+            <Button Classes="icon_button" Width="30" Height="30" Click="SelectSSHKey" ToolTip.Tip="{DynamicResource Text.Button.Browse}">
               <Path Data="{StaticResource Icons.Folder.Open}" Fill="{DynamicResource Brush.FG1}"/>
             </Button>
           </TextBox.InnerRightContent>

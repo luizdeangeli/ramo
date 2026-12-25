@@ -97,6 +97,7 @@
                               KeyboardNavigation.IsTabStop="False" />
 
                       <Button x:Name="PART_SecondaryButton"
+                              ToolTip.Tip="{DynamicResource Text.Button.MoreOptions}"
                               Grid.Column="2"
                               Classes="flat primary"
                               Width="32"

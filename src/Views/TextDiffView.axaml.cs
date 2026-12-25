@@ -1625,7 +1625,7 @@ namespace SourceGit.Views
                     Popup.IsVisible = true;
                     BtnStageChunk.HotKey = KeyGesture.Parse($"{syscmd}+S");
                     BtnUnstageChunk.HotKey = KeyGesture.Parse($"{syscmd}+U");
-                    BtnDiscardChunk.HotKey = KeyGesture.Parse($"{syscmd}+D");
+                    BtnDiscardChunk.HotKey = KeyGesture.Parse($"{syscmd}+Shift+D");
                 }
                 else
                 {

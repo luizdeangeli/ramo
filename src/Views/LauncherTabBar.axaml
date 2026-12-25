@@ -12,6 +12,7 @@
              x:Name="ThisControl">
   <Grid ColumnDefinitions="Auto,*,Auto">
     <RepeatButton Grid.Column="0"
+                  ToolTip.Tip="{DynamicResource Text.Button.ScrollLeft}"
                   Classes="icon_button"
                   Width="18" Height="28"
                   Margin="0,2,0,0"
@@ -142,6 +143,7 @@
                              IsHitTestVisible="False"/>
 
                   <Button Grid.Column="2"
+                          AutomationProperties.Name="{DynamicResource Text.PageTabBar.Tab.Close}"
                           Classes="icon_button"
                           Width="14" Height="12" Margin="12,0"
                           Click="OnCloseTab">
@@ -164,6 +166,7 @@
         </ListBox>
 
         <Button Classes="icon_button"
+                AutomationProperties.Name="{DynamicResource Text.PageTabBar.New}"
                 Width="16" Height="16"
                 Margin="10,2,8,0"
                 Command="{Binding AddNewTab}"
@@ -185,11 +188,11 @@
     </ScrollViewer>
 
     <StackPanel Grid.Column="2" Orientation="Horizontal" IsVisible="{Binding #ThisControl.IsScrollButtonVisible}">
-      <RepeatButton Classes="icon_button" Width="18" Height="28" Margin="0,2,0,0" Click="ScrollTabsRight">
+      <RepeatButton Classes="icon_button" Width="18" Height="28" Margin="0,2,0,0" Click="ScrollTabsRight" ToolTip.Tip="{DynamicResource Text.Button.ScrollRight}">
         <Path Width="8" Height="14" Stretch="Fill" Fill="White" Data="{StaticResource Icons.TriangleRight}"/>
       </RepeatButton>
 
-      <Button Classes="icon_button" Width="16" Height="28" Margin="4,2,0,0" Command="{Binding AddNewTab}">
+      <Button Classes="icon_button" Width="16" Height="28" Margin="4,2,0,0" Command="{Binding AddNewTab}" AutomationProperties.Name="{DynamicResource Text.PageTabBar.New}">
         <ToolTip.Tip>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <TextBlock Text="{DynamicResource Text.PageTabBar.New}" VerticalAlignment="Center"/>

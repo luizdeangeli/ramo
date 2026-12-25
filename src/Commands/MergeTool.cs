@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 
 namespace SourceGit.Commands
@@ -9,7 +10,8 @@ namespace SourceGit.Commands
         {
             WorkingDirectory = repo;
             Context = repo;
-            _file = string.IsNullOrEmpty(file) ? string.Empty : file.Quoted();
+            _path = file;
+            _file = string.IsNullOrEmpty(file) ? string.Empty : $"-- {file.Quoted()}";
         }
 
         public async Task<bool> OpenAsync()
@@ -21,18 +23,24 @@ namespace SourceGit.Commands
                 return false;
             }
 
+            if (!string.IsNullOrEmpty(_path) && !await IsNameKeptByShellAsync().ConfigureAwait(false))
+            {
+                RaiseException(App.Text("MergeTool.UnsafeName", _path));
+                return false;
+            }
+
             if (string.IsNullOrEmpty(tool.Cmd))
             {
                 var ok = await CheckGitConfigurationAsync();
                 if (!ok)
                     return false;
 
-                Args = $"mergetool -g --no-prompt {_file}";
+                Args = $"--literal-pathspecs mergetool -g --no-prompt {_file}";
             }
             else
             {
-                var cmd = $"{tool.Exec.Quoted()} {tool.Cmd}";
-                Args = $"-c mergetool.sourcegit.cmd={cmd.Quoted()} -c mergetool.writeToTemp=true -c mergetool.keepBackup=false -c mergetool.trustExitCode=true mergetool --tool=sourcegit {_file}";
+                var cmd = $"{tool.Exec.ShellQuoted()} {tool.Cmd}";
+                Args = $"--literal-pathspecs -c mergetool.sourcegit.cmd={cmd.Quoted()} -c mergetool.writeToTemp=true -c mergetool.keepBackup=false -c mergetool.trustExitCode=true mergetool --tool=sourcegit {_file}";
             }
 
             return await ExecAsync().ConfigureAwait(false);
@@ -60,6 +68,35 @@ namespace SourceGit.Commands
             return true;
         }
 
-        private string _file;
+        /// <summary>
+        ///     `git mergetool` is a script that expands the names as patterns: for `a[1].txt`, it opens `a1.txt` if there is one. This
+        ///     repeats what it does, to find out beforehand.
+        /// </summary>
+        private async Task<bool> IsNameKeptByShellAsync()
+        {
+            if (OperatingSystem.IsWindows() || _path.IndexOfAny(['[', '*', '?', '\\', '\n']) < 0)
+                return true;
+
+            try
+            {
+                var start = new ProcessStartInfo("/bin/sh", ["-c", "IFS='\n'\nset -- \"$1\" $1\ntest $# -eq 2 && test \"$1\" = \"$2\"", "sh", _path])
+                {
+                    WorkingDirectory = WorkingDirectory,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                };
+
+                using var proc = Process.Start(start)!;
+                await proc.WaitForExitAsync().ConfigureAwait(false);
+                return proc.ExitCode == 0;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private readonly string _path;
+        private readonly string _file;
     }
 }

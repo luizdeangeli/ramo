@@ -23,9 +23,9 @@ namespace SourceGit.Commands
                 return false;
 
             if (recursive)
-                Args = $"submodule update --init --recursive -- {relativePath.Quoted()}";
+                Args = $"--literal-pathspecs submodule update --init --recursive -- {relativePath.Quoted()}";
             else
-                Args = $"submodule update --init -- {relativePath.Quoted()}";
+                Args = $"--literal-pathspecs submodule update --init -- {relativePath.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
@@ -48,7 +48,7 @@ namespace SourceGit.Commands
         public async Task<bool> UpdateAsync(List<string> modules, bool init, bool recursive, bool useRemote)
         {
             var builder = new StringBuilder();
-            builder.Append("submodule update");
+            builder.Append("--literal-pathspecs submodule update");
 
             if (init)
                 builder.Append(" --init");
@@ -69,13 +69,13 @@ namespace SourceGit.Commands
 
         public async Task<bool> DeinitAsync(string module, bool force)
         {
-            Args = force ? $"submodule deinit -f -- {module.Quoted()}" : $"submodule deinit -- {module.Quoted()}";
+            Args = force ? $"--literal-pathspecs submodule deinit -f -- {module.Quoted()}" : $"--literal-pathspecs submodule deinit -- {module.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
 
         public async Task<bool> DeleteAsync(string module)
         {
-            Args = $"rm -rf {module.Quoted()}";
+            Args = $"--literal-pathspecs rm -rf -- {module.Quoted()}";
             return await ExecAsync().ConfigureAwait(false);
         }
     }

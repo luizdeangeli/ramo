@@ -109,7 +109,7 @@ namespace SourceGit.Native
 
             // The last one keeps the password in memory for some minutes, in case the keychain is not available.
             return CanStoreGitCredentials ?
-                [$"\"!\\\"{Environment.ProcessPath}\\\" {GitCredentialStore.Argument}\"", "cache"] :
+                [$"!{Environment.ProcessPath.ShellQuoted()} {GitCredentialStore.Argument}".Quoted(), "cache"] :
                 ["cache"];
         }
 
@@ -386,12 +386,10 @@ namespace SourceGit.Native
 
         public static string GetTerminalScript(string workdir, string program)
         {
-            static string Quote(string text) => $"'{text.Replace("'", "'\\''")}'";
-
             return "#!/bin/bash\n" +
                 "rm -f -- \"$0\"\n" +
-                $"cd -- {Quote(workdir)} || exit 1\n" +
-                $"{Quote(program)}\n" +
+                $"cd -- {workdir.ShellQuoted()} || exit 1\n" +
+                $"{program.ShellQuoted()}\n" +
                 "exec \"${SHELL:-/bin/bash}\"\n";
         }
 

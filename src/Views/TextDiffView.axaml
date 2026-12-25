@@ -144,7 +144,7 @@
           <Run Foreground="{DynamicResource MenuFlyoutItemKeyboardAcceleratorTextForeground}"
                FontWeight="Normal"
                FontSize="11"
-               Text="{OnPlatform Ctrl+D, macOS=⌘+D}"/>
+               Text="{OnPlatform Ctrl+Shift+D, macOS=⌘+⇧+D}"/>
         </TextBlock>
       </Button>
     </StackPanel>
