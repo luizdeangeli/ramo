@@ -293,6 +293,8 @@ namespace SourceGit
             {
                 BindingPlugins.DataValidators.RemoveAt(0);
 
+                Views.AccessibleName.Register();
+
                 // Disable tooltip if window is not active.
                 ToolTip.ToolTipOpeningEvent.AddClassHandler<Control>((c, e) =>
                 {

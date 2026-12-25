@@ -44,7 +44,7 @@
           </Style>
         </TextBox.Styles>
         <TextBox.InnerRightContent>
-          <Button Classes="icon_button" Width="30" Height="30" Click="SelectPatchFile">
+          <Button Classes="icon_button" Width="30" Height="30" Click="SelectPatchFile" ToolTip.Tip="{DynamicResource Text.Button.Browse}">
             <Path Data="{StaticResource Icons.Folder.Open}" Fill="{DynamicResource Brush.FG1}"/>
           </Button>
         </TextBox.InnerRightContent>

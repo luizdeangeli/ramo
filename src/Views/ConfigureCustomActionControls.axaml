@@ -76,18 +76,21 @@
 
           <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto,Auto" Background="{DynamicResource Brush.ToolBar}">
             <Button Grid.Column="0"
+                    ToolTip.Tip="{DynamicResource Text.Button.Add}"
                     Classes="icon_button"
                     Width="28" Height="28"
                     Command="{Binding Add}">
               <Path Width="14" Height="14" Data="{StaticResource Icons.Plus}"/>
             </Button>
             <Button Grid.Column="1"
+                    ToolTip.Tip="{DynamicResource Text.Button.Remove}"
                     Classes="icon_button"
                     Width="28" Height="28"
                     Command="{Binding Remove}">
               <Path Width="14" Height="14" Data="{StaticResource Icons.Minus}"/>
             </Button>
             <Button Grid.Column="3"
+                    ToolTip.Tip="{DynamicResource Text.Button.MoveUp}"
                     Classes="icon_button"
                     Width="28" Height="28"
                     Command="{Binding MoveUp}"
@@ -95,6 +98,7 @@
               <Path Width="14" Height="14" Margin="0,6,0,0" Data="{StaticResource Icons.Up}"/>
             </Button>
             <Button Grid.Column="4"
+                    ToolTip.Tip="{DynamicResource Text.Button.MoveDown}"
                     Classes="icon_button"
                     Width="28" Height="28"
                     Command="{Binding MoveDown}"
@@ -233,7 +237,21 @@
                 <CheckBox Grid.Column="1"
                           Margin="8,0,0,0"
                           Height="28"
-                          IsChecked="{Binding BoolValue, Mode=TwoWay}"/>
+                          IsChecked="{Binding BoolValue, Mode=TwoWay}"
+                          AutomationProperties.Name="{DynamicResource Text.ConfigureCustomActionControls.DefaultValue}"
+                          IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static m:CustomActionControlType.CheckBox}}"/>
+                <CheckBox Grid.Column="1"
+                          Margin="8,0,0,0"
+                          Height="28"
+                          IsChecked="{Binding BoolValue, Mode=TwoWay}"
+                          AutomationProperties.Name="{DynamicResource Text.ConfigureCustomActionControls.IsFolder}"
+                          IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static m:CustomActionControlType.PathSelector}}"/>
+                <CheckBox Grid.Column="1"
+                          Margin="8,0,0,0"
+                          Height="28"
+                          IsChecked="{Binding BoolValue, Mode=TwoWay}"
+                          AutomationProperties.Name="{DynamicResource Text.ConfigureCustomActionControls.UseFriendlyName}"
+                          IsVisible="{Binding Type, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static m:CustomActionControlType.RemoteBranchSelector}}"/>
               </Grid>
             </StackPanel>
           </DataTemplate>

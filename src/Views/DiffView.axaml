@@ -58,6 +58,7 @@
           <!-- Toolbar Buttons -->
           <StackPanel Grid.Column="4" Margin="8,0,0,0" Orientation="Horizontal" VerticalAlignment="Center">
             <Button x:Name="BtnGotoFirstChange"
+                    AutomationProperties.Name="{DynamicResource Text.Diff.First}"
                     Classes="icon_button"
                     Width="28"
                     Click="OnGotoFirstChange"
@@ -73,6 +74,7 @@
             </Button>
 
             <Button x:Name="BtnGotoPrevChange"
+                    AutomationProperties.Name="{DynamicResource Text.Diff.Prev}"
                     Classes="icon_button"
                     Width="28"
                     Click="OnGotoPrevChange"
@@ -96,6 +98,7 @@
             </ContentControl>
 
             <Button x:Name="BtnGotoNextChange"
+                    AutomationProperties.Name="{DynamicResource Text.Diff.Next}"
                     Classes="icon_button"
                     Width="28"
                     Click="OnGotoNextChange"
@@ -111,6 +114,7 @@
             </Button>
 
             <Button x:Name="BtnGotoLastChange"
+                    AutomationProperties.Name="{DynamicResource Text.Diff.Last}"
                     Classes="icon_button"
                     Width="28"
                     Click="OnGotoLastChange"
@@ -224,6 +228,7 @@
             </ToggleButton>
 
             <Button x:Name="BtnOpenExternalMergeTool"
+                    AutomationProperties.Name="{DynamicResource Text.Diff.UseMerger}"
                     Classes="icon_button"
                     Width="28"
                     Command="{Binding OpenExternalMergeTool}">

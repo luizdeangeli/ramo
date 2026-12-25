@@ -162,6 +162,24 @@
   <x:String x:Key="Text.BranchTree.Tracking" xml:space="preserve">TRACKING</x:String>
   <x:String x:Key="Text.BranchTree.URL" xml:space="preserve">URL</x:String>
   <x:String x:Key="Text.BranchTree.Worktree" xml:space="preserve">WORKTREE</x:String>
+  <x:String x:Key="Text.Button.Add" xml:space="preserve">Add</x:String>
+  <x:String x:Key="Text.Button.Back" xml:space="preserve">Back</x:String>
+  <x:String x:Key="Text.Button.Browse" xml:space="preserve">Browse...</x:String>
+  <x:String x:Key="Text.Button.Clear" xml:space="preserve">Clear</x:String>
+  <x:String x:Key="Text.Button.Close" xml:space="preserve">Close</x:String>
+  <x:String x:Key="Text.Button.Edit" xml:space="preserve">Edit</x:String>
+  <x:String x:Key="Text.Button.Expand" xml:space="preserve">Expand or collapse</x:String>
+  <x:String x:Key="Text.Button.Forward" xml:space="preserve">Forward</x:String>
+  <x:String x:Key="Text.Button.Maximize" xml:space="preserve">Maximize or restore</x:String>
+  <x:String x:Key="Text.Button.Minimize" xml:space="preserve">Minimize</x:String>
+  <x:String x:Key="Text.Button.MoreOptions" xml:space="preserve">More options</x:String>
+  <x:String x:Key="Text.Button.MoveDown" xml:space="preserve">Move down</x:String>
+  <x:String x:Key="Text.Button.MoveUp" xml:space="preserve">Move up</x:String>
+  <x:String x:Key="Text.Button.OpenPage" xml:space="preserve">Open web page</x:String>
+  <x:String x:Key="Text.Button.Remove" xml:space="preserve">Remove</x:String>
+  <x:String x:Key="Text.Button.ScrollLeft" xml:space="preserve">Scroll left</x:String>
+  <x:String x:Key="Text.Button.ScrollRight" xml:space="preserve">Scroll right</x:String>
+  <x:String x:Key="Text.Button.ShowPassword" xml:space="preserve">Show or hide the password</x:String>
   <x:String x:Key="Text.Cancel" xml:space="preserve">Cancel</x:String>
   <x:String x:Key="Text.ChangeCM.CheckoutFirstParentRevision" xml:space="preserve">Reset to Parent Revision</x:String>
   <x:String x:Key="Text.ChangeCM.CheckoutThisRevision" xml:space="preserve">Reset to This Revision</x:String>
@@ -827,6 +845,7 @@
   <x:String x:Key="Text.MergeOptions.Rebase" xml:space="preserve">Rebase instead of merge (WARNING: make sure you haven't pushed your changes)</x:String>
   <x:String x:Key="Text.MergeOptions.Renames" xml:space="preserve">Detect renames with similarity</x:String>
   <x:String x:Key="Text.MergeOptions.Squash" xml:space="preserve">Squash the commits into one, without a merge commit</x:String>
+  <x:String x:Key="Text.MergeTool.UnsafeName" xml:space="preserve">Git can't open '{0}' in the external tool: it reads the special characters in the name as a pattern that also matches another file. Resolve this conflict in the built-in editor.</x:String>
   <x:String x:Key="Text.MoveSubmodule" xml:space="preserve">Move Submodule</x:String>
   <x:String x:Key="Text.MoveSubmodule.MoveTo" xml:space="preserve">Move To:</x:String>
   <x:String x:Key="Text.MoveSubmodule.Submodule" xml:space="preserve">Submodule:</x:String>
@@ -840,6 +859,7 @@
   <x:String x:Key="Text.OpenAppDataDir" xml:space="preserve">Open Data Storage Directory</x:String>
   <x:String x:Key="Text.OpenAppDataDir.Cache" xml:space="preserve">Cache</x:String>
   <x:String x:Key="Text.OpenAppDataDir.Config" xml:space="preserve">Config</x:String>
+  <x:String x:Key="Text.OpenExternally.Failed" xml:space="preserve">Couldn't open '{0}' with '{1}'. Check that the program is installed. {2}</x:String>
   <x:String x:Key="Text.OpenFile" xml:space="preserve">Open File</x:String>
   <x:String x:Key="Text.OpenInExternalMergeTool" xml:space="preserve">Open in External Merge Tool</x:String>
   <x:String x:Key="Text.OpenLocalRepository" xml:space="preserve">Open Local Repository</x:String>

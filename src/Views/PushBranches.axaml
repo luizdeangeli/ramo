@@ -66,7 +66,7 @@
               <DataTemplate DataType="vm:PushBranchItem">
                 <Grid Height="30" ColumnDefinitions="56,*,*,64">
                   <Border Grid.Column="0" Grid.ColumnSpan="4" Background="DarkOrange" Opacity=".18" IsVisible="{Binding HasOtherName}"/>
-                  <CheckBox Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                  <CheckBox Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsSelected, Mode=TwoWay}" AutomationProperties.Name="{Binding Local.Name}"/>
                   <Grid Grid.Column="1" Margin="4,0" ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="{Binding Local.Name}" ToolTip.Tip="{Binding Local.Name}"/>
                     <TextBlock Grid.Column="1" Margin="4,0" VerticalAlignment="Center" Text="{Binding Behind, StringFormat={}{0}↓}" Foreground="DarkOrange" IsVisible="{Binding IsBehind}"/>

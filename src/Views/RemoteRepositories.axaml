@@ -124,7 +124,7 @@
                Text="{Binding SearchFilter, Mode=TwoWay}">
         <TextBox.InnerRightContent>
           <StackPanel Orientation="Horizontal">
-            <Button Classes="icon_button" IsVisible="{Binding SearchFilter, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Click="OnClearSearch">
+            <Button Classes="icon_button" IsVisible="{Binding SearchFilter, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Click="OnClearSearch" ToolTip.Tip="{DynamicResource Text.Button.Clear}">
               <Path Width="16" Height="16" Data="{StaticResource Icons.Clear}" Fill="{DynamicResource Brush.FG1}"/>
             </Button>
             <Path Width="14" Height="14" Margin="4,0,8,0" Data="{StaticResource Icons.Search}" Fill="{DynamicResource Brush.FG2}"/>

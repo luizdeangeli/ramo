@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Threading;
@@ -168,14 +167,7 @@ namespace SourceGit.ViewModels
 
             Task.Run(async () =>
             {
-                var argsBuilder = new StringBuilder();
-                argsBuilder
-                    .Append("--date-order -n 2 ")
-                    .Append(rev.SHA)
-                    .Append(" -- ")
-                    .Append(rev.File.Quoted());
-
-                var commits = await new Commands.QueryCommits(_repo, argsBuilder.ToString(), false)
+                var commits = await Commands.QueryCommits.OfPath(_repo, rev.SHA, rev.File, 2)
                     .GetResultAsync()
                     .ConfigureAwait(false);
 

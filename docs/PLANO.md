@@ -19,7 +19,7 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 
 ## A. Proteger o trabalho local
 
-- [x] **1. Só o arquivo escolhido muda.** Nomes com `[`, `*`, `?`, `:` no início, aspas, barra invertida ou quebra de linha não atingem mais outros arquivos. Vale para preparar, retirar, descartar, remover, stash parcial, conflitos, volta a uma revisão, diff e patch. "Salvar como patch" só grava o arquivo se todas as alterações escolhidas entrarem nele.
+- [x] **1. Só o arquivo escolhido muda.** Nomes com `[`, `*`, `?`, `:` no início, aspas, barra invertida ou quebra de linha não atingem mais outros arquivos. Vale para preparar, retirar, descartar, remover, stash parcial, conflitos, volta a uma revisão, diff e patch, submódulos, histórico de pastas e regras do `.gitignore`. O `git mergetool` não respeita esses nomes: se houver risco de abrir outro arquivo, o merge externo é recusado. "Salvar como patch" só grava o arquivo se todas as alterações escolhidas entrarem nele.
 - [x] **2. O commit corresponde à confirmação.** Com filtro ativo, o aviso conta também os arquivos ocultos que serão preparados. Se a preparação falhar, não há commit nem envio, e a mensagem é mantida.
 - [x] **3. Descarte recuperável.** Vão para a lixeira os arquivos novos, os renomeados e os que deixaram de ser rastreados. Submódulos e repositórios internos são recusados. Se um arquivo rastreado mudar com a janela aberta, o Ramo pede outra confirmação. Vale também para a opção "Descartar" do pull, do checkout e da criação de branch, que não usa mais `git checkout --force`. Tudo é conferido antes da primeira alteração, e a operação para na primeira falha.
 - [x] **4. Falha de leitura não parece repositório limpo.** A última lista conhecida é mantida, com um aviso. A barra de status mostra "Estado não lido", e não "Nada para o commit". O mesmo vale para o histórico, que antes aparecia vazio.
@@ -77,9 +77,9 @@ Limites conhecidos: a conferência automática usa o Ubuntu do GitHub Actions, s
 
 - [ ] **15. Contas reais** no GitHub, GitLab e Bitbucket. Os testes atuais usam servidores simulados.
 - [ ] **16. Atualizações do SourceGit.** Registrar as diferenças intencionais e testar uma atualização em PR isolado.
-- [ ] **17. Uso cotidiano.** Validar os comportamentos marcados "a confirmar" na [especificação de layout](ESPECIFICACAO-LAYOUT.md), os atalhos e o leitor de tela.
+- [ ] **17. Uso cotidiano.** Validar os comportamentos marcados "a confirmar" na [especificação de layout](ESPECIFICACAO-LAYOUT.md), os atalhos e o leitor de tela. Todo botão já tem um nome, mas o Avalonia 11 não os expõe aos leitores de tela do Linux.
 - [ ] **18. Diagnóstico da IA.** Testar a compatibilidade do agente sem enviar código e explicar por que um arquivo foi apontado.
-- [ ] **19. Integração com o Linux.** Editor e chave SSH em caminhos com espaços, acentos e aspas.
+- [ ] **19. Integração com o Linux.** Editor e chave SSH em caminhos com espaços, acentos e aspas. Corrigido e coberto por testes; falta conferir com uma chave real.
 - [ ] **20. Traduções.** Os textos novos existem em português e inglês. Definir quais dos demais idiomas serão mantidos.
 
 **Fora do plano por enquanto:** troca de nome, novos provedores, OAuth, outros pacotes e plataformas, compilação nativa como padrão e reformulação visual.

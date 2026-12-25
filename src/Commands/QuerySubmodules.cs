@@ -128,7 +128,7 @@ namespace SourceGit.Commands
                         builder.Append(kv.Key.Quoted()).Append(' ');
                 }
 
-                Args = $"--no-optional-locks status --porcelain -- {builder}";
+                Args = $"--no-optional-locks --literal-pathspecs status --porcelain -- {builder}";
                 rs = await ReadToEndAsync().ConfigureAwait(false);
                 if (!rs.IsSuccess)
                     return submodules;

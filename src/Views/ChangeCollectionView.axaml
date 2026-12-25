@@ -64,6 +64,7 @@
                                       IsVisible="{Binding #ThisControl.ShowStageCheckBox}"/>
 
               <ToggleButton Classes="folder"
+                            AutomationProperties.Name="{DynamicResource Text.Button.Expand}"
                             Focusable="False"
                             Width="14" Height="14"
                             Margin="1,1,1,0"

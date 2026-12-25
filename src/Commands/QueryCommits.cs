@@ -16,6 +16,16 @@ namespace SourceGit.Commands
             _markMerged = markMerged;
         }
 
+        /// <summary>
+        ///     The commits that have changed a file or a folder, whose name is not a pattern.
+        /// </summary>
+        public static QueryCommits OfPath(string repo, string revision, string path, int limit)
+        {
+            var query = new QueryCommits(repo, $"--date-order -n {limit} {revision} -- {path.Quoted()}", false);
+            query.Args = $"--literal-pathspecs {query.Args}";
+            return query;
+        }
+
         public QueryCommits(string repo, string filter, Models.CommitSearchMethod method, bool onlyCurrentBranch)
         {
             var builder = new StringBuilder();

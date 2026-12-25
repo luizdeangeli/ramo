@@ -621,7 +621,7 @@ namespace SourceGit.Views
                         ignoreFolder.Click += (_, e) =>
                         {
                             if (repo.CanCreatePopup())
-                                repo.ShowPopup(new ViewModels.AddToIgnore(repo, $"{selection.SingleFolderPath}/"));
+                                repo.ShowPopup(new ViewModels.AddToIgnore(repo, Models.GitIgnoreFile.GetRuleOfPath(selection.SingleFolderPath, true)));
                             e.Handled = true;
                         };
                         addToIgnore.Items.Add(ignoreFolder);
@@ -641,7 +641,7 @@ namespace SourceGit.Views
                         singleFile.Click += (_, e) =>
                         {
                             if (repo.CanCreatePopup())
-                                repo.ShowPopup(new ViewModels.AddToIgnore(repo, change.Path));
+                                repo.ShowPopup(new ViewModels.AddToIgnore(repo, Models.GitIgnoreFile.GetRuleOfPath(change.Path, false)));
                             e.Handled = true;
                         };
                         addToIgnore.Items.Add(singleFile);
@@ -653,7 +653,7 @@ namespace SourceGit.Views
                             byExtension.Click += (_, e) =>
                             {
                                 if (repo.CanCreatePopup())
-                                    repo.ShowPopup(new ViewModels.AddToIgnore(repo, $"*{extension}"));
+                                    repo.ShowPopup(new ViewModels.AddToIgnore(repo, Models.GitIgnoreFile.GetRuleOfExtension(null, extension)));
                                 e.Handled = true;
                             };
                             addToIgnore.Items.Add(byExtension);
@@ -663,9 +663,9 @@ namespace SourceGit.Views
                             byExtensionInSameFolder.IsVisible = !isRooted;
                             byExtensionInSameFolder.Click += (_, e) =>
                             {
-                                var dir = Path.GetDirectoryName(change.Path)!.Replace('\\', '/').TrimEnd('/');
+                                var dir = Path.GetDirectoryName(change.Path)!.TrimEnd('/');
                                 if (repo.CanCreatePopup())
-                                    repo.ShowPopup(new ViewModels.AddToIgnore(repo, $"{dir}/*{extension}"));
+                                    repo.ShowPopup(new ViewModels.AddToIgnore(repo, Models.GitIgnoreFile.GetRuleOfExtension(dir, extension)));
                                 e.Handled = true;
                             };
                             addToIgnore.Items.Add(byExtensionInSameFolder);
@@ -677,9 +677,9 @@ namespace SourceGit.Views
                             untrackedInSameFolder.Header = App.Text("WorkingCopy.AddToGitIgnore.UntrackedInSameFolder");
                             untrackedInSameFolder.Click += (_, e) =>
                             {
-                                var dir = Path.GetDirectoryName(change.Path)!.Replace('\\', '/').TrimEnd('/');
+                                var dir = Path.GetDirectoryName(change.Path)!.TrimEnd('/');
                                 if (repo.CanCreatePopup())
-                                    repo.ShowPopup(new ViewModels.AddToIgnore(repo, $"{dir}/"));
+                                    repo.ShowPopup(new ViewModels.AddToIgnore(repo, Models.GitIgnoreFile.GetRuleOfPath(dir, true)));
                                 e.Handled = true;
                             };
                             addToIgnore.Items.Add(untrackedInSameFolder);
@@ -1009,7 +1009,7 @@ namespace SourceGit.Views
                     ignoreFolder.Click += (_, e) =>
                     {
                         if (repo.CanCreatePopup())
-                            repo.ShowPopup(new ViewModels.AddToIgnore(repo, $"{selection.SingleFolderPath}/"));
+                            repo.ShowPopup(new ViewModels.AddToIgnore(repo, Models.GitIgnoreFile.GetRuleOfPath(selection.SingleFolderPath, true)));
                         e.Handled = true;
                     };
 

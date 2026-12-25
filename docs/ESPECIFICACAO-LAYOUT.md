@@ -59,7 +59,7 @@ Abrem presos ao topo da janela, com o título em uma faixa cinza e os botões OK
 A Atlassian não publica a lista do Windows. Os atalhos do Ramo vêm da lista extraída por terceiros do instalador 3.4.33, conferida em parte por capturas do menu Ações. A lista completa está em Ajuda > Referência de atalhos (F1).
 
 - Diferença: no Sourcetree, Ctrl+B mostra a barra de favoritos. No Ramo, cria uma branch, como no SourceGit.
-- Para liberar as teclas, mudaram em relação ao SourceGit: paleta de comandos (Ctrl+K), copiar caminho absoluto (Ctrl+Alt+C), ferramenta de diff (Ctrl+D), abrir arquivo (Ctrl+Shift+O), detalhes em janela (Ctrl+Shift+N) e pesquisa (Ctrl+3).
+- Para liberar as teclas, mudaram em relação ao SourceGit: paleta de comandos (Ctrl+K), copiar caminho absoluto (Ctrl+Alt+C), ferramenta de diff (Ctrl+D), abrir arquivo (Ctrl+Shift+O), detalhes em janela (Ctrl+Shift+N), pesquisa (Ctrl+3) e descartar o trecho selecionado no diff (Ctrl+Shift+D).
 
 ## Marca
 - Nenhum nome, logotipo ou ícone da Atlassian. Ícones próprios ou os já incluídos no SourceGit (MIT).

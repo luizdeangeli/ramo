@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -53,14 +52,7 @@ namespace SourceGit.ViewModels
 
             Task.Run(async () =>
             {
-                var argsBuilder = new StringBuilder();
-                argsBuilder
-                    .Append("--date-order -n 10000 ")
-                    .Append(revision ?? string.Empty)
-                    .Append(" -- ")
-                    .Append(dir.Quoted());
-
-                var commits = await new Commands.QueryCommits(_repo.FullPath, argsBuilder.ToString(), false)
+                var commits = await Commands.QueryCommits.OfPath(_repo.FullPath, revision, dir, 10000)
                     .GetResultAsync()
                     .ConfigureAwait(false);
 
@@ -88,12 +80,7 @@ namespace SourceGit.ViewModels
 
             Task.Run(async () =>
             {
-                var argsBuilder = new StringBuilder();
-                argsBuilder
-                    .Append("--date-order -n 10000 -- ")
-                    .Append(dir.Quoted());
-
-                var commits = await new Commands.QueryCommits(_repo.FullPath, argsBuilder.ToString(), false)
+                var commits = await Commands.QueryCommits.OfPath(_repo.FullPath, null, dir, 10000)
                     .GetResultAsync()
                     .ConfigureAwait(false);
 

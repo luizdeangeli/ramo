@@ -51,6 +51,7 @@
                LostFocus="OnPassphraseLostFocus">
         <TextBox.InnerRightContent>
           <ToggleButton Grid.Column="6"
+                        ToolTip.Tip="{DynamicResource Text.Button.ShowPassword}"
                         x:Name="ToggleShowPassword"
                         Classes="toggle_untracked"
                         Focusable="False"

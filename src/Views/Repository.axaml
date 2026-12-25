@@ -238,6 +238,7 @@
 
                   <TextBox.InnerRightContent>
                     <Button Classes="icon_button"
+                            ToolTip.Tip="{DynamicResource Text.Button.Clear}"
                             Focusable="False"
                             Width="16"
                             Margin="0,0,6,0"
@@ -758,7 +759,7 @@
                                            Margin="4,0,8,0"
                                            TextTrimming="CharacterEllipsis"/>
 
-                                <Button Grid.Column="2" Classes="icon_button" VerticalAlignment="Center" Margin="0" Padding="0" Click="OnRemoveSelectedHistoryFilter">
+                                <Button Grid.Column="2" Classes="icon_button" VerticalAlignment="Center" Margin="0" Padding="0" Click="OnRemoveSelectedHistoryFilter" ToolTip.Tip="{DynamicResource Text.Button.Remove}">
                                   <Path Width="8" Height="8" Data="{StaticResource Icons.Close}"/>
                                 </Button>
                               </Grid>
@@ -778,6 +779,7 @@
                       </Border>
 
                       <ToggleButton Grid.Column="2"
+                                    ToolTip.Tip="{DynamicResource Text.Button.Expand}"
                                     Classes="filter_expander"
                                     Width="20"
                                     Margin="16,0,0,0"
