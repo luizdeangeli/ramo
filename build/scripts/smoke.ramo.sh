@@ -42,7 +42,9 @@ fail() {
     exit 1
 }
 
-export HOME="$WORK/home" LANG=C.UTF-8 GIT_CONFIG_NOSYSTEM=1
+# A trava que só permite uma janela por usuário fica em XDG_RUNTIME_DIR: sem uma pasta própria, outro Ramo aberto fecharia este.
+export HOME="$WORK/home" XDG_RUNTIME_DIR="$WORK/runtime" LANG=C.UTF-8 GIT_CONFIG_NOSYSTEM=1
+mkdir -m 700 "$XDG_RUNTIME_DIR"
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME WAYLAND_DISPLAY
 repo="$WORK/repositorio-de-teste"
 mkdir -p "$HOME" "$repo"
