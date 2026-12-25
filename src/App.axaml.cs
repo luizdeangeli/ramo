@@ -256,6 +256,17 @@ namespace SourceGit
             return Current is App app ? app._launcher : null;
         }
 
+        /// <summary>
+        ///     Closes the main window, which asks for confirmation when something is running.
+        /// </summary>
+        public static void RequestQuit()
+        {
+            if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: Views.Launcher launcher })
+                launcher.Close();
+            else
+                Quit(0);
+        }
+
         public static void Quit(int exitCode)
         {
             if (Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)

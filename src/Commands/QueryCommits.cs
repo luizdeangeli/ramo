@@ -53,6 +53,8 @@ namespace SourceGit.Commands
         public async Task<List<Models.Commit>> GetResultAsync()
         {
             var commits = new List<Models.Commit>();
+            Error = string.Empty;
+
             try
             {
                 using var proc = new Process();
@@ -62,6 +64,7 @@ namespace SourceGit.Commands
                 // The process ends when it's canceled, and so does the output.
                 await using var stop = CancellationToken.Register(() => _ = Native.OS.StopProcessAsync(proc));
 
+                var stderr = proc.StandardError.ReadToEndAsync();
                 var findHead = false;
                 while (await proc.StandardOutput.ReadLineAsync().ConfigureAwait(false) is { } line)
                 {
@@ -87,6 +90,10 @@ namespace SourceGit.Commands
                 if (CancellationToken.IsCancellationRequested)
                     return [];
 
+                var err = await stderr.ConfigureAwait(false);
+                if (proc.ExitCode != 0 && !await new QueryIsUnborn(WorkingDirectory).GetResultAsync().ConfigureAwait(false))
+                    Error = string.IsNullOrWhiteSpace(err) ? $"git log: {proc.ExitCode}" : err.Trim();
+
                 if (_markMerged && !findHead && commits.Count > 0)
                 {
                     var set = await new QueryCurrentBranchCommitHashes(WorkingDirectory, commits[^1].CommitterTime)
@@ -105,7 +112,7 @@ namespace SourceGit.Commands
             }
             catch (Exception e)
             {
-                RaiseException($"Failed to query commits. Reason: {e.Message}");
+                Error = e.Message;
             }
 
             return commits;
@@ -127,6 +134,29 @@ namespace SourceGit.Commands
                     foreach (var p in c.Parents)
                         merged.Add(p);
                 }
+            }
+        }
+
+        /// <summary>
+        ///     Before the first commit, `HEAD` can't be read, and this is not a failure.
+        /// </summary>
+        private class QueryIsUnborn : Command
+        {
+            public QueryIsUnborn(string repo)
+            {
+                WorkingDirectory = repo;
+                Context = repo;
+                Args = "show-ref --quiet --verify HEAD";
+            }
+
+            public async Task<bool> GetResultAsync()
+            {
+                // `HEAD` names a branch that doesn't exist yet.
+                if ((await ReadToEndAsync().ConfigureAwait(false)).IsSuccess)
+                    return false;
+
+                Args = "symbolic-ref --quiet HEAD";
+                return (await ReadToEndAsync().ConfigureAwait(false)).IsSuccess;
             }
         }
 

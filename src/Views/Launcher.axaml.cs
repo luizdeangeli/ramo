@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace SourceGit.Views
 {
@@ -165,7 +166,7 @@ namespace SourceGit.Views
 
                 if (e is { KeyModifiers: KeyModifiers.Control, Key: Key.Q })
                 {
-                    App.Quit(0);
+                    Close();
                     return;
                 }
             }
@@ -294,8 +295,32 @@ namespace SourceGit.Views
         {
             base.OnClosing(e);
 
-            if (!Design.IsDesignMode && DataContext is ViewModels.Launcher launcher)
-                launcher.CloseAll();
+            if (Design.IsDesignMode || DataContext is not ViewModels.Launcher launcher)
+                return;
+
+            // The system and the restart don't wait for an answer.
+            if (!_isCloseConfirmed && e.CloseReason is not (WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown) && launcher.IsBusy)
+            {
+                e.Cancel = true;
+                if (!_isConfirmingClose)
+                    Dispatcher.UIThread.Post(() => ConfirmClose(launcher));
+                return;
+            }
+
+            launcher.CloseAll();
+        }
+
+        private async void ConfirmClose(ViewModels.Launcher launcher)
+        {
+            if (_isConfirmingClose)
+                return;
+
+            _isConfirmingClose = true;
+            _isCloseConfirmed = await launcher.ConfirmCloseAsync();
+            _isConfirmingClose = false;
+
+            if (_isCloseConfirmed)
+                Close();
         }
 
         protected override void OnClosed(EventArgs e)
@@ -441,6 +466,8 @@ namespace SourceGit.Views
 
         private GridLength _captionHeight = new(32);
         private WindowState _lastWindowState = WindowState.Normal;
+        private bool _isConfirmingClose = false;
+        private bool _isCloseConfirmed = false;
     }
 }
 

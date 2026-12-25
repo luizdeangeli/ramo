@@ -382,6 +382,25 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _localChangesCount, value);
         }
 
+        /// <summary>
+        ///     Zero changes only means that there is nothing to commit when the last read has worked.
+        /// </summary>
+        public bool IsClean
+        {
+            get => _isLocalChangesKnown && _localChangesCount == 0;
+        }
+
+        public bool IsLocalChangesUnreadable
+        {
+            get => _isLocalChangesUnreadable;
+            private set => SetProperty(ref _isLocalChangesUnreadable, value);
+        }
+
+        public bool MayHaveLocalChanges
+        {
+            get => _localChangesCount > 0 || (!IsBare && !_isLocalChangesKnown);
+        }
+
         public int StashesCount
         {
             get => _stashesCount;
@@ -683,6 +702,7 @@ namespace SourceGit.ViewModels
             _lastFetchTime = DateTime.Now;
             _autoFetchTimer = new Timer(AutoFetchByTimer, null, 5000, 5000);
             RefreshAll();
+            Task.Run(() => Commands.AutoStash.NotifyInterruptedAsync(FullPath, GitDir));
         }
 
         public void Close()
@@ -710,6 +730,13 @@ namespace SourceGit.ViewModels
 
             _watcher?.Dispose();
             _autoFetchTimer.Dispose();
+        }
+
+        public bool IsMergeOrRebaseInProgress()
+        {
+            return File.Exists(Path.Combine(GitDir, "MERGE_HEAD")) ||
+                Directory.Exists(Path.Combine(GitDir, "rebase-merge")) ||
+                Directory.Exists(Path.Combine(GitDir, "rebase-apply"));
         }
 
         public void SendNotification(string message, bool isError = false)
@@ -1530,10 +1557,8 @@ namespace SourceGit.ViewModels
                     builder.Append(_uiStates.BuildHistoryParams_NormalMode(GitDir));
                 }
 
-                var commits = await new Commands.QueryCommits(FullPath, builder.ToString())
-                    .WithCancellation(token)
-                    .GetResultAsync()
-                    .ConfigureAwait(false);
+                var query = new Commands.QueryCommits(FullPath, builder.ToString()).WithCancellation(token);
+                var commits = await query.GetResultAsync().ConfigureAwait(false);
 
                 if (token.IsCancellationRequested)
                     return;
@@ -1548,8 +1573,17 @@ namespace SourceGit.ViewModels
                     if (_histories != null)
                     {
                         _histories.IsLoading = false;
-                        _histories.Commits = commits;
-                        BisectState = _histories.UpdateBisectInfo();
+
+                        // Keeps the last known history on failure, instead of an empty or incomplete one.
+                        if (query.Error.Length == 0 || _histories.Commits.Count == 0)
+                        {
+                            _histories.Commits = commits;
+                            BisectState = _histories.UpdateBisectInfo();
+                        }
+
+                        if (query.Error.Length > 0 && !_histories.IsUnreadable)
+                            SendNotification(App.Text("Histories.NotUpdated", query.Error), true);
+                        _histories.IsUnreadable = query.Error.Length > 0;
 
                         if (!string.IsNullOrEmpty(_navigateToCommitDelayed))
                             ShowCommitInHistory(_navigateToCommitDelayed);
@@ -1616,6 +1650,13 @@ namespace SourceGit.ViewModels
             });
         }
 
+        private void SetLocalChangesState(bool isKnown)
+        {
+            _isLocalChangesKnown = isKnown;
+            IsLocalChangesUnreadable = !isKnown;
+            OnPropertyChanged(nameof(IsClean));
+        }
+
         public void RefreshWorkingCopyChanges()
         {
             if (IsBare)
@@ -1635,6 +1676,7 @@ namespace SourceGit.ViewModels
             Task.Run(async () =>
             {
                 List<Models.Change> changes = null;
+                var error = string.Empty;
                 try
                 {
                     var query = new Commands.QueryLocalChanges(FullPath, _uiStates.IncludeUntrackedInLocalChanges, noOptionalLocks)
@@ -1646,12 +1688,10 @@ namespace SourceGit.ViewModels
                     {
                         result.Sort((l, r) => Models.NumericSort.Compare(l.Path, r.Path));
                         changes = result;
-                        _isLocalChangesErrorSent = false;
                     }
-                    else if (!token.IsCancellationRequested && !_isLocalChangesErrorSent)
+                    else
                     {
-                        _isLocalChangesErrorSent = true;
-                        Dispatcher.UIThread.Post(() => SendNotification(App.Text("WorkingCopy.StateNotUpdated", query.Error), true));
+                        error = query.Error;
                     }
                 }
                 finally
@@ -1667,9 +1707,17 @@ namespace SourceGit.ViewModels
                             Interlocked.CompareExchange(ref _pendingRefreshWorkingCopyChanges, 0, 0) == 0)
                         {
                             _workingCopy.SetData(changes);
+                            SetLocalChangesState(true);
                             LocalChangesCount = changes.Count;
+                            OnPropertyChanged(nameof(IsClean));
                             OnPropertyChanged(nameof(InProgressContext));
                             GetOwnerPage()?.ChangeDirtyState(Models.DirtyState.HasLocalChanges, changes.Count == 0);
+                        }
+                        else if (!token.IsCancellationRequested && error.Length > 0)
+                        {
+                            if (!_isLocalChangesUnreadable)
+                                SendNotification(App.Text("WorkingCopy.StateNotUpdated", error), true);
+                            SetLocalChangesState(false);
                         }
 
                         if (Interlocked.Exchange(ref _pendingRefreshWorkingCopyChanges, 0) != 0)
@@ -2324,6 +2372,8 @@ namespace SourceGit.ViewModels
 
         private int _localBranchesCount = 0;
         private int _localChangesCount = 0;
+        private bool _isLocalChangesKnown = false;
+        private bool _isLocalChangesUnreadable = false;
         private int _stashesCount = 0;
 
         private string _filter = string.Empty;
@@ -2353,7 +2403,6 @@ namespace SourceGit.ViewModels
         private CancellationTokenSource _cancellationRefreshWorkingCopyChanges = null;
         private int _isRefreshingWorkingCopyChanges = 0;
         private int _pendingRefreshWorkingCopyChanges = 0;
-        private bool _isLocalChangesErrorSent = false;
         private bool _isPasswordInURLWarned = false;
         private CancellationTokenSource _cancellationRefreshCommits = null;
         private CancellationTokenSource _cancellationRefreshStashes = null;

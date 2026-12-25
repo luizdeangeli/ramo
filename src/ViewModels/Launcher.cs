@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Threading.Tasks;
 
 using Avalonia.Collections;
 using Avalonia.Threading;
@@ -108,6 +110,18 @@ namespace SourceGit.ViewModels
             }
 
             return false;
+        }
+
+        /// <summary>
+        ///     True while an operation is running. It goes on after its tab is closed, so the changes put aside are checked too.
+        /// </summary>
+        public bool IsBusy => GetRunning().Count > 0 || Commands.AutoStash.IsAnyPending;
+
+        /// <returns>False when the user has decided to wait</returns>
+        public async Task<bool> ConfirmCloseAsync()
+        {
+            var running = GetRunning();
+            return await App.AskConfirmAsync(App.Text("Launcher.ConfirmClose", string.Join(", ", running)), Models.ConfirmButtonType.YesNo);
         }
 
         public void CloseAll()
@@ -227,7 +241,7 @@ namespace SourceGit.ViewModels
                 }
                 else
                 {
-                    App.Quit(0);
+                    App.RequestQuit();
                 }
 
                 return;
@@ -519,6 +533,18 @@ namespace SourceGit.ViewModels
         private static string NormalizeRepositoryPath(string path)
         {
             return Path.GetFullPath(path).Replace('\\', '/').TrimEnd('/');
+        }
+
+        private List<string> GetRunning()
+        {
+            var running = new List<string>();
+            foreach (var page in Pages)
+            {
+                if (page.Popup is { InProgress: true })
+                    running.Add(page.Node.Name);
+            }
+
+            return running;
         }
 
         private void CloseRepositoryInTab(LauncherPage page, bool removeFromWorkspace = true)
