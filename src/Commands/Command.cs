@@ -40,8 +40,20 @@ namespace SourceGit.Commands
         public bool RaiseError { get; set; } = true;
         public Models.ICommandLog Log { get; set; } = null;
 
+        /// <summary>
+        ///     Why it failed. Empty when it succeeded or was canceled.
+        /// </summary>
+        public string Error { get; protected set; } = string.Empty;
+        public bool IsCanceled { get; private set; } = false;
+
+        /// <returns>True only when the command has run to the end without errors</returns>
         public async Task<bool> ExecAsync()
         {
+            Error = string.Empty;
+            IsCanceled = CancellationToken.IsCancellationRequested;
+            if (IsCanceled)
+                return false;
+
             Log?.AppendLine($"$ git {Models.Remote.HidePassword(Args)}\n");
 
             var errs = new List<string>();
@@ -51,34 +63,13 @@ namespace SourceGit.Commands
             proc.OutputDataReceived += (_, e) => HandleOutput(e.Data, errs);
             proc.ErrorDataReceived += (_, e) => HandleOutput(e.Data, errs);
 
-            var captured = new CapturedProcess() { Process = proc };
-            var capturedLock = new object();
             try
             {
                 proc.Start();
-
-                // Not safe, please only use `CancellationToken` in readonly commands.
-                if (CancellationToken.CanBeCanceled)
-                {
-                    CancellationToken.Register(() =>
-                    {
-                        lock (capturedLock)
-                        {
-                            try
-                            {
-                                if (captured is { Process: { HasExited: false } })
-                                    Native.OS.TerminateProcess(captured.Process);
-                            }
-                            catch
-                            {
-                                // Ignore errors when trying to terminate the process.
-                            }
-                        }
-                    });
-                }
             }
             catch (Exception e)
             {
+                Error = e.Message;
                 if (RaiseError)
                     RaiseException(e.Message);
 
@@ -93,31 +84,33 @@ namespace SourceGit.Commands
             {
                 await proc.WaitForExitAsync(CancellationToken).ConfigureAwait(false);
             }
-            catch (Exception e)
+            catch (OperationCanceledException)
             {
-                HandleOutput(e.Message, errs);
+                // Git needs some time to remove its lock files.
+                await Native.OS.StopProcessAsync(proc, 10000).ConfigureAwait(false);
             }
 
-            lock (capturedLock)
+            // It may have ended just before being canceled.
+            var succ = proc.HasExited && proc.ExitCode == 0;
+            if (!succ && CancellationToken.IsCancellationRequested)
             {
-                captured.Process = null;
+                IsCanceled = true;
+                Log?.AppendLine(App.Text("Command.Canceled"));
+                return false;
             }
 
             Log?.AppendLine(string.Empty);
 
-            if (!CancellationToken.IsCancellationRequested && proc.ExitCode != 0)
+            if (!succ)
             {
-                if (RaiseError)
-                {
-                    var errMsg = string.Join("\n", errs).Trim();
-                    if (!string.IsNullOrEmpty(errMsg))
-                        RaiseException(errMsg);
-                }
+                lock (errs)
+                    Error = Models.Remote.HidePassword(string.Join("\n", errs).Trim());
 
-                return false;
+                if (RaiseError && !string.IsNullOrEmpty(Error))
+                    RaiseException(Error);
             }
 
-            return true;
+            return succ;
         }
 
         protected Result ReadToEnd()
@@ -161,7 +154,15 @@ namespace SourceGit.Commands
             var stdErrTask = proc.StandardError.ReadToEndAsync(CancellationToken);
             var waitForExitTask = proc.WaitForExitAsync(CancellationToken);
 
-            await Task.WhenAll(stdOutTask, stdErrTask, waitForExitTask).ConfigureAwait(false);
+            try
+            {
+                await Task.WhenAll(stdOutTask, stdErrTask, waitForExitTask).ConfigureAwait(false);
+            }
+            catch
+            {
+                await Native.OS.StopProcessAsync(proc).ConfigureAwait(false);
+                throw;
+            }
 
             return new Result
             {
@@ -280,12 +281,8 @@ namespace SourceGit.Commands
                     return;
             }
 
-            errs.Add(line);
-        }
-
-        private class CapturedProcess
-        {
-            public Process Process { get; set; } = null;
+            lock (errs)
+                errs.Add(line);
         }
 
         [GeneratedRegex(@"\d+%")]

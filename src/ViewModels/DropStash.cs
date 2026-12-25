@@ -22,7 +22,7 @@ namespace SourceGit.ViewModels
 
             await new Commands.Stash(_repo.FullPath)
                 .Use(log)
-                .DropAsync(Stash.Name);
+                .DropCommitAsync(Stash.SHA);
 
             log.Complete();
             _repo.MarkStashesDirtyManually();

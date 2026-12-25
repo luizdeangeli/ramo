@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -82,10 +83,25 @@ namespace SourceGit.Commands
             return await ExecAsync().ConfigureAwait(false);
         }
 
-        public async Task<bool> PopAsync(string name)
+        /// <summary>
+        ///     The position of a stash (`stash@{0}`) changes when another one is created or dropped, but its commit doesn't.
+        /// </summary>
+        public async Task<bool> PopCommitAsync(string sha)
         {
-            Args = $"stash pop -q --index {name.Quoted()}";
-            return await ExecAsync().ConfigureAwait(false);
+            return await ApplyAsync(sha, true).ConfigureAwait(false) && await DropCommitAsync(sha).ConfigureAwait(false);
+        }
+
+        public async Task<bool> DropCommitAsync(string sha)
+        {
+            var name = await FindNameAsync(sha).ConfigureAwait(false);
+            return name == null || await DropAsync(name).ConfigureAwait(false);
+        }
+
+        /// <returns>Null when it does not exist anymore</returns>
+        public async Task<string> FindNameAsync(string sha)
+        {
+            var all = await new QueryStashes(WorkingDirectory).GetResultAsync().ConfigureAwait(false);
+            return all.Find(x => x.SHA.Equals(sha, StringComparison.Ordinal))?.Name;
         }
 
         public async Task<bool> DropAsync(string name)

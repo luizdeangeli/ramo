@@ -157,7 +157,7 @@ namespace SourceGit.ViewModels
             var token = _cancellation.Token;
 
             var changes = await new Commands.CountLocalChanges(_repo.FullPath, false).GetResultAsync();
-            var needPopStash = false;
+            Commands.AutoStash stash = null;
             if (changes > 0)
             {
                 if (DealWithLocalChanges == Models.DealWithLocalChanges.DoNothing)
@@ -166,16 +166,14 @@ namespace SourceGit.ViewModels
                 }
                 else if (DealWithLocalChanges == Models.DealWithLocalChanges.StashAndReapply)
                 {
-                    var succ = await new Commands.Stash(_repo.FullPath).Use(log).PushAsync("PULL_AUTO_STASH", false);
-                    if (!succ)
+                    stash = await Commands.AutoStash.CreateAsync(_repo.FullPath, "PULL_AUTO_STASH", log);
+                    if (stash == null)
                     {
                         log.Complete();
                         _repo.MarkWorkingCopyDirtyManually();
                         _cancellation = null;
                         return false;
                     }
-
-                    needPopStash = true;
                 }
                 else
                 {
@@ -207,13 +205,11 @@ namespace SourceGit.ViewModels
                     Options).WithCancellation(token).Use(log).ExecAsync();
 
                 if (rs)
-                {
                     await _repo.AutoUpdateSubmodulesAsync(log);
-
-                    if (needPopStash)
-                        await new Commands.Stash(_repo.FullPath).Use(log).PopAsync("stash@{0}");
-                }
             }
+
+            if (stash != null && !await stash.RestoreAsync(rs))
+                _repo.MarkStashesDirtyManually();
 
             log.Complete();
 

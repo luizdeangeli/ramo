@@ -82,77 +82,38 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog("Delete Branch");
             Use(log);
 
+            var removal = new BranchRemoval(_repo, Force, log);
             var succ = false;
             if (Target.IsLocal)
             {
-                do
+                if (AttachedWorktree != null && DeleteWorktree)
                 {
-                    if (AttachedWorktree != null && DeleteWorktree)
-                    {
-                        succ = await new Commands.Worktree(_repo.FullPath)
-                            .Use(log)
-                            .RemoveAsync(AttachedWorktree.FullPath, Force);
-
-                        if (!succ)
-                        {
-                            log.Complete();
-                            return false;
-                        }
-                    }
-
-                    succ = await new Commands.Branch(_repo.FullPath, Target.Name)
+                    succ = await new Commands.Worktree(_repo.FullPath)
                         .Use(log)
-                        .DeleteLocalAsync(Force);
+                        .RemoveAsync(AttachedWorktree.FullPath, Force);
 
                     if (!succ)
-                        break;
+                    {
+                        log.Complete();
+                        return false;
+                    }
+                }
 
-                    _repo.UIStates.RemoveHistoryFilter(Target.FullName, Models.FilterType.LocalBranch);
-
-                    if (!DeleteUpstream || Upstream == null)
-                        break;
-
-                    succ = await DeleteRemoteBranchAsync(Upstream, log);
-                    if (!succ)
-                        break;
-
-                    _repo.UIStates.RemoveHistoryFilter(Upstream.FullName, Models.FilterType.RemoteBranch);
-                } while (false);
+                succ = await removal.DeleteAsync(Target);
+                if (succ && DeleteUpstream && Upstream != null)
+                    succ = await removal.DeleteAsync(Upstream);
             }
             else
             {
-                succ = await DeleteRemoteBranchAsync(Target, log);
-                if (succ)
-                    _repo.UIStates.RemoveHistoryFilter(Target.FullName, Models.FilterType.RemoteBranch);
+                succ = await removal.DeleteAsync(Target);
             }
 
+            removal.Report();
             log.Complete();
             _repo.MarkBranchesDirtyManually();
-            return succ;
-        }
 
-        private async Task<bool> DeleteRemoteBranchAsync(Models.Branch branch, CommandLog log)
-        {
-            var exists = false;
-            var remote = _repo.Remotes.Find(x => x.Name.Equals(branch.Remote, StringComparison.Ordinal));
-            if (remote != null)
-            {
-                exists = await new Commands.DoesBranchExistOnRemote(_repo.FullPath, remote, branch)
-                    .Use(log)
-                    .GetResultAsync()
-                    .ConfigureAwait(false);
-            }
-
-            if (exists)
-                return await new Commands.Push(_repo.FullPath, remote, $"refs/heads/{branch.Name}", true)
-                    .Use(log)
-                    .ExecAsync()
-                    .ConfigureAwait(false);
-            else
-                return await new Commands.Branch(_repo.FullPath, branch.Name)
-                    .Use(log)
-                    .DeleteRemoteAsync(branch.Remote, Force)
-                    .ConfigureAwait(false);
+            // The dialog is not useful anymore when only the remote branch is left.
+            return succ || removal.HasDeleted;
         }
 
         private readonly Repository _repo = null;

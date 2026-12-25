@@ -81,6 +81,7 @@
   <x:String x:Key="Text.Askpass.Passphrase" xml:space="preserve">Digite a senha:</x:String>
   <x:String x:Key="Text.AssumeUnchanged" xml:space="preserve">ARQUIVOS CONSIDERADOS SEM ALTERAÇÕES</x:String>
   <x:String x:Key="Text.AssumeUnchanged.Empty" xml:space="preserve">NENHUM ARQUIVO CONSIDERADO SEM ALTERAÇÕES</x:String>
+  <x:String x:Key="Text.AutoStash.Kept" xml:space="preserve">Suas alterações não foram trazidas de volta. Elas estão guardadas no stash '{0}'. Quando o repositório estiver pronto, selecione-o em STASHES e aplique.</x:String>
   <x:String x:Key="Text.Avatar.Load" xml:space="preserve">Carregar imagem...</x:String>
   <x:String x:Key="Text.Avatar.Refetch" xml:space="preserve">Atualizar</x:String>
   <x:String x:Key="Text.Bisect" xml:space="preserve">Bisect</x:String>
@@ -143,6 +144,11 @@
   <x:String x:Key="Text.BranchDialog.New" xml:space="preserve">Nova branch</x:String>
   <x:String x:Key="Text.BranchDialog.New.Sure" xml:space="preserve">Criar branch</x:String>
   <x:String x:Key="Text.BranchDialog.NewBranch" xml:space="preserve">Nova branch:</x:String>
+  <x:String x:Key="Text.BranchRemoval.Deleted" xml:space="preserve">Excluídos ({0}):</x:String>
+  <x:String x:Key="Text.BranchRemoval.Failed" xml:space="preserve">Não excluídos ({0}):</x:String>
+  <x:String x:Key="Text.BranchRemoval.NoReason" xml:space="preserve">O Git não informou o motivo.</x:String>
+  <x:String x:Key="Text.BranchRemoval.Uncertain" xml:space="preserve">O remoto não confirmou a exclusão. Faça um fetch para ver se o branch ainda está lá. {0}</x:String>
+  <x:String x:Key="Text.BranchRemoval.Unknown" xml:space="preserve">O remoto não respondeu, então nada foi excluído. {0}</x:String>
   <x:String x:Key="Text.BranchTree.Ahead" xml:space="preserve">{0} commit(s) à frente</x:String>
   <x:String x:Key="Text.BranchTree.AheadBehind" xml:space="preserve">{0} commit(s) à frente, {1} commit(s) atrás</x:String>
   <x:String x:Key="Text.BranchTree.Behind" xml:space="preserve">{0} commit(s) atrás</x:String>
@@ -212,6 +218,7 @@
   <x:String x:Key="Text.Clone.RemoteURL" xml:space="preserve">URL do repositório:</x:String>
   <x:String x:Key="Text.Close" xml:space="preserve">FECHAR</x:String>
   <x:String x:Key="Text.CodeEditor" xml:space="preserve">Editor</x:String>
+  <x:String x:Key="Text.Command.Canceled" xml:space="preserve">[cancelado]</x:String>
   <x:String x:Key="Text.CommandPalette.Branches" xml:space="preserve">Branches</x:String>
   <x:String x:Key="Text.CommandPalette.BranchesAndTags" xml:space="preserve">Branches &amp; tags</x:String>
   <x:String x:Key="Text.CommandPalette.RepositoryActions" xml:space="preserve">Ações personalizadas do repositório</x:String>
@@ -1158,6 +1165,9 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.SetSubmoduleBranch.Current" xml:space="preserve">Atual:</x:String>
   <x:String x:Key="Text.SetSubmoduleBranch.New" xml:space="preserve">Alterar para:</x:String>
   <x:String x:Key="Text.SetSubmoduleBranch.New.Tip" xml:space="preserve">Opcional. Se vazio, usa o padrão.</x:String>
+  <x:String x:Key="Text.SettingsFile.NotPreserved" xml:space="preserve">As configurações em '{0}' não puderam ser lidas nem copiadas ({1}). Os valores iniciais estão em uso, e nada será gravado sobre esse arquivo.</x:String>
+  <x:String x:Key="Text.SettingsFile.NotSaved" xml:space="preserve">Nada foi salvo, porque '{0}' não pôde ser lido nem copiado.</x:String>
+  <x:String x:Key="Text.SettingsFile.Preserved" xml:space="preserve">As configurações em '{0}' não puderam ser lidas, então os valores iniciais estão em uso. O arquivo original foi guardado em '{1}'.</x:String>
   <x:String x:Key="Text.SetUpstream" xml:space="preserve">Definir branch de rastreamento</x:String>
   <x:String x:Key="Text.SetUpstream.Local" xml:space="preserve">Branch:</x:String>
   <x:String x:Key="Text.SetUpstream.Unset" xml:space="preserve">Remover upstream</x:String>

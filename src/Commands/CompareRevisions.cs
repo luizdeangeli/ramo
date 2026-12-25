@@ -40,8 +40,9 @@ namespace SourceGit.Commands
                 proc.StartInfo = CreateGitStartInfo(true);
                 proc.Start();
 
+                await using var stop = CancellationToken.Register(() => _ = Native.OS.StopProcessAsync(proc));
                 using var ms = new MemoryStream();
-                await proc.StandardOutput.BaseStream.CopyToAsync(ms, CancellationToken).ConfigureAwait(false);
+                await proc.StandardOutput.BaseStream.CopyToAsync(ms).ConfigureAwait(false);
 
                 if (ms.TryGetBuffer(out var buffer))
                 {

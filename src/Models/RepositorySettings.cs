@@ -4,7 +4,6 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 
 using Avalonia.Collections;
 
@@ -76,20 +75,17 @@ namespace SourceGit.Models
                 try
                 {
                     using var stream = File.OpenRead(fullpath);
-                    setting = JsonSerializer.Deserialize(stream, JsonCodeGen.Default.RepositorySettings);
+                    setting = JsonSerializer.Deserialize(stream, JsonCodeGen.Default.RepositorySettings) ?? throw new JsonException();
                 }
                 catch
                 {
-                    setting = new();
+                    setting = new() { _canSave = SettingsFile.Preserve(fullpath) };
                 }
             }
 
             // Serialize setting again to make sure there are no unnecessary whitespaces.
-            Task.Run(() =>
-            {
-                var formatted = JsonSerializer.Serialize(setting, JsonCodeGen.Default.RepositorySettings);
-                setting._orgHash = HashContent(formatted);
-            });
+            // It must be done before the settings are handed over. Otherwise, a change made right away would look like already saved.
+            setting._orgHash = HashContent(JsonSerializer.Serialize(setting, JsonCodeGen.Default.RepositorySettings));
 
             setting._file = fullpath;
             _cache.Add(fullpath, setting);
@@ -98,15 +94,16 @@ namespace SourceGit.Models
 
         public void Save()
         {
+            if (!_canSave)
+                return;
+
             try
             {
                 var content = JsonSerializer.Serialize(this, JsonCodeGen.Default.RepositorySettings);
                 var hash = HashContent(content);
                 if (!hash.Equals(_orgHash, StringComparison.Ordinal))
                 {
-                    var tmpfile = $"{_file}.tmp";
-                    File.WriteAllText(tmpfile, content);
-                    File.Move(tmpfile, _file, true);
+                    SettingsFile.Write(_file, content);
                     _orgHash = hash;
                 }
             }
@@ -151,6 +148,7 @@ namespace SourceGit.Models
 
         private static Dictionary<string, RepositorySettings> _cache = new();
         private string _file = string.Empty;
+        private bool _canSave = true;
         private string _orgHash = string.Empty;
     }
 }

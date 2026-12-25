@@ -52,7 +52,7 @@ namespace SourceGit.ViewModels
             }
 
             var succ = false;
-            var needPopStash = false;
+            Commands.AutoStash stash = null;
 
             if (DealWithLocalChanges == Models.DealWithLocalChanges.DoNothing)
             {
@@ -65,17 +65,13 @@ namespace SourceGit.ViewModels
                 var changes = await new Commands.CountLocalChanges(_repo.FullPath, false).GetResultAsync();
                 if (changes > 0)
                 {
-                    succ = await new Commands.Stash(_repo.FullPath)
-                        .Use(log)
-                        .PushAsync("CHECKOUT_AUTO_STASH", false);
-                    if (!succ)
+                    stash = await Commands.AutoStash.CreateAsync(_repo.FullPath, "CHECKOUT_AUTO_STASH", log);
+                    if (stash == null)
                     {
                         log.Complete();
                         _repo.MarkWorkingCopyDirtyManually();
                         return false;
                     }
-
-                    needPopStash = true;
                 }
 
                 succ = await new Commands.Checkout(_repo.FullPath)
@@ -90,14 +86,13 @@ namespace SourceGit.ViewModels
             }
 
             if (succ)
-            {
                 await _repo.AutoUpdateSubmodulesAsync(log);
 
-                if (needPopStash)
-                    await new Commands.Stash(_repo.FullPath)
-                        .Use(log)
-                        .PopAsync("stash@{0}");
+            if (stash != null && !await stash.RestoreAsync(succ))
+                _repo.MarkStashesDirtyManually();
 
+            if (succ)
+            {
                 _repo.RefreshAfterCheckoutBranch(_branch);
             }
             else

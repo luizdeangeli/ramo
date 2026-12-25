@@ -59,6 +59,9 @@ namespace SourceGit.Commands
                 proc.StartInfo = CreateGitStartInfo(true);
                 proc.Start();
 
+                // The process ends when it's canceled, and so does the output.
+                await using var stop = CancellationToken.Register(() => _ = Native.OS.StopProcessAsync(proc));
+
                 var findHead = false;
                 while (await proc.StandardOutput.ReadLineAsync().ConfigureAwait(false) is { } line)
                 {
@@ -81,6 +84,8 @@ namespace SourceGit.Commands
                 }
 
                 await proc.WaitForExitAsync().ConfigureAwait(false);
+                if (CancellationToken.IsCancellationRequested)
+                    return [];
 
                 if (_markMerged && !findHead && commits.Count > 0)
                 {

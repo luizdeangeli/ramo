@@ -25,11 +25,6 @@ namespace SourceGit.Commands
             Args = builder.ToString();
         }
 
-        /// <summary>
-        ///     Not empty when the state could not be read. In this case, the result does not mean that there are no changes.
-        /// </summary>
-        public string Error { get; private set; } = string.Empty;
-
         public async Task<List<Models.Change>> GetResultAsync()
         {
             var outs = new List<Models.Change>();
@@ -37,73 +32,54 @@ namespace SourceGit.Commands
             try
             {
                 using var proc = new Process();
-                var captured = new CapturedProcess() { Process = proc };
-                var capturedLock = new object();
-
                 proc.StartInfo = CreateGitStartInfo(true);
                 proc.Start();
 
-                if (CancellationToken.CanBeCanceled)
+                try
                 {
-                    CancellationToken.Register(() =>
+                    var stderr = proc.StandardError.ReadToEndAsync(CancellationToken);
+                    using var ms = new MemoryStream();
+                    await proc.StandardOutput.BaseStream.CopyToAsync(ms, CancellationToken).ConfigureAwait(false);
+
+                    if (!CancellationToken.IsCancellationRequested && ms.TryGetBuffer(out var buffer))
                     {
-                        lock (capturedLock)
+                        var start = buffer.Offset;
+                        var end = buffer.Offset + buffer.Count;
+                        var waitingOriginalPath = false;
+                        while (start < end)
                         {
-                            try
+                            var lineEnd = Array.IndexOf(buffer.Array, (byte)'\0', start, end - start);
+                            var line = Encoding.UTF8.GetString(lineEnd < 0 ? buffer[start..] : buffer[start..lineEnd]);
+                            if (waitingOriginalPath)
                             {
-                                if (captured is { Process: { HasExited: false } proc })
-                                    Native.OS.TerminateProcess(proc);
+                                if (outs.Count > 0)
+                                    outs[^1].OriginalPath = line;
+
+                                waitingOriginalPath = false;
                             }
-                            catch
+                            else if (line.Length >= 3)
                             {
-                                // Ignore errors when trying to terminate the process.
+                                var change = ParseLine(line, out waitingOriginalPath);
+                                if (change != null)
+                                    outs.Add(change);
                             }
+
+                            if (lineEnd < 0)
+                                break;
+
+                            start = lineEnd + 1;
                         }
-                    });
-                }
-
-                var stderr = proc.StandardError.ReadToEndAsync(CancellationToken);
-                using var ms = new MemoryStream();
-                await proc.StandardOutput.BaseStream.CopyToAsync(ms, CancellationToken).ConfigureAwait(false);
-
-                if (!CancellationToken.IsCancellationRequested && ms.TryGetBuffer(out var buffer))
-                {
-                    var start = buffer.Offset;
-                    var end = buffer.Offset + buffer.Count;
-                    var waitingOriginalPath = false;
-                    while (start < end)
-                    {
-                        var lineEnd = Array.IndexOf(buffer.Array, (byte)'\0', start, end - start);
-                        var line = Encoding.UTF8.GetString(lineEnd < 0 ? buffer[start..] : buffer[start..lineEnd]);
-                        if (waitingOriginalPath)
-                        {
-                            if (outs.Count > 0)
-                                outs[^1].OriginalPath = line;
-
-                            waitingOriginalPath = false;
-                        }
-                        else if (line.Length >= 3)
-                        {
-                            var change = ParseLine(line, out waitingOriginalPath);
-                            if (change != null)
-                                outs.Add(change);
-                        }
-
-                        if (lineEnd < 0)
-                            break;
-
-                        start = lineEnd + 1;
                     }
+
+                    var err = await stderr.ConfigureAwait(false);
+                    await proc.WaitForExitAsync(CancellationToken).ConfigureAwait(false);
+                    if (proc.ExitCode != 0)
+                        Error = string.IsNullOrWhiteSpace(err) ? $"git status: {proc.ExitCode}" : err.Trim();
                 }
-
-                var err = await stderr.ConfigureAwait(false);
-                await proc.WaitForExitAsync(CancellationToken).ConfigureAwait(false);
-                if (proc.ExitCode != 0)
-                    Error = string.IsNullOrWhiteSpace(err) ? $"git status: {proc.ExitCode}" : err.Trim();
-
-                lock (capturedLock)
+                catch (OperationCanceledException)
                 {
-                    captured.Process = null;
+                    await Native.OS.StopProcessAsync(proc).ConfigureAwait(false);
+                    throw;
                 }
             }
             catch (Exception e)
@@ -187,11 +163,6 @@ namespace SourceGit.Commands
             }
 
             return null;
-        }
-
-        private class CapturedProcess
-        {
-            public Process Process { get; set; } = null;
         }
     }
 }

@@ -144,6 +144,7 @@ namespace SourceGit.ViewModels
                 else if (_onlySearchCurrentBranch)
                 {
                     result = await new Commands.QueryCommits(_repo, _filter, method, true)
+                        .WithCancellation(token)
                         .GetResultAsync()
                         .ConfigureAwait(false);
 
@@ -153,10 +154,11 @@ namespace SourceGit.ViewModels
                 else
                 {
                     result = await new Commands.QueryCommits(_repo, _filter, method, false)
+                        .WithCancellation(token)
                         .GetResultAsync()
                         .ConfigureAwait(false);
 
-                    if (result.Count > 0)
+                    if (result.Count > 0 && !token.IsCancellationRequested)
                     {
                         var set = await new Commands.QueryCurrentBranchCommitHashes(_repo, result[^1].CommitterTime)
                             .GetResultAsync()

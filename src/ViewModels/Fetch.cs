@@ -115,11 +115,12 @@ namespace SourceGit.ViewModels
             _cancellation = new CancellationTokenSource();
             var token = _cancellation.Token;
 
+            var succ = false;
             if (FetchAllRemotes)
             {
                 foreach (var remote in _repo.Remotes)
                 {
-                    await new Commands.Fetch(_repo.FullPath, remote, options)
+                    succ |= await new Commands.Fetch(_repo.FullPath, remote, options)
                         .WithCancellation(token)
                         .Use(log)
                         .ExecAsync();
@@ -130,7 +131,7 @@ namespace SourceGit.ViewModels
             }
             else
             {
-                await new Commands.Fetch(_repo.FullPath, SelectedRemote, options)
+                succ = await new Commands.Fetch(_repo.FullPath, SelectedRemote, options)
                     .WithCancellation(token)
                     .Use(log)
                     .ExecAsync();
@@ -148,7 +149,7 @@ namespace SourceGit.ViewModels
                 }
             }
 
-            if (!token.IsCancellationRequested)
+            if (succ && !token.IsCancellationRequested)
                 _repo.MarkFetched();
 
             _cancellation = null;

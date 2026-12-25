@@ -549,7 +549,7 @@ namespace SourceGit.Views
                     deleteMulti.Tag = "Delete/Back";
                     deleteMulti.Click += (_, ev) =>
                     {
-                        repo.DeleteMultipleBranches(branches, branches[0].IsLocal);
+                        repo.DeleteMultipleBranches(branches);
                         ev.Handled = true;
                     };
 
@@ -601,7 +601,7 @@ namespace SourceGit.Views
                 if (branches.Count == 1)
                     repo.DeleteBranch(branches[0]);
                 else
-                    repo.DeleteMultipleBranches(branches, branches[0].IsLocal);
+                    repo.DeleteMultipleBranches(branches);
 
                 e.Handled = true;
             }

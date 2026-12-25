@@ -19,7 +19,7 @@ namespace SourceGit.ViewModels
                 if (_instance != null)
                     return _instance;
 
-                _instance = Load();
+                _instance = Load(FilePath);
                 _instance._isLoading = false;
 
                 _instance.PrepareGit();
@@ -564,9 +564,17 @@ namespace SourceGit.ViewModels
             set;
         } = false;
 
+        [JsonIgnore]
+        public bool IsUnreadable
+        {
+            get;
+            private init;
+        } = false;
+
         public void SetCanModify()
         {
-            _isReadonly = false;
+            // Only the main window saves the preferences, so only it has to keep a file that could not be read.
+            _isReadonly = IsUnreadable && !Models.SettingsFile.Preserve(FilePath);
         }
 
         public bool IsGitConfigured()
@@ -698,12 +706,7 @@ namespace SourceGit.ViewModels
             if (_isLoading || _isReadonly)
                 return;
 
-            var tmpfile = Path.Combine(Native.OS.BasicDirectories.ConfigDir, "preference_tmp.json");
-            var content = JsonSerializer.Serialize(this, JsonCodeGen.Default.Preferences);
-            File.WriteAllText(tmpfile, content);
-
-            var finalFile = Path.Combine(Native.OS.BasicDirectories.ConfigDir, "preference.json");
-            File.Move(tmpfile, finalFile, true);
+            Models.SettingsFile.Write(FilePath, JsonSerializer.Serialize(this, JsonCodeGen.Default.Preferences));
         }
 
         /// <summary>
@@ -712,24 +715,25 @@ namespace SourceGit.ViewModels
         /// </summary>
         public void SaveIfNotExists()
         {
-            if (!File.Exists(Path.Combine(Native.OS.BasicDirectories.ConfigDir, "preference.json")))
+            if (!File.Exists(FilePath))
                 Save();
         }
 
-        private static Preferences Load()
+        private static string FilePath => Path.Combine(Native.OS.BasicDirectories.ConfigDir, "preference.json");
+
+        public static Preferences Load(string path)
         {
-            var path = Path.Combine(Native.OS.BasicDirectories.ConfigDir, "preference.json");
             if (!File.Exists(path))
                 return new Preferences();
 
             try
             {
                 using var stream = File.OpenRead(path);
-                return JsonSerializer.Deserialize(stream, JsonCodeGen.Default.Preferences);
+                return JsonSerializer.Deserialize(stream, JsonCodeGen.Default.Preferences) ?? new Preferences() { IsUnreadable = true };
             }
             catch
             {
-                return new Preferences();
+                return new Preferences() { IsUnreadable = true };
             }
         }
 
