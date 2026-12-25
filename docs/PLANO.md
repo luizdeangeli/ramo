@@ -1,0 +1,77 @@
+# Plano do Ramo
+
+Lista única do que está pendente. Substitui a avaliação técnica de 24/12/2026, que continua disponível [no histórico](https://github.com/luizdeangeli/ramo/blob/939942c45ad0ba67113b68e919a871def3c0f411/docs/estrategia-e-melhorias.md), com as evidências de cada item.
+
+**Ordem:** primeiro o que pode causar perda de trabalho ou vazamento, depois a estabilização e, por último, a evolução. A arquitetura (C#, .NET 10, Avalonia) e o layout não mudam.
+
+Cada entrega vai em um PR próprio, com testes em repositório descartável. Esforço: **P** mudança localizada, **M** mais de uma camada, **G** projeto próprio.
+
+## Resumo
+
+| Entrega | Itens | Esforço | Situação |
+|---|---|---|---|
+| **A. Proteger o trabalho local** | 1 a 4 | M | Implementada, falta publicar |
+| **B. Credenciais** | 5 e 6 | M | A fazer |
+| **C. IA** | 7 e 8 | M | A fazer |
+| **D. Falhas, cancelamento e stash** | 9 a 12 | M | A fazer |
+| **E. Pacotes e publicação** | 13 e 14 | M | A fazer |
+| **F. Evolução** | 15 a 20 | P/M | Depois da estabilização |
+
+## A. Proteger o trabalho local
+
+- [x] **1. Só o arquivo escolhido muda.** Nomes com `[`, `*`, `?`, `:` no início, aspas, barra invertida ou quebra de linha não atingem mais outros arquivos. Vale para preparar, retirar, descartar, remover, stash parcial, conflitos, volta a uma revisão, diff e patch.
+- [x] **2. O commit corresponde à confirmação.** Com filtro ativo, o aviso conta também os arquivos ocultos que serão preparados. Se a preparação falhar, não há commit nem envio, e a mensagem é mantida.
+- [x] **3. Descarte recuperável.** Arquivos novos vão para a lixeira. Repositórios internos nunca são apagados. O estado é relido antes de agir, e a operação para na primeira falha.
+- [x] **4. Falha de leitura não parece repositório limpo.** A última lista conhecida é mantida, com um aviso.
+- [ ] Publicar a revisão 8, com notas em `docs/releases/ramo-2026.26-8.md`.
+
+Limites conhecidos: a releitura do item 3 compara o tipo da alteração, não o conteúdo do arquivo. O item 4 avisa, mas ainda não marca a lista como desatualizada nem bloqueia ações nela.
+
+## B. Credenciais
+
+- [ ] **5. URLs com senha ou token.** Recusar ao clonar e ao criar ou editar remotos e submódulos. Nos remotos que já existem, avisar e oferecer a migração, sem alterar a configuração por conta própria. A saída do Git já é mascarada no registro de comandos desde a entrega A.
+  *Aceite:* um marcador fictício não aparece em argumentos, configuração nova, registros ou avisos.
+- [ ] **6. Chaveiro sem travar a janela.** Executar fora da interface, com prazo de espera, e só confirmar o salvamento depois de reler o valor.
+  *Aceite:* com chaveiro ausente, lento ou com resposta errada, a janela continua utilizável e o valor anterior é preservado.
+
+## C. IA
+
+- [ ] **7. Destino e consentimento.** Exigir HTTPS fora do próprio computador, não repassar a autorização em redirecionamentos e deixar o histórico de commits opcional e desligado. A decisão vale para o conteúdo exato: se ele mudar, perguntar de novo.
+  *Aceite:* HTTP externo é bloqueado antes da conexão, e um marcador presente só no histórico não sai sem autorização.
+- [ ] **8. Limites e cancelamento.** Limitar rodadas e volume lido, e cancelar também a consulta de modelos e os processos.
+  *Aceite:* cada limite interrompe o trabalho, e nada continua em segundo plano após o cancelamento.
+
+## D. Falhas, cancelamento e stash
+
+- [ ] **9. Stash automático pela identidade.** O pull reaplica `stash@{0}`, que pode ser outro, e não avisa quando o trabalho fica guardado após uma falha. Guardar o SHA, reaplicar só esse e avisar como recuperar. Conferir o mesmo padrão em checkout e criação de branch.
+  *Aceite:* com um segundo stash criado durante o pull, só o correto é aplicado.
+- [ ] **10. Cancelamento não é sucesso.** `ExecAsync` devolve sucesso após cancelar. Separar concluído, falhou e cancelado, e encerrar os processos de leitura.
+- [ ] **11. Resultado remoto incerto.** Mostrar o resultado por item na exclusão de branches. No envio forçado de uma revisão, exigir o destino conhecido no momento da decisão.
+- [ ] **12. Preferências ilegíveis.** Preservar o arquivo original e avisar, em vez de gravar os valores iniciais por cima.
+
+## E. Pacotes e publicação
+
+- [ ] **13. Provar que os pacotes abrem.** No workflow, abrir o `.deb` instalado e o AppImage em uma tela virtual, com um repositório descartável, e reprovar se a janela não aparecer.
+- [ ] **14. Pré-release com promoção manual.** Publicar como pré-release e promover após a conferência em um Ubuntu real. O aviso de atualização não pode anunciar a candidata.
+
+## F. Evolução
+
+- [ ] **15. Contas reais** no GitHub, GitLab e Bitbucket. Os testes atuais usam servidores simulados.
+- [ ] **16. Atualizações do SourceGit.** Registrar as diferenças intencionais e testar uma atualização em PR isolado.
+- [ ] **17. Uso cotidiano.** Validar os comportamentos marcados "a confirmar" na [especificação de layout](ESPECIFICACAO-LAYOUT.md), os atalhos e o leitor de tela.
+- [ ] **18. Diagnóstico da IA.** Testar a compatibilidade do agente sem enviar código e explicar por que um arquivo foi apontado.
+- [ ] **19. Integração com o Linux.** Editor e chave SSH em caminhos com espaços, acentos e aspas.
+- [ ] **20. Traduções.** Os textos novos existem em português e inglês. Definir quais dos demais idiomas serão mantidos.
+
+**Fora do plano por enquanto:** troca de nome, novos provedores, OAuth, outros pacotes e plataformas, compilação nativa como padrão e reformulação visual.
+
+## Decisões adotadas
+
+| Assunto | Decisão |
+|---|---|
+| Commit de tudo com filtro ativo | Inclui os ocultos, mas só depois de mostrar quantos são |
+| Arquivos novos descartados | Lixeira. Se ela falhar, o arquivo fica onde está e a operação para |
+| Alterações em arquivos rastreados | Sem cópia automática, porque ela pode reter dados sensíveis. O aviso sugere o stash |
+| Arquivos ignorados | Só com a opção própria marcada, e apagados de vez |
+
+**Dependem do dono do projeto:** publicar cada revisão e promovê-la a estável, liberar contas de teste (15) e aprovar os limites da IA (8).
