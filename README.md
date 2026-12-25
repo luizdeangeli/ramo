@@ -118,7 +118,7 @@ REVISION=7 AOT=0 build/scripts/package.ramo.sh --no-appimage    # só o .deb
 
 `REVISION` é o número no fim da versão do pacote. `AOT=0` gera a versão autocontida comum, a mesma dos pacotes publicados; sem essa opção, o script usa compilação nativa quando encontra o `clang`. As outras opções estão no início do script. Os demais arquivos de empacotamento em `build` são do SourceGit e não foram adaptados.
 
-Os testes automáticos rodam com `dotnet test tests/Ramo.Tests`. O [workflow](.github/workflows/ramo.yml) compila, testa, gera os pacotes e confere se eles abrem, a cada PR e envio à `main`. Para fazer a mesma conferência no seu computador, com `xvfb`, `xauth`, `xdotool` e `imagemagick` instalados:
+Os testes automáticos rodam com `dotnet test tests/Ramo.Tests`. O [workflow](.github/workflows/ramo.yml) compila, testa, gera os pacotes e confere se eles abrem, a cada PR e envio à `main`. Para fazer a mesma conferência no seu computador, com `xvfb`, `xauth`, `xdotool`, `imagemagick` e `tesseract-ocr` instalados:
 
 ```sh
 build/scripts/smoke.ramo.sh tela.png build/dist/Ramo-*.AppImage

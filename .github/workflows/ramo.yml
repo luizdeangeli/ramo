@@ -69,10 +69,12 @@ jobs:
       - name: Instalar o .deb
         run: |
           sudo apt-get update
-          sudo apt-get install -y ./build/dist/ramo_*_amd64.deb fuse3 xvfb xauth xdotool imagemagick
+          sudo apt-get install -y ./build/dist/ramo_*_amd64.deb fuse3 xvfb xauth xdotool imagemagick tesseract-ocr
           dpkg -s ramo | grep -E '^(Status|Version)'
       - name: Abrir o .deb instalado
         run: build/scripts/smoke.ramo.sh telas/deb.png ramo
+      - name: Conferir se o teste de abertura reprova um repositório ilegível
+        run: build/scripts/smoke-check.ramo.sh telas ramo
       - name: Abrir o AppImage
         run: |
           chmod +x build/dist/*.AppImage

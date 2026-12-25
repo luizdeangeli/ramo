@@ -10,20 +10,20 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 
 | Entrega | Itens | Esforço | Situação |
 |---|---|---|---|
-| **A. Proteger o trabalho local** | 1 a 4 | M | Implementada, falta publicar |
-| **B. Credenciais** | 5 e 6 | M | Implementada, falta publicar |
-| **C. IA** | 7 e 8 | M | Implementada, falta publicar |
-| **D. Falhas, cancelamento e stash** | 9 a 12 | M | Implementada, falta publicar |
-| **E. Pacotes e publicação** | 13 e 14 | M | Implementada, falta a primeira pré-release |
+| **A. Proteger o trabalho local** | 1 a 4 | M | Publicada na revisão 8, com correções na 10 |
+| **B. Credenciais** | 5 e 6 | M | Em pré-release na revisão 9, com correções na 10 |
+| **C. IA** | 7 e 8 | M | Em pré-release na revisão 9, com correções na 10 |
+| **D. Falhas, cancelamento e stash** | 9 a 12 | M | Em pré-release na revisão 9, com correções na 10 |
+| **E. Pacotes e publicação** | 13 e 14 | M | Implementada, falta promover uma pré-release |
 | **F. Evolução** | 15 a 20 | P/M | Depois da estabilização |
 
 ## A. Proteger o trabalho local
 
-- [x] **1. Só o arquivo escolhido muda.** Nomes com `[`, `*`, `?`, `:` no início, aspas, barra invertida ou quebra de linha não atingem mais outros arquivos. Vale para preparar, retirar, descartar, remover, stash parcial, conflitos, volta a uma revisão, diff e patch.
+- [x] **1. Só o arquivo escolhido muda.** Nomes com `[`, `*`, `?`, `:` no início, aspas, barra invertida ou quebra de linha não atingem mais outros arquivos. Vale para preparar, retirar, descartar, remover, stash parcial, conflitos, volta a uma revisão, diff e patch. "Salvar como patch" só grava o arquivo se todas as alterações escolhidas entrarem nele.
 - [x] **2. O commit corresponde à confirmação.** Com filtro ativo, o aviso conta também os arquivos ocultos que serão preparados. Se a preparação falhar, não há commit nem envio, e a mensagem é mantida.
 - [x] **3. Descarte recuperável.** Vão para a lixeira os arquivos novos, os renomeados e os que deixaram de ser rastreados. Submódulos e repositórios internos são recusados. Se um arquivo rastreado mudar com a janela aberta, o Ramo pede outra confirmação. Vale também para a opção "Descartar" do pull, do checkout e da criação de branch, que não usa mais `git checkout --force`. Tudo é conferido antes da primeira alteração, e a operação para na primeira falha.
 - [x] **4. Falha de leitura não parece repositório limpo.** A última lista conhecida é mantida, com um aviso.
-- [ ] Publicar a revisão 8, com notas em `docs/releases/ramo-2026.26-8.md`.
+- [x] Publicar a revisão 8, com notas em `docs/releases/ramo-2026.26-8.md`.
 
 Limites conhecidos: o item 3 compara tamanho e data do arquivo, e recusa nomes fora de UTF-8. O reset pelo menu do histórico, no modo "Hard", segue o comportamento do Git e não usa a lixeira. O descarte de trechos no diff não pede confirmação. O item 4 avisa, mas ainda não marca a lista como desatualizada nem bloqueia ações nela.
 
@@ -66,9 +66,10 @@ Limites conhecidos: a consulta depois do push não pede senha, então sem senha 
 
 ## E. Pacotes e publicação
 
-- [x] **13. Provar que os pacotes abrem.** A cada PR e envio à `main`, o workflow abre o `.deb` instalado e o AppImage em uma tela virtual, com um repositório descartável. Reprova se a janela não aparecer com o repositório aberto, se ela estiver em branco ou se o aplicativo fechar. As imagens das telas ficam nos artefatos da execução.
+- [x] **13. Provar que os pacotes abrem.** A cada PR e envio à `main`, o workflow abre o `.deb` instalado e o AppImage em uma tela virtual, com um repositório descartável. Reprova se a janela não aparecer com o repositório aberto, se ela estiver em branco, se não mostrar o branch e os commits, se mostrar um erro ou se o aplicativo fechar. O próprio teste é conferido com um Git que falha de propósito. As imagens das telas ficam nos artefatos da execução.
 - [x] **14. Pré-release com promoção manual.** A tag publica uma pré-release, que o aviso de atualização não anuncia. Depois da conferência em um Ubuntu real, a promoção é feita na página da release (ver "Publicar uma versão" no `README.md`).
-- [ ] Publicar a revisão 9 como primeira pré-release, conferir e promover.
+- [x] Publicar a revisão 9 como primeira pré-release.
+- [ ] Publicar a revisão 10 como pré-release, com notas em `docs/releases/ramo-2026.26-10.md`, conferir em um Ubuntu real e promover. A 9 não deve ser promovida.
 
 Limites conhecidos: a conferência automática usa o Ubuntu do GitHub Actions, sem área de trabalho, sem Wayland e sem chaveiro. A tag da revisão 8 aponta para um commit anterior a esta entrega, então ela é publicada direto como versão final.
 

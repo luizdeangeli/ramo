@@ -1154,6 +1154,8 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Running" xml:space="preserve">Executando. Aguarde...</x:String>
   <x:String x:Key="Text.Save" xml:space="preserve">SALVAR</x:String>
   <x:String x:Key="Text.SaveAs" xml:space="preserve">Salvar como...</x:String>
+  <x:String x:Key="Text.SaveAsPatch.Conflicted" xml:space="preserve">O arquivo tem conflitos. Resolva-os primeiro.</x:String>
+  <x:String x:Key="Text.SaveAsPatch.Failed" xml:space="preserve">O patch não foi salvo, porque este arquivo não pôde ser incluído: {0}. {1}</x:String>
   <x:String x:Key="Text.SaveAsPatchSuccess" xml:space="preserve">Patch salvo com sucesso!</x:String>
   <x:String x:Key="Text.ScanRepositories" xml:space="preserve">Escanear repositórios</x:String>
   <x:String x:Key="Text.ScanRepositories.RootDir" xml:space="preserve">Diretório raiz:</x:String>
