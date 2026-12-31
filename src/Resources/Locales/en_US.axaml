@@ -1637,6 +1637,8 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Preferences.AI.Agent.Service" xml:space="preserve">Service with an API key</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.ServiceNotice" xml:space="preserve">AI actions send the content of the changes to the first service of the list below, with its model and key: {0}</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.WeakNotice" xml:space="preserve">This agent has no option to turn every tool off: Ramo runs it in an empty folder, where it can't approve any action.</x:String>
+  <x:String x:Key="Text.StatusBar.UpstreamConflicts" xml:space="preserve">a pull will conflict in {0} file(s)</x:String>
+  <x:String x:Key="Text.StatusBar.UpstreamConflicts.Tip" xml:space="preserve">This branch and {0} changed the same parts. Nothing was changed. Checked with the commits that are already on this computer.</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Search projects, folders, paths or current branches…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Check status of repositories when opening the Welcome page</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Add</x:String>

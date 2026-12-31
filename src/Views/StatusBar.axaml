@@ -59,6 +59,14 @@
                      IsVisible="{Binding CurrentBranch.IsTrackStatusVisible, Mode=OneWay, FallbackValue=False}"/>
         </StackPanel>
 
+        <StackPanel Orientation="Horizontal"
+                    Background="Transparent"
+                    ToolTip.Tip="{Binding UpstreamConflictsTip, Mode=OneWay}"
+                    IsVisible="{Binding UpstreamConflictsDescription, Mode=OneWay, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <Path Width="11" Height="11" Margin="0,0,0,0" Data="{StaticResource Icons.Conflict}" Fill="{DynamicResource Brush.Conflict}"/>
+          <TextBlock Classes="status_text" Margin="6,0,8,0" Foreground="{DynamicResource Brush.Conflict}" Text="{Binding UpstreamConflictsDescription, Mode=OneWay}"/>
+        </StackPanel>
+
         <Button Classes="status_item"
                 Click="OnOpenFileStatus"
                 IsVisible="{Binding !IsBare}"

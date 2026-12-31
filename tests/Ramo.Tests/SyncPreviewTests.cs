@@ -33,6 +33,34 @@ namespace Ramo.Tests
         }
 
         [Fact]
+        public async Task ConflictCheckNamesFilesWithoutTouchingTheRepository()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("local");
+            box.Commit(repo, "shared", "one\n", "initial");
+            box.Run(repo, "switch -c other");
+            box.Commit(repo, "shared", "theirs\n", "theirs");
+            box.Commit(repo, "only theirs", "x\n", "more");
+            var theirs = box.Run(repo, "rev-parse HEAD");
+            box.Run(repo, "switch main");
+            box.Commit(repo, "shared", "ours\n", "ours");
+            var ours = box.Run(repo, "rev-parse HEAD");
+            var status = box.Run(repo, "status --porcelain");
+
+            Assert.Equal(["shared"], await new Git.QueryMergeConflicts(repo, ours, theirs).GetResultAsync());
+            Assert.Equal(ours, box.Run(repo, "rev-parse HEAD"));
+            Assert.Equal(status, box.Run(repo, "status --porcelain"));
+            Assert.False(File.Exists(Path.Combine(repo, ".git", "MERGE_HEAD")));
+
+            // Without overlapping changes there is nothing to warn about, and anything but a commit id is not asked to git.
+            box.Run(repo, "switch -c clean HEAD~1");
+            box.Commit(repo, "another", "y\n", "clean");
+            Assert.Empty(await new Git.QueryMergeConflicts(repo, box.Run(repo, "rev-parse HEAD"), theirs).GetResultAsync());
+            Assert.Null(await new Git.QueryMergeConflicts(repo, "main", "--output=x").GetResultAsync());
+            Assert.Null(await new Git.QueryMergeConflicts(repo, ours, new string('0', 40)).GetResultAsync());
+        }
+
+        [Fact]
         public async Task ForceLeaseProtectsActualPushDestinationAfterAnotherClonePushes()
         {
             using var box = new GitSandbox();

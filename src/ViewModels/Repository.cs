@@ -283,6 +283,54 @@ namespace SourceGit.ViewModels
         }
 
         /// <summary>
+        ///     Says, before any pull, that what the current branch has conflicts with what its upstream has. Empty when it doesn't,
+        ///     or when it's not known.
+        /// </summary>
+        public string UpstreamConflictsDescription
+        {
+            get => _upstreamConflictsDescription;
+            private set => SetProperty(ref _upstreamConflictsDescription, value);
+        }
+
+        public string UpstreamConflictsTip
+        {
+            get => _upstreamConflictsTip;
+            private set => SetProperty(ref _upstreamConflictsTip, value);
+        }
+
+        /// <summary>
+        ///     Only branches that went apart can conflict. The answer is kept for the same pair of commits.
+        /// </summary>
+        private async Task CheckUpstreamConflictsAsync(List<Models.Branch> branches, CancellationToken token)
+        {
+            var current = branches.Find(x => x.IsCurrent);
+            var upstream = current == null || current.IsDetachedHead || string.IsNullOrEmpty(current.Upstream) ? null : branches.Find(x => x.FullName.Equals(current.Upstream, StringComparison.Ordinal));
+            var key = upstream == null || current.Ahead.Count == 0 || current.Behind.Count == 0 ? string.Empty : $"{current.Head} {upstream.Head}";
+            if (key == _upstreamConflictsKey)
+                return;
+
+            var files = key.Length == 0 ? null : await new Commands.QueryMergeConflicts(FullPath, current.Head, upstream.Head).GetResultAsync().ConfigureAwait(false);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (token.IsCancellationRequested)
+                    return;
+
+                _upstreamConflictsKey = key;
+                if (files is { Count: > 0 })
+                {
+                    var shown = files.Count > 20 ? files.GetRange(0, 20) : files;
+                    UpstreamConflictsDescription = App.Text("StatusBar.UpstreamConflicts", files.Count);
+                    UpstreamConflictsTip = App.Text("StatusBar.UpstreamConflicts.Tip", upstream.FriendlyName) + "\n\n" + string.Join('\n', shown) + (files.Count > shown.Count ? "\n…" : string.Empty);
+                }
+                else
+                {
+                    UpstreamConflictsDescription = string.Empty;
+                    UpstreamConflictsTip = string.Empty;
+                }
+            });
+        }
+
+        /// <summary>
         ///     Git writes this file on every fetch. It's left empty when the fetch fails.
         /// </summary>
         public string LastFetchDescription
@@ -1447,6 +1495,7 @@ namespace SourceGit.ViewModels
                 var branches = await new Commands.QueryBranches(FullPath).GetResultAsync().ConfigureAwait(false);
                 var remotes = await new Commands.QueryRemotes(FullPath).GetResultAsync().ConfigureAwait(false);
                 var builder = BuildBranchTree(branches, remotes);
+                _ = CheckUpstreamConflictsAsync(branches, token);
 
                 Dispatcher.UIThread.Post(() =>
                 {
@@ -2383,6 +2432,9 @@ namespace SourceGit.ViewModels
         private List<Models.Remote> _remotes = [];
         private List<Models.Branch> _branches = [];
         private Models.Branch _currentBranch = null;
+        private string _upstreamConflictsDescription = string.Empty;
+        private string _upstreamConflictsTip = string.Empty;
+        private string _upstreamConflictsKey = string.Empty;
         private List<BranchTreeNode> _localBranchTrees = [];
         private List<BranchTreeNode> _pinnedBranchTrees = [];
         private bool _hasPinnedBranches = false;

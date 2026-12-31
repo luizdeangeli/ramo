@@ -1641,6 +1641,8 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Preferences.AI.Agent.Service" xml:space="preserve">Serviço com chave de API</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.ServiceNotice" xml:space="preserve">As ações de IA enviam o conteúdo das alterações ao primeiro serviço da lista abaixo, com o modelo e a chave dele: {0}</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.WeakNotice" xml:space="preserve">Este agente não tem opção para desligar todas as ferramentas: o Ramo o executa em uma pasta vazia, onde ele não pode aprovar nenhuma ação.</x:String>
+  <x:String x:Key="Text.StatusBar.UpstreamConflicts" xml:space="preserve">o pull vai conflitar em {0} arquivo(s)</x:String>
+  <x:String x:Key="Text.StatusBar.UpstreamConflicts.Tip" xml:space="preserve">Este branch e {0} mudaram os mesmos trechos. Nada foi alterado. Conferido com os commits que já estão neste computador.</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Pesquisar projetos, pastas, caminhos ou branches atuais…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Verificar o status dos repositórios ao abrir a página inicial</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Adicionar</x:String>
