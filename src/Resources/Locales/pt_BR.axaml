@@ -1644,6 +1644,8 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Preferences.AI.Agent.Service" xml:space="preserve">Serviço com chave de API</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.ServiceNotice" xml:space="preserve">As ações de IA enviam o conteúdo das alterações ao primeiro serviço da lista abaixo, com o modelo e a chave dele: {0}</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.WeakNotice" xml:space="preserve">Este agente não tem opção para desligar todas as ferramentas: o Ramo o executa em uma pasta vazia, onde ele não pode aprovar nenhuma ação.</x:String>
+  <x:String x:Key="Text.Publish.DraftReview" xml:space="preserve">Rascunhar revisão com IA</x:String>
+  <x:String x:Key="Text.Publish.NoPatches" xml:space="preserve">O provedor não informou alterações de texto para esta solicitação, então não há do que partir para o rascunho.</x:String>
   <x:String x:Key="Text.Rebase.Stack" xml:space="preserve">Este branch foi feito sobre:</x:String>
   <x:String x:Key="Text.Rebase.UpdateStack" xml:space="preserve">Levar junto as branches empilhadas</x:String>
   <x:String x:Key="Text.StatusBar.UpstreamConflicts" xml:space="preserve">o pull vai conflitar em {0} arquivo(s)</x:String>

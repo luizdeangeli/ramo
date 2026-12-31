@@ -213,6 +213,17 @@ namespace SourceGit.ViewModels
             { _requireApproval = true };
         }
 
+        /// <summary>
+        ///     Drafts a review of a pull request from what the hosting service says it changes. Nothing is published here.
+        /// </summary>
+        public static AgentTask DraftPullRequestReview(Repository repo, AI.CliAgent agent, string title, string diff, List<string> withoutPatch, bool isPartial, Action<string> accept)
+        {
+            return new AgentTask(repo, agent, App.Text("Publish.DraftReview"),
+                _ => Task.FromResult(diff), null,
+                (text, _) => AI.AgentPrompts.PullRequestReview(Language, title, withoutPatch, isPartial, text))
+            { _acceptResponse = accept, _requireApproval = true };
+        }
+
         public static AgentTask InvestigateCommit(Repository repo, AI.CliAgent agent, Models.Commit commit, string path)
         {
             return new AgentTask(repo, agent, App.Text("ReviewAI.Regression"),

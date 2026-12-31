@@ -46,6 +46,39 @@ namespace SourceGit.AI
             return builder.ToString();
         }
 
+        /// <summary>
+        ///     Puts together the patches that a hosting service gives for each file of a pull request, which come without the
+        ///     file header. With the real paths, the sensitive files are held back as in a local diff.
+        /// </summary>
+        /// <returns>The diff and the paths that came without a patch (binary or too large for the service).</returns>
+        public static (string Diff, List<string> WithoutPatch) FromPatches(IEnumerable<(string Path, string Patch)> files)
+        {
+            var builder = new StringBuilder();
+            var without = new List<string>();
+            foreach (var (path, patch) in files)
+            {
+                // A path that could be taken for another line of the diff is left out.
+                if (string.IsNullOrWhiteSpace(path) || path.AsSpan().IndexOfAny('\n', '\r', '\0') >= 0)
+                    continue;
+
+                if (string.IsNullOrWhiteSpace(patch))
+                {
+                    without.Add(path);
+                    continue;
+                }
+
+                builder.Append($"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n");
+                foreach (var line in patch.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n'))
+                {
+                    // Only what a patch has: a line that would start another file here becomes content.
+                    var ok = line.Length > 0 && line[0] is ' ' or '+' or '-' or '@' or '\\';
+                    builder.Append(ok ? line : " " + line).Append('\n');
+                }
+            }
+
+            return (builder.ToString(), without);
+        }
+
         public static DiffPackage Parse(string diff)
         {
             var package = new DiffPackage();
