@@ -109,6 +109,14 @@ Escolha as branches em **Push** ou **Pull** e clique em **Ver prévia…**. Os a
 - **Push de branches.** A prévia consulta o destino de envio, inclusive quando difere do endereço de leitura. Se selecionar várias branches, revise todas antes do envio. Cancelar durante a revisão não envia nenhuma delas. O push forçado usa a revisão remota conferida como condição. Se houver vários endereços de push no mesmo remoto, o Ramo interrompe a operação. O envio avulso de tags e de uma revisão pelo Histórico mantém os diálogos próprios.
 - **Pull.** Abrir a prévia baixa os objetos e atualiza a referência de acompanhamento da branch escolhida. Cancelar preserva a branch local, o stage e os arquivos. Confirmar integra a revisão exibida, mesmo que outra tenha chegado ao servidor enquanto a janela estava aberta. Em divergências, o Ramo consulta `git merge-tree` quando disponível. A previsão não considera edições locais nem antecipa conflitos de rebase.
 
+### Aviso de conflito antes do pull
+
+Quando a branch atual e o upstream se afastaram, a barra de status avisa em quantos arquivos o pull vai conflitar. Passe o mouse para ver a lista. O aviso usa os commits que já foram baixados, então faça um fetch para atualizá-lo. Não considera edições locais nem o pull com rebase.
+
+### Levar branches empilhadas no rebase
+
+Se a branch atual foi feita sobre outras branches locais, o diálogo de rebase mostra essa pilha e a opção **Levar junto as branches empilhadas**, que vem marcada e usa `git rebase --update-refs`. Desmarque para mover só a branch atual.
+
 ## Consultar Pull Requests e Merge Requests
 
 Abra **Repositório → Pull Requests e Merge Requests**. Escolha um remoto do GitHub ou GitLab e uma conta do mesmo provedor e servidor. O Ramo seleciona a conta do perfil quando ela corresponde ao remoto. Clique em **Atualizar** para consultar a lista. Use os filtros de estado e escolha uma proposta para ver a descrição, os patches e os comentários de cada trecho.
@@ -133,17 +141,27 @@ Na mesma janela, use **Publicar…** com a conta e o projeto selecionados. Para 
 
 Para uma proposta existente, abra os detalhes e escolha comentar, aprovar ou, no GitHub, solicitar mudanças. O Ramo confere a conta e o SHA antes de publicar. Em caso de resposta incerta, verifique o resultado no provedor. Para criação, **Conferir revisões** consulta se a proposta apareceu. Para comentários e pareceres, use o navegador para verificar o resultado com segurança.
 
+### Ver o que espera por você
+
+**Repositório → Minhas pendências** lista, para uma conta do GitHub ou do GitLab, as revisões pedidas a você, as solicitações que você abriu e as issues atribuídas a você, em todos os projetos. São as 50 mais recentes de cada tipo. Dê dois cliques para abrir no navegador. Com o repositório do projeto aberto, **Criar branch a partir da issue** abre o diálogo de branch com um nome sugerido.
+
 ## Recuperar um commit
 
 No Histórico (Ctrl+2), clique com o botão direito no commit e escolha **Recuperar em nova branch…**. Confira o identificador, escolha um nome livre e confirme. A nova branch aponta para esse commit. A branch em uso, os arquivos preparados e as edições locais continuam como estavam.
 
 Se o commit saiu do histórico após um reset ou amend, ative **Exibir commits perdidos** nas opções do histórico. O Git precisa ainda ter o commit. Esse recurso não recupera edições descartadas que nunca entraram em um commit.
 
+### Desfazer a última operação
+
+**Repositório → Desfazer última operação do Git** leva de volta o último commit, amend, reset, rebase ou exclusão de branch feito no Ramo. A janela mostra de onde para onde a branch vai antes de você confirmar. Desfazer um commit ou amend deixa as alterações no stage. Desfazer um reset ou rebase mantém as edições locais e não faz nada se alguma delas atrapalhar. Use o mesmo comando de novo para refazer.
+
+Só a última operação pode ser desfeita, e só enquanto a branch estiver onde a operação a deixou. Stash, merge, descarte de alterações e o rebase que levou branches empilhadas ficam de fora: para esses, use o histórico de operações abaixo.
+
 ### Histórico de operações
 
 Em **Ações → Ver logs → Recuperação**, selecione uma operação para comparar o commit anterior com HEAD ou recuperá-lo em uma nova branch. **Incluir reflog do Git** acrescenta à consulta até 200 posições recentes de HEAD, inclusive as de operações feitas fora do Ramo. Essa consulta não copia o reflog para o histórico local.
 
-O registro vem ligado. Guarda o horário, a operação, a referência, os identificadores dos commits e o resultado em `ramo.operations.json` no diretório Git da cópia de trabalho. Abrange reset, exclusão de branches locais, amend do painel de commit e início de rebase. Um rebase que parou por conflito fica como parcial mesmo que seja resolvido depois. Uma interrupção pode deixar o resultado sem confirmação.
+O registro vem ligado. Guarda o horário, a operação, a referência, os identificadores dos commits e o resultado em `ramo.operations.json` no diretório Git da cópia de trabalho. Abrange commit e amend do painel de commit, reset, exclusão de branches locais, início de rebase e o próprio desfazer. Um rebase que parou por conflito fica como parcial mesmo que seja resolvido depois. Uma interrupção pode deixar o resultado sem confirmação.
 
 O Ramo mantém até 200 operações e remove registros com mais de 30 dias ao consultar ou gravar o histórico. Desmarque **Registrar operações locais** para interromper a gravação. **Limpar histórico** remove os registros do Ramo e preserva o reflog do Git. O histórico não impede que o Git remova objetos expirados.
 
@@ -154,24 +172,27 @@ O Ramo mantém até 200 operações e remove registros com mais de 30 dias ao co
 
 ## IA (opcional)
 
-Vem desligada. Em Ferramentas > Preferências > IA, escolha o Claude Code ou o Codex. O agente precisa estar instalado e com o seu login feito: o Ramo usa a ferramenta de linha de comando dele e não vê nenhuma senha ou chave.
+Vem desligada. Em Ferramentas > Preferências > IA, escolha o Claude Code, o Codex, o Gemini CLI, o Copilot CLI, um modelo local pelo Ollama ou um serviço com chave de API. O agente de linha de comando precisa estar instalado e com o seu login feito: o Ramo usa a ferramenta dele e não vê nenhuma senha ou chave.
 
 - **Escrever a mensagem de commit** e **revisar as alterações do stage**: botão de IA abaixo da mensagem de commit. A mensagem segue as regras que você escrever nas preferências ou, se você autorizar, o estilo dos últimos commits.
 - **Explicar** um commit, um arquivo alterado ou a diferença de um branch para o atual: botão direito.
-- **Conversar com a IA**: menu Ações. Tire dúvidas sobre o Git ou sobre o que fazer no repositório. A conversa leva só o que você digita. Se você marcar **Enviar o estado do repositório**, vão também o branch atual, o upstream, a operação em andamento e os caminhos dos arquivos alterados, nunca o conteúdo; cada pergunta mostra o que foi junto. A resposta é só texto: nenhum comando é executado. A conversa não é guardada depois que a janela fecha.
+- **Gerar textos**: nome de branch e mensagem de stash nos próprios diálogos, notas de versão no menu de uma tag e um plano de squash e reword no rebase interativo.
+- **Explicar um erro**: botão de IA no aviso de erro do Git e no log de uma pipeline que falhou.
+- **Rascunhar a revisão de um pull request**: ao comentar, aprovar ou pedir mudanças. O rascunho vai para a caixa de comentário e só é publicado quando você enviar.
+- **Conversar com a IA**: menu Ações. Tire dúvidas sobre o Git ou sobre o que fazer no repositório. A conversa leva só o que você digita. Se você marcar **Enviar o estado do repositório**, vão também o branch atual, o upstream, a operação em andamento e os caminhos dos arquivos alterados, nunca o conteúdo; cada pergunta mostra o que foi junto. **Perguntar à IA sobre isto…**, no menu de um commit, de um branch ou das alterações locais, abre a conversa com esse conteúdo anexado; ele só vai junto com a sua pergunta. A resposta é só texto: nenhum comando é executado. Quando ela cita uma operação que o Ramo conhece, como `git reset` ou `git rebase`, aparece **Abrir no Ramo**, que abre o diálogo para você conferir e confirmar. A conversa não é guardada depois que a janela fecha.
 - **Abrir o agente no terminal**, na pasta do repositório: menu Ações.
 
-Nas preferências, **Modelo** e **Esforço** valem para todas as ações de IA e para a conversa. O modelo é o nome ou apelido que o agente aceita (por exemplo `opus` ou `sonnet` no Claude Code). Vazio usa o padrão da sua conta. Ao trocar de agente, os dois voltam ao padrão.
+Nas preferências, **Modelo** e **Esforço** valem para todas as ações de IA e para a conversa. O modelo é o nome ou apelido que o agente aceita (por exemplo `opus` ou `sonnet` no Claude Code). Vazio usa o padrão da sua conta. **Textos curtos** aceita outro modelo, em geral mais rápido, para mensagem de commit, nome de branch e mensagem de stash. Ao trocar de agente, tudo volta ao padrão. No Ollama, o modelo é obrigatório.
 
 A IA só sugere: nada é alterado no repositório sem você. Antes de usar, saiba que:
 
-- O conteúdo das alterações é enviado à Anthropic (Claude) ou à OpenAI (Codex) e conta no seu plano. As últimas mensagens de commit só vão se você marcar essa opção nas preferências, sem as linhas com e-mail e sem as mensagens com formato de token conhecido. Ao explicar um commit ou um branch, vão também as mensagens dele.
+- O conteúdo das alterações é enviado à empresa do agente escolhido (Anthropic, OpenAI, Google ou GitHub) ou ao serviço que você cadastrou, e conta no seu plano. Com o Ollama, fica no computador. As últimas mensagens de commit só vão se você marcar essa opção nas preferências, sem as linhas com e-mail e sem as mensagens com formato de token conhecido. Ao explicar um commit ou um branch, vão também as mensagens dele.
 - Arquivos que costumam ter segredos (como `.env` e chaves) e textos com formato de token conhecido são apontados antes do envio, e você escolhe se vão. Se esse conteúdo mudar, o Ramo pergunta de novo. A verificação não reconhece todo tipo de senha.
-- O agente recebe só esse texto, em uma pasta vazia e sem ferramentas. A exceção é a opção do terminal, em que ele trabalha no repositório com as permissões que você der.
+- O agente recebe só esse texto, em uma pasta vazia e sem ferramentas. O Gemini CLI e o Copilot CLI não têm um modo sem ferramentas: rodam na pasta vazia com as opções mais restritas que oferecem. A exceção é a opção do terminal, em que o agente trabalha no repositório com as permissões que você der.
 
-Também é possível usar um serviço compatível com a API da OpenAI para a mensagem de commit. A chave fica no chaveiro ou em uma variável de ambiente. A verificação de segredos antes do envio é a mesma. O endereço precisa usar HTTPS, a não ser que o servidor esteja no próprio computador, e redirecionamentos não são seguidos.
+Também é possível usar um serviço compatível com a API da OpenAI. Cadastrado em **Serviços com chave de API**, ele escreve a mensagem de commit; escolhido como agente (**Serviço com chave de API**), o primeiro da lista atende todas as ações. A chave fica no chaveiro ou em uma variável de ambiente. A verificação de segredos antes do envio é a mesma. O endereço precisa usar HTTPS, a não ser que o servidor esteja no próprio computador, e redirecionamentos não são seguidos.
 
-Limites de cada pedido: 200 mil caracteres de alterações, até 60 mil por arquivo. No serviço com chave, também 20 rodadas e 10 minutos; nos agentes, 5 minutos.
+Limites de cada pedido: 200 mil caracteres de alterações, até 60 mil por arquivo; na conversa, 200 mil no total e 150 mil de anexo. No serviço com chave, também 20 rodadas e 10 minutos; nos agentes, 5 minutos.
 
 ### Mais ações de IA
 
