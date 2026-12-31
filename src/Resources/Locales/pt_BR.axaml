@@ -56,6 +56,19 @@
   <x:String x:Key="Text.AIAssistant.TooManyRounds" xml:space="preserve">O serviço pediu arquivos {0} vezes sem escrever a mensagem e foi interrompido.</x:String>
   <x:String x:Key="Text.AIAssistant.UnsafeServer" xml:space="preserve">O endereço do servidor precisa começar com https://. Só um servidor neste computador pode usar http://.</x:String>
   <x:String x:Key="Text.AIAssistant.Use" xml:space="preserve">Usar</x:String>
+  <x:String x:Key="Text.AIChat.Dropped" xml:space="preserve">A conversa ficou longa: as mensagens mais antigas não foram enviadas desta vez.</x:String>
+  <x:String x:Key="Text.AIChat.Hint" xml:space="preserve">A IA só responde com texto e pode errar. Confira antes de rodar um comando.</x:String>
+  <x:String x:Key="Text.AIChat.IncludeState" xml:space="preserve">Enviar o estado do repositório</x:String>
+  <x:String x:Key="Text.AIChat.IncludeState.Tip" xml:space="preserve">Envia, a cada pergunta, o branch atual, o upstream e a distância dele, a operação em andamento e os caminhos dos arquivos alterados. O conteúdo dos arquivos nunca é enviado.</x:String>
+  <x:String x:Key="Text.AIChat.New" xml:space="preserve">Nova conversa</x:String>
+  <x:String x:Key="Text.AIChat.Placeholder" xml:space="preserve">Pergunte sobre o Git ou sobre este repositório. Ctrl+Enter envia.</x:String>
+  <x:String x:Key="Text.AIChat.Secret" xml:space="preserve">Nada foi enviado: a pergunta parece conter uma senha ou token. Remova-o e envie de novo.</x:String>
+  <x:String x:Key="Text.AIChat.Send" xml:space="preserve">Enviar</x:String>
+  <x:String x:Key="Text.AIChat.StateSent" xml:space="preserve">Estado do repositório enviado com esta pergunta</x:String>
+  <x:String x:Key="Text.AIChat.Title" xml:space="preserve">Conversar com a IA</x:String>
+  <x:String x:Key="Text.AIChat.TooLong" xml:space="preserve">Nada foi enviado: a pergunta é grande demais.</x:String>
+  <x:String x:Key="Text.AIChat.Waiting" xml:space="preserve">Aguardando o {0}...</x:String>
+  <x:String x:Key="Text.AIChat.You" xml:space="preserve">Você</x:String>
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Ocultar o SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Ocultar outros</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Mostrar todos</x:String>
@@ -1598,6 +1611,9 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Panel.Favorites" xml:space="preserve">Só favoritos</x:String>
   <x:String x:Key="Text.Panel.Fetch" xml:space="preserve">Fetch dos favoritos no painel</x:String>
   <x:String x:Key="Text.Panel.Interval" xml:space="preserve">min entre consultas</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Default" xml:space="preserve">Padrão do agente</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Effort" xml:space="preserve">Esforço</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.ModelHint" xml:space="preserve">Modelo: o nome ou apelido que o agente aceita, como `opus` ou `sonnet` no Claude Code. Deixe vazio para usar o padrão da sua conta. Esforços maiores demoram mais e consomem mais do seu plano. Os dois valem para todas as ações de IA e para a conversa.</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Pesquisar projetos, pastas, caminhos ou branches atuais…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Verificar o status dos repositórios ao abrir a página inicial</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Adicionar</x:String>

@@ -52,6 +52,19 @@
   <x:String x:Key="Text.AIAssistant.TooManyRounds" xml:space="preserve">The service asked for files {0} times without writing the message. It was stopped.</x:String>
   <x:String x:Key="Text.AIAssistant.UnsafeServer" xml:space="preserve">The server address must start with https://. Only a server on this computer can use http://.</x:String>
   <x:String x:Key="Text.AIAssistant.Use" xml:space="preserve">Use</x:String>
+  <x:String x:Key="Text.AIChat.Dropped" xml:space="preserve">The conversation got long: the oldest messages were not sent this time.</x:String>
+  <x:String x:Key="Text.AIChat.Hint" xml:space="preserve">AI only answers with text and can make mistakes. Check before running a command.</x:String>
+  <x:String x:Key="Text.AIChat.IncludeState" xml:space="preserve">Send the state of the repository</x:String>
+  <x:String x:Key="Text.AIChat.IncludeState.Tip" xml:space="preserve">Sends, with each question, the current branch, its upstream and distance, the operation in progress and the paths of the changed files. The content of the files is never sent.</x:String>
+  <x:String x:Key="Text.AIChat.New" xml:space="preserve">New Chat</x:String>
+  <x:String x:Key="Text.AIChat.Placeholder" xml:space="preserve">Ask about git or about this repository. Ctrl+Enter sends.</x:String>
+  <x:String x:Key="Text.AIChat.Secret" xml:space="preserve">Nothing was sent: the question seems to hold a password or token. Remove it and send again.</x:String>
+  <x:String x:Key="Text.AIChat.Send" xml:space="preserve">Send</x:String>
+  <x:String x:Key="Text.AIChat.StateSent" xml:space="preserve">State of the repository sent with this question</x:String>
+  <x:String x:Key="Text.AIChat.Title" xml:space="preserve">Chat with AI</x:String>
+  <x:String x:Key="Text.AIChat.TooLong" xml:space="preserve">Nothing was sent: the question is too long.</x:String>
+  <x:String x:Key="Text.AIChat.Waiting" xml:space="preserve">Waiting for {0}...</x:String>
+  <x:String x:Key="Text.AIChat.You" xml:space="preserve">You</x:String>
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Hide SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Hide Others</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Show All</x:String>
@@ -1594,6 +1607,9 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Panel.Favorites" xml:space="preserve">Favorites only</x:String>
   <x:String x:Key="Text.Panel.Fetch" xml:space="preserve">Fetch favorites on the local page</x:String>
   <x:String x:Key="Text.Panel.Interval" xml:space="preserve">minutes between fetches</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Default" xml:space="preserve">Default of the agent</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Effort" xml:space="preserve">Effort</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.ModelHint" xml:space="preserve">Model: the name or alias that the agent accepts, such as `opus` or `sonnet` in Claude Code. Leave it empty to use the default of your account. Higher efforts take longer and use more of your plan. Both apply to every AI action and to the chat.</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Search projects, folders, paths or current branches…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Check status of repositories when opening the Welcome page</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Add</x:String>

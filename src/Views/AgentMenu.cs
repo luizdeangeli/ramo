@@ -40,7 +40,7 @@ namespace SourceGit.Views
         public static AI.CliAgent FindAgent()
         {
             var type = ViewModels.Preferences.Instance.AIAgent;
-            var agent = AI.CliAgent.Find(type);
+            var agent = ViewModels.Preferences.Instance.FindAIAgent();
             if (agent == null)
                 Models.Notification.Send(null, App.Text(type == AI.CliAgentType.None ? "AIAgent.NotChosen" : "AIAgent.NotInstalled"), true);
             return agent;

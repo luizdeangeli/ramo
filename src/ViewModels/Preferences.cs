@@ -511,8 +511,55 @@ namespace SourceGit.ViewModels
             set
             {
                 if (SetProperty(ref _aiAgent, value))
+                {
                     OnPropertyChanged(nameof(AIAgentStatus));
+                    OnPropertyChanged(nameof(AIAgentEfforts));
+                    OnPropertyChanged(nameof(IsAIAgentChosen));
+
+                    // Each agent has its own names of models and levels of effort.
+                    if (_isLoading)
+                        return;
+                    AIAgentModel = string.Empty;
+                    AIAgentEffort = string.Empty;
+                }
             }
+        }
+
+        /// <summary>
+        ///     The model asked to the agent. Empty: the agent uses its own default.
+        /// </summary>
+        public string AIAgentModel
+        {
+            get => _aiAgentModel;
+            set => SetProperty(ref _aiAgentModel, value ?? string.Empty);
+        }
+
+        /// <summary>
+        ///     The reasoning effort asked to the agent. Empty: the agent uses its own default.
+        /// </summary>
+        public string AIAgentEffort
+        {
+            get => _aiAgentEffort;
+            set
+            {
+                // The list of efforts is replaced when the agent changes, and the selection is cleared for a moment.
+                if (value != null)
+                    SetProperty(ref _aiAgentEffort, value);
+            }
+        }
+
+        [JsonIgnore]
+        public List<string> AIAgentEfforts => AI.CliAgent.GetEfforts(_aiAgent);
+
+        [JsonIgnore]
+        public bool IsAIAgentChosen => _aiAgent != AI.CliAgentType.None;
+
+        /// <summary>
+        ///     The chosen agent with the chosen model and effort, or null when it's off or not installed.
+        /// </summary>
+        public AI.CliAgent FindAIAgent()
+        {
+            return AI.CliAgent.Find(_aiAgent, _aiAgentModel, _aiAgentEffort);
         }
 
         public string AICommitRules
@@ -538,7 +585,7 @@ namespace SourceGit.ViewModels
                 if (_aiAgent == AI.CliAgentType.None)
                     return App.Text("Preferences.AI.Agent.Off");
 
-                var agent = AI.CliAgent.Find(_aiAgent);
+                var agent = FindAIAgent();
                 return agent == null ? App.Text("AIAgent.NotInstalled") : App.Text("Preferences.AI.Agent.Notice", agent.Vendor, agent.ExecFile);
             }
         }
@@ -901,6 +948,8 @@ namespace SourceGit.ViewModels
         private bool _isReadonly = true;
         private string _locale = GetSystemLocale();
         private AI.CliAgentType _aiAgent = AI.CliAgentType.None;
+        private string _aiAgentModel = string.Empty;
+        private string _aiAgentEffort = string.Empty;
         private string _aiCommitRules = string.Empty;
         private bool _aiSendRecentMessages = false;
         private string _theme = "Default";

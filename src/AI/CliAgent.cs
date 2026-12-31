@@ -29,18 +29,84 @@ namespace SourceGit.AI
         public string Vendor { get; }
         public string ExecFile { get; }
 
-        public CliAgent(CliAgentType type, string execFile)
+        /// <summary>
+        ///     The model asked to the agent. Empty to use the one that the agent chooses by itself.
+        /// </summary>
+        public string Model { get; }
+
+        /// <summary>
+        ///     The reasoning effort asked to the agent. Empty to use the one that the agent chooses by itself.
+        /// </summary>
+        public string Effort { get; }
+
+        /// <summary>
+        ///     What is shown to the user as the destination of a request.
+        /// </summary>
+        public string Description
+        {
+            get
+            {
+                var text = $"{Name} · {Vendor}";
+                if (Model.Length > 0)
+                    text += $" · {Model}";
+                if (Effort.Length > 0)
+                    text += $" · {Effort}";
+                return text;
+            }
+        }
+
+        public CliAgent(CliAgentType type, string execFile, string model = null, string effort = null)
         {
             Type = type;
             Name = type == CliAgentType.Claude ? "Claude Code" : "Codex";
             Vendor = type == CliAgentType.Claude ? "Anthropic" : "OpenAI";
             ExecFile = execFile;
+            Model = NormalizeModel(model);
+            Effort = NormalizeEffort(type, effort);
+        }
+
+        /// <summary>
+        ///     The efforts that each agent accepts. The first one, empty, leaves the choice to the agent.
+        /// </summary>
+        public static List<string> GetEfforts(CliAgentType type)
+        {
+            return type switch
+            {
+                CliAgentType.Claude => ["", "low", "medium", "high", "xhigh", "max"],
+                CliAgentType.Codex => ["", "minimal", "low", "medium", "high", "xhigh"],
+                _ => [""],
+            };
+        }
+
+        /// <summary>
+        ///     A name of model becomes an argument of the agent, so it can't look like an option nor carry anything else.
+        ///     Returns an empty text, which means the default of the agent, when the name is not acceptable.
+        /// </summary>
+        public static string NormalizeModel(string model)
+        {
+            model = model?.Trim() ?? string.Empty;
+            if (model.Length == 0 || model.Length > 100 || !char.IsAsciiLetterOrDigit(model[0]))
+                return string.Empty;
+
+            foreach (var c in model)
+            {
+                if (!char.IsAsciiLetterOrDigit(c) && c is not ('.' or '_' or '-' or ':' or '/' or '[' or ']'))
+                    return string.Empty;
+            }
+
+            return model;
+        }
+
+        public static string NormalizeEffort(CliAgentType type, string effort)
+        {
+            effort = effort?.Trim().ToLowerInvariant() ?? string.Empty;
+            return GetEfforts(type).Contains(effort) ? effort : string.Empty;
         }
 
         /// <summary>
         ///     Returns null when the type is `None` or its tool is not installed.
         /// </summary>
-        public static CliAgent Find(CliAgentType type)
+        public static CliAgent Find(CliAgentType type, string model = null, string effort = null)
         {
             var program = type switch
             {
@@ -50,7 +116,7 @@ namespace SourceGit.AI
             };
 
             var file = program == null ? null : FindProgram(program);
-            return file == null ? null : new CliAgent(type, file);
+            return file == null ? null : new CliAgent(type, file, model, effort);
         }
 
         public async Task<(string Version, List<string> Missing)> DiagnoseAsync(CancellationToken token)
@@ -96,6 +162,10 @@ namespace SourceGit.AI
                 ? new[] { "--safe-mode", "--strict-mcp-config", "--tools" }
                 : new[] { "--sandbox", "--ephemeral", "--skip-git-repo-check" };
             var missing = new List<string>();
+            if (Model.Length > 0)
+                expected = [.. expected, "--model"];
+            if (Effort.Length > 0)
+                expected = [.. expected, Type == CliAgentType.Claude ? "--effort" : "--config"];
             foreach (var flag in expected)
             {
                 if (!help.Contains(flag, StringComparison.Ordinal))
@@ -107,11 +177,27 @@ namespace SourceGit.AI
         public List<string> GetArguments()
         {
             // The prompt goes through the standard input: arguments are visible to other processes and limited in size.
+            List<string> args;
             if (Type == CliAgentType.Claude)
-                return ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config", "--permission-prompts", "none", "--no-session-persistence", "--output-format", "text"];
+            {
+                args = ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config", "--permission-prompts", "none", "--no-session-persistence", "--output-format", "text"];
+                if (Model.Length > 0)
+                    args.AddRange(["--model", Model]);
+                if (Effort.Length > 0)
+                    args.AddRange(["--effort", Effort]);
+                return args;
+            }
 
-            return ["exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "--color", "never",
-                "--disable", "shell_tool", "--disable", "unified_exec", "--disable", "hooks", "--disable", "plugins", "--disable", "apps", "-"];
+            args = ["exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "--color", "never",
+                "--disable", "shell_tool", "--disable", "unified_exec", "--disable", "hooks", "--disable", "plugins", "--disable", "apps"];
+            if (Model.Length > 0)
+                args.AddRange(["--model", Model]);
+            if (Effort.Length > 0)
+                args.AddRange(["--config", $"model_reasoning_effort=\"{Effort}\""]);
+
+            // The last one: the prompt comes from the standard input.
+            args.Add("-");
+            return args;
         }
 
         public async Task<string> AskAsync(string prompt, TimeSpan timeout, CancellationToken cancellation)

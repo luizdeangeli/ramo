@@ -389,6 +389,11 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.AIAssist}"/>
               </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="{DynamicResource Text.AIChat.Title}" Click="OnMainMenuClicked" CommandParameter="repo.ai.chat">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.AIAssist}"/>
+              </MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="{DynamicResource Text.AIAgent.Terminal}" Click="OnMainMenuClicked" CommandParameter="repo.ai.terminal">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Terminal}"/>

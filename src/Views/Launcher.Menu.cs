@@ -187,6 +187,10 @@ namespace SourceGit.Views
                 case "ai.review":
                     this.RunAgent(x => ViewModels.AgentTask.Review(repo, x, repo.WorkingCopy.Staged));
                     break;
+                case "ai.chat":
+                    if (AgentMenu.FindAgent() is { } chatAgent)
+                        this.ShowWindow(new ViewModels.AgentChat(repo, chatAgent));
+                    break;
                 case "ai.terminal":
                     if (AgentMenu.FindAgent() is { } agent)
                         Native.OS.OpenTerminal(repo.FullPath, agent.ExecFile);
@@ -226,7 +230,7 @@ namespace SourceGit.Views
                 "repo.stash" or "repo.discard" => repo.LocalChangesCount > 0,
                 "repo.merge" => repo.CurrentBranch != null,
                 "repo.ai.review" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None && repo.WorkingCopy?.Staged is { Count: > 0 },
-                "repo.ai.terminal" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None,
+                "repo.ai.chat" or "repo.ai.terminal" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None,
                 _ => true,
             };
         }

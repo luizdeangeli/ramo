@@ -17,6 +17,7 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 | **E. Pacotes e publicação** | 13 e 14 | M | Implementada, falta promover uma pré-release |
 | **F. Evolução** | 15 a 20 | P/M | Diagnóstico, integração Linux e traduções conferidos. Ensaios com contas reais, uso cotidiano e atualização do SourceGit seguem abertos |
 | **G a K. Novos recursos** | 21 a 40 | Por PR | Implementação local na revisão 11. Validação externa e ativação do canal APT seguem abertas |
+| **L. Agentes e conversa** | 41 a 52 | Por PR | 41 e 42 implementados. 43 a 52 são candidatos, ainda sem decisão do dono |
 
 ## A. Proteger o trabalho local
 
@@ -181,5 +182,29 @@ Preservar geração de mensagens, revisão do stage e explicações existentes. 
   *Aceite:* testar espaços, acentos, aspas, subpasta, pasta sem Git e aplicativo já aberto. Remover a integração ao desinstalar.
 - [ ] **40. Atualização automática opcional (G, após 38).** Manter o aviso atual. Primeiro definir hospedagem e custódia da chave. O ensaio com chave descartável confirmou a rejeição de assinatura alterada, a preservação da instalação quando o pacote ficou indisponível e a atualização e reversão em um canal APT local. O preparo do índice e a rotação de chave estão no [guia de distribuição](INSTALACAO-LINUX.md). Depois oferecer canal APT assinado para versões estáveis do .deb e instalação automática optativa pelo gerenciador do sistema. Para AppImage, manter aviso e download manual até haver verificação de assinatura e substituição reversível.
   *Aceite:* em máquina descartável, atualizar preservando dados, rejeitar assinatura inválida e pré-release, simular interrupção e retornar à versão anterior. O aplicativo não solicita senha administrativa nem instala por conta própria.
+
+## L. Agentes e conversa
+
+- [x] **41. Modelo e esforço do agente (P).** Preferências → IA tem os campos Modelo e Esforço para o agente escolhido. Vazio usa o padrão do agente. Os valores viram as opções `--model` e `--effort` do Claude Code e `--model` e `--config model_reasoning_effort` do Codex. Um nome de modelo que pareça uma opção ou tenha espaço, aspas ou outro caractere fora do esperado é ignorado. A janela de cada pedido mostra agente, modelo e esforço.
+  *Aceite:* um agente simulado recebe as opções escolhidas e nenhuma quando os campos estão vazios. A verificação do agente local acusa a falta dessas opções.
+  *Limite:* o ensaio usou o Claude Code 2.1 para conferir as opções e um agente simulado para a execução. As opções do Codex não foram conferidas com o Codex real.
+- [x] **42. Conversa com a IA (M).** Ações → Conversar com a IA abre uma janela de perguntas e respostas com o agente escolhido. O agente continua sem ferramentas e fora do repositório. O estado do repositório (nomes, nunca conteúdo) só vai com a opção marcada, e cada pergunta mostra o que foi junto. Arquivos que costumam ter segredos são contados, mas não nomeados. Uma pergunta com formato de token conhecido não é enviada. Limite de 60 mil caracteres por pedido: as mensagens mais antigas ficam de fora, com aviso.
+  *Aceite:* falha e cancelamento devolvem a pergunta ao campo e não deixam pergunta sem resposta na conversa.
+  *Limite:* a resposta chega inteira, sem transmissão aos poucos, e é mostrada como texto simples. A conversa não é guardada.
+
+### Candidatos
+
+Vêm da comparação com GitKraken, Tower, Fork, Sublime Merge, SmartGit, GitHub Desktop e GitButler, feita de memória em dezembro de 2026: conferir cada produto antes de decidir. Valem as mesmas regras: a IA só sugere, e o que sai do computador é mostrado antes.
+
+- [ ] **43. Conversa com leitura consentida (M, após 42).** Deixar a conversa anexar um commit, um arquivo alterado ou um intervalo, pelo mesmo caminho de consentimento das outras ações. Permite perguntar "o que este commit quebrou?" sem sair da janela.
+- [ ] **44. Explicar erro do Git e log de pipeline (P).** Botão no aviso de erro e na janela de pipelines, com o texto exibido como entrada.
+- [ ] **45. Do texto à tela (M, após 42).** Quando a resposta sugerir uma operação conhecida (reset, revert, rebase, cherry-pick, stash), oferecer abrir o diálogo do Ramo já preenchido. Nada roda sem a confirmação do próprio diálogo.
+- [ ] **46. Mais textos gerados (P).** Nome de branch, mensagem de stash, notas de versão entre duas tags e plano de squash e reword para o rebase interativo.
+- [ ] **47. Revisão de PR com IA (M, após 33).** Rascunhos de comentário por arquivo, publicados só depois de revisados.
+- [ ] **48. Mais agentes e modelo por ação (M, após 41).** Gemini CLI, Copilot CLI e um modelo local pelo Ollama. Um modelo rápido para mensagens e outro para revisão. Levar as ações que hoje só existem nos agentes também aos serviços com chave.
+- [ ] **49. Desfazer e refazer (M, após 22).** Ctrl+Z sobre o histórico de operações, para commit, reset, exclusão de branch e stash. É o recurso mais citado do Tower e do GitKraken.
+- [ ] **50. Branches empilhadas (M).** Mostrar a pilha e atualizar as dependentes com `git rebase --update-refs`. Tower e GitButler oferecem.
+- [ ] **51. Painel de pendências (M, após 30).** PRs e MRs que esperam por você em todos os repositórios do espaço de trabalho, e issues com "criar branch a partir da issue". Equivale ao Launchpad do GitKraken.
+- [ ] **52. Aviso antecipado de conflito (M, após 25).** Usar o `git merge-tree` da prévia de pull para avisar, em segundo plano, que o branch atual já conflita com o destino.
 
 **Decisões antes da distribuição:** o dono define a infraestrutura e a custódia das chaves do item 40. A promoção de cada versão estável continua manual.

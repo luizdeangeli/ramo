@@ -862,6 +862,38 @@
                          HorizontalAlignment="Left"
                          Foreground="{DynamicResource Brush.FG2}"/>
 
+              <Grid Margin="0,10,0,0" ColumnDefinitions="Auto,240,Auto,180" ColumnSpacing="8"
+                    HorizontalAlignment="Left"
+                    IsVisible="{Binding IsAIAgentChosen, Mode=OneWay}">
+                <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Text.Preferences.AI.Model}"/>
+                <TextBox Grid.Column="1" Height="28" CornerRadius="3"
+                         Text="{Binding AIAgentModel, Mode=TwoWay}"
+                         MaxLength="100"
+                         AutomationProperties.Name="{DynamicResource Text.Preferences.AI.Model}"
+                         Watermark="{DynamicResource Text.Preferences.AI.Agent.Default}"/>
+                <TextBlock Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center" Text="{DynamicResource Text.Preferences.AI.Agent.Effort}"/>
+                <ComboBox Grid.Column="3" Height="28" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding AIAgentEfforts, Mode=OneWay}"
+                          SelectedItem="{Binding AIAgentEffort, Mode=TwoWay}"
+                          AutomationProperties.Name="{DynamicResource Text.Preferences.AI.Agent.Effort}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                      <Panel>
+                        <TextBlock Text="{Binding}" IsVisible="{Binding, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                        <TextBlock Text="{DynamicResource Text.Preferences.AI.Agent.Default}" IsVisible="{Binding, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                      </Panel>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <TextBlock Margin="0,6,0,0"
+                         Text="{DynamicResource Text.Preferences.AI.Agent.ModelHint}"
+                         TextWrapping="Wrap"
+                         MaxWidth="720"
+                         HorizontalAlignment="Left"
+                         Foreground="{DynamicResource Brush.FG2}"
+                         IsVisible="{Binding IsAIAgentChosen, Mode=OneWay}"/>
+
               <Button Margin="0,8,0,0" HorizontalAlignment="Left" Classes="flat"
                       Content="{DynamicResource Text.ReviewAI.Diagnose}" Click="OnDiagnoseAgent"/>
               <TextBlock Margin="0,12,0,0" Text="{DynamicResource Text.Preferences.AI.CommitRules}"/>

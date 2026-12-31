@@ -72,7 +72,7 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _proposedPrompt, value);
         }
 
-        public string Destination => $"{_agent.Name} · {_agent.Vendor}";
+        public string Destination => _agent.Description;
 
         public async Task ApproveAsync()
         {

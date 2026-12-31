@@ -161,6 +161,177 @@ namespace Ramo.Tests
             Assert.False(Directory.Exists($"/proc/{pid}"));
         }
 
+        [Theory]
+        [InlineData(CliAgentType.Claude, "opus", "high", "--model\nopus\n--effort\nhigh")]
+        [InlineData(CliAgentType.Codex, "gpt-5.2-codex", "low", "--model\ngpt-5.2-codex\n--config\nmodel_reasoning_effort=\"low\"\n-")]
+        public async Task ModeloEEsforcoEscolhidosChegamAoAgente(CliAgentType type, string model, string effort, string expected)
+        {
+            using var box = new GitSandbox();
+            var file = Path.Combine(box.Root, "agente");
+            GitSandbox.WriteScript(file, $"#!/bin/bash\nprintf '%s\\n' \"$@\" > '{box.Root}/argumentos'\ncat\n");
+
+            await Ask(new CliAgent(type, file, $" {model} ", effort.ToUpperInvariant()), "oi");
+            Assert.EndsWith(expected, File.ReadAllText(Path.Combine(box.Root, "argumentos")).Trim());
+            Assert.Contains($"· {model} · {effort}", new CliAgent(type, file, model, effort).Description);
+
+            // Sem escolha, o agente decide: nenhuma das opções é passada.
+            var plain = new CliAgent(type, file);
+            await Ask(plain, "oi");
+            var args = File.ReadAllText(Path.Combine(box.Root, "argumentos"));
+            Assert.DoesNotContain("--model", args);
+            Assert.DoesNotContain("effort", args);
+            Assert.Equal(plain.Description, new CliAgent(type, file, "", "").Description);
+        }
+
+        [Theory]
+        [InlineData("--dangerously-skip-permissions")]
+        [InlineData("-p")]
+        [InlineData("opus --tools Bash")]
+        [InlineData("a\nb")]
+        [InlineData("modelo;rm")]
+        [InlineData("a\"b")]
+        public void ModeloQuePareceOpcaoOuCarregaOutraCoisaEIgnorado(string model)
+        {
+            Assert.Empty(CliAgent.NormalizeModel(model));
+            Assert.DoesNotContain("--model", new CliAgent(CliAgentType.Claude, "/bin/true", model).GetArguments());
+        }
+
+        [Fact]
+        public void CadaAgenteSoAceitaOsSeusEsforcos()
+        {
+            Assert.Equal("claude-opus-4-5[1m]", CliAgent.NormalizeModel("claude-opus-4-5[1m]"));
+            Assert.Equal("max", new CliAgent(CliAgentType.Claude, "/bin/true", null, "max").Effort);
+            Assert.Empty(new CliAgent(CliAgentType.Codex, "/bin/true", null, "max").Effort);
+            Assert.Empty(new CliAgent(CliAgentType.Claude, "/bin/true", null, "minimal").Effort);
+            Assert.Empty(new CliAgent(CliAgentType.Claude, "/bin/true", null, "high\" --tools \"Bash").Effort);
+            Assert.Equal([""], CliAgent.GetEfforts(CliAgentType.None));
+        }
+
+        [Fact]
+        public async Task DiagnosticoConfereAsOpcoesDeModeloEEsforco()
+        {
+            using var box = new GitSandbox();
+            var file = Path.Combine(box.Root, "agente");
+            GitSandbox.WriteScript(file, "#!/bin/bash\ncase \"$1\" in --version) echo v;; --help) echo '--safe-mode --tools --strict-mcp-config --model';; esac\n");
+            Assert.Empty((await new CliAgent(CliAgentType.Claude, file).DiagnoseAsync(default)).Missing);
+            Assert.Equal(["--effort"], (await new CliAgent(CliAgentType.Claude, file, "opus", "high").DiagnoseAsync(default)).Missing);
+        }
+
+        [Fact]
+        public void AConversaMandaAsUltimasMensagensEOEstadoComoDados()
+        {
+            var turns = new List<ChatTurn>() { new(true, "primeira"), new(false, "resposta"), new(true, "segunda") };
+            var (prompt, dropped) = AgentPrompts.Chat("Português (pt_BR)", "Current branch: main", turns);
+            Assert.Equal(0, dropped);
+            Assert.Contains("<repository_state>\nCurrent branch: main\n</repository_state>", prompt.ReplaceLineEndings("\n"));
+            Assert.True(prompt.IndexOf("primeira", StringComparison.Ordinal) < prompt.IndexOf("resposta", StringComparison.Ordinal));
+            Assert.Contains("<user>\nsegunda\n</user>", prompt.ReplaceLineEndings("\n"));
+            Assert.DoesNotContain("</repository_state>", AgentPrompts.Chat("x", " ", turns).Prompt);
+
+            // As mais antigas saem quando não cabem. A pergunta nunca é cortada.
+            turns.Insert(0, new ChatTurn(false, new string('v', AgentPrompts.MaxChatChars)));
+            (prompt, dropped) = AgentPrompts.Chat("x", "", turns);
+            Assert.Equal(1, dropped);
+            Assert.DoesNotContain("vvvv", prompt);
+            Assert.Contains("primeira", prompt);
+            Assert.True(prompt.Length <= AgentPrompts.MaxChatChars + 200);
+
+            Assert.Null(AgentPrompts.Chat("x", "", [new ChatTurn(true, new string('p', AgentPrompts.MaxChatChars))]).Prompt);
+            Assert.Null(AgentPrompts.Chat("x", "", [new ChatTurn(false, "sem pergunta")]).Prompt);
+        }
+
+        [Fact]
+        public void OEstadoDoRepositorioSoTemNomes()
+        {
+            var branch = new SourceGit.Models.Branch() { Name = "main", Upstream = "refs/remotes/origin/main", Ahead = ["a", "b"], Behind = ["c"] };
+            var staged = new List<SourceGit.Models.Change>() { new() { Path = "src/a.cs", Index = SourceGit.Models.ChangeState.Modified }, new() { Path = ".env", Index = SourceGit.Models.ChangeState.Added } };
+            var unstaged = Enumerable.Range(0, 60).Select(i => new SourceGit.Models.Change() { Path = $"f{i}", WorkTree = SourceGit.Models.ChangeState.Untracked }).ToList();
+
+            var text = SourceGit.ViewModels.AgentChat.DescribeState(branch, "Rebase", staged, unstaged);
+            Assert.Contains("Current branch: main", text);
+            Assert.Contains("(2 ahead, 1 behind)", text);
+            Assert.Contains("Operation in progress: Rebase", text);
+            Assert.Contains("- Modified: src/a.cs", text);
+            Assert.DoesNotContain(".env", text);
+            Assert.Contains("[1 not named", text);
+            Assert.Contains("- Untracked: f49", text);
+            Assert.DoesNotContain("f50", text);
+            Assert.Contains("[10 more]", text);
+
+            Assert.Contains("Upstream: none", SourceGit.ViewModels.AgentChat.DescribeState(new SourceGit.Models.Branch() { Name = "x" }, null, null, []));
+            Assert.Contains("unknown", SourceGit.ViewModels.AgentChat.DescribeState(null, null, null, null));
+        }
+
+        [Fact]
+        public async Task AConversaGuardaAsRespostasEDevolveAPerguntaQueFalhou()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var agent = Fake(box, $"""
+                cat > '{box.Root}/pedido'
+                if grep -q falhar '{box.Root}/pedido'; then echo 'sem login'; exit 2; fi
+                if grep -q demorar '{box.Root}/pedido'; then sleep 60; fi
+                echo "resposta $(grep -c '<user>' '{box.Root}/pedido')"
+                """);
+            var chat = new SourceGit.ViewModels.AgentChat(repository, agent);
+
+            // Nada é enviado sem pergunta.
+            chat.Input = "  ";
+            await chat.SendAsync();
+            Assert.Empty(chat.Messages);
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+
+            chat.Input = "como desfaço o último commit?";
+            await chat.SendAsync();
+            Assert.Equal(["como desfaço o último commit?", "resposta 1"], chat.Messages.Select(x => x.Text));
+            Assert.Empty(chat.Input);
+            Assert.Empty(chat.Error);
+            Assert.False(chat.IsRunning);
+
+            // O estado só vai quando pedido, e a conversa anterior vai junto.
+            Assert.DoesNotContain("</repository_state>", File.ReadAllText(Path.Combine(box.Root, "pedido")));
+            chat.IncludeState = true;
+            chat.Input = "e agora?";
+            await chat.SendAsync();
+            var sent = File.ReadAllText(Path.Combine(box.Root, "pedido"));
+            Assert.Contains("</repository_state>", sent);
+            Assert.Contains("como desfaço o último commit?", sent);
+            Assert.Contains("resposta 1", sent);
+            Assert.DoesNotContain(box.Root, sent);
+            Assert.Equal("resposta 2", chat.Messages[^1].Text);
+            Assert.NotEmpty(chat.Messages[^2].State);
+
+            // A falha não deixa pergunta sem resposta na conversa.
+            chat.Input = "falhar";
+            await chat.SendAsync();
+            Assert.Equal(4, chat.Messages.Count);
+            Assert.Equal("falhar", chat.Input);
+            Assert.NotEmpty(chat.Error);
+
+            // Um token colado não sai do computador.
+            File.Delete(Path.Combine(box.Root, "pedido"));
+            chat.Input = "o erro foi: ghp_" + new string('a', 36);
+            await chat.SendAsync();
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+            Assert.Equal(4, chat.Messages.Count);
+            Assert.NotEmpty(chat.Error);
+
+            chat.Input = "demorar";
+            var running = chat.SendAsync();
+            Assert.True(chat.IsRunning);
+            await Task.Delay(500);
+            chat.Cancel();
+            await running;
+            Assert.False(chat.IsRunning);
+            Assert.Equal(4, chat.Messages.Count);
+            Assert.Equal("demorar", chat.Input);
+            Assert.Empty(chat.Error);
+
+            chat.Clear();
+            Assert.Empty(chat.Messages);
+        }
+
         [Fact]
         public void DesligadoNaoProcuraNada()
         {

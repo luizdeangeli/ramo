@@ -158,7 +158,10 @@ Vem desligada. Em Ferramentas > Preferências > IA, escolha o Claude Code ou o C
 
 - **Escrever a mensagem de commit** e **revisar as alterações do stage**: botão de IA abaixo da mensagem de commit. A mensagem segue as regras que você escrever nas preferências ou, se você autorizar, o estilo dos últimos commits.
 - **Explicar** um commit, um arquivo alterado ou a diferença de um branch para o atual: botão direito.
+- **Conversar com a IA**: menu Ações. Tire dúvidas sobre o Git ou sobre o que fazer no repositório. A conversa leva só o que você digita. Se você marcar **Enviar o estado do repositório**, vão também o branch atual, o upstream, a operação em andamento e os caminhos dos arquivos alterados, nunca o conteúdo; cada pergunta mostra o que foi junto. A resposta é só texto: nenhum comando é executado. A conversa não é guardada depois que a janela fecha.
 - **Abrir o agente no terminal**, na pasta do repositório: menu Ações.
+
+Nas preferências, **Modelo** e **Esforço** valem para todas as ações de IA e para a conversa. O modelo é o nome ou apelido que o agente aceita (por exemplo `opus` ou `sonnet` no Claude Code). Vazio usa o padrão da sua conta. Ao trocar de agente, os dois voltam ao padrão.
 
 A IA só sugere: nada é alterado no repositório sem você. Antes de usar, saiba que:
 
