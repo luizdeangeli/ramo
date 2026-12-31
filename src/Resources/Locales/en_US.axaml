@@ -1630,6 +1630,17 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Panel.Favorites" xml:space="preserve">Favorites only</x:String>
   <x:String x:Key="Text.Panel.Fetch" xml:space="preserve">Fetch favorites on the local page</x:String>
   <x:String x:Key="Text.Panel.Interval" xml:space="preserve">minutes between fetches</x:String>
+  <x:String x:Key="Text.Pending.AssignedIssue" xml:space="preserve">Issue assigned to me</x:String>
+  <x:String x:Key="Text.Pending.Authored" xml:space="preserve">Opened by me</x:String>
+  <x:String x:Key="Text.Pending.CreateBranch" xml:space="preserve">Create branch from issue</x:String>
+  <x:String x:Key="Text.Pending.Empty" xml:space="preserve">Nothing is waiting for you in this account.</x:String>
+  <x:String x:Key="Text.Pending.Failed" xml:space="preserve">The list could not be read.</x:String>
+  <x:String x:Key="Text.Pending.Menu" xml:space="preserve">My Pending Work...</x:String>
+  <x:String x:Key="Text.Pending.NoAccount" xml:space="preserve">Add a GitHub or GitLab account in Preferences &gt; Integration to see what is waiting for you.</x:String>
+  <x:String x:Key="Text.Pending.OtherProject" xml:space="preserve">Open the repository of this project to create the branch.</x:String>
+  <x:String x:Key="Text.Pending.ReviewRequested" xml:space="preserve">Waiting for my review</x:String>
+  <x:String x:Key="Text.Pending.Title" xml:space="preserve">My Pending Work</x:String>
+  <x:String x:Key="Text.Pending.Truncated" xml:space="preserve">Only the 50 most recent of each kind are shown.</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.Default" xml:space="preserve">Default of the agent</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.Effort" xml:space="preserve">Effort</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.LightModel" xml:space="preserve">Short texts</x:String>

@@ -1634,6 +1634,17 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Panel.Favorites" xml:space="preserve">Só favoritos</x:String>
   <x:String x:Key="Text.Panel.Fetch" xml:space="preserve">Fetch dos favoritos no painel</x:String>
   <x:String x:Key="Text.Panel.Interval" xml:space="preserve">min entre consultas</x:String>
+  <x:String x:Key="Text.Pending.AssignedIssue" xml:space="preserve">Issue atribuída a mim</x:String>
+  <x:String x:Key="Text.Pending.Authored" xml:space="preserve">Aberta por mim</x:String>
+  <x:String x:Key="Text.Pending.CreateBranch" xml:space="preserve">Criar branch a partir da issue</x:String>
+  <x:String x:Key="Text.Pending.Empty" xml:space="preserve">Nada aguarda você nesta conta.</x:String>
+  <x:String x:Key="Text.Pending.Failed" xml:space="preserve">Não foi possível ler a lista.</x:String>
+  <x:String x:Key="Text.Pending.Menu" xml:space="preserve">Minhas pendências...</x:String>
+  <x:String x:Key="Text.Pending.NoAccount" xml:space="preserve">Adicione uma conta do GitHub ou do GitLab em Preferências &gt; Integração para ver o que aguarda você.</x:String>
+  <x:String x:Key="Text.Pending.OtherProject" xml:space="preserve">Abra o repositório deste projeto para criar o branch.</x:String>
+  <x:String x:Key="Text.Pending.ReviewRequested" xml:space="preserve">Aguardando minha revisão</x:String>
+  <x:String x:Key="Text.Pending.Title" xml:space="preserve">Minhas pendências</x:String>
+  <x:String x:Key="Text.Pending.Truncated" xml:space="preserve">Só aparecem as 50 mais recentes de cada tipo.</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.Default" xml:space="preserve">Padrão do agente</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.Effort" xml:space="preserve">Esforço</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.LightModel" xml:space="preserve">Textos curtos</x:String>

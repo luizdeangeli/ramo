@@ -102,6 +102,11 @@ namespace SourceGit.Views
                 case "app.cachedir":
                     App.OpenAppDataDirCommand.Execute(null);
                     break;
+                case "app.pending":
+                    var pending = new PendingWork();
+                    pending.SetContext(vm.ActivePage.Data as ViewModels.Repository);
+                    await this.ShowDialogAsync(pending);
+                    break;
                 case "app.preferences":
                     App.OpenPreferencesCommand.Execute(null);
                     break;
