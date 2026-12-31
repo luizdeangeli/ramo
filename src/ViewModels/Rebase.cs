@@ -39,6 +39,30 @@ namespace SourceGit.ViewModels
             set;
         }
 
+        /// <summary>
+        ///     The branches below the current one in a stack, from the base up. Empty when there is none.
+        /// </summary>
+        public string StackDescription
+        {
+            get => _stackDescription;
+            private set
+            {
+                if (SetProperty(ref _stackDescription, value))
+                    OnPropertyChanged(nameof(HasStack));
+            }
+        }
+
+        public bool HasStack => _stackDescription.Length > 0;
+
+        /// <summary>
+        ///     Moves the branches of the stack together with their commits, with `--update-refs`.
+        /// </summary>
+        public bool UpdateStack
+        {
+            get => _updateStack;
+            set => SetProperty(ref _updateStack, value);
+        }
+
         public RebaseTestingState TestingState
         {
             get => _testingState;
@@ -53,6 +77,7 @@ namespace SourceGit.ViewModels
             On = on;
             AutoStash = true;
 
+            FindStack();
             Test();
         }
 
@@ -64,6 +89,7 @@ namespace SourceGit.ViewModels
             On = on;
             AutoStash = true;
 
+            FindStack();
             Test();
         }
 
@@ -76,11 +102,33 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog("Rebase");
             Use(log);
 
-            var operation = new Commands.Rebase(_repo.FullPath, _revision, AutoStash, NoVerify).Use(log);
-            await _repo.Journal.RunAsync(Models.OperationKind.Rebase, operation, operation.ExecAsync);
+            var updateRefs = HasStack && UpdateStack;
+            var operation = new Commands.Rebase(_repo.FullPath, _revision, AutoStash, NoVerify, updateRefs).Use(log);
+
+            // The undo only knows how to take the current branch back. With other branches moved too, it's not offered.
+            await _repo.Journal.RunAsync(Models.OperationKind.Rebase, operation, operation.ExecAsync, "HEAD", entry =>
+            {
+                if (updateRefs)
+                    entry.Branch = null;
+            });
 
             log.Complete();
             return true;
+        }
+
+        private void FindStack()
+        {
+            if (Native.OS.GitVersion < Models.GitVersions.TESTING_MERGE || Current == null || Current.IsDetachedHead)
+                return;
+
+            var head = Current.Head;
+            var name = Current.Name;
+            Task.Run(async () =>
+            {
+                var stack = await new Commands.QueryStack(_repo.FullPath, head, _revision).GetResultAsync(name).ConfigureAwait(false);
+                if (stack.Count > 0)
+                    Dispatcher.UIThread.Post(() => StackDescription = string.Join(" → ", stack));
+            });
         }
 
         private void Test()
@@ -123,5 +171,7 @@ namespace SourceGit.ViewModels
         private readonly Repository _repo;
         private readonly string _revision;
         private RebaseTestingState _testingState = RebaseTestingState.Disabled;
+        private string _stackDescription = string.Empty;
+        private bool _updateStack = true;
     }
 }

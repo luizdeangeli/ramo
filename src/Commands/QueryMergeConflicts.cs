@@ -21,7 +21,8 @@ namespace SourceGit.Commands
         /// <returns>The files in conflict, empty when there is none. Null when it's not possible to know.</returns>
         public async Task<List<string>> GetResultAsync()
         {
-            if (!_valid || Native.OS.GitVersion < Models.GitVersions.TESTING_MERGE)
+            // A git that is too old for this fails, and the answer is the same: not known.
+            if (!_valid)
                 return null;
 
             try
