@@ -664,7 +664,7 @@ namespace SourceGit.Views
                 var menu = new ContextMenu();
                 if (hasAgent)
                 {
-                    menu.AddAgentItem(this, "AIAgent.CommitMessage", x => ViewModels.AgentTask.WriteCommitMessage(repo, x, vm.Staged));
+                    menu.AddAgentItem(this, "AIAgent.CommitMessage", x => ViewModels.AgentTask.WriteCommitMessage(repo, x, vm.Staged), true);
                     menu.AddAgentItem(this, "AIAgent.Review", x => ViewModels.AgentTask.Review(repo, x, vm.Staged));
 
                     if (services.Count > 0)

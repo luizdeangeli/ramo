@@ -34,6 +34,18 @@ namespace SourceGit.AI
                     "ReviewAI.SensitiveName" : "ReviewAI.SensitiveContent")}");
         }
 
+        /// <summary>
+        ///     Wraps a text that is not a diff (an error, a log, a list) as the only file of a package, so that it goes through
+        ///     the same checks and limits of the changes.
+        /// </summary>
+        public static string FromText(string name, string text)
+        {
+            var builder = new StringBuilder($"diff --git a/{name} b/{name}\n--- a/{name}\n+++ b/{name}\n@@ -0,0 +1 @@\n");
+            foreach (var line in (text ?? string.Empty).ReplaceLineEndings("\n").TrimEnd().Split('\n'))
+                builder.Append('+').Append(line).Append('\n');
+            return builder.ToString();
+        }
+
         public static DiffPackage Parse(string diff)
         {
             var package = new DiffPackage();

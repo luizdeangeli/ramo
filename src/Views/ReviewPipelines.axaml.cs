@@ -111,6 +111,25 @@ namespace SourceGit.Views
             JobPrevious.IsEnabled = JobNext.IsEnabled = false;
             Detail.Text = string.Empty;
             LogButton.IsEnabled = false;
+            SetLog(null);
+        }
+
+        private void SetLog(string text)
+        {
+            _log = text;
+            ExplainButton.IsEnabled = !string.IsNullOrWhiteSpace(text);
+        }
+
+        private void OnExplainLog(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(_log) || Jobs.SelectedItem is not ReviewJob job)
+                return;
+
+            // The end of the log is where the failure is.
+            var text = _log.Length > AI.DiffPackage.MaxCharsPerFile - 1000 ? _log[^(AI.DiffPackage.MaxCharsPerFile - 1000)..] : _log;
+            this.RunAgent(agent => ViewModels.AgentTask.ExplainText(null, agent, App.Text("CI.ExplainLog"), "pipeline-log.txt", text,
+                $"The log of a failed job of a CI pipeline, named {job.Name}. It may be only the end of the log. " +
+                "Point to the lines that show the failure, say the most likely cause and what to check in the code or in the pipeline."));
         }
 
         private Task LoadJobsAsync(int page)
@@ -145,11 +164,13 @@ namespace SourceGit.Views
                 Status.Text = string.Empty;
                 Detail.Text = DescribeJob(job);
                 LogButton.IsEnabled = job.Failed;
+                SetLog(null);
             }
             else
             {
                 Detail.Text = string.Empty;
                 LogButton.IsEnabled = false;
+                SetLog(null);
             }
         }
 
@@ -179,6 +200,7 @@ namespace SourceGit.Views
                     var warning = log.TransferLimitReached ? App.Text("CI.LogLimit") :
                         log.IsExcerpt ? App.Text("CI.LogExcerpt") : string.Empty;
                     Detail.Text = $"{DescribeJob(job)}\n\n{warning}\n{log.Text}";
+                    SetLog(log.Text);
                 };
             });
             if (ReferenceEquals(Jobs.SelectedItem, job))
@@ -203,5 +225,6 @@ namespace SourceGit.Views
         private string _sha;
         private int _pipelinePage;
         private int _jobPage;
+        private string _log;
     }
 }

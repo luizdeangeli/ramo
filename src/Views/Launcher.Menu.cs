@@ -230,7 +230,8 @@ namespace SourceGit.Views
                 "repo.stash" or "repo.discard" => repo.LocalChangesCount > 0,
                 "repo.merge" => repo.CurrentBranch != null,
                 "repo.ai.review" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None && repo.WorkingCopy?.Staged is { Count: > 0 },
-                "repo.ai.chat" or "repo.ai.terminal" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None,
+                "repo.ai.chat" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None,
+                "repo.ai.terminal" => ViewModels.Preferences.Instance.HasAIAgentOptions,
                 _ => true,
             };
         }

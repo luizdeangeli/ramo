@@ -854,6 +854,10 @@
                 <ComboBoxItem Content="{DynamicResource Text.Preferences.AI.Agent.None}"/>
                 <ComboBoxItem Content="Claude Code"/>
                 <ComboBoxItem Content="Codex"/>
+                <ComboBoxItem Content="Gemini CLI"/>
+                <ComboBoxItem Content="Copilot CLI"/>
+                <ComboBoxItem Content="Ollama"/>
+                <ComboBoxItem Content="{DynamicResource Text.Preferences.AI.Agent.Service}"/>
               </ComboBox>
               <TextBlock Margin="0,6,0,0"
                          Text="{Binding AIAgentStatus, Mode=OneWay}"
@@ -862,9 +866,15 @@
                          HorizontalAlignment="Left"
                          Foreground="{DynamicResource Brush.FG2}"/>
 
-              <Grid Margin="0,10,0,0" ColumnDefinitions="Auto,240,Auto,180" ColumnSpacing="8"
+              <Grid Margin="0,10,0,0" ColumnDefinitions="Auto,240,Auto,180" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6"
                     HorizontalAlignment="Left"
-                    IsVisible="{Binding IsAIAgentChosen, Mode=OneWay}">
+                    IsVisible="{Binding HasAIAgentOptions, Mode=OneWay}">
+                <TextBlock Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Text.Preferences.AI.Agent.LightModel}"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Height="28" CornerRadius="3"
+                         Text="{Binding AIAgentLightModel, Mode=TwoWay}"
+                         MaxLength="100"
+                         AutomationProperties.Name="{DynamicResource Text.Preferences.AI.Agent.LightModel}"
+                         Watermark="{DynamicResource Text.Preferences.AI.Agent.LightModel.Placeholder}"/>
                 <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="{DynamicResource Text.Preferences.AI.Model}"/>
                 <TextBox Grid.Column="1" Height="28" CornerRadius="3"
                          Text="{Binding AIAgentModel, Mode=TwoWay}"
@@ -892,10 +902,11 @@
                          MaxWidth="720"
                          HorizontalAlignment="Left"
                          Foreground="{DynamicResource Brush.FG2}"
-                         IsVisible="{Binding IsAIAgentChosen, Mode=OneWay}"/>
+                         IsVisible="{Binding HasAIAgentOptions, Mode=OneWay}"/>
 
               <Button Margin="0,8,0,0" HorizontalAlignment="Left" Classes="flat"
-                      Content="{DynamicResource Text.ReviewAI.Diagnose}" Click="OnDiagnoseAgent"/>
+                      Content="{DynamicResource Text.ReviewAI.Diagnose}" Click="OnDiagnoseAgent"
+                      IsVisible="{Binding HasAIAgentOptions, Mode=OneWay}"/>
               <TextBlock Margin="0,12,0,0" Text="{DynamicResource Text.Preferences.AI.CommitRules}"/>
               <TextBox Height="60"
                        Margin="0,4,0,0"

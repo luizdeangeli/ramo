@@ -29,9 +29,11 @@
   <x:String x:Key="Text.AIAgent.Explain" xml:space="preserve">Explicar alterações com IA</x:String>
   <x:String x:Key="Text.AIAgent.ExplainBranch" xml:space="preserve">Explicar diferença para o branch atual com IA</x:String>
   <x:String x:Key="Text.AIAgent.ExplainCommit" xml:space="preserve">Explicar commit com IA</x:String>
+  <x:String x:Key="Text.AIAgent.ExplainError" xml:space="preserve">Explicar erro com IA</x:String>
   <x:String x:Key="Text.AIAgent.ExplainTitle" xml:space="preserve">Explicação: {0}</x:String>
   <x:String x:Key="Text.AIAgent.Failed" xml:space="preserve">O {0} terminou com erro. Se você ainda não entrou na sua conta, abra o agente no terminal uma vez e faça o login.&#10;&#10;{1}</x:String>
   <x:String x:Key="Text.AIAgent.Hint" xml:space="preserve">A IA pode errar. Confira a resposta.</x:String>
+  <x:String x:Key="Text.AIAgent.ModelRequired" xml:space="preserve">Escolha um modelo em Preferências &gt; IA: o Ollama não tem um padrão.</x:String>
   <x:String x:Key="Text.AIAgent.NoChanges" xml:space="preserve">Não há alterações para enviar.</x:String>
   <x:String x:Key="Text.AIAgent.NotChosen" xml:space="preserve">Nenhum agente de IA foi escolhido. Escolha um em Preferências &gt; IA.</x:String>
   <x:String x:Key="Text.AIAgent.NothingLeft" xml:space="preserve">Nada foi enviado: todos os arquivos podem conter segredos.</x:String>
@@ -928,7 +930,7 @@
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Nível de esforço de raciocínio</x:String>
   <x:String x:Key="Text.Preferences.AI.SendRecentMessages" xml:space="preserve">Sem regras, enviar também as últimas mensagens de commit para seguir o estilo delas</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Servidor</x:String>
-  <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVIÇOS COM CHAVE DE API (só mensagem de commit)</x:String>
+  <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVIÇOS COM CHAVE DE API</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">APARÊNCIA</x:String>
   <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">Fonte padrão</x:String>
   <x:String x:Key="Text.Preferences.Appearance.EditorTabWidth" xml:space="preserve">Largura da tabulação no editor</x:String>
@@ -1516,6 +1518,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.CI.LogExcerpt" xml:space="preserve">Mostrando os últimos 64 KiB do log.</x:String>
   <x:String x:Key="Text.CI.Empty" xml:space="preserve">Nenhuma execução deste commit nesta página.</x:String>
   <x:String x:Key="Text.CI.EmptyJobs" xml:space="preserve">Nenhuma tarefa nesta página.</x:String>
+  <x:String x:Key="Text.CI.ExplainLog" xml:space="preserve">Explicar log com IA</x:String>
   <x:String x:Key="Text.Publish.Title" xml:space="preserve">Publicar proposta ou revisão</x:String>
   <x:String x:Key="Text.Publish.Actions" xml:space="preserve">Publicar…</x:String>
   <x:String x:Key="Text.Publish.New" xml:space="preserve">Criar proposta…</x:String>
@@ -1613,7 +1616,14 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Panel.Interval" xml:space="preserve">min entre consultas</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.Default" xml:space="preserve">Padrão do agente</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.Effort" xml:space="preserve">Esforço</x:String>
-  <x:String x:Key="Text.Preferences.AI.Agent.ModelHint" xml:space="preserve">Modelo: o nome ou apelido que o agente aceita, como `opus` ou `sonnet` no Claude Code. Deixe vazio para usar o padrão da sua conta. Esforços maiores demoram mais e consomem mais do seu plano. Os dois valem para todas as ações de IA e para a conversa.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LightModel" xml:space="preserve">Textos curtos</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LightModel.Placeholder" xml:space="preserve">Mesmo modelo</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LocalNotice" xml:space="preserve">O modelo roda neste computador: o conteúdo das alterações não é enviado a ninguém. Programa: {0}</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.ModelHint" xml:space="preserve">Modelo: o nome ou apelido que o agente aceita, como `opus` ou `sonnet` no Claude Code. Deixe vazio para usar o padrão da sua conta. Esforços maiores demoram mais e consomem mais do seu plano. Os dois valem para todas as ações de IA e para a conversa. No Ollama, o modelo é obrigatório.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.NoService" xml:space="preserve">Nenhum serviço com chave de API foi cadastrado. Cadastre um abaixo, em Preferências &gt; IA.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Service" xml:space="preserve">Serviço com chave de API</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.ServiceNotice" xml:space="preserve">As ações de IA enviam o conteúdo das alterações ao primeiro serviço da lista abaixo, com o modelo e a chave dele: {0}</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.WeakNotice" xml:space="preserve">Este agente não tem opção para desligar todas as ferramentas: o Ramo o executa em uma pasta vazia, onde ele não pode aprovar nenhuma ação.</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Pesquisar projetos, pastas, caminhos ou branches atuais…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Verificar o status dos repositórios ao abrir a página inicial</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Adicionar</x:String>

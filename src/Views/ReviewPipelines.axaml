@@ -3,6 +3,7 @@
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:v="using:SourceGit.Views"
+                    xmlns:vm="using:SourceGit.ViewModels"
                     mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
                     x:Class="SourceGit.Views.ReviewPipelines"
                     x:Name="ThisControl"
@@ -65,7 +66,11 @@
         <ScrollViewer Grid.Row="1">
           <SelectableTextBlock x:Name="Detail" FontFamily="{DynamicResource Fonts.Monospace}" TextWrapping="Wrap"/>
         </ScrollViewer>
-        <Button Grid.Row="2" x:Name="LogButton" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.CI.Log}" Click="OnLog"/>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="LogButton" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.CI.Log}" Click="OnLog"/>
+          <Button x:Name="ExplainButton" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.CI.ExplainLog}" Click="OnExplainLog"
+                  IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=IsAIAgentChosen}"/>
+        </StackPanel>
       </Grid>
     </Grid>
     <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="12" ColumnSpacing="8">

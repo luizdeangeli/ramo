@@ -13,31 +13,40 @@ namespace SourceGit.AI
         None = 0,
         Claude,
         Codex,
+        Gemini,
+        Copilot,
+        Ollama,
+
+        /// <summary>
+        ///     Not a tool of the command line: the first service with an API key of the preferences. See <see cref="ServiceAgent"/>.
+        /// </summary>
+        Service,
     }
 
     /// <summary>
     ///     An AI agent installed as a command line tool, which uses its own login. Ramo never sees any credential of it.
     ///     It's only used to turn a text into another: it runs in an empty folder and without tools, so that a repository can't make
     ///     it run anything (hooks, settings, MCP servers) and it can't read files that were not sent.
+    ///     Gemini and Copilot have no option to remove every tool: they run in the empty folder, without anything that needs an approval.
     /// </summary>
     public class CliAgent
     {
         public static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
 
         public CliAgentType Type { get; }
-        public string Name { get; }
-        public string Vendor { get; }
+        public string Name { get; protected init; }
+        public string Vendor { get; protected init; }
         public string ExecFile { get; }
 
         /// <summary>
         ///     The model asked to the agent. Empty to use the one that the agent chooses by itself.
         /// </summary>
-        public string Model { get; }
+        public string Model { get; protected init; }
 
         /// <summary>
         ///     The reasoning effort asked to the agent. Empty to use the one that the agent chooses by itself.
         /// </summary>
-        public string Effort { get; }
+        public string Effort { get; protected init; }
 
         /// <summary>
         ///     What is shown to the user as the destination of a request.
@@ -58,8 +67,15 @@ namespace SourceGit.AI
         public CliAgent(CliAgentType type, string execFile, string model = null, string effort = null)
         {
             Type = type;
-            Name = type == CliAgentType.Claude ? "Claude Code" : "Codex";
-            Vendor = type == CliAgentType.Claude ? "Anthropic" : "OpenAI";
+            (Name, Vendor) = type switch
+            {
+                CliAgentType.Claude => ("Claude Code", "Anthropic"),
+                CliAgentType.Codex => ("Codex", "OpenAI"),
+                CliAgentType.Gemini => ("Gemini CLI", "Google"),
+                CliAgentType.Copilot => ("Copilot CLI", "GitHub"),
+                CliAgentType.Ollama => ("Ollama", "Ollama (local)"),
+                _ => (string.Empty, string.Empty),
+            };
             ExecFile = execFile;
             Model = NormalizeModel(model);
             Effort = NormalizeEffort(type, effort);
@@ -74,6 +90,7 @@ namespace SourceGit.AI
             {
                 CliAgentType.Claude => ["", "low", "medium", "high", "xhigh", "max"],
                 CliAgentType.Codex => ["", "minimal", "low", "medium", "high", "xhigh"],
+                CliAgentType.Copilot => ["", "minimal", "low", "medium", "high", "xhigh", "max"],
                 _ => [""],
             };
         }
@@ -112,6 +129,9 @@ namespace SourceGit.AI
             {
                 CliAgentType.Claude => "claude",
                 CliAgentType.Codex => "codex",
+                CliAgentType.Gemini => "gemini",
+                CliAgentType.Copilot => "copilot",
+                CliAgentType.Ollama => "ollama",
                 _ => null,
             };
 
@@ -157,15 +177,20 @@ namespace SourceGit.AI
             var version = (await ReadAsync("--version").ConfigureAwait(false)).Trim();
             if (version.Length > 250)
                 version = version[..250];
-            var help = await (Type == CliAgentType.Claude ? ReadAsync("--help") : ReadAsync("exec", "--help")).ConfigureAwait(false);
-            var expected = Type == CliAgentType.Claude
-                ? new[] { "--safe-mode", "--strict-mcp-config", "--tools" }
-                : new[] { "--sandbox", "--ephemeral", "--skip-git-repo-check" };
+            var help = await (Type == CliAgentType.Codex ? ReadAsync("exec", "--help") : ReadAsync("--help")).ConfigureAwait(false);
+            string[] expected = Type switch
+            {
+                CliAgentType.Claude => ["--safe-mode", "--strict-mcp-config", "--tools"],
+                CliAgentType.Codex => ["--sandbox", "--ephemeral", "--skip-git-repo-check"],
+                CliAgentType.Gemini => ["--approval-mode", "--allowed-mcp-server-names", "--extensions"],
+                CliAgentType.Copilot => ["--no-custom-instructions", "--disable-builtin-mcps", "--silent"],
+                _ => ["run"],
+            };
             var missing = new List<string>();
-            if (Model.Length > 0)
+            if (Model.Length > 0 && Type != CliAgentType.Ollama)
                 expected = [.. expected, "--model"];
             if (Effort.Length > 0)
-                expected = [.. expected, Type == CliAgentType.Claude ? "--effort" : "--config"];
+                expected = [.. expected, Type == CliAgentType.Copilot ? "--reasoning-effort" : "--effort"];
             foreach (var flag in expected)
             {
                 if (!help.Contains(flag, StringComparison.Ordinal))
@@ -178,30 +203,46 @@ namespace SourceGit.AI
         {
             // The prompt goes through the standard input: arguments are visible to other processes and limited in size.
             List<string> args;
-            if (Type == CliAgentType.Claude)
+            var effortOption = "--effort";
+            switch (Type)
             {
-                args = ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config", "--permission-prompts", "none", "--no-session-persistence", "--output-format", "text"];
-                if (Model.Length > 0)
-                    args.AddRange(["--model", Model]);
-                if (Effort.Length > 0)
-                    args.AddRange(["--effort", Effort]);
-                return args;
+                case CliAgentType.Claude:
+                    args = ["-p", "--safe-mode", "--tools", "", "--strict-mcp-config", "--permission-prompts", "none", "--no-session-persistence", "--output-format", "text"];
+                    break;
+                case CliAgentType.Codex:
+                    args = ["exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "--color", "never",
+                        "--disable", "shell_tool", "--disable", "unified_exec", "--disable", "hooks", "--disable", "plugins", "--disable", "apps"];
+                    break;
+                case CliAgentType.Gemini:
+                    // The text of `--prompt` is appended to the standard input. `plan` is the read-only mode.
+                    args = ["--prompt", "Answer the request above.", "--approval-mode", "plan", "--extensions", "none", "--allowed-mcp-server-names", "none", "--output-format", "text"];
+                    break;
+                case CliAgentType.Copilot:
+                    // Without a terminal it can't ask, so every tool that needs a permission is denied.
+                    args = ["--silent", "--no-color", "--no-custom-instructions", "--disable-builtin-mcps", "--no-ask-user", "--no-auto-update", "--stream", "off"];
+                    effortOption = "--reasoning-effort";
+                    break;
+                default:
+                    // The model is the argument of `run`, and it's required.
+                    return ["run", Model, "--nowordwrap"];
             }
 
-            args = ["exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "--color", "never",
-                "--disable", "shell_tool", "--disable", "unified_exec", "--disable", "hooks", "--disable", "plugins", "--disable", "apps"];
             if (Model.Length > 0)
                 args.AddRange(["--model", Model]);
             if (Effort.Length > 0)
-                args.AddRange(["--config", $"model_reasoning_effort=\"{Effort}\""]);
+                args.AddRange([effortOption, Effort]);
 
             // The last one: the prompt comes from the standard input.
-            args.Add("-");
+            if (Type == CliAgentType.Codex)
+                args.Add("-");
             return args;
         }
 
-        public async Task<string> AskAsync(string prompt, TimeSpan timeout, CancellationToken cancellation)
+        public virtual async Task<string> AskAsync(string prompt, TimeSpan timeout, CancellationToken cancellation)
         {
+            if (Type == CliAgentType.Ollama && Model.Length == 0)
+                throw new InvalidOperationException(App.Text("AIAgent.ModelRequired"));
+
             var folder = Directory.CreateTempSubdirectory("ramo-ai-").FullName;
             try
             {

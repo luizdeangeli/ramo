@@ -163,7 +163,8 @@ namespace Ramo.Tests
 
         [Theory]
         [InlineData(CliAgentType.Claude, "opus", "high", "--model\nopus\n--effort\nhigh")]
-        [InlineData(CliAgentType.Codex, "gpt-5.2-codex", "low", "--model\ngpt-5.2-codex\n--config\nmodel_reasoning_effort=\"low\"\n-")]
+        [InlineData(CliAgentType.Codex, "gpt-5.2-codex", "low", "--model\ngpt-5.2-codex\n--effort\nlow\n-")]
+        [InlineData(CliAgentType.Copilot, "auto", "max", "--model\nauto\n--reasoning-effort\nmax")]
         public async Task ModeloEEsforcoEscolhidosChegamAoAgente(CliAgentType type, string model, string effort, string expected)
         {
             using var box = new GitSandbox();
@@ -215,6 +216,73 @@ namespace Ramo.Tests
             GitSandbox.WriteScript(file, "#!/bin/bash\ncase \"$1\" in --version) echo v;; --help) echo '--safe-mode --tools --strict-mcp-config --model';; esac\n");
             Assert.Empty((await new CliAgent(CliAgentType.Claude, file).DiagnoseAsync(default)).Missing);
             Assert.Equal(["--effort"], (await new CliAgent(CliAgentType.Claude, file, "opus", "high").DiagnoseAsync(default)).Missing);
+        }
+
+        [Fact]
+        public async Task OsOutrosAgentesRecebemOTextoPelaEntrada()
+        {
+            using var box = new GitSandbox();
+            var file = Path.Combine(box.Root, "agente");
+            GitSandbox.WriteScript(file, $"#!/bin/bash\nprintf '%s\\n' \"$@\" > '{box.Root}/argumentos'\ncat\n");
+            string Args() => File.ReadAllText(Path.Combine(box.Root, "argumentos"));
+
+            Assert.Equal("oi", await Ask(new CliAgent(CliAgentType.Gemini, file, "gemini-pro", "high"), "oi"));
+            Assert.Contains("--approval-mode\nplan\n", Args());
+            Assert.EndsWith("--model\ngemini-pro", Args().Trim());
+            Assert.DoesNotContain("oi", Args());
+            Assert.DoesNotContain("effort", Args());
+
+            Assert.Equal("oi", await Ask(new CliAgent(CliAgentType.Ollama, file, "llama3.2:3b"), "oi"));
+            Assert.StartsWith("run\nllama3.2:3b\n", Args());
+            Assert.Equal("Ollama · Ollama (local) · llama3.2:3b", new CliAgent(CliAgentType.Ollama, file, "llama3.2:3b", "high").Description);
+
+            // O Ollama não tem modelo padrão: sem um, nada é executado.
+            File.Delete(Path.Combine(box.Root, "argumentos"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => Ask(new CliAgent(CliAgentType.Ollama, file), "oi"));
+            Assert.False(File.Exists(Path.Combine(box.Root, "argumentos")));
+        }
+
+        [Fact]
+        public async Task OServicoComChaveRespondeAsAcoesDosAgentesSemFerramentas()
+        {
+            using var server = new FakeHostingServer((_, response) => FakeHostingServer.Reply(response,
+                """{"id":"1","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","content":" resposta do serviço "}}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}"""));
+            var service = new Service() { Name = "Local", Server = server.URL, Model = "modelo-x", CachedApiKey = "chave", ReasoningEffortLevel = "high" };
+            var agent = new ServiceAgent(service);
+
+            Assert.Equal("resposta do serviço", await Ask(agent, "texto do pedido"));
+            var request = Assert.Single(server.Requests);
+            Assert.Contains("texto do pedido", request.Body);
+            Assert.Contains("modelo-x", request.Body);
+            Assert.DoesNotContain("\"tools\"", request.Body);
+            Assert.StartsWith("Local · ", agent.Description);
+            Assert.EndsWith("· modelo-x · high", agent.Description);
+
+            // O endereço aceito é o do momento da escolha. Trocar depois não leva o pedido a outro servidor.
+            service.Server = "http://example.com/v1";
+            await Assert.ThrowsAnyAsync<Exception>(() => Ask(agent, "outro"));
+            Assert.Single(server.Requests);
+        }
+
+        [Fact]
+        public async Task OErroDoGitSoVaiDepoisDeMostrado()
+        {
+            using var box = new GitSandbox();
+            var agent = Fake(box, $"cat > '{box.Root}/pedido'; echo explicado");
+            var task = SourceGit.ViewModels.AgentTask.ExplainText(null, agent, "t", "git-error.txt", "fatal: refusing to merge unrelated histories\nlinha 2", "An error.");
+
+            await task.StartAsync();
+            Assert.Contains("refusing to merge unrelated histories", task.ProposedPrompt);
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+            await task.ApproveAsync();
+            Assert.Equal("explicado", task.Response);
+            Assert.Contains("+linha 2", File.ReadAllText(Path.Combine(box.Root, "pedido")));
+
+            // Um token no texto passa pela mesma pergunta das alterações.
+            task = SourceGit.ViewModels.AgentTask.ExplainText(null, agent, "t", "git-error.txt", "https://x:ghp_" + new string('a', 36) + "@host", "An error.");
+            await task.StartAsync();
+            Assert.NotEmpty(task.SensitiveFiles);
+            Assert.Empty(task.ProposedPrompt);
         }
 
         [Fact]

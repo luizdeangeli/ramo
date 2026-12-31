@@ -25,9 +25,11 @@
   <x:String x:Key="Text.AIAgent.Explain" xml:space="preserve">Explain Changes with AI</x:String>
   <x:String x:Key="Text.AIAgent.ExplainBranch" xml:space="preserve">Explain Difference to Current Branch with AI</x:String>
   <x:String x:Key="Text.AIAgent.ExplainCommit" xml:space="preserve">Explain Commit with AI</x:String>
+  <x:String x:Key="Text.AIAgent.ExplainError" xml:space="preserve">Explain Error with AI</x:String>
   <x:String x:Key="Text.AIAgent.ExplainTitle" xml:space="preserve">Explanation: {0}</x:String>
   <x:String x:Key="Text.AIAgent.Failed" xml:space="preserve">{0} ended with an error. If you have not signed in yet, open the agent in the terminal once and sign in.&#10;&#10;{1}</x:String>
   <x:String x:Key="Text.AIAgent.Hint" xml:space="preserve">AI can make mistakes. Check the answer.</x:String>
+  <x:String x:Key="Text.AIAgent.ModelRequired" xml:space="preserve">Choose a model in Preferences &gt; AI: Ollama has no default one.</x:String>
   <x:String x:Key="Text.AIAgent.NoChanges" xml:space="preserve">There are no changes to send.</x:String>
   <x:String x:Key="Text.AIAgent.NotChosen" xml:space="preserve">No AI agent was chosen. Choose one in Preferences &gt; AI.</x:String>
   <x:String x:Key="Text.AIAgent.NothingLeft" xml:space="preserve">Nothing was sent: all files may hold secrets.</x:String>
@@ -924,7 +926,7 @@
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Reasoning Effort Level</x:String>
   <x:String x:Key="Text.Preferences.AI.SendRecentMessages" xml:space="preserve">Without rules, also send the last commit messages so that the style is followed</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Server</x:String>
-  <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVICES WITH AN API KEY (commit message only)</x:String>
+  <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVICES WITH AN API KEY</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">APPEARANCE</x:String>
   <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">Default Font</x:String>
   <x:String x:Key="Text.Preferences.Appearance.EditorTabWidth" xml:space="preserve">Editor Tab Width</x:String>
@@ -1512,6 +1514,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.CI.LogExcerpt" xml:space="preserve">Showing the last 64 KiB of the log.</x:String>
   <x:String x:Key="Text.CI.Empty" xml:space="preserve">No runs for this commit on this page.</x:String>
   <x:String x:Key="Text.CI.EmptyJobs" xml:space="preserve">No jobs to show on this page.</x:String>
+  <x:String x:Key="Text.CI.ExplainLog" xml:space="preserve">Explain Log with AI</x:String>
   <x:String x:Key="Text.Publish.Title" xml:space="preserve">Publish a proposal or review</x:String>
   <x:String x:Key="Text.Publish.Actions" xml:space="preserve">Publish…</x:String>
   <x:String x:Key="Text.Publish.New" xml:space="preserve">Create a proposal…</x:String>
@@ -1609,7 +1612,14 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Panel.Interval" xml:space="preserve">minutes between fetches</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.Default" xml:space="preserve">Default of the agent</x:String>
   <x:String x:Key="Text.Preferences.AI.Agent.Effort" xml:space="preserve">Effort</x:String>
-  <x:String x:Key="Text.Preferences.AI.Agent.ModelHint" xml:space="preserve">Model: the name or alias that the agent accepts, such as `opus` or `sonnet` in Claude Code. Leave it empty to use the default of your account. Higher efforts take longer and use more of your plan. Both apply to every AI action and to the chat.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LightModel" xml:space="preserve">Short texts</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LightModel.Placeholder" xml:space="preserve">Same model</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LocalNotice" xml:space="preserve">The model runs on this computer: the content of the changes is not sent to anyone. Program: {0}</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.ModelHint" xml:space="preserve">Model: the name or alias that the agent accepts, such as `opus` or `sonnet` in Claude Code. Leave it empty to use the default of your account. Higher efforts take longer and use more of your plan. Both apply to every AI action and to the chat. Ollama requires a model.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.NoService" xml:space="preserve">No service with an API key was added. Add one below, in Preferences &gt; AI.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Service" xml:space="preserve">Service with an API key</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.ServiceNotice" xml:space="preserve">AI actions send the content of the changes to the first service of the list below, with its model and key: {0}</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.WeakNotice" xml:space="preserve">This agent has no option to turn every tool off: Ramo runs it in an empty folder, where it can't approve any action.</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Search projects, folders, paths or current branches…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Check status of repositories when opening the Welcome page</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Add</x:String>

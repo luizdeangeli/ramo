@@ -81,6 +81,19 @@ namespace SourceGit.Views
             OnPopupCancel(sender, e);
         }
 
+        private void OnExplainNotification(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { DataContext: Models.Notification notice } && DataContext is ViewModels.LauncherPage page)
+            {
+                var repo = page.Data as ViewModels.Repository;
+                this.RunAgent(agent => ViewModels.AgentTask.ExplainText(repo, agent, App.Text("AIAgent.ExplainError"), "git-error.txt", notice.Message,
+                    "An error shown by a git client after an operation failed. Say what it means, the most likely cause and how to fix it. " +
+                    "When a command can lose work, warn about it."));
+            }
+
+            e.Handled = true;
+        }
+
         private void OnDismissNotification(object sender, RoutedEventArgs e)
         {
             if (sender is Button { DataContext: Models.Notification notice } &&

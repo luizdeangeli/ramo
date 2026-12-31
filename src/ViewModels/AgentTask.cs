@@ -125,6 +125,18 @@ namespace SourceGit.ViewModels
             };
         }
 
+        /// <summary>
+        ///     Explains a text that is not a diff, such as an error of git or the log of a pipeline. The text is shown before it's sent.
+        /// </summary>
+        public static AgentTask ExplainText(Repository repo, AI.CliAgent agent, string title, string name, string text, string instruction)
+        {
+            var input = AI.DiffPackage.FromText(name, text);
+            return new AgentTask(repo, agent, title,
+                _ => Task.FromResult(input), null,
+                (diff, _) => AI.AgentPrompts.Explain(Language, instruction, diff))
+            { _requireApproval = true };
+        }
+
         public static AgentTask InvestigateCommit(Repository repo, AI.CliAgent agent, Models.Commit commit, string path)
         {
             return new AgentTask(repo, agent, App.Text("ReviewAI.Regression"),

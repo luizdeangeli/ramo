@@ -515,11 +515,13 @@ namespace SourceGit.ViewModels
                     OnPropertyChanged(nameof(AIAgentStatus));
                     OnPropertyChanged(nameof(AIAgentEfforts));
                     OnPropertyChanged(nameof(IsAIAgentChosen));
+                    OnPropertyChanged(nameof(HasAIAgentOptions));
 
                     // Each agent has its own names of models and levels of effort.
                     if (_isLoading)
                         return;
                     AIAgentModel = string.Empty;
+                    AIAgentLightModel = string.Empty;
                     AIAgentEffort = string.Empty;
                 }
             }
@@ -555,12 +557,32 @@ namespace SourceGit.ViewModels
         public bool IsAIAgentChosen => _aiAgent != AI.CliAgentType.None;
 
         /// <summary>
+        ///     A model for the short texts (messages of commit and stash, names of branches), which don't need the strongest one.
+        ///     Empty: the same model of the other actions.
+        /// </summary>
+        public string AIAgentLightModel
+        {
+            get => _aiAgentLightModel;
+            set => SetProperty(ref _aiAgentLightModel, value ?? string.Empty);
+        }
+
+        /// <summary>
         ///     The chosen agent with the chosen model and effort, or null when it's off or not installed.
         /// </summary>
-        public AI.CliAgent FindAIAgent()
+        /// <param name="light">For a short text: uses the light model, when there is one, with the default effort of the agent.</param>
+        public AI.CliAgent FindAIAgent(bool light = false)
         {
+            if (_aiAgent == AI.CliAgentType.Service)
+                return OpenAIServices.Count > 0 ? new AI.ServiceAgent(OpenAIServices[0]) : null;
+
+            if (light && AI.CliAgent.NormalizeModel(_aiAgentLightModel).Length > 0)
+                return AI.CliAgent.Find(_aiAgent, _aiAgentLightModel, null);
+
             return AI.CliAgent.Find(_aiAgent, _aiAgentModel, _aiAgentEffort);
         }
+
+        [JsonIgnore]
+        public bool HasAIAgentOptions => _aiAgent is not (AI.CliAgentType.None or AI.CliAgentType.Service);
 
         public string AICommitRules
         {
@@ -586,7 +608,16 @@ namespace SourceGit.ViewModels
                     return App.Text("Preferences.AI.Agent.Off");
 
                 var agent = FindAIAgent();
-                return agent == null ? App.Text("AIAgent.NotInstalled") : App.Text("Preferences.AI.Agent.Notice", agent.Vendor, agent.ExecFile);
+                if (agent == null)
+                    return App.Text(_aiAgent == AI.CliAgentType.Service ? "Preferences.AI.Agent.NoService" : "AIAgent.NotInstalled");
+
+                return _aiAgent switch
+                {
+                    AI.CliAgentType.Service => App.Text("Preferences.AI.Agent.ServiceNotice", agent.Description),
+                    AI.CliAgentType.Ollama => App.Text("Preferences.AI.Agent.LocalNotice", agent.ExecFile),
+                    AI.CliAgentType.Gemini or AI.CliAgentType.Copilot => App.Text("Preferences.AI.Agent.Notice", agent.Vendor, agent.ExecFile) + " " + App.Text("Preferences.AI.Agent.WeakNotice"),
+                    _ => App.Text("Preferences.AI.Agent.Notice", agent.Vendor, agent.ExecFile),
+                };
             }
         }
 
@@ -950,6 +981,7 @@ namespace SourceGit.ViewModels
         private AI.CliAgentType _aiAgent = AI.CliAgentType.None;
         private string _aiAgentModel = string.Empty;
         private string _aiAgentEffort = string.Empty;
+        private string _aiAgentLightModel = string.Empty;
         private string _aiCommitRules = string.Empty;
         private bool _aiSendRecentMessages = false;
         private string _theme = "Default";
