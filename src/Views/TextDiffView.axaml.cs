@@ -1780,6 +1780,10 @@ namespace SourceGit.Views
             if (this.FindAncestorOfType<Repository>()?.DataContext is not ViewModels.Repository repo)
                 return;
 
+            if (!await App.AskConfirmAsync(App.Text("Journal.Discard")) ||
+                DataContext != vm || vm.Data != diff || vm.SelectedChunk != chunk || vm.Option != option)
+                return;
+
             var tmpFile = Path.GetTempFileName();
             patch.Generate(tmpFile, true);
 

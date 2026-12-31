@@ -423,6 +423,8 @@
   <x:String x:Key="Text.CopyAsPatch" xml:space="preserve">Copy as Patch</x:String>
   <x:String x:Key="Text.CopyFullPath" xml:space="preserve">Copy Full Path</x:String>
   <x:String x:Key="Text.CopyPath" xml:space="preserve">Copy Path</x:String>
+  <x:String x:Key="Text.RecoverCommit" xml:space="preserve">Recover in New Branch…</x:String>
+  <x:String x:Key="Text.RecoverCommit.Hint" xml:space="preserve">Create a branch at this commit without switching branches or changing your files. Choose an unused name.</x:String>
   <x:String x:Key="Text.CreateBranch" xml:space="preserve">Create Branch...</x:String>
   <x:String x:Key="Text.CreateBranch.BasedOn" xml:space="preserve">Based On:</x:String>
   <x:String x:Key="Text.CreateBranch.Checkout" xml:space="preserve">Check out the created branch</x:String>
@@ -1397,6 +1399,47 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.UpdateSubmodules.Recursive" xml:space="preserve">Update nested submodules</x:String>
   <x:String x:Key="Text.UpdateSubmodules.UpdateToRemoteTrackingBranch" xml:space="preserve">Update to submodule's remote tracking branch</x:String>
   <x:String x:Key="Text.URL" xml:space="preserve">URL:</x:String>
+  <x:String x:Key="Text.Journal.Include" xml:space="preserve">Include Git reflog</x:String>
+  <x:String x:Key="Text.Journal.NoReflog" xml:space="preserve">No readable HEAD reflog entries.</x:String>
+  <x:String x:Key="Text.Journal.Hard" xml:space="preserve">Hard reset can permanently discard uncommitted changes. Recovery only restores commits. Continue?</x:String>
+  <x:String x:Key="Text.Journal.Discard" xml:space="preserve">Discard this hunk? Recovery cannot restore edits that were never committed.</x:String>
+  <x:String x:Key="Text.Sync.Next" xml:space="preserve">Next branch</x:String>
+  <x:String x:Key="Text.Sync.SendBatch" xml:space="preserve">Push reviewed branches</x:String>
+  <x:String x:Key="Text.Sync.Preview" xml:space="preserve">Preview…</x:String>
+  <x:String x:Key="Text.Sync.Title" xml:space="preserve">Sync preview</x:String>
+  <x:String x:Key="Text.Sync.Stats" xml:space="preserve">Files: {0}   ·   Lines: +{1} / −{2}   ·   Binary files: {3}</x:String>
+  <x:String x:Key="Text.Sync.New" xml:space="preserve">New remote branch</x:String>
+  <x:String x:Key="Text.Sync.Remote" xml:space="preserve">Remote-only commits ({0})</x:String>
+  <x:String x:Key="Text.Sync.Local" xml:space="preserve">Local-only commits ({0})</x:String>
+  <x:String x:Key="Text.Sync.Files" xml:space="preserve">Differences between tips (added / removed)</x:String>
+  <x:String x:Key="Text.Sync.More" xml:space="preserve">… and {0} more</x:String>
+  <x:String x:Key="Text.Sync.Error" xml:space="preserve">Could not verify the branch tips. Check the selected branches, access and connection.</x:String>
+  <x:String x:Key="Text.Sync.Multiple" xml:space="preserve">This remote has multiple push destinations. A single preview cannot verify them all.</x:String>
+  <x:String x:Key="Text.Sync.Tracking" xml:space="preserve">Push succeeded but upstream configuration failed. Check branch settings.</x:String>
+  <x:String x:Key="Text.Sync.Changed" xml:space="preserve">Local branch or remote configuration changed. Review again.</x:String>
+  <x:String x:Key="Text.Sync.Overwrite" xml:space="preserve">Force push will remove {0} commits from this remote branch. Review the remote-only list below.</x:String>
+  <x:String x:Key="Text.Sync.Rejected" xml:space="preserve">The remote has commits missing locally. Integrate them before pushing.</x:String>
+  <x:String x:Key="Text.Sync.Fast" xml:space="preserve">Fast-forward possible</x:String>
+  <x:String x:Key="Text.Sync.NoFast" xml:space="preserve">Fast-forward only is selected, but the branches diverged.</x:String>
+  <x:String x:Key="Text.Sync.Diverged" xml:space="preserve">Branches diverged</x:String>
+  <x:String x:Key="Text.Sync.Current" xml:space="preserve">No incoming commits</x:String>
+  <x:String x:Key="Text.Sync.Conflict" xml:space="preserve">Git predicts merge conflicts.</x:String>
+  <x:String x:Key="Text.Sync.Unknown" xml:space="preserve">Conflict prediction unavailable for this operation.</x:String>
+  <x:String x:Key="Text.Sync.Clean" xml:space="preserve">No conflicts detected between the committed revisions.</x:String>
+  <x:String x:Key="Text.Journal.Title" xml:space="preserve">Recovery</x:String>
+  <x:String x:Key="Text.Journal.Enabled" xml:space="preserve">Record local operations (30 days, up to 200 entries)</x:String>
+  <x:String x:Key="Text.Journal.Clear" xml:space="preserve">Clear history</x:String>
+  <x:String x:Key="Text.Journal.Missing" xml:space="preserve">Cannot read the commit. It may have expired.</x:String>
+  <x:String x:Key="Text.Journal.Error" xml:space="preserve">Cannot read or save operation history.</x:String>
+  <x:String x:Key="Text.Journal.Reset" xml:space="preserve">Reset</x:String>
+  <x:String x:Key="Text.Journal.DeleteBranch" xml:space="preserve">Delete branch</x:String>
+  <x:String x:Key="Text.Journal.Amend" xml:space="preserve">Amend</x:String>
+  <x:String x:Key="Text.Journal.Rebase" xml:space="preserve">Rebase</x:String>
+  <x:String x:Key="Text.Journal.Success" xml:space="preserve">Completed</x:String>
+  <x:String x:Key="Text.Journal.Canceled" xml:space="preserve">Canceled</x:String>
+  <x:String x:Key="Text.Journal.Failed" xml:space="preserve">Failed</x:String>
+  <x:String x:Key="Text.Journal.Partial" xml:space="preserve">Partial</x:String>
+  <x:String x:Key="Text.Journal.Unknown" xml:space="preserve">Unconfirmed</x:String>
   <x:String x:Key="Text.ViewLogs" xml:space="preserve">Logs</x:String>
   <x:String x:Key="Text.ViewLogs.Clear" xml:space="preserve">CLEAR ALL</x:String>
   <x:String x:Key="Text.ViewLogs.CopyLog" xml:space="preserve">Copy</x:String>
@@ -1421,7 +1464,137 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Welcome.RefreshStatus" xml:space="preserve">Refresh Status</x:String>
   <x:String x:Key="Text.Welcome.RemoteRepositories" xml:space="preserve">Remote repositories</x:String>
   <x:String x:Key="Text.Welcome.ScanDefaultCloneDir" xml:space="preserve">Rescan Repositories in Default Clone Dir</x:String>
-  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Search Repositories...</x:String>
+  <x:String x:Key="Text.Panel.Diagnose" xml:space="preserve">Repository diagnostics</x:String>
+  <x:String x:Key="Text.Panel.Locate" xml:space="preserve">Locate folder…</x:String>
+  <x:String x:Key="Text.Panel.Missing" xml:space="preserve">Folder not found or access denied. Check the location and permissions.</x:String>
+  <x:String x:Key="Text.Panel.Invalid" xml:space="preserve">Git could not read the repository. Check permissions and locate the repository root.</x:String>
+  <x:String x:Key="Text.Panel.GitMissing" xml:space="preserve">Git executable not found. Check its path in Preferences.</x:String>
+  <x:String x:Key="Text.Panel.Bare" xml:space="preserve">Bare repository without a working tree.</x:String>
+  <x:String x:Key="Text.Panel.Counts" xml:space="preserve">Changed files: {0}. Conflicts: {1}.</x:String>
+  <x:String x:Key="Text.Panel.Pending" xml:space="preserve">Operation in progress: {0}. Open File Status to continue or abort.</x:String>
+  <x:String x:Key="Text.Panel.Detached" xml:space="preserve">Detached HEAD. Create a branch to keep new commits.</x:String>
+  <x:String x:Key="Text.Panel.Untracked" xml:space="preserve">No upstream configured. Select a remote branch to track.</x:String>
+  <x:String x:Key="Text.Panel.Removed" xml:space="preserve">Upstream reference unavailable locally. Fetch and check the tracking branch.</x:String>
+  <x:String x:Key="Text.Panel.Distance" xml:space="preserve">Local comparison: {0} ahead, {1} behind.</x:String>
+  <x:String x:Key="Text.Panel.Authentication" xml:space="preserve">Background fetch needs authentication. Open the project and run Fetch to authenticate.</x:String>
+  <x:String x:Key="Text.Panel.Unreachable" xml:space="preserve">Background fetch failed. Check the connection and the remote in repository settings.</x:String>
+  <x:String x:Key="Text.PR.BranchName" xml:space="preserve">Local branch name</x:String>
+  <x:String x:Key="Text.PR.CreateBranch" xml:space="preserve">Create local branch</x:String>
+  <x:String x:Key="Text.PR.Commit" xml:space="preserve">Commit {0}</x:String>
+  <x:String x:Key="Text.PR.Fetching" xml:space="preserve">Fetching the reviewed commit…</x:String>
+  <x:String x:Key="Text.PR.Branch.Created" xml:space="preserve">Created local branch {0}.</x:String>
+  <x:String x:Key="Text.PR.Branch.InvalidSelection" xml:space="preserve">Enter a valid branch name and select a proposal with a known commit.</x:String>
+  <x:String x:Key="Text.PR.Branch.RemoteChanged" xml:space="preserve">The remote changed. Check its configuration and reopen this window.</x:String>
+  <x:String x:Key="Text.PR.Branch.FetchFailed" xml:space="preserve">Could not fetch the proposal reference. Check access and whether the proposal is still available.</x:String>
+  <x:String x:Key="Text.PR.Branch.RevisionChanged" xml:space="preserve">The proposal now points to another commit. Refresh and review it again.</x:String>
+  <x:String x:Key="Text.PR.Branch.BranchRejected" xml:space="preserve">Could not create {0}. Check whether the name is already in use.</x:String>
+  <x:String x:Key="Text.PR.Branch.Canceled" xml:space="preserve">Fetch canceled.</x:String>
+  <x:String x:Key="Text.CI.Title" xml:space="preserve">Pipelines</x:String>
+  <x:String x:Key="Text.CI.Revision" xml:space="preserve">Results for {0}</x:String>
+  <x:String x:Key="Text.CI.Jobs" xml:space="preserve">Jobs</x:String>
+  <x:String x:Key="Text.CI.Detail" xml:space="preserve">Steps and log</x:String>
+  <x:String x:Key="Text.CI.Stage" xml:space="preserve">Stage  {0}</x:String>
+  <x:String x:Key="Text.CI.Log" xml:space="preserve">Read failure log</x:String>
+  <x:String x:Key="Text.CI.LogLimit" xml:space="preserve">Transfer limit reached. Showing the last 64 KiB read.</x:String>
+  <x:String x:Key="Text.CI.LogExcerpt" xml:space="preserve">Showing the last 64 KiB of the log.</x:String>
+  <x:String x:Key="Text.CI.Empty" xml:space="preserve">No runs for this commit on this page.</x:String>
+  <x:String x:Key="Text.CI.EmptyJobs" xml:space="preserve">No jobs to show on this page.</x:String>
+  <x:String x:Key="Text.Publish.Title" xml:space="preserve">Publish a proposal or review</x:String>
+  <x:String x:Key="Text.Publish.Actions" xml:space="preserve">Publish…</x:String>
+  <x:String x:Key="Text.Publish.New" xml:space="preserve">Create a proposal…</x:String>
+  <x:String x:Key="Text.Publish.Comment" xml:space="preserve">Post a comment…</x:String>
+  <x:String x:Key="Text.Publish.Approve" xml:space="preserve">Approve…</x:String>
+  <x:String x:Key="Text.Publish.RequestChanges" xml:space="preserve">Request changes…</x:String>
+  <x:String x:Key="Text.Publish.Source" xml:space="preserve">Source branch on the remote</x:String>
+  <x:String x:Key="Text.Publish.Destination" xml:space="preserve">Target branch on the remote</x:String>
+  <x:String x:Key="Text.Publish.Subject" xml:space="preserve">Proposal title</x:String>
+  <x:String x:Key="Text.Publish.Body" xml:space="preserve">Description, comment or review</x:String>
+  <x:String x:Key="Text.Publish.Draft" xml:space="preserve">Draft description with AI</x:String>
+  <x:String x:Key="Text.Publish.UseDraft" xml:space="preserve">Use draft</x:String>
+  <x:String x:Key="Text.Publish.Check" xml:space="preserve">Check revisions</x:String>
+  <x:String x:Key="Text.Publish.Send" xml:space="preserve">Confirm publication</x:String>
+  <x:String x:Key="Text.Publish.AccountChanged" xml:space="preserve">The token belongs to a different account. Check the registered credentials.</x:String>
+  <x:String x:Key="Text.Publish.Changed" xml:space="preserve">The revision changed. Check the latest version before publishing.</x:String>
+  <x:String x:Key="Text.Publish.Uncertain" xml:space="preserve">The provider did not confirm the result. Check for the publication before trying again.</x:String>
+  <x:String x:Key="Text.Publish.Invalid" xml:space="preserve">Check the branches, title or message and try again.</x:String>
+  <x:String x:Key="Text.Publish.Existing" xml:space="preserve">An open proposal already exists for these branches ({0}).</x:String>
+  <x:String x:Key="Text.Publish.Sent" xml:space="preserve">Publication confirmed.</x:String>
+  <x:String x:Key="Text.Publish.CheckFirst" xml:space="preserve">Check the two branch revisions first. Both commits must be available locally for the AI draft.</x:String>
+  <x:String x:Key="Text.ReviewAI.SelectGroup" xml:space="preserve">Select group in File Status</x:String>
+  <x:String x:Key="Text.ReviewAI.SensitiveName" xml:space="preserve">name or location associated with credentials</x:String>
+  <x:String x:Key="Text.ReviewAI.SensitiveContent" xml:space="preserve">content resembles a secret</x:String>
+  <x:String x:Key="Text.ReviewAI.Diagnose" xml:space="preserve">Check local agent</x:String>
+  <x:String x:Key="Text.ReviewAI.DiagnoseReady" xml:space="preserve">The local CLI reports the expected options. Model access and login are checked when you run a request.</x:String>
+  <x:String x:Key="Text.ReviewAI.DiagnoseMissing" xml:space="preserve">Options missing from the local CLI help: {0}</x:String>
+  <x:String x:Key="Text.ReviewAI.DiagnoseFailed" xml:space="preserve">Could not read the local CLI version or help.</x:String>
+  <x:String x:Key="Text.ReviewAI.Split" xml:space="preserve">Suggest commit groups</x:String>
+  <x:String x:Key="Text.ReviewAI.Send" xml:space="preserve">Send displayed content</x:String>
+  <x:String x:Key="Text.ReviewAI.Conflict" xml:space="preserve">Explain conflict</x:String>
+  <x:String x:Key="Text.ReviewAI.Propose" xml:space="preserve">Suggest resolution</x:String>
+  <x:String x:Key="Text.ReviewAI.Regression" xml:space="preserve">Investigate regression</x:String>
+  <x:String x:Key="Text.ReviewAI.ShowDiff" xml:space="preserve">Open commit diff</x:String>
+  <x:String x:Key="Text.ReviewAI.Analyze" xml:space="preserve">Analyze selected commit</x:String>
+  <x:String x:Key="Text.ReviewAI.Searching" xml:space="preserve">Searching local history…</x:String>
+  <x:String x:Key="Text.ReviewAI.NoCandidates" xml:space="preserve">No commits touching this path in the selected range.</x:String>
+  <x:String x:Key="Text.ReviewAI.CandidateLimit" xml:space="preserve">Showing up to 100 candidate commits.</x:String>
+  <x:String x:Key="Text.ReviewAI.SearchFailed" xml:space="preserve">Could not read the local history.</x:String>
+  <x:String x:Key="Text.ReviewAI.Outdated" xml:space="preserve">The source changed while this window was open. Open it again to review the current content.</x:String>
+  <x:String x:Key="Text.ReviewAI.TooManyLines" xml:space="preserve">This suggestion exceeds the selected region. Use the manual editor for this resolution.</x:String>
+  <x:String x:Key="Text.ReviewAI.SelectConflict" xml:space="preserve">Select an unresolved text conflict with unchanged file content.</x:String>
+  <x:String x:Key="Text.ReviewAI.Invalid" xml:space="preserve">The suggestion was incomplete or had an invalid format.</x:String>
+  <x:String x:Key="Text.PR.Title" xml:space="preserve">Pull Requests and Merge Requests</x:String>
+  <x:String x:Key="Text.PR.Project" xml:space="preserve">Remote repository</x:String>
+  <x:String x:Key="Text.PR.Account" xml:space="preserve">Hosting account</x:String>
+  <x:String x:Key="Text.PR.Filter" xml:space="preserve">Filter by state</x:String>
+  <x:String x:Key="Text.PR.Open" xml:space="preserve">Open</x:String>
+  <x:String x:Key="Text.PR.Closed" xml:space="preserve">Closed</x:String>
+  <x:String x:Key="Text.PR.All" xml:space="preserve">All</x:String>
+  <x:String x:Key="Text.PR.Previous" xml:space="preserve">Previous</x:String>
+  <x:String x:Key="Text.PR.Next" xml:space="preserve">Next</x:String>
+  <x:String x:Key="Text.PR.Section" xml:space="preserve">Review section</x:String>
+  <x:String x:Key="Text.PR.Details" xml:space="preserve">Details</x:String>
+  <x:String x:Key="Text.PR.Files" xml:space="preserve">Files and diff</x:String>
+  <x:String x:Key="Text.PR.Comments" xml:space="preserve">Conversation</x:String>
+  <x:String x:Key="Text.PR.ReviewComments" xml:space="preserve">Review comments</x:String>
+  <x:String x:Key="Text.PR.Browser" xml:space="preserve">Open in browser</x:String>
+  <x:String x:Key="Text.PR.NoProject" xml:space="preserve">No GitHub or GitLab remote recognized. Check the remote and registered account.</x:String>
+  <x:String x:Key="Text.PR.NoAccount" xml:space="preserve">Select an account for this server or open the project in your browser.</x:String>
+  <x:String x:Key="Text.PR.Loading" xml:space="preserve">Contacting the provider…</x:String>
+  <x:String x:Key="Text.PR.Error" xml:space="preserve">Unable to read provider data. Check the account and keychain.</x:String>
+  <x:String x:Key="Text.PR.Empty" xml:space="preserve">No review requests match this filter.</x:String>
+  <x:String x:Key="Text.PR.EmptySection" xml:space="preserve">Nothing to show on this page.</x:String>
+  <x:String x:Key="Text.PR.NoPatch" xml:space="preserve">Patch unavailable. Open the pull request in your browser to inspect the file.</x:String>
+  <x:String x:Key="Text.PR.RelatedIssues" xml:space="preserve">Related issues</x:String>
+  <x:String x:Key="Text.PR.Issues" xml:space="preserve">Referenced issue</x:String>
+  <x:String x:Key="Text.PR.Merged" xml:space="preserve">Merged</x:String>
+  <x:String x:Key="Text.WorkProfile.Title" xml:space="preserve">Work profile</x:String>
+  <x:String x:Key="Text.WorkProfile.Name" xml:space="preserve">Git name</x:String>
+  <x:String x:Key="Text.WorkProfile.Email" xml:space="preserve">Git email</x:String>
+  <x:String x:Key="Text.WorkProfile.Account" xml:space="preserve">Hosting account</x:String>
+  <x:String x:Key="Text.WorkProfile.ClearAccount" xml:space="preserve">Clear account</x:String>
+  <x:String x:Key="Text.WorkProfile.Remote" xml:space="preserve">Remote for SSH key</x:String>
+  <x:String x:Key="Text.WorkProfile.Key" xml:space="preserve">Path to SSH key (optional)</x:String>
+  <x:String x:Key="Text.WorkProfile.Apply" xml:space="preserve">Apply work profile…</x:String>
+  <x:String x:Key="Text.WorkProfile.Change" xml:space="preserve">Git name  {0} → {1}&#10;Git email  {2} → {3}&#10;&#10;Current author  {4}&#10;Current committer  {5}</x:String>
+  <x:String x:Key="Text.WorkProfile.KeyChange" xml:space="preserve">SSH key for {0}&#10;{1} → {2}</x:String>
+  <x:String x:Key="Text.WorkProfile.Invalid" xml:space="preserve">Check the Git name and email, the repository, and the SSH key path and remote on the work profile.</x:String>
+  <x:String x:Key="Text.WorkProfile.Applied" xml:space="preserve">Work profile applied to the project configuration.</x:String>
+  <x:String x:Key="Text.WorkProfile.Failed" xml:space="preserve">Could not apply the profile. Check repository permissions and review the current configuration.</x:String>
+  <x:String x:Key="Text.Panel.Project" xml:space="preserve">Project</x:String>
+  <x:String x:Key="Text.Panel.Branch" xml:space="preserve">Branch</x:String>
+  <x:String x:Key="Text.Panel.Changes" xml:space="preserve">Changes</x:String>
+  <x:String x:Key="Text.Panel.Sync" xml:space="preserve">Sync</x:String>
+  <x:String x:Key="Text.Panel.Clean" xml:space="preserve">Clean</x:String>
+  <x:String x:Key="Text.Panel.NoUpstream" xml:space="preserve">No upstream</x:String>
+  <x:String x:Key="Text.Panel.Gone" xml:space="preserve">Upstream gone</x:String>
+  <x:String x:Key="Text.Panel.Unreadable" xml:space="preserve">Unavailable</x:String>
+  <x:String x:Key="Text.Panel.FetchFailed" xml:space="preserve">Fetch failed</x:String>
+  <x:String x:Key="Text.Panel.Conflicts" xml:space="preserve">Conflicts: {0}</x:String>
+  <x:String x:Key="Text.Panel.ToggleFavorite" xml:space="preserve">Toggle favorite in this workspace</x:String>
+  <x:String x:Key="Text.Panel.Favorites" xml:space="preserve">Favorites only</x:String>
+  <x:String x:Key="Text.Panel.Fetch" xml:space="preserve">Fetch favorites on the local page</x:String>
+  <x:String x:Key="Text.Panel.Interval" xml:space="preserve">minutes between fetches</x:String>
+  <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Search projects, folders, paths or current branches…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Check status of repositories when opening the Welcome page</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Add</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Clone" xml:space="preserve">Clone</x:String>

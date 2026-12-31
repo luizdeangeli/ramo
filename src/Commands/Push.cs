@@ -27,7 +27,7 @@ namespace SourceGit.Commands
             if (noVerify)
                 builder.Append("--no-verify ");
 
-            builder.Append(remote.Name);
+            builder.Append(targets.Exists(x => x.SourceCommit != null) ? remote.Name.Quoted() : remote.Name);
             foreach (var target in targets)
                 builder.Append(' ').Append(target.ToRefSpec().Quoted());
 

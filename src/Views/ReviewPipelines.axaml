@@ -1,0 +1,76 @@
+<v:ChromelessWindow xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:v="using:SourceGit.Views"
+                    mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+                    x:Class="SourceGit.Views.ReviewPipelines"
+                    x:Name="ThisControl"
+                    Icon="/App.ico" Title="{DynamicResource Text.CI.Title}"
+                    Width="900" Height="650" MinWidth="680" MinHeight="450"
+                    CanResize="True"
+                    WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- TitleBar -->
+    <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
+      <Border Background="{DynamicResource Brush.TitleBar}"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
+              PointerPressed="BeginMoveWindow"/>
+
+      <Path Width="14" Height="14"
+            Margin="10,0,0,0"
+            HorizontalAlignment="Left"
+            Data="{StaticResource Icons.Repositories}"
+            IsVisible="{OnPlatform True, macOS=False}"/>
+
+      <TextBlock Text="{DynamicResource Text.CI.Title}"
+                 Classes="bold"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 IsHitTestVisible="False"/>
+
+      <v:CaptionButtons HorizontalAlignment="Right"
+                        IsCloseButtonOnly="True"
+                        IsVisible="{OnPlatform True, macOS=False}"/>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="12" ColumnSpacing="8">
+      <SelectableTextBlock x:Name="Revision" FontFamily="{DynamicResource Fonts.Monospace}" TextWrapping="Wrap"/>
+      <Button Grid.Column="1" Classes="flat" Content="{DynamicResource Text.Welcome.Refresh}" Click="OnRefresh"/>
+    </Grid>
+    <Grid Grid.Row="2" ColumnDefinitions="2*,2*,3*" Margin="12,0" ColumnSpacing="10">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="6">
+        <TextBlock Classes="bold" Text="{DynamicResource Text.CI.Title}"/>
+        <ListBox Grid.Row="1" x:Name="Pipelines" SelectionChanged="OnPipelineChanged"
+                 AutomationProperties.Name="{DynamicResource Text.CI.Title}">
+          <ListBox.ItemTemplate><DataTemplate x:CompileBindings="False"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6">
+          <Button x:Name="PipelinePrevious" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.PR.Previous}" Click="OnPipelinePrevious"/>
+          <Button x:Name="PipelineNext" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.PR.Next}" Click="OnPipelineNext"/>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="6">
+        <TextBlock Classes="bold" Text="{DynamicResource Text.CI.Jobs}"/>
+        <ListBox Grid.Row="1" x:Name="Jobs" SelectionChanged="OnJobChanged"
+                 AutomationProperties.Name="{DynamicResource Text.CI.Jobs}">
+          <ListBox.ItemTemplate><DataTemplate x:CompileBindings="False"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}"/></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6">
+          <Button x:Name="JobPrevious" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.PR.Previous}" Click="OnJobPrevious"/>
+          <Button x:Name="JobNext" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.PR.Next}" Click="OnJobNext"/>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto" RowSpacing="6">
+        <TextBlock Classes="bold" Text="{DynamicResource Text.CI.Detail}"/>
+        <ScrollViewer Grid.Row="1">
+          <SelectableTextBlock x:Name="Detail" FontFamily="{DynamicResource Fonts.Monospace}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+        <Button Grid.Row="2" x:Name="LogButton" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.CI.Log}" Click="OnLog"/>
+      </Grid>
+    </Grid>
+    <Grid Grid.Row="3" ColumnDefinitions="*,Auto" Margin="12" ColumnSpacing="8">
+      <TextBlock x:Name="Status" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      <Button Grid.Column="1" Classes="flat" Content="{DynamicResource Text.PR.Browser}" Click="OnBrowser"/>
+    </Grid>
+  </Grid>
+</v:ChromelessWindow>

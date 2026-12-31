@@ -64,6 +64,23 @@ namespace SourceGit.Views
                     var change = selection.Changes[0];
                     var changeFullPath = vm.GetAbsPath(change.Path);
 
+                    if (!selection.HasFolder && vm.BaseHead != null && vm.ToHead != null)
+                    {
+                        var investigate = new MenuItem { Header = App.Text("ReviewAI.Regression") };
+                        investigate.Click += async (_, e) =>
+                        {
+                            var dialog = new RegressionCandidates();
+                            dialog.SetContext(vm, change.Path);
+                            await dialog.ShowDialog(this);
+                            if (dialog.CommitToOpen is { } commit)
+                            {
+                                vm.NavigateTo(commit.SHA);
+                                Close();
+                            }
+                        };
+                        menu.Items.Add(investigate);
+                    }
+
                     if (!selection.HasFolder)
                     {
                         var openWithMerger = new MenuItem();

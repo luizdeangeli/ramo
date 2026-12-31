@@ -37,7 +37,7 @@
 
     <!-- Toolbar -->
     <Border Grid.Row="1" Padding="8,0" Background="{DynamicResource Brush.ToolBar}" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border2}">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto">
         <Path Grid.Column="0" Width="14" Height="14" Data="{StaticResource Icons.File}"/>
 
         <TextBlock Grid.Column="1"
@@ -74,6 +74,9 @@
                 HotKey="{OnPlatform Ctrl+G, macOS=⌘+G}">
           <TextBlock Text="Ln" FontSize="10" FontFamily="{DynamicResource Fonts.Monospace}" Margin="0,2,0,0"/>
         </Button>
+
+        <Button Grid.Column="6" Classes="flat" Content="{DynamicResource Text.ReviewAI.Conflict}" Click="OnExplainConflict"/>
+        <Button Grid.Column="7" Classes="flat" Content="{DynamicResource Text.ReviewAI.Propose}" Click="OnSuggestResolution"/>
 
         <TextBlock Grid.Column="5"
                    Margin="8,0,0,0"

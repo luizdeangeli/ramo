@@ -53,6 +53,57 @@ namespace SourceGit.AI
             return file == null ? null : new CliAgent(type, file);
         }
 
+        public async Task<(string Version, List<string> Missing)> DiagnoseAsync(CancellationToken token)
+        {
+            using var limit = CancellationTokenSource.CreateLinkedTokenSource(token);
+            limit.CancelAfter(TimeSpan.FromSeconds(10));
+
+            async Task<string> ReadAsync(params string[] args)
+            {
+                var info = new ProcessStartInfo(ExecFile)
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                    WorkingDirectory = Path.GetTempPath(),
+                };
+                foreach (var arg in args)
+                    info.ArgumentList.Add(arg);
+                using var proc = Process.Start(info) ?? throw new InvalidOperationException();
+                try
+                {
+                    var output = proc.StandardOutput.ReadToEndAsync(limit.Token);
+                    var error = proc.StandardError.ReadToEndAsync(limit.Token);
+                    await Task.WhenAll(output, error, proc.WaitForExitAsync(limit.Token)).ConfigureAwait(false);
+                    if (proc.ExitCode != 0)
+                        throw new InvalidOperationException();
+                    return await output.ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    if (!proc.HasExited)
+                        proc.Kill(entireProcessTree: true);
+                    throw;
+                }
+            }
+
+            var version = (await ReadAsync("--version").ConfigureAwait(false)).Trim();
+            if (version.Length > 250)
+                version = version[..250];
+            var help = await (Type == CliAgentType.Claude ? ReadAsync("--help") : ReadAsync("exec", "--help")).ConfigureAwait(false);
+            var expected = Type == CliAgentType.Claude
+                ? new[] { "--safe-mode", "--strict-mcp-config", "--tools" }
+                : new[] { "--sandbox", "--ephemeral", "--skip-git-repo-check" };
+            var missing = new List<string>();
+            foreach (var flag in expected)
+            {
+                if (!help.Contains(flag, StringComparison.Ordinal))
+                    missing.Add(flag);
+            }
+            return (version, missing);
+        }
+
         public List<string> GetArguments()
         {
             // The prompt goes through the standard input: arguments are visible to other processes and limited in size.

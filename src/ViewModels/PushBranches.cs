@@ -306,6 +306,10 @@ namespace SourceGit.ViewModels
             return false;
         }
 
+        public override string SureLabel => App.Text("Sync.Preview");
+
+        public Func<Commands.SyncPreview, Task<bool>> ConfirmPreview { get; init; }
+
         public override async Task<bool> Sure()
         {
             var selected = _items.FindAll(x => x.IsSelected);
@@ -320,17 +324,39 @@ namespace SourceGit.ViewModels
             _cancellation = new CancellationTokenSource();
             var token = _cancellation.Token;
 
-            if (force)
+            var previews = new List<Commands.SyncPreview>();
+            var remote = _selectedRemote;
+            var tags = PushAllTags;
+            foreach (var item in selected)
             {
-                foreach (var item in selected)
-                    await item.QueryBehindAsync(_repo.FullPath);
+                var preview = new Commands.SyncPreview(_repo.FullPath, remote, item.Local.Name, item.Target, null, token);
+                if (!await Views.SyncReview.AskAsync(_repo, preview, remote, force, tags, confirm: ConfirmPreview,
+                    index: previews.Count + 1, total: selected.Count))
+                {
+                    log.Complete();
+                    _cancellation = null;
+                    return false;
+                }
+                previews.Add(preview);
+            }
+
+            // No branch is sent until the entire batch has been reviewed.
+            foreach (var preview in previews)
+            {
+                if (previews.Count > 1 && !await preview.IsCurrentAsync())
+                {
+                    Error = App.Text("Sync.Changed");
+                    log.Complete();
+                    _cancellation = null;
+                    return false;
+                }
             }
 
             var push = new Commands.Push(
                 _repo.FullPath,
-                _selectedRemote,
-                selected.ConvertAll(x => x.ToPushTarget(force)),
-                PushAllTags,
+                remote,
+                previews.ConvertAll(x => x.Target(force && x.Behind > 0)),
+                tags,
                 IsCheckSubmodulesVisible && CheckSubmodules,
                 false,
                 NoVerify);
@@ -343,9 +369,9 @@ namespace SourceGit.ViewModels
             if (!succ)
             {
                 var targets = new Dictionary<string, string>();
-                foreach (var item in selected)
-                    targets[item.Target] = $"refs/heads/{item.Local.Name}";
-                succ = await PushConfirmation.CheckAsync(_repo, _selectedRemote, targets, PushAllTags, push, log);
+                foreach (var preview in previews)
+                    targets[preview.Destination] = preview.LocalTip;
+                succ = await PushConfirmation.CheckAsync(_repo, remote, targets, tags, push, log);
             }
 
             // `git push -u` applies to every refspec. Set the upstream of the chosen branches here instead of running a second push,

@@ -499,18 +499,12 @@ namespace SourceGit
 
         private void TryLaunchAsNormal(IClassicDesktopStyleApplicationLifetime desktop)
         {
+            var args = desktop.Args;
             _ipcChannel = new Models.IpcChannel();
             if (!_ipcChannel.IsFirstInstance)
             {
-                var arg = desktop.Args is { Length: > 0 } ? desktop.Args[0] : string.Empty;
-                if (!string.IsNullOrEmpty(arg))
-                {
-                    arg = arg.Replace('\\', '/').TrimEnd('/').Trim('\"').Trim();
-                    if (arg.Length > 0 && !Path.IsPathFullyQualified(arg))
-                        arg = Path.GetFullPath(arg);
-                }
-
-                _ipcChannel.SendToFirstInstance(arg);
+                var repo = args is { Length: > 0 } && Directory.Exists(args[0]) ? Path.GetFullPath(args[0]) : string.Empty;
+                _ipcChannel.SendToFirstInstance(repo);
                 Environment.Exit(0);
                 return;
             }
@@ -527,14 +521,7 @@ namespace SourceGit
                 };
             }
 
-            string startupRepo = null;
-            if (desktop.Args is { Length: 1 })
-            {
-                var arg = desktop.Args[0].Replace('\\', '/').TrimEnd('/').Trim('\"').Trim();
-                if (Directory.Exists(arg))
-                    startupRepo = arg;
-            }
-
+            var startupRepo = args is { Length: 1 } && Directory.Exists(args[0]) ? args[0] : null;
             var pref = ViewModels.Preferences.Instance;
             pref.SetCanModify();
             pref.SaveIfNotExists();

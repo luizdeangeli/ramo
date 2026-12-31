@@ -1144,6 +1144,15 @@ namespace SourceGit.Views
             };
             menu.Items.Add(createBranch);
 
+            var recover = new MenuItem() { Header = App.Text("RecoverCommit") };
+            recover.Click += (_, e) =>
+            {
+                if (repo.CanCreatePopup())
+                    repo.ShowPopup(new ViewModels.RecoverCommit(repo, commit));
+                e.Handled = true;
+            };
+            menu.Items.Add(recover);
+
             var createTag = new MenuItem();
             createTag.Icon = this.CreateMenuIcon("Icons.Tag.Add");
             createTag.Header = App.Text("CreateTag");

@@ -24,6 +24,7 @@ namespace SourceGit.Models
         UseTheirs,
         UseBothMineFirst,
         UseBothTheirsFirst,
+        UseSuggestion,
     }
 
     public enum ConflictLineType
@@ -85,6 +86,9 @@ namespace SourceGit.Models
         public string SeparatorMarker { get; set; } = "=======";
         public string EndMarker { get; set; } = ">>>>>>>";
 
+        public List<string> BaseContent { get; } = [];
+        public bool HasBase { get; set; }
+        public List<string> Suggestion { get; set; }
         public List<string> OursContent { get; set; } = new();
         public List<string> TheirsContent { get; set; } = new();
 

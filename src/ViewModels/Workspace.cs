@@ -28,6 +28,16 @@ namespace SourceGit.ViewModels
             set;
         } = new List<string>();
 
+        public List<string> FavoriteRepositories { get; set; } = [];
+        public bool FetchFavorites { get; set; }
+        public int FavoriteFetchMinutes { get; set; } = 10;
+
+        public string GitName { get; set; } = string.Empty;
+        public string GitEmail { get; set; } = string.Empty;
+        public string HostingAccountKey { get; set; } = string.Empty;
+        public string SSHKeyPath { get; set; } = string.Empty;
+        public string SSHRemote { get; set; } = "origin";
+
         public int ActiveIdx
         {
             get;

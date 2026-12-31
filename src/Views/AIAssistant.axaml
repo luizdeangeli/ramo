@@ -60,7 +60,7 @@
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" Margin="0,12" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-          <ItemsControl ItemsSource="{Binding SensitiveFiles}">
+          <ItemsControl ItemsSource="{Binding SensitiveDescriptions}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="x:String">
                 <TextBlock Margin="0,2" Text="{Binding}" FontFamily="{DynamicResource Fonts.Monospace}"/>

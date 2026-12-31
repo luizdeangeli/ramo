@@ -38,9 +38,9 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog($"Reset '{Target.Name}' to '{_revision}'");
             Use(log);
 
-            var succ = await new Commands.Branch(_repo.FullPath, Target.Name)
-                .Use(log)
-                .CreateAsync(_revision, true);
+            var operation = new Commands.Branch(_repo.FullPath, Target.Name).Use(log);
+            var succ = await _repo.Journal.RunAsync(Models.OperationKind.Reset, operation,
+                () => operation.CreateAsync(_revision, true), Target.FullName);
 
             log.Complete();
             _repo.MarkBranchesDirtyManually();

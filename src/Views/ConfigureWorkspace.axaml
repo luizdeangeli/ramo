@@ -2,6 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:m="using:SourceGit.Models"
                     xmlns:vm="using:SourceGit.ViewModels"
                     xmlns:v="using:SourceGit.Views"
                     mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
@@ -119,10 +120,11 @@
         </Grid>
       </Border>
 
-      <ContentControl Grid.Column="2" Content="{Binding Selected}">
+      <ScrollViewer Grid.Column="2" MaxHeight="550">
+      <ContentControl Content="{Binding Selected}">
         <ContentControl.DataTemplates>
           <DataTemplate DataType="vm:Workspace">
-            <Grid RowDefinitions="30,32,30,32,30,Auto,32">
+            <Grid RowDefinitions="30,32,30,32,30,Auto,32,32,32,Auto">
               <TextBlock Grid.Row="0" Margin="0,0,0,4" Text="{DynamicResource Text.ConfigureWorkspace.Name}" VerticalAlignment="Bottom"/>
               <TextBox Grid.Row="1" CornerRadius="3" Height="28" Text="{Binding Name, Mode=TwoWay}"/>
 
@@ -141,10 +143,42 @@
               <CheckBox Grid.Row="6"
                         Content="{DynamicResource Text.ConfigureWorkspace.Restore}"
                         IsChecked="{Binding RestoreOnStartup, Mode=TwoWay}"/>
+              <CheckBox Grid.Row="7" Content="{DynamicResource Text.Panel.Fetch}"
+                        IsChecked="{Binding FetchFavorites, Mode=TwoWay}"/>
+              <StackPanel Grid.Row="8" Orientation="Horizontal" Spacing="6">
+                <NumericUpDown Minimum="1" Maximum="60" Increment="1" Width="80" Height="28"
+                               Value="{Binding FavoriteFetchMinutes, Mode=TwoWay, FallbackValue=10}"
+                               AutomationProperties.Name="{DynamicResource Text.Panel.Interval}"/>
+                <TextBlock Text="{DynamicResource Text.Panel.Interval}" VerticalAlignment="Center"/>
+              </StackPanel>
+              <StackPanel Grid.Row="9" Spacing="6" Margin="0,12,0,0">
+                <TextBlock Classes="bold" Text="{DynamicResource Text.WorkProfile.Title}"/>
+                <TextBox Text="{Binding GitName, Mode=TwoWay}" Watermark="{DynamicResource Text.WorkProfile.Name}"
+                         AutomationProperties.Name="{DynamicResource Text.WorkProfile.Name}"/>
+                <TextBox Text="{Binding GitEmail, Mode=TwoWay}" Watermark="{DynamicResource Text.WorkProfile.Email}"
+                         AutomationProperties.Name="{DynamicResource Text.WorkProfile.Email}"/>
+                <ComboBox IsEditable="False" HorizontalAlignment="Stretch" Loaded="OnAccountsLoaded" SelectionChanged="OnAccountSelected"
+                          PlaceholderText="{DynamicResource Text.WorkProfile.Account}" AutomationProperties.Name="{DynamicResource Text.WorkProfile.Account}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="m:HostingAccount">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Username}"/>
+                        <TextBlock Text="{Binding Description}"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Classes="flat" Content="{DynamicResource Text.WorkProfile.ClearAccount}" Click="OnClearAccount"/>
+                <TextBox Text="{Binding SSHRemote, Mode=TwoWay}" Watermark="{DynamicResource Text.WorkProfile.Remote}"
+                         AutomationProperties.Name="{DynamicResource Text.WorkProfile.Remote}"/>
+                <TextBox Text="{Binding SSHKeyPath, Mode=TwoWay}" Watermark="{DynamicResource Text.WorkProfile.Key}"
+                         AutomationProperties.Name="{DynamicResource Text.WorkProfile.Key}"/>
+              </StackPanel>
             </Grid>
           </DataTemplate>
         </ContentControl.DataTemplates>
       </ContentControl>
+      </ScrollViewer>
     </Grid>
   </Grid>
 </v:ChromelessWindow>

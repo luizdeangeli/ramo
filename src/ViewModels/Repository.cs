@@ -654,6 +654,8 @@ namespace SourceGit.ViewModels
             get;
         } = [];
 
+        public Models.OperationJournal Journal { get; }
+
         public Repository(bool isBare, string path, string gitDir)
         {
             IsBare = isBare;
@@ -681,6 +683,7 @@ namespace SourceGit.ViewModels
 
             _settings = Models.RepositorySettings.Get(_gitCommonDir);
             _uiStates = Models.RepositoryUIStates.Load(GitDir);
+            Journal = new Models.OperationJournal(FullPath, GitDir, () => SendNotification(App.Text("Journal.Error"), true));
         }
 
         public void Open()

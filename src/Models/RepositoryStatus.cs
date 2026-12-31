@@ -3,6 +3,12 @@
     public class RepositoryStatus
     {
         public string CurrentBranch { get; set; } = string.Empty;
+        public string Operation { get; set; }
+        public string Upstream { get; set; }
+        public bool HasTrackingCounts { get; set; }
+        public bool IsDetached { get; set; }
+        public bool IsBare { get; set; }
+        public int Conflicts { get; set; }
         public int Ahead { get; set; } = 0;
         public int Behind { get; set; } = 0;
         public int LocalChanges { get; set; } = 0;

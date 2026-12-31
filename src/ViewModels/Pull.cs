@@ -12,7 +12,7 @@ namespace SourceGit.ViewModels
         public Models.Branch Current { get; }
         public Models.MergeOptions Options { get; }
 
-        public override string SureLabel => App.Text("Pull");
+        public override string SureLabel => App.Text("Sync.Preview");
 
         public string RemoteURL => Models.Remote.HidePassword(_selectedRemote?.URL) ?? string.Empty;
 
@@ -146,6 +146,8 @@ namespace SourceGit.ViewModels
             IsRefreshing = false;
         }
 
+        public Func<Commands.SyncPreview, Task<bool>> ConfirmPreview { get; init; }
+
         public override async Task<bool> Sure()
         {
             using var lockWatcher = _repo.LockWatcher();
@@ -157,9 +159,34 @@ namespace SourceGit.ViewModels
             _cancellation = new CancellationTokenSource();
             var token = _cancellation.Token;
 
-            var changes = await new Commands.CountLocalChanges(_repo.FullPath, false).GetResultAsync();
+            var preview = new Commands.SyncPreview(_repo.FullPath, _selectedRemote, Current.Name, _selectedBranch.Name, Options, token);
+            if (!await Views.SyncReview.AskAsync(_repo, preview, _selectedRemote, options: Options, changes: DealWithLocalChanges, confirm: ConfirmPreview) ||
+                token.IsCancellationRequested)
+            {
+                log.Complete();
+                _cancellation = null;
+                return false;
+            }
+
+            if (preview.Behind == 0)
+            {
+                log.Complete();
+                _cancellation = null;
+                return true;
+            }
+
+            var status = await new Commands.CountLocalChanges(_repo.FullPath, false).GetStatusAsync();
+            if (status == null || token.IsCancellationRequested)
+            {
+                if (status == null)
+                    _repo.SendNotification(App.Text("Sync.Error"), true);
+                log.Complete();
+                _cancellation = null;
+                return false;
+            }
+
             Commands.AutoStash stash = null;
-            if (changes > 0)
+            if (status.Length > 0)
             {
                 if (DealWithLocalChanges == Models.DealWithLocalChanges.DoNothing)
                 {
@@ -192,15 +219,17 @@ namespace SourceGit.ViewModels
             var leftovers = await Commands.PullLeftovers.CaptureAsync(_repo.FullPath);
             if (!token.IsCancellationRequested)
             {
-                var target = _selectedBranch;
-                if (!string.IsNullOrEmpty(Current.Upstream) && target.FullName.Equals(Current.Upstream, StringComparison.Ordinal))
-                    target = null;
-
-                rs = await new Commands.Pull(
-                    _repo.FullPath,
-                    _selectedRemote,
-                    target,
-                    Options).WithCancellation(token).Use(log).ExecAsync();
+                if (await preview.IsCurrentAsync())
+                {
+                    var command = preview.Integration().WithCancellation(token).Use(log);
+                    rs = Options.Rebase ?
+                        await _repo.Journal.RunAsync(Models.OperationKind.Rebase, command, command.ExecAsync) :
+                        await command.ExecAsync();
+                }
+                else if (!token.IsCancellationRequested)
+                {
+                    _repo.SendNotification(App.Text("Sync.Changed"), true);
+                }
 
                 if (rs)
                     await _repo.AutoUpdateSubmodulesAsync(log);

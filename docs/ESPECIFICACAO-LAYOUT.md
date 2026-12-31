@@ -6,12 +6,17 @@ Referência: Sourcetree para Windows 2.x/3.x, a partir de imagens públicas ofic
 - Faixa azul no topo: linha 1 com ícone e menus (Arquivo, Editar, Exibir, Repositório, Ações, Ferramentas, Ajuda) e botões da janela; linha 2 com as abas dos repositórios e o botão +.
 - Aba ativa clara, sem espaço entre ela e a barra de ferramentas.
 
+## Painel local
+- Uma nova aba mantém os grupos à esquerda e exibe Projeto, Branch, Alterações e Sincronização à direita. A estrela fixa os favoritos do espaço atual acima dos demais projetos, em ordem alfabética.
+- Ctrl+F pesquisa nomes, caminhos, grupos e a branch atual. O filtro Só favoritos respeita o grupo selecionado.
+- O menu de contexto abre o diagnóstico mesmo quando a pasta está indisponível. O relatório pode ser copiado sem incluir dados do servidor.
+
 ## Barra inferior (própria do Ramo)
 
 Resumo do repositório da aba aberta: branch atual, branch remoto com commits a enviar e a receber, arquivos no stage e fora dele, conflitos, operação em andamento, stashes e última busca. Clicar em um item abre a tela dele. Em uma aba nova, mostra o número de repositórios. A dica de cada aba traz o resumo dos outros repositórios abertos.
 
 ## Barra de ferramentas do repositório (ícone sobre rótulo, cerca de 60 px)
-- Esquerda: Commit | Pull, Push, Fetch | Branch, Merge | Stash | Discard, Tag. Pull e Push mostram contador.
+- Esquerda: Commit | Pull, Push, Fetch, Atualizar | Branch, Merge | Stash | Discard, Tag. Pull e Push mostram contador. Atualizar recarrega o repositório como F5.
 - Direita: Git-flow, Remoto, Terminal, Explorador, Configurações.
 - Stash e Discard ficam desabilitados quando não há alterações.
 
@@ -23,7 +28,16 @@ Resumo do repositório da aba aberta: branch atual, branch remoto com commits a 
 ## History
 - Barra: filtro de branches, "Mostrar branches remotas", ordenação (data/topológica) e "Ir para".
 - Colunas: Graph, Description, Date, Author, Commit (SHA curto).
+- Menu de um commit → **Recuperar em nova branch…**. A janela mostra o assunto, o SHA completo e um nome editável. A confirmação cria a referência sem checkout nem substituição de branch existente.
 - Embaixo, à esquerda: dados do commit em cima e arquivos alterados embaixo. À direita: diff do arquivo.
+
+## Prévia da sincronização
+- Push de branches e Pull abrem uma janela com origem, destino, horário, estratégia e avisos. Os commits e os arquivos ficam na área rolável, com Cancelar e a ação de confirmação no rodapé.
+- Push em lote mostra o número da branch em revisão. Só a última confirmação inicia o envio. No pull, a consulta atualiza a referência remota antes de oferecer a integração.
+
+## Recuperação
+- Ações → Ver logs abre uma janela com as abas Logs e Recuperação.
+- A aba Recuperação mostra primeiro as operações locais mais recentes. O botão Incluir reflog do Git intercala as entradas de HEAD por horário. As ações usam o commit anterior à operação ou o commit apontado pela entrada do reflog.
 
 ## File Status
 - Barra: ordenação e modo de exibição, busca e opções.

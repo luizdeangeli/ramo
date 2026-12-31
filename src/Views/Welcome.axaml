@@ -45,13 +45,6 @@
       <Setter Property="Margin" Value="16,0,0,24"/>
     </Style>
 
-    <Style Selector="Border.chip">
-      <Setter Property="Height" Value="20"/>
-      <Setter Property="CornerRadius" Value="2"/>
-      <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border2}"/>
-      <Setter Property="Background" Value="{DynamicResource Brush.Window}"/>
-    </Style>
   </UserControl.Styles>
 
   <Border Background="{DynamicResource Brush.Contents}" CornerRadius="7">
@@ -155,7 +148,7 @@
         </Grid>
 
         <!-- Repositories -->
-        <Grid Grid.Row="1" Grid.Column="2" RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="1" Grid.Column="2" RowDefinitions="Auto,Auto,Auto,*">
         <TextBox Grid.Row="0"
                  x:Name="SearchBox"
                  Height="30"
@@ -192,6 +185,8 @@
           </TextBox.InnerRightContent>
         </TextBox>
 
+          <CheckBox Grid.Row="1" HorizontalAlignment="Left" Content="{DynamicResource Text.Panel.Favorites}"
+                    IsChecked="{Binding FavoritesOnly, Mode=TwoWay}"/>
           <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4">
             <Button Classes="icon_button" Width="28" Height="28" Padding="0" Click="OnToggleStatusCheckClicked" ToolTip.Tip="{DynamicResource Text.Welcome.ToggleStatusCheck}">
               <Panel>
@@ -219,7 +214,14 @@
             </Button>
           </StackPanel>
 
-          <v:RepositoryListBox Grid.Row="2"
+          <Grid Grid.Row="2" ColumnDefinitions="*,136,96,116" Margin="8,6,14,6">
+            <TextBlock Text="{DynamicResource Text.Panel.Project}" Foreground="{DynamicResource Brush.FG2}"/>
+            <TextBlock Grid.Column="1" Text="{DynamicResource Text.Panel.Branch}" Foreground="{DynamicResource Brush.FG2}"/>
+            <TextBlock Grid.Column="2" Text="{DynamicResource Text.Panel.Changes}" Foreground="{DynamicResource Brush.FG2}"/>
+            <TextBlock Grid.Column="3" Text="{DynamicResource Text.Panel.Sync}" Foreground="{DynamicResource Brush.FG2}"/>
+          </Grid>
+
+          <v:RepositoryListBox Grid.Row="3"
                                x:Name="TreeContainer"
                                Classes="repo_list"
                                ItemsSource="{Binding Rows}"
@@ -231,81 +233,48 @@
               <DataTemplate DataType="vm:RepositoryNode">
                 <Grid Background="Transparent"
                       Height="56"
-                      ColumnDefinitions="Auto,*,Auto"
+                      ColumnDefinitions="34,*,136,96,116"
+                      Margin="0,0,14,0"
                       ClipToBounds="True"
                       ContextRequested="OnTreeNodeContextRequested"
                       PointerPressed="OnPointerPressedTreeNode"
                       PointerMoved="OnPointerMovedOverTreeNode"
                       PointerReleased="OnPointerReleasedOnTreeNode"
                       DoubleTapped="OnDoubleTappedTreeNode">
-                  <!-- Icon with bookmark color -->
-                  <Panel Grid.Column="0" Width="32" Height="32" Margin="6,0,8,0">
-                    <Ellipse Fill="{DynamicResource Brush.Accent}"/>
-                    <Ellipse Fill="{Binding Bookmark, Converter={x:Static c:IntConverters.ToBookmarkBrush}}"/>
-                    <Path Width="15" Height="15" Data="{StaticResource Icons.Repositories}" Fill="White"/>
-                  </Panel>
-
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                      <TextBlock FontSize="15" Text="{Binding Name}"/>
-                      <Path Margin="6,0,0,0"
-                            Width="12" Height="12"
-                            Data="{StaticResource Icons.Error}"
-                            Fill="Orange"
-                            IsVisible="{Binding IsInvalid}"/>
-                    </StackPanel>
-
-                    <DockPanel Margin="0,3,0,0">
-                      <ContentControl DockPanel.Dock="Left" Content="{Binding Status, Mode=OneWay}">
-                        <ContentControl.DataTemplates>
-                          <DataTemplate DataType="m:RepositoryStatus">
-                            <StackPanel Orientation="Horizontal" Margin="0,0,8,0" IsVisible="{Binding HasLocalChanges}" ToolTip.Tip="{DynamicResource Text.WorkingCopy}">
-                              <Border Width="14" Height="14" CornerRadius="3" Background="#FFE8A317">
-                                <Path Width="8" Height="2" Data="M0,0 H2 V2 H0 Z M4,0 H6 V2 H4 Z M8,0 H10 V2 H8 Z" Fill="White"/>
-                              </Border>
-                              <TextBlock Margin="4,0,0,0" FontSize="12" Text="{Binding LocalChanges}"/>
-                            </StackPanel>
-                          </DataTemplate>
-                        </ContentControl.DataTemplates>
-                      </ContentControl>
-                      <TextBlock FontSize="12"
-                                 VerticalAlignment="Center"
-                                 TextTrimming="CharacterEllipsis"
-                                 Foreground="{DynamicResource Brush.FG2}"
-                                 Text="{Binding Id, Converter={x:Static c:PathConverters.RelativeToHome}}"/>
+                  <Button Classes="icon_button" Width="30" Height="30" Padding="0" Click="OnToggleFavorite"
+                          ToolTip.Tip="{DynamicResource Text.Panel.ToggleFavorite}">
+                    <Panel>
+                      <Path Width="15" Height="15" Stretch="Uniform" StrokeThickness="1.2" Stroke="{DynamicResource Brush.FG2}"
+                            Fill="Transparent" Data="M10,1 L13,7 20,8 15,13 16,20 10,17 4,20 5,13 0,8 7,7 Z" IsVisible="{Binding !IsFavorite}"/>
+                      <Path Width="15" Height="15" Stretch="Uniform" Fill="DarkOrange"
+                            Data="M10,1 L13,7 20,8 15,13 16,20 10,17 4,20 5,13 0,8 7,7 Z" IsVisible="{Binding IsFavorite}"/>
+                    </Panel>
+                  </Button>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0" ToolTip.Tip="{Binding Id}">
+                    <DockPanel>
+                      <Panel Width="16" Height="16" Margin="0,0,6,0" DockPanel.Dock="Left">
+                        <Ellipse Fill="{DynamicResource Brush.Accent}"/>
+                        <Ellipse Fill="{Binding Bookmark, Converter={x:Static c:IntConverters.ToBookmarkBrush}}"/>
+                        <Path Width="10" Height="10" Data="{StaticResource Icons.Repositories}" Fill="White"/>
+                      </Panel>
+                      <TextBlock FontSize="15" TextTrimming="CharacterEllipsis" Text="{Binding Name}"/>
                     </DockPanel>
+                    <TextBlock Margin="0,4,0,0" FontSize="12" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource Brush.FG2}"
+                               Text="{Binding Id, Converter={x:Static c:PathConverters.RelativeToHome}}"/>
                   </StackPanel>
-
-                  <ContentControl Grid.Column="2"
-                                  Margin="8,0,14,0"
-                                  VerticalAlignment="Center"
-                                  Content="{Binding Status, Mode=OneWay}">
-                    <ContentControl.DataTemplates>
-                      <DataTemplate DataType="m:RepositoryStatus">
-                        <Border Classes="chip">
-                          <StackPanel Orientation="Horizontal">
-                            <Path Width="11" Height="11" Margin="6,0,4,0" Data="{StaticResource Icons.Branch}"/>
-                            <TextBlock MaxWidth="180" Margin="0,0,6,0" FontSize="12" TextTrimming="CharacterEllipsis" Text="{Binding CurrentBranch}" ToolTip.Tip="{Binding CurrentBranch}"/>
-                            <Border BorderThickness="1,0,0,0"
-                                    BorderBrush="{DynamicResource Brush.Border2}"
-                                    Padding="6,0"
-                                    IsVisible="{Binding IsTrackingStatusVisible}">
-                              <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock FontSize="12" Text="{Binding Behind, StringFormat='↓ {0}'}" IsVisible="{Binding IsBehind}"/>
-                                <TextBlock FontSize="12" Text="{Binding Ahead, StringFormat='↑ {0}'}" IsVisible="{Binding IsAhead}"/>
-                              </StackPanel>
-                            </Border>
-                          </StackPanel>
-                        </Border>
-                      </DataTemplate>
-                    </ContentControl.DataTemplates>
-                  </ContentControl>
+                  <TextBlock Grid.Column="2" Margin="0,0,8,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             Text="{Binding BranchLabel}" ToolTip.Tip="{Binding BranchLabel}" Opacity="{Binding BranchOpacity}"/>
+                  <TextBlock Grid.Column="3" Margin="0,0,6,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             Text="{Binding ChangesLabel}" ToolTip.Tip="{Binding ChangesLabel}"/>
+                  <TextBlock Grid.Column="4" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                             Text="{Binding SyncLabel}" ToolTip.Tip="{Binding SyncLabel}"/>
                 </Grid>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </v:RepositoryListBox>
 
-          <TextBlock Grid.Row="2"
+          <TextBlock Grid.Row="3"
                      Margin="0,32,0,0"
                      HorizontalAlignment="Center" VerticalAlignment="Top"
                      FontSize="14"

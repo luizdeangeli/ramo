@@ -89,6 +89,8 @@ install -m644 "$ROOT/THIRD-PARTY-LICENSES.md" "$TREE/usr/share/doc/$ID/"
 # .deb. Os gatilhos do sistema atualizam os caches de ícones e de .desktop: não há scripts de instalação.
 DEB="$WORK/deb"
 cp -a "$TREE" "$DEB"
+install -Dm644 "$RES/nautilus_extension.py" "$DEB/usr/share/ramo/nautilus_extension.py"
+install -Dm755 "$RES/nautilus_toggle.sh" "$DEB/usr/bin/ramo-nautilus"
 mkdir "$DEB/DEBIAN"
 SIZE=$(du -sk "$DEB" | cut -f1)
 GLIBC=$(find "$TREE/opt" -type f \( -name '*.so' -o -name "$ID" \) -exec objdump -T {} + 2> /dev/null |

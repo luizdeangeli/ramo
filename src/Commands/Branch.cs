@@ -54,6 +54,16 @@ namespace SourceGit.Commands
             return await ExecAsync().ConfigureAwait(false);
         }
 
+        public Task<bool> RecoverAsync(string sha)
+        {
+            if (!Models.RefName.IsValidBranchName(_name) || sha is not { Length: 40 or 64 } ||
+                System.Linq.Enumerable.Any(sha, c => !System.Uri.IsHexDigit(c)))
+                return Task.FromResult(false);
+
+            Args = $"branch --no-track -- {_name.Quoted()} {sha}";
+            return ExecAsync();
+        }
+
         private readonly string _name;
     }
 }

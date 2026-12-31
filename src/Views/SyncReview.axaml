@@ -1,0 +1,64 @@
+<v:ChromelessWindow xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:v="using:SourceGit.Views"
+                    mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+                    x:Class="SourceGit.Views.SyncReview"
+                    x:Name="ThisControl"
+                    Icon="/App.ico"
+                    Title="{DynamicResource Text.Sync.Title}"
+                    Width="720" Height="580" MinWidth="520" MinHeight="380"
+                    CanResize="True"
+                    WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- TitleBar -->
+    <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
+      <Border Background="{DynamicResource Brush.TitleBar}"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
+              PointerPressed="BeginMoveWindow"/>
+
+      <Path Width="14" Height="14"
+            Margin="10,0,0,0"
+            HorizontalAlignment="Left"
+            Data="{StaticResource Icons.Compare}"
+            IsVisible="{OnPlatform True, macOS=False}"/>
+
+      <TextBlock Classes="bold"
+                 Text="{DynamicResource Text.Sync.Title}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 IsHitTestVisible="False"/>
+
+      <v:CaptionButtons HorizontalAlignment="Right"
+                        IsCloseButtonOnly="True"
+                        IsVisible="{OnPlatform True, macOS=False}"/>
+    </Grid>
+
+    <StackPanel Grid.Row="1" Margin="18,14,18,10" Spacing="6">
+      <TextBlock x:Name="Route" Classes="bold" FontSize="16" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding #Route.Text}"/>
+      <SelectableTextBlock x:Name="Address" Foreground="{DynamicResource Brush.FG2}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding #Address.Text}"/>
+      <TextBlock x:Name="Strategy" TextWrapping="Wrap"/>
+      <TextBlock x:Name="Warning" Foreground="DarkOrange" Classes="bold" TextWrapping="Wrap"/>
+    </StackPanel>
+    <ScrollViewer Grid.Row="2" Margin="18,0" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Spacing="8">
+        <Border Padding="10" Background="{DynamicResource Brush.Contents}" CornerRadius="4">
+          <StackPanel Spacing="6">
+            <TextBlock x:Name="Stats" Classes="bold" TextWrapping="Wrap"/>
+            <SelectableTextBlock x:Name="Revisions" FontFamily="{DynamicResource Fonts.Monospace}" TextWrapping="Wrap"/>
+          </StackPanel>
+        </Border>
+        <TextBlock x:Name="RemoteHeading" Classes="bold"/>
+        <SelectableTextBlock x:Name="RemoteList" TextWrapping="Wrap"/>
+        <TextBlock x:Name="LocalHeading" Classes="bold"/>
+        <SelectableTextBlock x:Name="LocalList" TextWrapping="Wrap"/>
+        <TextBlock Text="{DynamicResource Text.Sync.Files}" Classes="bold"/>
+        <SelectableTextBlock x:Name="Paths" FontFamily="{DynamicResource Fonts.Monospace}" TextWrapping="Wrap"/>
+      </StackPanel>
+    </ScrollViewer>
+    <StackPanel Grid.Row="3" Margin="18,12" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="flat" Content="{DynamicResource Text.Cancel}" Click="CloseWindow"/>
+      <Button Classes="flat primary" x:Name="Proceed" Content="{DynamicResource Text.Sure}" Click="Confirm"/>
+    </StackPanel>
+  </Grid>
+</v:ChromelessWindow>

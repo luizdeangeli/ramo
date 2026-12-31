@@ -20,6 +20,29 @@ namespace SourceGit.Views
                 vm.SelectedLog = vm.Logs[0];
         }
 
+        private async void OnJournalAction(object sender, Avalonia.Interactivity.RoutedEventArgs e)
+        {
+            if (DataContext is not ViewModels.ViewLogs vm || sender is not Button button)
+                return;
+
+            button.IsEnabled = false;
+            try
+            {
+                var target = await vm.SelectAsync(button.Name == "CompareButton");
+                if (!IsVisible)
+                    return;
+
+                if (target is ViewModels.Compare compare)
+                    await this.ShowDialogAsync(compare);
+                else if (target is Models.Commit)
+                    Close();
+            }
+            finally
+            {
+                button.IsEnabled = true;
+            }
+        }
+
         private void OnLogContextRequested(object sender, ContextRequestedEventArgs e)
         {
             if (sender is not Grid { DataContext: ViewModels.CommandLog log } grid || DataContext is not ViewModels.ViewLogs vm)

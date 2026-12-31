@@ -46,7 +46,8 @@ fail() {
 export HOME="$WORK/home" XDG_RUNTIME_DIR="$WORK/runtime" LANG=C.UTF-8 GIT_CONFIG_NOSYSTEM=1
 mkdir -m 700 "$XDG_RUNTIME_DIR"
 unset XDG_CONFIG_HOME XDG_CACHE_HOME XDG_DATA_HOME XDG_STATE_HOME WAYLAND_DISPLAY
-repo="$WORK/repositorio-de-teste"
+repo_name='repositório de teste "com aspas"'
+repo="$WORK/$repo_name"
 mkdir -p "$HOME" "$repo"
 git -C "$repo" init -q -b main
 git -C "$repo" config user.name Teste
@@ -65,7 +66,12 @@ alive() { kill -0 "$pid" 2> /dev/null; }
 window=
 for _ in {1..120}; do
     alive || fail "o aplicativo fechou antes de mostrar a janela"
-    window=$(xdotool search --onlyvisible --name "^repositorio-de-teste - $NAME\$" 2> /dev/null | head -1 || true)
+    while IFS= read -r candidate; do
+        if [[ "$(xdotool getwindowname "$candidate" 2> /dev/null)" == "$repo_name - $NAME" ]]; then
+            window=$candidate
+            break
+        fi
+    done < <(xdotool search --onlyvisible --name " - $NAME\$" 2> /dev/null || true)
     [[ -z "$window" ]] || break
     sleep 0.5
 done

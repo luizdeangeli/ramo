@@ -445,6 +445,28 @@ namespace SourceGit.Views
             UpdateGitVersion();
         }
 
+        private async void OnDiagnoseAgent(object sender, RoutedEventArgs e)
+        {
+            if (AgentMenu.FindAgent() is not { } agent || sender is not Button button)
+                return;
+            button.IsEnabled = false;
+            try
+            {
+                var (version, missing) = await agent.DiagnoseAsync(System.Threading.CancellationToken.None);
+                var status = missing.Count == 0 ? App.Text("ReviewAI.DiagnoseReady") :
+                    App.Text("ReviewAI.DiagnoseMissing", string.Join(", ", missing));
+                await new Alert().ShowAsync(this, $"{version}\n\n{status}", missing.Count > 0);
+            }
+            catch (Exception)
+            {
+                await new Alert().ShowAsync(this, App.Text("ReviewAI.DiagnoseFailed"), true);
+            }
+            finally
+            {
+                button.IsEnabled = true;
+            }
+        }
+
         private void OnAddOpenAIService(object sender, RoutedEventArgs e)
         {
             var service = new AI.Service() { Name = "Unnamed Service" };

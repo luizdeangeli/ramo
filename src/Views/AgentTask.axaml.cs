@@ -41,6 +41,12 @@ namespace SourceGit.Views
                 await vm.ContinueAsync(true);
         }
 
+        private async void OnApprove(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is ViewModels.AgentTask vm)
+                await vm.ApproveAsync();
+        }
+
         private async void OnAgain(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
@@ -61,11 +67,11 @@ namespace SourceGit.Views
                 await this.CopyTextAsync(vm.Response);
         }
 
-        private void OnUse(object sender, RoutedEventArgs e)
+        private async void OnUse(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
-            (DataContext as ViewModels.AgentTask)?.Use();
-            Close();
+            if (DataContext is ViewModels.AgentTask vm && await vm.UseAsync())
+                Close();
         }
     }
 }

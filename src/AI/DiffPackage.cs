@@ -27,6 +27,13 @@ namespace SourceGit.AI
         public List<FileDiff> Files { get; } = [];
         public List<string> SensitiveFiles => Files.FindAll(x => x.IsSensitive).ConvertAll(x => x.Path);
 
+        public List<string> GetSensitiveDescriptions()
+        {
+            return Files.FindAll(file => file.IsSensitive).ConvertAll(file =>
+                $"{file.Path} · {App.Text(IsSensitivePath(file.Path) || IsSensitivePath(file.OldPath) ?
+                    "ReviewAI.SensitiveName" : "ReviewAI.SensitiveContent")}");
+        }
+
         public static DiffPackage Parse(string diff)
         {
             var package = new DiffPackage();

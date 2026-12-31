@@ -21,9 +21,19 @@ O projeto não tem vínculo com o SourceGit nem com a Atlassian. Sourcetree é m
 
 ## Instalar
 
-Os pacotes prontos ficam na página de [Releases](https://github.com/luizdeangeli/ramo/releases/latest). Foram testados no Ubuntu 26.04, em computadores de 64 bits (amd64). Outras versões do Ubuntu e o Debian podem funcionar, mas não foram testados.
+Os pacotes prontos ficam na página de [Releases](https://github.com/luizdeangeli/ramo/releases/latest). O `.deb` foi testado no Ubuntu 24.04 e 26.04 em computadores de 64 bits (amd64).
 
-### Pacote .deb (recomendado)
+### Instalar em um comando
+
+Use em Ubuntu `amd64` com `curl` e `python3` disponíveis.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/luizdeangeli/ramo/main/install.sh -o ramo-install.sh && bash ramo-install.sh
+```
+
+O script baixa o `.deb` da última release estável, confere o SHA-256 publicado no GitHub e usa o APT para instalar o pacote e suas dependências. Abra o **Ramo** pelo menu de aplicativos ou execute `ramo` no terminal. [Ver o código do instalador](install.sh)
+
+### Instalação manual pelo .deb
 
 1. Na página de [Releases](https://github.com/luizdeangeli/ramo/releases/latest), baixe o arquivo que termina em `_amd64.deb`.
 2. Abra o terminal na pasta do download e instale:
@@ -51,7 +61,7 @@ sudo apt install git-lfs git-flow
 
 ### Atualizar e remover
 
-Para atualizar, feche o Ramo, baixe o `.deb` novo e repita o comando de instalação. As preferências e a lista de repositórios são mantidas.
+Para atualizar, feche o Ramo e execute o instalador de novo ou instale o novo `.deb` manualmente. As preferências e a lista de repositórios são mantidas.
 
 O Ramo não se atualiza sozinho. Ao abrir, ele consulta no GitHub qual é a última release e, se houver uma mais nova, mostra o botão "Nova versão disponível", que leva à página de download. Nenhum dado seu é enviado além do próprio acesso. Para desligar a consulta, desmarque "Verificar atualizações na inicialização" em Ferramentas > Preferências.
 
@@ -71,6 +81,71 @@ chmod +x Ramo-*.AppImage
 ```
 
 Se ele não abrir por falta do FUSE, use `./Ramo-*.AppImage --appimage-extract-and-run`. O AppImage usa o Git e as bibliotecas do sistema (ICU, OpenSSL, X11 e fontconfig). Instale também o `libsecret-tools`, que o `.deb` já traz: sem ele, senhas e tokens não podem ser guardados no chaveiro.
+
+## Acompanhar vários repositórios
+
+Abra uma nova aba e escolha **Local**. A estrela coloca o projeto no início da lista de favoritos do espaço de trabalho ativo. Use **Só favoritos** para ocultar os demais. As pastas e subpastas da esquerda continuam compartilhadas entre os espaços. Com **Todos os repositórios** selecionado, Ctrl+F pesquisa por nome, pasta, caminho ou branch atual. Dois cliques abrem o projeto ou selecionam a aba já aberta.
+
+- **Alterações** conta arquivos alterados, incluindo arquivos novos. Durante um conflito, mostra quantos arquivos precisam de resolução. Se a leitura falhar, aparece **Indisponível** e o nome da última branch conhecida fica esmaecido.
+- **Sincronização** mostra quantos commits estão à frente (↑) ou atrás (↓) da referência local do upstream. **Sem upstream** indica que não há acompanhamento configurado. **Sem referência** indica que o Git não conseguiu calcular a distância. A abertura do painel e F5 consultam o estado local.
+- **Diagnóstico do repositório** no menu do botão direito explica problemas de acesso, configuração, autenticação no último fetch e operações pendentes. **Copiar** usa somente mensagens predefinidas, contadores e nomes de operações Git.
+
+### Fetch periódico opcional
+
+Em **Workspaces**, selecione o espaço, marque **Fetch dos favoritos no painel** e escolha o intervalo de 1 a 60 minutos. A opção vem desligada. Quando ativada, a primeira consulta espera o intervalo escolhido, por padrão 10 minutos. O painel local precisa estar visível. Projetos com abas abertas continuam usando a configuração de atualização dessas abas. Remotos com fetch automático desativado são ignorados.
+
+O painel atualiza até três projetos ao mesmo tempo, sem solicitar credenciais. O fetch atualiza as referências remotas sem integrar commits nem trocar de branch. Se a autenticação falhar, abra o projeto e faça um fetch manual.
+
+### Perfis de trabalho
+
+Em **Workspaces**, configure o nome e o e-mail Git do espaço. Você também pode escolher uma conta já cadastrada para abrir a página **Remoto** e indicar o caminho de uma chave SSH para um remoto específico, como `origin`. O token da conta continua no chaveiro. O perfil guarda apenas a referência da conta e o caminho da chave.
+
+Na página **Local**, use **Aplicar perfil de trabalho…** no menu do projeto. Confira a identidade efetiva atual, as mudanças da configuração Git e a chave do remoto antes de confirmar. A aplicação é feita um projeto por vez. Trocar de espaço apenas seleciona o perfil. A configuração local do Git é compartilhada pelas worktrees vinculadas ao mesmo repositório. Variáveis de ambiente e configurações específicas de worktree podem prevalecer sobre a identidade registrada no perfil. A conta do provedor seleciona a listagem na página **Remoto**. O Git continua usando sua própria configuração de autenticação.
+
+## Conferir um push ou pull
+
+Escolha as branches em **Push** ou **Pull** e clique em **Ver prévia…**. Os atalhos diretos também abrem a prévia. Confira o endereço, as duas revisões, os commits exclusivos de cada lado e as diferenças entre as pontas. A lista exibe até 20 commits por lado e 40 arquivos, com totais completos. Renomeações contam como remoção e adição. Em branches divergentes, a diferença entre as pontas pode ser diferente do resultado final do merge.
+
+- **Push de branches.** A prévia consulta o destino de envio, inclusive quando difere do endereço de leitura. Se selecionar várias branches, revise todas antes do envio. Cancelar durante a revisão não envia nenhuma delas. O push forçado usa a revisão remota conferida como condição. Se houver vários endereços de push no mesmo remoto, o Ramo interrompe a operação. O envio avulso de tags e de uma revisão pelo Histórico mantém os diálogos próprios.
+- **Pull.** Abrir a prévia baixa os objetos e atualiza a referência de acompanhamento da branch escolhida. Cancelar preserva a branch local, o stage e os arquivos. Confirmar integra a revisão exibida, mesmo que outra tenha chegado ao servidor enquanto a janela estava aberta. Em divergências, o Ramo consulta `git merge-tree` quando disponível. A previsão não considera edições locais nem antecipa conflitos de rebase.
+
+## Consultar Pull Requests e Merge Requests
+
+Abra **Repositório → Pull Requests e Merge Requests**. Escolha um remoto do GitHub ou GitLab e uma conta do mesmo provedor e servidor. O Ramo seleciona a conta do perfil quando ela corresponde ao remoto. Clique em **Atualizar** para consultar a lista. Use os filtros de estado e escolha uma proposta para ver a descrição, os patches e os comentários de cada trecho.
+
+No GitLab, a lista inclui projetos em subgrupos, um filtro para MRs integradas e a seção **Issues relacionadas**. No GitHub, o Ramo reconhece referências do próprio repositório como `Fixes #123` na descrição. Use **Abrir no navegador** para consultar a proposta quando a conta não tem acesso pela API ou quando o provedor não fornece o patch.
+
+### Acompanhar pipelines e logs
+
+Em **Detalhes**, abra **Pipelines** para consultar GitHub Actions ou GitLab CI para o SHA exibido. Escolha uma execução e uma tarefa para ver o estado, a duração e as etapas que o provedor disponibilizar. O botão **Ler log da falha** fica disponível nas tarefas que falharam.
+
+O Ramo mostra até 64 KiB do log, com um limite de 8 MiB de leitura por consulta, e mantém o trecho apenas durante a sessão. Use **Abrir no navegador** para execuções de outros serviços, logs que o provedor redireciona para um destino não reconhecido ou resultados de outro SHA.
+
+### Trazer uma revisão para uma branch local
+
+Em **Detalhes**, confira o identificador do commit, ajuste o nome sugerido e escolha **Criar branch local**. O Ramo busca a referência da proposta no repositório de destino, inclusive para propostas de forks. Se a referência apontar para outro commit, atualize os detalhes e revise novamente.
+
+A branch nova é criada sem checkout. A branch atual, o stage e os arquivos locais ficam preservados. O Git pode pedir credenciais para o fetch. Se a referência de uma proposta antiga tiver expirado, consulte-a pelo navegador.
+
+### Publicar uma proposta ou revisão
+
+Na mesma janela, use **Publicar…** com a conta e o projeto selecionados. Para criar uma proposta, informe branches já publicadas no mesmo repositório e confira seus SHAs. A geração de rascunho com IA requer esses commits disponíveis localmente. Revise o texto na janela e confirme a publicação.
+
+Para uma proposta existente, abra os detalhes e escolha comentar, aprovar ou, no GitHub, solicitar mudanças. O Ramo confere a conta e o SHA antes de publicar. Em caso de resposta incerta, verifique o resultado no provedor. Para criação, **Conferir revisões** consulta se a proposta apareceu. Para comentários e pareceres, use o navegador para verificar o resultado com segurança.
+
+## Recuperar um commit
+
+No Histórico (Ctrl+2), clique com o botão direito no commit e escolha **Recuperar em nova branch…**. Confira o identificador, escolha um nome livre e confirme. A nova branch aponta para esse commit. A branch em uso, os arquivos preparados e as edições locais continuam como estavam.
+
+Se o commit saiu do histórico após um reset ou amend, ative **Exibir commits perdidos** nas opções do histórico. O Git precisa ainda ter o commit. Esse recurso não recupera edições descartadas que nunca entraram em um commit.
+
+### Histórico de operações
+
+Em **Ações → Ver logs → Recuperação**, selecione uma operação para comparar o commit anterior com HEAD ou recuperá-lo em uma nova branch. **Incluir reflog do Git** acrescenta à consulta até 200 posições recentes de HEAD, inclusive as de operações feitas fora do Ramo. Essa consulta não copia o reflog para o histórico local.
+
+O registro vem ligado. Guarda o horário, a operação, a referência, os identificadores dos commits e o resultado em `ramo.operations.json` no diretório Git da cópia de trabalho. Abrange reset, exclusão de branches locais, amend do painel de commit e início de rebase. Um rebase que parou por conflito fica como parcial mesmo que seja resolvido depois. Uma interrupção pode deixar o resultado sem confirmação.
+
+O Ramo mantém até 200 operações e remove registros com mais de 30 dias ao consultar ou gravar o histórico. Desmarque **Registrar operações locais** para interromper a gravação. **Limpar histórico** remove os registros do Ramo e preserva o reflog do Git. O histórico não impede que o Git remova objetos expirados.
 
 ## Senhas e contas
 
@@ -95,9 +170,20 @@ Também é possível usar um serviço compatível com a API da OpenAI para a men
 
 Limites de cada pedido: 200 mil caracteres de alterações, até 60 mil por arquivo. No serviço com chave, também 20 rodadas e 10 minutos; nos agentes, 5 minutos.
 
+### Mais ações de IA
+
+- No menu dos arquivos alterados do **Status**, use **Sugerir grupos de commits**. Escolha um grupo para selecionar os arquivos e prepare o commit manualmente.
+- No editor de conflitos, selecione um trecho para explicar os dois lados ou pré-visualizar uma proposta. A base aparece na entrada quando o conflito usa marcadores diff3. Você pode aplicar o trecho ao editor, desfazer e decidir depois se quer salvar e preparar.
+- Ao comparar duas revisões, clique com o botão direito em um arquivo e escolha **Investigar regressão**. O Ramo lista candidatos do lado de destino do intervalo. Abra o diff ou peça análise do arquivo naquele commit.
+- Em **Preferências → IA**, **Verificar agente local** consulta a versão e a ajuda do executável.
+
+Os novos pedidos mostram o conteúdo e o executável de destino antes do envio. Depois da confirmação, o agente produz apenas texto. Etapas de preparo, salvamento e publicação exigem ações na interface.
+
 ## Acentos e métodos de entrada
 
 O Ramo só usa o ibus ou o fcitx quando o idioma do sistema é chinês, japonês, coreano ou vietnamita. Nos demais, eles atrapalham os acentos. Para usar um deles mesmo assim, abra o aplicativo com `AVALONIA_IM_MODULE=ibus ramo` (ou `fcitx`).
+
+A matriz de instalação, a integração opcional com Nautilus e o preparo do índice APT estão no [guia de distribuição](docs/INSTALACAO-LINUX.md).
 
 ## Compilar
 

@@ -646,7 +646,10 @@ namespace SourceGit.Views
         {
             if (DataContext is ViewModels.Repository repo)
             {
-                await this.ShowDialogAsync(new ViewModels.ViewLogs(repo));
+                var logs = new ViewModels.ViewLogs(repo);
+                await this.ShowDialogAsync(logs);
+                if (logs.RecoveryTarget != null && repo.CanCreatePopup())
+                    repo.ShowPopup(new ViewModels.RecoverCommit(repo, logs.RecoveryTarget));
                 e.Handled = true;
             }
         }

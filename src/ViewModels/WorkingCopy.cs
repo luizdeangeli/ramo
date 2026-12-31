@@ -898,9 +898,10 @@ namespace SourceGit.ViewModels
             }
 
             var log = _repo.CreateLog("Commit");
-            var succ = await new Commands.Commit(_repo.FullPath, _commitMessage, EnableSignOff, NoVerifyOnCommit, _useAmend, _resetAuthor)
-                    .Use(log)
-                    .RunAsync();
+            var operation = new Commands.Commit(_repo.FullPath, _commitMessage, EnableSignOff, NoVerifyOnCommit, _useAmend, _resetAuthor).Use(log);
+            var succ = _useAmend ?
+                await _repo.Journal.RunAsync(Models.OperationKind.Amend, operation, operation.RunAsync) :
+                await operation.RunAsync();
 
             log.Complete();
 

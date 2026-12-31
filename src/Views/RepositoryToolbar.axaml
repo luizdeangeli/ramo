@@ -13,6 +13,7 @@
     <StreamGeometry x:Key="Shell.Push">M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z M12,16.5 V8 M8.5,11.5 L12,8 L15.5,11.5</StreamGeometry>
     <StreamGeometry x:Key="Shell.FetchRing">M3,12 A9,9 0 1 1 21,12 A9,9 0 1 1 3,12 Z</StreamGeometry>
     <StreamGeometry x:Key="Shell.FetchArrow">M12,7.5 V16 M8.5,12.5 L12,16 L15.5,12.5</StreamGeometry>
+    <StreamGeometry x:Key="Shell.Refresh">M20,5 V10 H15 M4,19 V14 H9 M4,9 A8,8 0 0 1 18.5,6.5 L20,10 M20,15 A8,8 0 0 1 5.5,17.5 L4,14</StreamGeometry>
     <StreamGeometry x:Key="Shell.Branch">M4,5 A2,2 0 1 1 8,5 A2,2 0 1 1 4,5 ZM4,19 A2,2 0 1 1 8,19 A2,2 0 1 1 4,19 ZM16,7 A2,2 0 1 1 20,7 A2,2 0 1 1 16,7 Z M6,7 V17 M18,9 C18,14 6,11 6,17</StreamGeometry>
     <StreamGeometry x:Key="Shell.Merge">M4,5 A2,2 0 1 1 8,5 A2,2 0 1 1 4,5 ZM4,19 A2,2 0 1 1 8,19 A2,2 0 1 1 4,19 ZM16,17 A2,2 0 1 1 20,17 A2,2 0 1 1 16,17 Z M6,7 V17 M6,7 C6,13 18,9 18,15</StreamGeometry>
     <StreamGeometry x:Key="Shell.Stash">M3,5 V20 H21 V5 M10,9.5 A2,2 0 1 1 14,9.5 A2,2 0 1 1 10,9.5 ZM6.5,15 A2,2 0 1 1 10.5,15 A2,2 0 1 1 6.5,15 ZM13.5,15 A2,2 0 1 1 17.5,15 A2,2 0 1 1 13.5,15 Z</StreamGeometry>
@@ -122,6 +123,15 @@
             <Path Classes="tb_icon" Data="{StaticResource Shell.FetchArrow}"/>
           </Grid>
           <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Fetch}"/>
+        </StackPanel>
+      </Button>
+      <Button Classes="tb" Command="{Binding RefreshAll}" ToolTip.Tip="F5"
+              AutomationProperties.Name="{DynamicResource Text.PageTabBar.Tab.Refresh}">
+        <StackPanel>
+          <Grid Width="40" Height="26">
+            <Path Classes="tb_icon" Data="{StaticResource Shell.Refresh}"/>
+          </Grid>
+          <TextBlock Classes="tb_label" Text="{DynamicResource Text.PageTabBar.Tab.Refresh}"/>
         </StackPanel>
       </Button>
       <Border Width="18"/>

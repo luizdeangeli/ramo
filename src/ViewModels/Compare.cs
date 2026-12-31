@@ -44,6 +44,22 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _toName, value);
         }
 
+        public Repository Repository => _repo;
+
+        public async Task<List<Models.Commit>> FindRegressionCandidatesAsync(string path, System.Threading.CancellationToken token)
+        {
+            var left = BaseHead?.SHA;
+            var right = ToHead?.SHA;
+            if (!Models.OperationJournal.IsCommitId(left) || !Models.OperationJournal.IsCommitId(right))
+                return [];
+            var query = Commands.QueryCommits.OfPath(_repo.FullPath, $"{left}..{right}", path, 100);
+            query.CancellationToken = token;
+            var results = await query.GetResultAsync();
+            if (!string.IsNullOrEmpty(query.Error))
+                throw new InvalidOperationException(query.Error);
+            return results;
+        }
+
         public Models.Commit BaseHead
         {
             get => _baseHead;

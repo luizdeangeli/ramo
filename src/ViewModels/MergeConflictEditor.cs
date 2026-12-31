@@ -11,6 +11,69 @@ namespace SourceGit.ViewModels
 {
     public class MergeConflictEditor : ObservableObject
     {
+        public AgentTask CreateAgentTask(AI.CliAgent agent, bool resolve)
+        {
+            if (_selectedChunk == null || _selectedChunk.ConflictIndex < 0 || _selectedChunk.ConflictIndex >= _conflictRegions.Count)
+                return null;
+            var region = _conflictRegions[_selectedChunk.ConflictIndex];
+            if (region.IsResolved || !ContentMatches())
+                return null;
+
+            var name = AI.DiffPackage.IsSensitivePath(_filePath) ? ".env" : "conflict.txt";
+            var input = new StringBuilder($"diff --git a/{name} b/{name}\n--- a/{name}\n+++ b/{name}\n@@ -0,0 +1 @@\n");
+            void Append(string label, List<string> lines)
+            {
+                input.Append('+').AppendLine(label);
+                foreach (var line in lines)
+                    input.Append('+').AppendLine(line);
+            }
+
+            Append("OURS", region.OursContent);
+            Append(region.HasBase ? "BASE" : "BASE UNAVAILABLE", region.BaseContent);
+            Append("THEIRS", region.TheirsContent);
+            if (input.Length > AI.DiffPackage.MaxCharsPerFile)
+                return null;
+
+            return AgentTask.ExplainConflict(_repo, agent, input.ToString(), resolve, text =>
+            {
+                if (region.IsResolved || !ContentMatches())
+                {
+                    Error = App.Text("ReviewAI.Outdated");
+                    return;
+                }
+                var solution = text.EndsWith('\n') ? text[..^1] : text;
+                var lines = solution.Length == 0 ? new List<string>() : new List<string>(solution.Split('\n'));
+                if (lines.Count > region.EndLineInOriginal - region.StartLineInOriginal + 1)
+                {
+                    Error = App.Text("ReviewAI.TooManyLines");
+                    return;
+                }
+                if (region.StartMarker.EndsWith('\r'))
+                {
+                    for (var i = 0; i < lines.Count; i++)
+                        lines[i] += "\r";
+                }
+                region.Suggestion = lines;
+                region.ResolutionType = Models.ConflictResolution.UseSuggestion;
+                region.IsResolved = true;
+                RefreshDisplayData();
+            });
+        }
+
+        private bool ContentMatches()
+        {
+            try
+            {
+                var file = Path.Combine(_repo.FullPath, _filePath);
+                return File.Exists(file) && !File.GetAttributes(file).HasFlag(FileAttributes.ReparsePoint) &&
+                    File.ReadAllText(file) == _originalContent;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
+        }
+
         public string FilePath
         {
             get => _filePath;
@@ -135,6 +198,7 @@ namespace SourceGit.ViewModels
 
             region.IsResolved = resolution != Models.ConflictResolution.None;
             region.ResolutionType = resolution;
+            region.Suggestion = null;
             RefreshDisplayData();
         }
 
@@ -176,6 +240,11 @@ namespace SourceGit.ViewModels
                     foreach (var l in r.TheirsContent)
                         builder.Append(l).Append('\n');
                 }
+                else if (r.ResolutionType == Models.ConflictResolution.UseSuggestion)
+                {
+                    foreach (var line in r.Suggestion)
+                        builder.Append(line).Append('\n');
+                }
                 else if (r.ResolutionType == Models.ConflictResolution.UseBothTheirsFirst)
                 {
                     foreach (var l in r.TheirsContent)
@@ -196,17 +265,21 @@ namespace SourceGit.ViewModels
 
             try
             {
-                // Write merged content to file
+                if (!ContentMatches())
+                {
+                    Error = App.Text("ReviewAI.Outdated");
+                    return false;
+                }
                 var fullPath = Path.Combine(_repo.FullPath, _filePath);
                 await File.WriteAllTextAsync(fullPath, builder.ToString());
 
                 // Stage the file
-                await Commands.PathspecFile.UseAsync(
+                var staged = await Commands.PathspecFile.UseAsync(
                     [_filePath],
                     file => new Commands.Add(_repo.FullPath, file).ExecAsync());
 
                 _repo.MarkWorkingCopyDirtyManually();
-                return true;
+                return staged;
             }
             catch (Exception ex)
             {
@@ -266,9 +339,16 @@ namespace SourceGit.ViewModels
                     // Skip diff3 base section if present
                     if (i < lines.Length && lines[i].StartsWith("|||||||", StringComparison.Ordinal))
                     {
+                        region.HasBase = true;
+                        oursLines.Add(new());
+                        theirsLines.Add(new());
                         i++;
                         while (i < lines.Length && !lines[i].StartsWith("=======", StringComparison.Ordinal))
-                            i++;
+                        {
+                            region.BaseContent.Add(lines[i++]);
+                            oursLines.Add(new());
+                            theirsLines.Add(new());
+                        }
                     }
 
                     // Capture separator marker
@@ -402,6 +482,12 @@ namespace SourceGit.ViewModels
                                 resultLines.Add(new(Models.ConflictLineType.Theirs, currentRegion.TheirsContent[i], resultLineNumber));
                                 resultLineNumber++;
                             }
+                        }
+
+                        else if (resolveType == Models.ConflictResolution.UseSuggestion)
+                        {
+                            foreach (var line in currentRegion.Suggestion)
+                                resultLines.Add(new(Models.ConflictLineType.Common, line, resultLineNumber++));
                         }
 
                         // Pad with empty lines to match Mine/Theirs panel height

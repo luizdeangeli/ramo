@@ -101,6 +101,18 @@
       </Grid>
     </Border>
 
+    <Border Grid.Row="3" Margin="8" Padding="12" Background="{DynamicResource Brush.Contents}"
+            IsVisible="{Binding ProposedPrompt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+        <TextBlock Classes="bold" Text="{Binding Destination}"/>
+        <ScrollViewer Grid.Row="1">
+          <SelectableTextBlock Text="{Binding ProposedPrompt}" TextWrapping="Wrap"/>
+        </ScrollViewer>
+        <Button Grid.Row="2" Classes="flat primary" HorizontalAlignment="Right"
+                Content="{DynamicResource Text.ReviewAI.Send}" Click="OnApprove"/>
+      </Grid>
+    </Border>
+
     <!-- Options -->
     <Grid Grid.Row="4" Margin="12,0,8,8" ColumnDefinitions="*,Auto,Auto,Auto,Auto">
       <TextBlock Grid.Column="0"
@@ -131,13 +143,18 @@
               IsEnabled="{Binding Response, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
               Click="OnCopy"/>
 
-      <Button Grid.Column="4"
-              Classes="flat primary"
+      <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6">
+        <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup, Mode=TwoWay}" MaxWidth="200"
+                  AutomationProperties.Name="{DynamicResource Text.ReviewAI.SelectGroup}"
+                  PlaceholderText="{DynamicResource Text.ReviewAI.SelectGroup}"
+                  IsVisible="{Binding Groups.Count, Converter={x:Static c:IntConverters.IsGreaterThanZero}}"/>
+        <Button Classes="flat primary"
               Height="28" Margin="8,0,0,0" Padding="12,0"
-              Content="{DynamicResource Text.AIAgent.Use}"
-              IsVisible="{Binding IsCommitMessage}"
+              Content="{Binding UseLabel}"
+              IsVisible="{Binding CanUseResponse}"
               IsEnabled="{Binding Response, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
               Click="OnUse"/>
+      </StackPanel>
     </Grid>
   </Grid>
 </v:ChromelessWindow>

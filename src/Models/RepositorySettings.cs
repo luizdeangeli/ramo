@@ -63,33 +63,36 @@ namespace SourceGit.Models
         {
             var fileInfo = new FileInfo(Path.Combine(gitCommonDir, "sourcegit.settings"));
             var fullpath = fileInfo.FullName;
-            if (_cache.TryGetValue(fullpath, out var setting))
+            lock (_cache)
+            {
+                if (_cache.TryGetValue(fullpath, out var setting))
+                    return setting;
+
+                if (!File.Exists(fullpath))
+                {
+                    setting = new();
+                }
+                else
+                {
+                    try
+                    {
+                        using var stream = File.OpenRead(fullpath);
+                        setting = JsonSerializer.Deserialize(stream, JsonCodeGen.Default.RepositorySettings) ?? throw new JsonException();
+                    }
+                    catch
+                    {
+                        setting = new() { _canSave = SettingsFile.Preserve(fullpath) };
+                    }
+                }
+
+                // Serialize setting again to make sure there are no unnecessary whitespaces.
+                // It must be done before the settings are handed over. Otherwise, a change made right away would look like already saved.
+                setting._orgHash = HashContent(JsonSerializer.Serialize(setting, JsonCodeGen.Default.RepositorySettings));
+
+                setting._file = fullpath;
+                _cache.Add(fullpath, setting);
                 return setting;
-
-            if (!File.Exists(fullpath))
-            {
-                setting = new();
             }
-            else
-            {
-                try
-                {
-                    using var stream = File.OpenRead(fullpath);
-                    setting = JsonSerializer.Deserialize(stream, JsonCodeGen.Default.RepositorySettings) ?? throw new JsonException();
-                }
-                catch
-                {
-                    setting = new() { _canSave = SettingsFile.Preserve(fullpath) };
-                }
-            }
-
-            // Serialize setting again to make sure there are no unnecessary whitespaces.
-            // It must be done before the settings are handed over. Otherwise, a change made right away would look like already saved.
-            setting._orgHash = HashContent(JsonSerializer.Serialize(setting, JsonCodeGen.Default.RepositorySettings));
-
-            setting._file = fullpath;
-            _cache.Add(fullpath, setting);
-            return setting;
         }
 
         public void Save()
@@ -146,7 +149,7 @@ namespace SourceGit.Models
             return Convert.ToHexStringLower(hash);
         }
 
-        private static Dictionary<string, RepositorySettings> _cache = new();
+        private static readonly Dictionary<string, RepositorySettings> _cache = new();
         private string _file = string.Empty;
         private bool _canSave = true;
         private string _orgHash = string.Empty;

@@ -89,7 +89,10 @@ namespace SourceGit.ViewModels
                 var test = new Commands.QueryRepositoryRootPath(repo).GetResult();
                 if (test.IsSuccess && !string.IsNullOrEmpty(test.StdOut))
                 {
-                    var node = Preferences.Instance.FindOrAddNodeByRepositoryPath(test.StdOut.Trim(), null, false);
+                    var root = test.StdOut.EndsWith(Environment.NewLine, StringComparison.Ordinal)
+                        ? test.StdOut[..^Environment.NewLine.Length]
+                        : test.StdOut.TrimEnd('\n');
+                    var node = Preferences.Instance.FindOrAddNodeByRepositoryPath(root, null, false);
                     Welcome.Instance.Refresh();
                     OpenRepositoryInTab(node, null);
                     return true;

@@ -30,15 +30,18 @@ namespace SourceGit.ViewModels
 
         public override async Task<bool> Sure()
         {
+            var mode = SelectedMode.Arg;
+            if (mode == "--hard" && !await App.AskConfirmAsync(App.Text("Journal.Hard")))
+                return false;
+
             using var lockWatcher = _repo.LockWatcher();
             ProgressDescription = $"Reset current branch to {To.SHA} ...";
 
             var log = _repo.CreateLog($"Reset HEAD to '{To.SHA}'");
             Use(log);
 
-            var succ = await new Commands.Reset(_repo.FullPath, To.SHA, SelectedMode.Arg)
-                .Use(log)
-                .ExecAsync();
+            var operation = new Commands.Reset(_repo.FullPath, To.SHA, mode).Use(log);
+            var succ = await _repo.Journal.RunAsync(Models.OperationKind.Reset, operation, operation.ExecAsync);
 
             await _repo.AutoUpdateSubmodulesAsync(log);
 

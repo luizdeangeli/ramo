@@ -87,10 +87,26 @@ namespace SourceGit.ViewModels
 
         public void Activate()
         {
-            if (_selectedAccount == null && Accounts.Count > 0)
+            var key = Preferences.Instance.GetActiveWorkspace().HostingAccountKey;
+            if (!string.IsNullOrEmpty(key))
+            {
+                SelectedAccount = FindProfileAccount(Accounts, key);
+            }
+            else if (_selectedAccount == null && Accounts.Count > 0)
+            {
                 SelectedAccount = Accounts[0];
-            else
-                RefreshVisible();
+            }
+            RefreshVisible();
+        }
+
+        public static Models.HostingAccount FindProfileAccount(IEnumerable<Models.HostingAccount> accounts, string key)
+        {
+            foreach (var account in accounts)
+            {
+                if (account.GetProfileKey() == key)
+                    return account;
+            }
+            return null;
         }
 
         public Task RefreshAsync()
@@ -117,7 +133,10 @@ namespace SourceGit.ViewModels
             Preferences.Instance.Save();
 
             if (isSelected)
-                SelectedAccount = Accounts.Count > 0 ? Accounts[0] : null;
+            {
+                SelectedAccount = null;
+                Activate();
+            }
 
             try
             {

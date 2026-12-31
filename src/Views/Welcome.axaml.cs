@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Avalonia;
@@ -95,12 +96,72 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        private CancellationTokenSource _panelLifetime;
+
         protected override async void OnLoaded(RoutedEventArgs e)
         {
             base.OnLoaded(e);
             SearchBox.Focus(NavigationMethod.Directional);
-            if (ViewModels.Preferences.Instance.CheckRepositoryStatusOnWelcome)
-                await ViewModels.Welcome.Instance.UpdateStatusAsync(false, ViewModels.Welcome.Instance.StatusCheckCancellationToken);
+            var welcome = ViewModels.Welcome.Instance;
+            var pref = ViewModels.Preferences.Instance;
+            var workspace = pref.GetActiveWorkspace();
+            welcome.Refresh();
+
+            using var lifetime = new CancellationTokenSource();
+            _panelLifetime = lifetime;
+            try
+            {
+                if (pref.CheckRepositoryStatusOnWelcome)
+                {
+                    using var check = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token, welcome.StatusCheckCancellationToken);
+                    await welcome.UpdateStatusAsync(false, check.Token);
+                }
+
+                var last = DateTime.UtcNow;
+                using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5));
+                while (await timer.WaitForNextTickAsync(lifetime.Token))
+                {
+                    if (!workspace.IsActive)
+                        break;
+                    if (!workspace.FetchFavorites || welcome.IsRemotePage || !IsEffectivelyVisible)
+                    {
+                        last = DateTime.UtcNow;
+                        continue;
+                    }
+
+                    if ((DateTime.UtcNow - last).TotalMinutes < Math.Clamp(workspace.FavoriteFetchMinutes, 1, 60))
+                        continue;
+
+                    await ViewModels.PanelRefresh.RunAsync(pref.RepositoryNodes, true, lifetime.Token, node =>
+                        workspace.IsActive && workspace.FetchFavorites && workspace.FavoriteRepositories.Contains(node.Id) &&
+                        !workspace.Repositories.Contains(node.Id));
+                    if (!lifetime.IsCancellationRequested && !string.IsNullOrWhiteSpace(welcome.SearchFilter))
+                        welcome.Refresh();
+                    last = DateTime.UtcNow;
+                }
+            }
+            catch (OperationCanceledException) when (lifetime.IsCancellationRequested)
+            {
+                // The panel was closed.
+            }
+            finally
+            {
+                if (_panelLifetime == lifetime)
+                    _panelLifetime = null;
+            }
+        }
+
+        protected override void OnUnloaded(RoutedEventArgs e)
+        {
+            _panelLifetime?.Cancel();
+            base.OnUnloaded(e);
+        }
+
+        private void OnToggleFavorite(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button { DataContext: ViewModels.RepositoryNode node })
+                ViewModels.Welcome.Instance.ToggleFavorite(node);
+            e.Handled = true;
         }
 
         protected override void OnKeyDown(KeyEventArgs e)
@@ -175,7 +236,7 @@ namespace SourceGit.Views
         private async void OnRefreshClicked(object sender, RoutedEventArgs e)
         {
             e.Handled = true;
-            await ViewModels.Welcome.Instance.UpdateStatusAsync(true, null);
+            await ViewModels.Welcome.Instance.UpdateStatusAsync(true, _panelLifetime?.Token);
         }
 
         private void OnToggleStatusCheckClicked(object sender, RoutedEventArgs e)
@@ -191,12 +252,75 @@ namespace SourceGit.Views
             {
                 var menu = new ContextMenu();
 
+                if (node.IsRepository)
+                {
+                    var diagnose = new MenuItem { Header = App.Text("Panel.Diagnose") };
+                    diagnose.Click += async (_, e) =>
+                    {
+                        e.Handled = true;
+                        var configured = ViewModels.Preferences.Instance.IsGitConfigured();
+                        if (configured)
+                            await node.UpdateStatusAsync(true, _panelLifetime?.Token);
+                        if (TopLevel.GetTopLevel(this) is not Window owner)
+                            return;
+
+                        var result = node.Diagnose(configured);
+                        var dialog = new PanelDiagnosis();
+                        dialog.SetReport(result);
+                        if (!await dialog.ShowDialog<bool>(owner))
+                            return;
+
+                        if (result.Action == Models.PanelAction.Preferences)
+                            App.OpenPreferencesCommand.Execute(null);
+                        else if (result.Action == Models.PanelAction.Locate)
+                            ViewModels.Welcome.Instance.OpenLocalRepository();
+                        else
+                            node.Open();
+                    };
+                    menu.Items.Add(diagnose);
+                    var apply = new MenuItem { Header = App.Text("WorkProfile.Apply") };
+                    apply.Click += async (_, e) =>
+                    {
+                        e.Handled = true;
+                        var workspace = ViewModels.Preferences.Instance.GetActiveWorkspace();
+                        var command = new Commands.ApplyWorkProfile(node.Id, workspace.GitName, workspace.GitEmail, workspace.SSHRemote, workspace.SSHKeyPath);
+                        try
+                        {
+                            var preview = await command.PreviewAsync();
+                            if (preview == null)
+                            {
+                                Models.Notification.Send(null, App.Text("WorkProfile.Invalid"), true);
+                                return;
+                            }
+                            if (!await App.AskConfirmAsync($"{node.Name}\n\n{preview}"))
+                                return;
+
+                            var applied = await command.ApplyAsync();
+                            if (applied && App.GetLauncher() is { } launcher)
+                            {
+                                foreach (var page in launcher.Pages)
+                                {
+                                    if (page.Data is ViewModels.Repository repository && repository.FullPath == node.Id)
+                                        repository.RefreshBranches();
+                                }
+                            }
+                            Models.Notification.Send(null, App.Text(applied ? "WorkProfile.Applied" : "WorkProfile.Failed"), !applied);
+                        }
+                        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                        {
+                            Models.Notification.Send(null, App.Text("WorkProfile.Failed"), true);
+                        }
+                    };
+                    menu.Items.Add(apply);
+                }
+
                 var refreshStatus = new MenuItem();
                 refreshStatus.Header = App.Text("Welcome.RefreshStatus");
                 refreshStatus.Icon = this.CreateMenuIcon("Icons.Loading");
                 refreshStatus.Click += async (_, e) =>
                 {
-                    await node.UpdateStatusAsync(true, null);
+                    await node.UpdateStatusAsync(true, _panelLifetime?.Token);
+                    ViewModels.Welcome.Instance.Refresh();
                     e.Handled = true;
                 };
 

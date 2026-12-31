@@ -60,6 +60,8 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _sensitiveFiles, value);
         }
 
+        public List<string> SensitiveDescriptions { get; private set; } = [];
+
         public string Destination
         {
             get => App.Text("AIAgent.Sensitive.Destination", _service.Name, _service.Server);
@@ -121,6 +123,8 @@ namespace SourceGit.ViewModels
                 {
                     _askedContent = content;
                     OnPropertyChanged(nameof(Destination));
+                    SensitiveDescriptions = package.GetSensitiveDescriptions();
+                    OnPropertyChanged(nameof(SensitiveDescriptions));
                     SensitiveFiles = sensitive;
                     IsGenerating = false;
                     return;

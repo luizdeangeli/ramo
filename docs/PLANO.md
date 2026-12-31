@@ -11,11 +11,12 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 | Entrega | Itens | Esforço | Situação |
 |---|---|---|---|
 | **A. Proteger o trabalho local** | 1 a 4 | M | Publicada na revisão 8, com correções na 10 |
-| **B. Credenciais** | 5 e 6 | M | Em pré-release na revisão 9, com correções na 10 |
-| **C. IA** | 7 e 8 | M | Em pré-release na revisão 9, com correções na 10 |
-| **D. Falhas, cancelamento e stash** | 9 a 12 | M | Em pré-release na revisão 9, com correções na 10 |
+| **B. Credenciais** | 5 e 6 | M | Em pré-release na revisão 10 |
+| **C. IA** | 7 e 8 | M | Em pré-release na revisão 10 |
+| **D. Falhas, cancelamento e stash** | 9 a 12 | M | Em pré-release na revisão 10 |
 | **E. Pacotes e publicação** | 13 e 14 | M | Implementada, falta promover uma pré-release |
-| **F. Evolução** | 15 a 20 | P/M | Depois da estabilização |
+| **F. Evolução** | 15 a 20 | P/M | Diagnóstico, integração Linux e traduções conferidos. Ensaios com contas reais, uso cotidiano e atualização do SourceGit seguem abertos |
+| **G a K. Novos recursos** | 21 a 40 | Por PR | Implementação local na revisão 11. Validação externa e ativação do canal APT seguem abertas |
 
 ## A. Proteger o trabalho local
 
@@ -25,13 +26,13 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 - [x] **4. Falha de leitura não parece repositório limpo.** A última lista conhecida é mantida, com um aviso. A barra de status mostra "Estado não lido", e não "Nada para o commit". O mesmo vale para o histórico, que antes aparecia vazio.
 - [x] Publicar a revisão 8, com notas em `docs/releases/ramo-2026.26-8.md`.
 
-Limites conhecidos: o item 3 compara tamanho e data do arquivo, e recusa nomes fora de UTF-8. O reset pelo menu do histórico, no modo "Hard", segue o comportamento do Git e não usa a lixeira. O descarte de trechos no diff não pede confirmação. O item 4 avisa, mas não bloqueia ações na lista desatualizada. A busca no histórico e o blame ainda aparecem vazios se a leitura falhar.
+Limites conhecidos: o item 3 compara tamanho e data do arquivo, e recusa nomes fora de UTF-8. O reset pelo menu do histórico, no modo "Hard", segue o comportamento do Git e não usa a lixeira. O reset hard e o descarte pelo botão de trecho no diff pedem confirmação. O item 4 avisa, mas não bloqueia ações na lista desatualizada. A busca no histórico e o blame ainda aparecem vazios se a leitura falhar.
 
 ## B. Credenciais
 
 - [x] **5. URLs com senha ou token.** São recusadas ao clonar e ao criar ou editar remotos e submódulos. Nos remotos que já existem, há um aviso ao abrir o repositório, e a edição do remoto oferece mover a senha para o chaveiro. Isso inclui senhas com espaço, aspas, `/`, `?` ou `#`. A URL só muda depois que o Git confirma que a senha foi guardada em um lugar definitivo: o `cache`, que a esquece em minutos, não conta.
 - [x] **6. Chaveiro sem travar a janela.** As chaves de API são lidas e gravadas fora da interface, com prazo de 60 segundos. O salvamento relê o valor; se ele não conferir ou o chaveiro der erro, a edição continua aberta e o valor anterior é reposto. Sem chaveiro, a chave não é mais descartada em silêncio. Uma chave digitada no lugar do nome da variável de ambiente é recusada, em vez de ir para o arquivo de configuração. O ajudante de senhas do Git também desiste depois de 60 segundos.
-- [ ] Publicar junto com a próxima revisão e conferir com o chaveiro real do Ubuntu.
+- [x] Conferir a revisão 11 com o chaveiro do Ubuntu. A tela de contas validou um token fictício em um servidor local, salvou-o no GNOME Keyring isolado e o reutilizou na listagem de repositórios. O token ficou fora das preferências JSON. Gravação, leitura e remoção de credencial Git e tokens fictícios dos três provedores também foram conferidas.
 
 Limites conhecidos: uma senha com `/`, `?` ou `#` que começa só com números antes desse caractere parece uma porta e não é reconhecida. Se ela também tiver `@`, é recusada, mas não é movida. A senha em uma URL exclusiva de push gera o aviso, mas não é movida; o Git a pede de novo. Argumentos extras digitados no clone não são verificados, mas os cabeçalhos de autorização são ocultados no registro.
 
@@ -42,7 +43,7 @@ Limites conhecidos: uma senha com `/`, `?` ou `#` que começa só com números a
 - [x] **8. Limites e cancelamento.** Limitar rodadas e volume lido, e cancelar também a consulta de modelos e os processos.
   *Aceite:* cada limite interrompe o trabalho, e nada continua em segundo plano após o cancelamento.
 - [x] Limites da tabela abaixo aprovados pelo dono do projeto.
-- [ ] Publicar junto com a próxima revisão e conferir com um agente real.
+- [x] O Codex CLI 0.180.0 autenticado pelo ChatGPT respondeu ao marcador de uma requisição sintética executada pela integração do Ramo. O ensaio usou somente o texto de teste.
 
 | Limite | Valor | Ao atingir |
 |---|---|---|
@@ -60,7 +61,7 @@ Limites conhecidos: servidores de IA em outro computador da rede local também p
 - [x] **10. Cancelamento não é sucesso.** Os comandos distinguem concluído, falhou e cancelado. Cancelar encerra o Git e os processos filhos, com até 10 segundos para ele remover os arquivos de trava. Se um pull cancelado deixar arquivos pela metade, um aviso diz quais. As leituras do histórico, da busca, do blame e dos detalhes do commit também são encerradas.
 - [x] **11. Resultado remoto incerto.** A exclusão de branches mostra o que foi e o que não foi excluído, com o motivo. Se o remoto não responder, nada é excluído. Um branch remoto só é excluído se ainda estiver no commit que o Ramo conhece. Todo envio forçado exige que o destino esteja no commit mostrado na janela ou, se for um branch novo, que ele ainda não exista. Depois de um push cancelado ou interrompido, o Ramo consulta o remoto e diz se chegou, se não chegou ou se não foi possível confirmar.
 - [x] **12. Configurações ilegíveis.** O arquivo original é copiado antes de qualquer gravação, com aviso. Se a cópia falhar, nada é gravado sobre ele. A cópia não se repete a cada abertura, e só o dono do arquivo pode lê-la. Vale para as preferências, a lista de chaves de API e as configurações do repositório.
-- [ ] Publicar junto com a próxima revisão.
+- [x] Publicar na pré-release 10.
 
 Limites conhecidos: a consulta depois do push não pede senha, então sem senha guardada o resultado é "não confirmado", assim como o das tags enviadas junto. O estado da interface de cada repositório (filtros e últimas mensagens) ainda volta ao inicial se o arquivo estiver ilegível. As leituras de branches, tags e stashes, que são curtas, terminam sozinhas após o cancelamento. O aviso do pull cancelado não inclui arquivos ignorados pelo `.gitignore` nem submódulos.
 
@@ -69,18 +70,20 @@ Limites conhecidos: a consulta depois do push não pede senha, então sem senha 
 - [x] **13. Provar que os pacotes abrem.** A cada PR e envio à `main`, o workflow abre o `.deb` instalado e o AppImage em uma tela virtual, com um repositório descartável. Reprova se a janela não aparecer com o repositório aberto, se ela estiver em branco, se não mostrar o branch e os commits, se mostrar um erro ou se o aplicativo fechar. O próprio teste é conferido com um Git que falha de propósito. As imagens das telas ficam nos artefatos da execução.
 - [x] **14. Pré-release com promoção manual.** A tag publica uma pré-release, que o aviso de atualização não anuncia. Depois da conferência em um Ubuntu real, a promoção é feita na página da release (ver "Publicar uma versão" no `README.md`).
 - [x] Publicar a revisão 9 como primeira pré-release.
-- [ ] Publicar a revisão 10 como pré-release, com notas em `docs/releases/ramo-2026.26-10.md`, conferir em um Ubuntu real e promover. A 9 não deve ser promovida.
+- [x] Publicar a revisão 10 como pré-release em 27 de dezembro de 2026.
+- [ ] Conferir a revisão escolhida em um Ubuntu real e promover. A revisão estável publicada ainda é a 8. A revisão 11 foi preparada localmente.
 
 Limites conhecidos: a conferência automática usa o Ubuntu do GitHub Actions, sem área de trabalho, sem Wayland e sem chaveiro. A tag da revisão 8 aponta para um commit anterior a esta entrega, então ela é publicada direto como versão final.
 
 ## F. Evolução
 
-- [ ] **15. Contas reais** no GitHub, GitLab e Bitbucket. Os testes atuais usam servidores simulados.
-- [ ] **16. Atualizações do SourceGit.** Registrar as diferenças intencionais e testar uma atualização em PR isolado.
-- [ ] **17. Uso cotidiano.** Validar os comportamentos marcados "a confirmar" na [especificação de layout](ESPECIFICACAO-LAYOUT.md), os atalhos e o leitor de tela. Todo botão já tem um nome, mas o Avalonia 11 não os expõe aos leitores de tela do Linux.
-- [ ] **18. Diagnóstico da IA.** Testar a compatibilidade do agente sem enviar código e explicar por que um arquivo foi apontado.
-- [ ] **19. Integração com o Linux.** Editor e chave SSH em caminhos com espaços, acentos e aspas. Corrigido e coberto por testes; falta conferir com uma chave real.
-- [ ] **20. Traduções.** Os textos novos existem em português e inglês. Definir quais dos demais idiomas serão mantidos.
+- [ ] **15. Contas reais** no GitHub, GitLab e Bitbucket. O cliente do Ramo autenticou com uma conta do GitHub e leu dados de repositórios públicos. GitLab e Bitbucket ainda precisam de contas de teste.
+- [ ] **16. Atualizações do SourceGit.** Diferenças e ensaio de integração registrados em [SOURCEGIT.md](SOURCEGIT.md). A tag estável consultada já é ancestral do Ramo. A ponta de desenvolvimento gerou conflitos no ensaio. O PR isolado fica para a próxima atualização estável.
+- [ ] **17. Uso cotidiano.** Validar os comportamentos marcados "a confirmar" na [especificação de layout](ESPECIFICACAO-LAYOUT.md) e os atalhos. No ensaio de acessibilidade do Ubuntu 26.04, o barramento AT-SPI identificou um diálogo GTK de controle. A janela do Ramo com Avalonia 11.3.22 ficou fora do barramento, então o ensaio de leitor de tela continua aberto.
+  *Ensaio de migração:* o Avalonia 12 oferece AT-SPI no backend X11. Em uma cópia descartável, o Avalonia 12.2.2 encontrou incompatibilidades de foco e rolagem com a revisão de AvaloniaEdit usada pelo Ramo. Uma migração precisa atualizar também o editor e validar os diffs, o foco pelo teclado e a leitura no AT-SPI antes da distribuição. [Guia de Linux do Avalonia](https://docs.avaloniaui.net/docs/platform-specific-guides/linux) · [Mudanças do Avalonia 12](https://docs.avaloniaui.net/docs/avalonia12-breaking-changes)
+- [x] **18. Diagnóstico da IA.** Preferências consulta versão e opções locais do agente. A revisão de arquivos sensíveis informa se o motivo foi o caminho ou o conteúdo.
+- [x] **19. Integração com o Linux.** Testes do Ramo cobrem os argumentos do editor e do SSH. Um fetch em Ubuntu 26.04 com OpenSSH em loopback confirmou o uso de uma chave descartável em caminho com espaços, acentos e aspas.
+- [x] **20. Traduções.** Português e inglês recebem os textos próprios do Ramo. Os demais idiomas continuam disponíveis com os textos herdados do SourceGit.
 
 **Fora do plano por enquanto:** troca de nome, novos provedores, OAuth, outros pacotes e plataformas, compilação nativa como padrão e reformulação visual.
 
@@ -94,3 +97,89 @@ Limites conhecidos: a conferência automática usa o Ubuntu do GitHub Actions, s
 | Arquivos ignorados | Só com a opção própria marcada, e apagados de vez |
 
 **Dependem do dono do projeto:** publicar cada revisão e promovê-la a estável e liberar contas de teste (15).
+
+## Sequência de implementação
+
+Os marcos 1.1 a 1.5 indicam ordem de trabalho. As versões publicadas continuam usando `ramo-<VERSION>-<revisão>`. Cada caixa abaixo corresponde a um PR. Nos projetos grandes, abrir um PR por etapa ou provedor, mantendo a caixa aberta até cumprir o aceite completo.
+
+| Marco | Resultado para quem usa | Dependências |
+|---|---|---|
+| Estável | Instalar e atualizar a partir da versão anterior sem perder preferências | Fechar B a E na revisão 10 ou sucessora corrigida. Conferir no Ubuntu 26.04, incluindo chaveiro e agente. Promoção manual pelo dono |
+| [1.1](#g-11-recuperação-e-sincronização) | Encontrar trabalho anterior e entender o impacto de pull e push | Estável. Começar pelo 21. Fazer 16 e 17 durante o marco |
+| [1.2](#h-12-vários-repositórios) | Acompanhar projetos e separar identidades | 21 e 25. Preparar o 15 em paralelo |
+| [1.3](#i-13-revisão-e-integração-contínua) | Revisar mudanças e acompanhar verificações | 15 por provedor e 29 para seleção de conta |
+| [1.4](#j-14-assistência-por-ia) | Receber sugestões verificáveis sem alteração automática | 18 e C. Só a descrição de PR depende do 33 |
+| [1.5](#k-15-ubuntu-e-atualizações) | Abrir projetos pelo gerenciador de arquivos e atualizar pelo sistema | 19 e E. Validar distribuição antes de automatizar |
+
+### Regras de entrega
+
+- Manter o layout e a arquitetura atuais. Separar consultas Git, estado da tela e apresentação em `Commands`, `ViewModels` e `Views`. Registrar no item 16 as extensões do Ramo e automatizar um relatório periódico de mudanças do SourceGit desde a última integração, sem merge automático.
+- Todo PR inclui cenário de sucesso, falha e cancelamento quando aplicável. Usar `GitSandbox`, remotos locais descartáveis e `FakeHostingServer`. Rodar `dotnet test tests/Ramo.Tests`, verificar formatação dos dois projetos e exigir o workflow de pacotes verde antes de publicar.
+- Para telas, incluir português e inglês, navegação por teclado, nomes acessíveis e teste nos temas claro e escuro. Seguir a decisão do item 20 para os demais idiomas. Documentar mudanças no README e na especificação de layout quando aplicável.
+- Nunca registrar tokens, conteúdo de arquivos ou argumentos sensíveis. Falha de leitura mantém o último resultado identificado como desatualizado. Revalidar o estado antes de executar uma ação baseada em prévia.
+
+## G. 1.1 Recuperação e sincronização
+
+- [x] **21. Referência de qualidade (M).** [Teste e medições locais](PERFIL.md) incluem o pacote estável da revisão 8 no mesmo ambiente. Estender o teste de abertura de E com operações por teclado em Histórico e Status. Comparar capturas com dados, fonte e escala fixos, mascarando horários. Medir abertura, atualização e memória em repositórios sintéticos com 100 mil commits e 10 mil arquivos. Registrar ambiente e mediana de cinco execuções.
+  *Aceite:* uma regressão visual induzida aparece no relatório com imagem da diferença. Guardar medições da versão estável para comparar os próximos marcos.
+- [x] **22. Histórico de operações (M).** Ações → Ver logs → Recuperação mostra reset, exclusão local, amend do painel de commit e início de rebase. Por cópia de trabalho, até 200 registros por 30 dias, com limpeza e opção de desligar. O resultado descreve a execução inicial. Continuar ou abortar um rebase depois não reclassifica o registro.
+  *Aceite:* após reiniciar, distinguir cancelamento de sucesso e localizar a ponta de uma branch excluída pelo Ramo. Limpar eventos não altera o reflog do Git.
+- [x] **23. Central de recuperação (M, após 22).** A aba Recuperação combina os registros locais com até 200 entradas do reflog de HEAD sob demanda. Oferece comparação com HEAD e recuperação em branch nova sem checkout. O Histórico também oferece recuperação direta. Reset hard e descarte de trecho alertam sobre edições sem commit.
+  *Aceite:* recuperar a ponta anterior a reset, amend, rebase e exclusão registrada sem mudar HEAD, stage ou arquivos locais. Testar nome ocupado, objeto expirado e reflog ausente. Não prometer recuperar edições nunca gravadas pelo Git nem criar cópias automáticas.
+- [x] **24. Prévia de push (M).** Push de uma ou várias branches consulta o destino de envio e mostra revisões, commits exclusivos, arquivos, linhas e binários. A confirmação envia o SHA local exibido e usa o SHA remoto como condição no envio forçado. Vários endereços de envio no mesmo remoto não são suportados. Tags avulsas e envio de revisão pelo Histórico seguem com diálogos próprios.
+  *Aceite:* um segundo clone que avança o remoto após a prévia impede a sobrescrita. Testar primeira publicação, destino diferente do upstream e desconexão com a confirmação pós-envio existente.
+- [x] **25. Prévia de pull (M).** O fetch atualiza a referência de acompanhamento selecionada. A prévia mostra horário, commits exclusivos, diferenças entre as pontas, estratégia e possibilidade de avanço direto. Para merge divergente, usa `git merge-tree` quando compatível. Rebase informa a indisponibilidade da previsão. A integração usa o SHA exibido.
+  *Aceite:* fechar a prévia preserva branch local, índice e arquivos. Testar divergência, conflito, ausência de upstream, trabalho local e mudança da ponta entre consulta e execução. Integrar apenas a revisão apresentada.
+
+## H. 1.2 Vários repositórios
+
+- [x] **26. Painel por espaço de trabalho (M).** A página Local mantém grupos compartilhados, favoritos por espaço e busca por projeto, pasta, caminho ou branch atual. Mostra alterações e distância do upstream. Abrir um projeto reutiliza a aba existente.
+  *Aceite:* distinguir repositório limpo, inacessível, sem upstream e HEAD destacado. Abrir o painel sem rede nem pedido de credenciais.
+- [x] **27. Atualização em segundo plano (M, após 26).** A consulta inicial é local. O fetch dos favoritos sem aba aberta é opcional, com intervalo de 1 a 60 minutos enquanto o painel local está visível. Limite de três projetos, sem prompts, com cancelamento ao descarregar o painel.
+  *Aceite:* com 50 projetos sintéticos e um remoto lento, a busca continua disponível, as demais linhas atualizam e nenhuma consulta é duplicada. Comparar consumo com o item 21.
+- [x] **28. Diagnóstico por projeto (M, após 26).** O menu de contexto explica problemas de acesso, Git ausente, upstream indisponível, operação pendente e falha de autenticação do último fetch do painel. Oferece acesso às preferências, seleção de pasta ou abertura do projeto.
+  *Aceite:* reproduzir cada caso e conferir que o diagnóstico não modifica o projeto nem expõe credenciais ao copiar o relatório.
+- [x] **29. Perfis de trabalho (M).** O espaço referencia uma conta cadastrada para a página Remoto e guarda nome, e-mail e caminho opcional da chave SSH por remoto. O painel mostra a identidade efetiva e as mudanças antes de gravar a configuração de cada projeto selecionado.
+  *Aceite:* alternar entre dois clientes no mesmo servidor sem cruzar contas. Abrir um espaço não reescreve a configuração Git. Aplicação explícita afeta somente os projetos selecionados.
+
+## I. 1.3 Revisão e integração contínua
+
+Entregar primeiro no GitHub e depois no GitLab. Reutilizar contas existentes. Validar cada fluxo em servidor simulado e depois em projeto descartável do provedor. Bitbucket segue no item 15 para os recursos atuais.
+
+- [ ] **30. Consultar PRs e MRs (M por provedor).** Listar com paginação e filtros, abrir detalhes, diff, comentários e issues vinculadas. Exibir link para o navegador quando faltar permissão ou suporte.
+  *Situação:* no GitHub real, o Ramo consultou a lista de PRs, detalhes, arquivos e comentários de um PR público do Ramo e duas páginas distintas de PRs fechados do SourceGit. No GitLab, os filtros aberto, fechado, integrado e todos têm cobertura com servidor simulado.
+  *Aceite:* testar lista vazia, segunda página, acesso negado e limite de requisições sem misturar dados entre contas.
+  *GitHub:* filtros, paginação, detalhes, patches, comentários e referências a issues na descrição.
+  *GitLab:* mesmos controles, com subgrupos, filtro de MRs integradas, discussões e issues relacionadas pela API. Ambos os provedores foram testados com respostas simuladas. O item permanece aberto até a validação com contas reais.
+- [x] **31. Checkout de revisão (M, após 30).** Em Detalhes, criar uma branch local no SHA mostrado pela API, após conferir a referência da PR ou MR no remoto. A operação preserva a branch ativa, o stage e a cópia de trabalho.
+  *Aceite:* testar fork, branch homônima, revisão atualizada e alterações locais incompatíveis, sem descarte ou sobrescrita.
+- [x] **32. Pipelines e logs (M, após 30).** A janela da proposta mostra GitHub Actions e GitLab CI para o SHA exibido, com tarefas, etapas e duração quando disponíveis. O log de falha é lido sob demanda, com até 64 KiB exibidos e 8 MiB lidos por consulta. O fechamento cancela a leitura.
+  *Aceite:* resultado de um commit anterior não aparece como aprovação do atual. Testar indisponibilidade, log extenso e cancelamento.
+- [x] **33. Criar e revisar propostas (G, após 30).** Separar criação, comentários e parecer em PRs próprios. A tela confere conta, origem, destino, revisão e texto antes da publicação. A criação local usa branches do mesmo projeto. GitLab oferece comentário e aprovação, com as demais ações no navegador.
+  *Aceite:* preservar rascunho em falha, pedir nova revisão se o SHA mudar e consultar o servidor antes de repetir uma publicação com resposta incerta.
+
+## J. 1.4 Assistência por IA
+
+Preservar geração de mensagens, revisão do stage e explicações existentes. Reutilizar agentes e serviços configurados, consentimento por destino e conteúdo, limites e cancelamento da seção C. Usar respostas simuladas nos testes. Manter todos os fluxos Git disponíveis com IA desligada.
+
+- [x] **34. Divisão de commits (M).** Propor grupos de arquivos com justificativa e mensagem. Vincular cada sugestão ao diff original e encaminhar a seleção ao preparo manual.
+  *Aceite:* detectar trechos duplicados, omitidos ou alterados. Gerar a proposta não muda o stage.
+- [x] **35. Descrição de PR (P, após 33).** Gerar rascunho editável a partir do diff autorizado entre origem e destino. Separar resumo, riscos e testes informados.
+  *Aceite:* não afirmar que testes foram executados sem evidência. Cancelar preserva o texto anterior e nada é publicado automaticamente.
+- [x] **36. Conflitos assistidos (G).** Explicar os dois lados e a base presente nos marcadores diff3. Depois exibir uma proposta comparável e permitir aplicá-la ao editor por trecho, com desfazer. Manter salvamento e marcação de resolução manuais.
+  *Aceite:* testar merge e rebase, arquivo alterado durante a consulta, binário, segredo detectado e resposta inválida. Nenhuma sugestão executa comandos ou conclui o conflito.
+- [x] **37. Investigação de regressões (M).** Entre duas revisões escolhidas, filtrar localmente por caminho e abrir o diff dos commits candidatos. Solicitar análise apenas dos trechos autorizados.
+  *Aceite:* em histórico sintético com regressão conhecida, cada hipótese aponta para evidência conferível. Indicar incerteza, sem checkout ou execução automática de código.
+
+## K. 1.5 Ubuntu e atualizações
+
+- [ ] **38. Matriz de instalação (M).** Testar instalação limpa, atualização, abertura e remoção do .deb e execução do AppImage no Ubuntu 26.04 e 24.04 LTS amd64. Conferir Wayland, chaveiro, SSH, preferências e espaços de trabalho.
+  *Situação:* os pacotes passaram em contêineres com Xvfb. No Ubuntu 24.04, a revisão 11 abriu após atualizar da estável 8, e a revisão 8 abriu após a reversão. No desktop Ubuntu 26.04, a revisão 11 recuperou a aba, o tema e os espaços de trabalho de um perfil descartável da revisão 8, em sessão Wayland via XWayland. A interface confirmou o chaveiro com servidor local. Restam a atualização do pacote instalado no desktop 26.04, o AppImage com FUSE e o SSH com a configuração da sessão gráfica. [Matriz e limites](INSTALACAO-LINUX.md).
+  *Aceite:* publicar matriz com resultados por ambiente e limitações. Só anunciar suporte às combinações aprovadas.
+- [x] **39. Nautilus (P, após 38).** O .deb inclui a extensão opcional “Abrir no Ramo” e o comando de ativação por usuário. A seleção de pasta é passada como argumento ao Ramo.
+  *Situação:* o menu do Nautilus abriu o repositório selecionado com espaços, acentos e aspas. Com a janela já aberta, o Ramo recebeu também um caminho com espaço final e abriu o segundo repositório.
+  *Aceite:* testar espaços, acentos, aspas, subpasta, pasta sem Git e aplicativo já aberto. Remover a integração ao desinstalar.
+- [ ] **40. Atualização automática opcional (G, após 38).** Manter o aviso atual. Primeiro definir hospedagem e custódia da chave. O ensaio com chave descartável confirmou a rejeição de assinatura alterada, a preservação da instalação quando o pacote ficou indisponível e a atualização e reversão em um canal APT local. O preparo do índice e a rotação de chave estão no [guia de distribuição](INSTALACAO-LINUX.md). Depois oferecer canal APT assinado para versões estáveis do .deb e instalação automática optativa pelo gerenciador do sistema. Para AppImage, manter aviso e download manual até haver verificação de assinatura e substituição reversível.
+  *Aceite:* em máquina descartável, atualizar preservando dados, rejeitar assinatura inválida e pré-release, simular interrupção e retornar à versão anterior. O aplicativo não solicita senha administrativa nem instala por conta própria.
+
+**Decisões antes da distribuição:** o dono define a infraestrutura e a custódia das chaves do item 40. A promoção de cada versão estável continua manual.

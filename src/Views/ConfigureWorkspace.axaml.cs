@@ -21,6 +21,42 @@ namespace SourceGit.Views
                 ViewModels.Preferences.Instance.Save();
         }
 
+        private void OnAccountsLoaded(object sender, RoutedEventArgs e)
+        {
+            if (sender is not ComboBox { DataContext: ViewModels.Workspace workspace } box)
+                return;
+
+            var accounts = ViewModels.Preferences.Instance.HostingAccounts;
+            box.ItemsSource = accounts;
+            foreach (var account in accounts)
+            {
+                if (account.GetProfileKey() == workspace.HostingAccountKey)
+                {
+                    box.SelectedItem = account;
+                    break;
+                }
+            }
+        }
+
+        private void OnAccountSelected(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is ComboBox { DataContext: ViewModels.Workspace workspace, SelectedItem: Models.HostingAccount account })
+                workspace.HostingAccountKey = account.GetProfileKey();
+        }
+
+        private void OnClearAccount(object sender, RoutedEventArgs e)
+        {
+            if (sender is not Button { DataContext: ViewModels.Workspace workspace, Parent: StackPanel panel })
+                return;
+
+            workspace.HostingAccountKey = string.Empty;
+            foreach (var child in panel.Children)
+            {
+                if (child is ComboBox box)
+                    box.SelectedItem = null;
+            }
+        }
+
         private async void SelectDefaultCloneDir(object _, RoutedEventArgs e)
         {
             var workspace = DataContext as ViewModels.ConfigureWorkspace;

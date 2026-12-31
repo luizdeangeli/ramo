@@ -390,9 +390,8 @@ namespace SourceGit.ViewModels
             }
 
             var log = _repo.CreateLog("Interactive Rebase");
-            var succ = await new Commands.InteractiveRebase(_repo.FullPath, On.SHA, AutoStash, NoVerify)
-                .Use(log)
-                .ExecAsync();
+            var operation = new Commands.InteractiveRebase(_repo.FullPath, On.SHA, AutoStash, NoVerify).Use(log);
+            var succ = await _repo.Journal.RunAsync(Models.OperationKind.Rebase, operation, operation.ExecAsync);
 
             log.Complete();
             return succ;

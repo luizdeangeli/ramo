@@ -85,10 +85,80 @@ namespace SourceGit.ViewModels
             set;
         } = 0;
 
+        [JsonIgnore]
+        public bool IsFavorite
+        {
+            get => _isFavorite;
+            set => SetProperty(ref _isFavorite, value);
+        }
+
+        [JsonIgnore]
+        public bool IsStale
+        {
+            get => _isStale;
+            private set
+            {
+                if (SetProperty(ref _isStale, value))
+                    NotifyStatus();
+            }
+        }
+
+        [JsonIgnore]
+        public bool FetchFailed
+        {
+            get => _fetchFailed;
+            private set
+            {
+                if (SetProperty(ref _fetchFailed, value))
+                    OnPropertyChanged(nameof(SyncLabel));
+            }
+        }
+
+        [JsonIgnore]
+        public double BranchOpacity => IsStale ? 0.5 : 1.0;
+
+        [JsonIgnore]
+        public string BranchLabel => Status == null ? "—" : Status.IsBare ? "bare" :
+            Status.IsDetached ? App.Text("StatusBar.Detached", Status.CurrentBranch) : Status.CurrentBranch;
+
+        [JsonIgnore]
+        public string ChangesLabel => IsStale ? App.Text("Panel.Unreadable") :
+            Status == null || Status.IsBare ? "—" :
+            Status.Conflicts > 0 ? App.Text("Panel.Conflicts", Status.Conflicts) :
+            Status.HasLocalChanges ? Status.LocalChanges.ToString() : App.Text("Panel.Clean");
+
+        [JsonIgnore]
+        public string SyncLabel => FetchFailed ? App.Text("Panel.FetchFailed") :
+            Status == null || Status.IsDetached || Status.IsBare || IsStale ? "—" :
+            string.IsNullOrEmpty(Status.Upstream) ? App.Text("Panel.NoUpstream") :
+            !Status.HasTrackingCounts ? App.Text("Panel.Gone") : $"↑ {Status.Ahead}   ↓ {Status.Behind}";
+
+        public Models.PanelDiagnosis Diagnose(bool gitConfigured) =>
+            new(gitConfigured, Directory.Exists(Id), IsStale ? null : Status, FetchFailed, _authentication);
+
+        public bool Matches(string search) =>
+            Name.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            Id.Contains(search, StringComparison.OrdinalIgnoreCase) ||
+            Status?.CurrentBranch.Contains(search, StringComparison.OrdinalIgnoreCase) == true;
+
+        private void NotifyStatus()
+        {
+            OnPropertyChanged(nameof(BranchOpacity));
+            OnPropertyChanged(nameof(BranchLabel));
+            OnPropertyChanged(nameof(ChangesLabel));
+            OnPropertyChanged(nameof(SyncLabel));
+            OnPropertyChanged(nameof(IsInvalid));
+        }
+
+        [JsonIgnore]
         public Models.RepositoryStatus Status
         {
             get => _status;
-            set => SetProperty(ref _status, value);
+            set
+            {
+                if (SetProperty(ref _status, value))
+                    NotifyStatus();
+            }
         }
 
         public List<RepositoryNode> SubNodes
@@ -150,45 +220,91 @@ namespace SourceGit.ViewModels
                 activePage.Popup = new DeleteRepositoryNode(this);
         }
 
-        public async Task UpdateStatusAsync(bool force, CancellationToken? token)
+        public Task UpdateStatusAsync(bool force, CancellationToken? token)
         {
-            if (token is { IsCancellationRequested: true })
+            return PanelRefresh.RunAsync([this], force, token ?? CancellationToken.None);
+        }
+
+        internal async Task RefreshAsync(bool force, CancellationToken token, bool fetch)
+        {
+            if (!force && (DateTime.UtcNow - _lastUpdateStatus).TotalSeconds < 10)
                 return;
 
-            if (!_isRepository)
+            var path = Id;
+            if (!_active.TryAdd(path, 0))
+                return;
+
+            var acquired = false;
+            try
             {
-                Status = null;
-
-                if (SubNodes.Count > 0)
+                await _slots.WaitAsync(token);
+                acquired = true;
+                if (fetch && Path.Exists(Path.Combine(path, ".git")))
                 {
-                    // avoid collection was modified while enumerating.
-                    var nodes = new List<RepositoryNode>();
-                    nodes.AddRange(SubNodes);
+                    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+                    timeout.CancelAfter(TimeSpan.FromSeconds(30));
+                    try
+                    {
+                        var remotes = await new Commands.QueryRemotes(path).GetResultAsync(timeout.Token);
+                        var failed = false;
+                        var authentication = false;
+                        foreach (var remote in remotes)
+                        {
+                            timeout.Token.ThrowIfCancellationRequested();
+                            if (remote.DisableAutoFetch)
+                                continue;
 
-                    foreach (var node in nodes)
-                        await node.UpdateStatusAsync(force, token);
+                            var refspec = $"+refs/heads/*:refs/remotes/{remote.Name}/*";
+                            var command = new Commands.Fetch(path, remote)
+                            {
+                                AllowPrompt = false,
+                                CancellationToken = timeout.Token,
+                                Args = $"fetch --no-write-fetch-head --no-recurse-submodules --no-tags --refmap= -- {remote.Name.Quoted()} {refspec.Quoted()}",
+                            };
+                            if (!await command.ExecAsync())
+                            {
+                                failed = true;
+                                authentication |= Models.PanelDiagnosis.NeedsAuthentication(command.Error);
+                            }
+                        }
+                        if (!token.IsCancellationRequested)
+                        {
+                            _authentication = authentication;
+                            FetchFailed = failed;
+                        }
+                    }
+                    catch (OperationCanceledException) when (!token.IsCancellationRequested)
+                    {
+                        _authentication = false;
+                        FetchFailed = true;
+                    }
                 }
 
-                return;
-            }
-
-            if (!Directory.Exists(_id))
-            {
-                _lastUpdateStatus = DateTime.Now;
-                Status = null;
-                return;
-            }
-
-            if (!force)
-            {
-                var passed = DateTime.Now - _lastUpdateStatus;
-                if (passed.TotalSeconds < 10.0)
+                token.ThrowIfCancellationRequested();
+                var result = await new Commands.QueryRepositoryStatus(path) { CancellationToken = token }.GetResultAsync();
+                if (path != Id || token.IsCancellationRequested)
                     return;
-            }
 
-            _lastUpdateStatus = DateTime.Now;
-            Status = await new Commands.QueryRepositoryStatus(_id).GetResultAsync();
+                _lastUpdateStatus = DateTime.UtcNow;
+                IsStale = result == null;
+                if (result != null)
+                    Status = result;
+                OnPropertyChanged(nameof(IsInvalid));
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                // Keep the last completed reading.
+            }
+            finally
+            {
+                if (acquired)
+                    _slots.Release();
+                _active.TryRemove(path, out _);
+            }
         }
+
+        private static readonly SemaphoreSlim _slots = new(3);
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _active = new();
 
         public void LoadMinimalInfo(string gitDir)
         {
@@ -231,6 +347,10 @@ namespace SourceGit.ViewModels
             }
         }
 
+        private bool _isFavorite;
+        private bool _isStale;
+        private bool _authentication;
+        private bool _fetchFailed;
         private string _id = string.Empty;
         private string _name = string.Empty;
         private bool _isRepository = false;

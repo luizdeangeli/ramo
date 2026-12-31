@@ -1,0 +1,106 @@
+<v:ChromelessWindow xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:v="using:SourceGit.Views"
+                    mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+                    x:Class="SourceGit.Views.PullRequests"
+                    x:Name="ThisControl"
+                    Icon="/App.ico" Title="{DynamicResource Text.PR.Title}"
+                    Width="860" Height="640" MinWidth="600" MinHeight="450"
+                    CanResize="True"
+                    WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+    <!-- TitleBar -->
+    <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
+      <Border Background="{DynamicResource Brush.TitleBar}"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
+              PointerPressed="BeginMoveWindow"/>
+
+      <Path Width="14" Height="14"
+            Margin="10,0,0,0"
+            HorizontalAlignment="Left"
+            Data="{StaticResource Icons.Repositories}"
+            IsVisible="{OnPlatform True, macOS=False}"/>
+
+      <TextBlock Text="{DynamicResource Text.PR.Title}"
+                 Classes="bold"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 IsHitTestVisible="False"/>
+
+      <v:CaptionButtons HorizontalAlignment="Right"
+                        IsCloseButtonOnly="True"
+                        IsVisible="{OnPlatform True, macOS=False}"/>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*,Auto,Auto" Margin="12" ColumnSpacing="8">
+      <ComboBox x:Name="Projects" HorizontalAlignment="Stretch" SelectionChanged="OnSourceChanged"
+                AutomationProperties.Name="{DynamicResource Text.PR.Project}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:CompileBindings="False"><TextBlock Text="{Binding Label}"/></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <ComboBox x:Name="Accounts" Grid.Column="1" HorizontalAlignment="Stretch" SelectionChanged="OnSourceChanged"
+                PlaceholderText="{DynamicResource Text.PR.Account}" AutomationProperties.Name="{DynamicResource Text.PR.Account}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:CompileBindings="False"><TextBlock Text="{Binding Username}"/></DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+      <ComboBox x:Name="State" Grid.Column="2" SelectedIndex="0" SelectionChanged="OnSourceChanged"
+                AutomationProperties.Name="{DynamicResource Text.PR.Filter}">
+        <ComboBoxItem Content="{DynamicResource Text.PR.Open}"/>
+        <ComboBoxItem Content="{DynamicResource Text.PR.Closed}"/>
+        <ComboBoxItem Content="{DynamicResource Text.PR.All}"/>
+        <ComboBoxItem x:Name="MergedFilter" Content="{DynamicResource Text.PR.Merged}" IsVisible="False"/>
+      </ComboBox>
+      <Button Grid.Column="3" Classes="flat primary" Content="{DynamicResource Text.Welcome.Refresh}" Click="OnLoad"/>
+    </Grid>
+    <Grid Grid.Row="2" ColumnDefinitions="2*,3*" Margin="12,0" ColumnSpacing="10">
+      <Grid RowDefinitions="*,Auto" RowSpacing="6">
+        <ListBox x:Name="Requests" SelectionChanged="OnRequestSelected"
+                 AutomationProperties.Name="{DynamicResource Text.PR.Title}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:CompileBindings="False"><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}"/></DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="Previous" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.PR.Previous}" Click="OnPrevious"/>
+          <TextBlock x:Name="Page" VerticalAlignment="Center"/>
+          <Button x:Name="Next" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.PR.Next}" Click="OnNext"/>
+        </StackPanel>
+      </Grid>
+      <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" RowSpacing="6">
+        <ComboBox x:Name="Section" SelectedIndex="0" SelectionChanged="OnSectionChanged"
+                  AutomationProperties.Name="{DynamicResource Text.PR.Section}">
+          <ComboBoxItem Content="{DynamicResource Text.PR.Details}"/>
+          <ComboBoxItem Content="{DynamicResource Text.PR.Files}"/>
+          <ComboBoxItem Content="{DynamicResource Text.PR.Comments}"/>
+          <ComboBoxItem Content="{DynamicResource Text.PR.ReviewComments}"/>
+          <ComboBoxItem x:Name="GitLabIssues" IsVisible="False" Content="{DynamicResource Text.PR.RelatedIssues}"/>
+        </ComboBox>
+        <ScrollViewer Grid.Row="1"><SelectableTextBlock x:Name="Detail" TextWrapping="Wrap" Margin="6"
+                                            FontFamily="{DynamicResource Fonts.Monospace}"/></ScrollViewer>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="DetailPrevious" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.PR.Previous}" Click="OnDetailPrevious"/>
+          <TextBlock x:Name="DetailPage" VerticalAlignment="Center"/>
+          <Button x:Name="DetailNext" IsEnabled="False" Classes="flat" Content="{DynamicResource Text.PR.Next}" Click="OnDetailNext"/>
+          <ComboBox x:Name="Issues" IsVisible="False" AutomationProperties.Name="{DynamicResource Text.PR.Issues}"/>
+          <Button x:Name="OpenIssue" IsVisible="False" Classes="flat" Content="{DynamicResource Text.PR.Issues}" Click="OnOpenIssue"/>
+        </StackPanel>
+      </Grid>
+    </Grid>
+    <Grid Grid.Row="3" x:Name="BranchPanel" IsVisible="False" ColumnDefinitions="*,2*,Auto" Margin="12,8,12,0" ColumnSpacing="8">
+      <TextBlock x:Name="ReviewedCommit" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      <TextBox Grid.Column="1" x:Name="BranchName" Watermark="{DynamicResource Text.PR.BranchName}"
+               AutomationProperties.Name="{DynamicResource Text.PR.BranchName}"/>
+      <Button Grid.Column="2" x:Name="CreateBranch" Classes="flat" Content="{DynamicResource Text.PR.CreateBranch}" Click="OnCreateBranch"/>
+    </Grid>
+    <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto,Auto" Margin="12" ColumnSpacing="8">
+      <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      <Button Grid.Column="1" x:Name="ShowPipelines" Classes="flat" IsEnabled="False"
+              Content="{DynamicResource Text.CI.Title}" Click="OnShowPipelines"/>
+      <Button Grid.Column="2" Classes="flat" Content="{DynamicResource Text.Publish.Actions}" Click="OnPublishMenu"/>
+      <Button Grid.Column="3" Classes="flat" Content="{DynamicResource Text.PR.Browser}" Click="OnBrowser"/>
+    </Grid>
+  </Grid>
+</v:ChromelessWindow>

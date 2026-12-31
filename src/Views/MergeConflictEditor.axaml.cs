@@ -850,6 +850,23 @@ namespace SourceGit.Views
             OursPresenter.TextArea.Focus();
         }
 
+        private async void OnExplainConflict(object sender, RoutedEventArgs e) => await RunConflictAgent(false);
+        private async void OnSuggestResolution(object sender, RoutedEventArgs e) => await RunConflictAgent(true);
+
+        private async System.Threading.Tasks.Task RunConflictAgent(bool resolve)
+        {
+            if (DataContext is not ViewModels.MergeConflictEditor vm || AgentMenu.FindAgent() is not { } agent)
+                return;
+            var task = vm.CreateAgentTask(agent, resolve);
+            if (task == null)
+            {
+                await new Alert().ShowAsync(this, App.Text("ReviewAI.SelectConflict"), false);
+                return;
+            }
+            var window = new AgentTask { DataContext = task };
+            await window.ShowDialog(this);
+        }
+
         private async void OnSaveAndStage(object sender, RoutedEventArgs e)
         {
             if (DataContext is ViewModels.MergeConflictEditor vm)

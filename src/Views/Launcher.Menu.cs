@@ -191,6 +191,11 @@ namespace SourceGit.Views
                     if (AgentMenu.FindAgent() is { } agent)
                         Native.OS.OpenTerminal(repo.FullPath, agent.ExecFile);
                     break;
+                case "pullrequests":
+                    var pullRequests = new PullRequests();
+                    pullRequests.SetRepository(repo);
+                    await this.ShowDialogAsync(pullRequests);
+                    break;
                 case "createpr":
                     CreatePullRequest(repo);
                     break;

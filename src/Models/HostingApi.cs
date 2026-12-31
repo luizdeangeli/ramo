@@ -41,7 +41,7 @@ namespace SourceGit.Models
     ///     Reads the user and the repositories of a hosting service. The token is only sent to the address of the API of the given
     ///     host, even if an answer redirects or links to another place.
     /// </summary>
-    public class HostingApi
+    public partial class HostingApi
     {
         public const int PAGE_SIZE = 100;
         public const int MAX_PAGES = 30;

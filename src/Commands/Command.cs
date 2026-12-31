@@ -34,6 +34,7 @@ namespace SourceGit.Commands
 
         // False for commands that run without an action of the user, which must not open the askpass window.
         public bool AllowPrompt { get; set; } = true;
+        protected bool LocalOnly { get; set; }
 
         // Only used in `ExecAsync` mode.
         public CancellationToken CancellationToken { get; set; } = CancellationToken.None;
@@ -218,6 +219,9 @@ namespace SourceGit.Commands
                 start.StandardOutputEncoding = Encoding.UTF8;
                 start.StandardErrorEncoding = Encoding.UTF8;
             }
+
+            if (LocalOnly)
+                start.Environment["GIT_NO_LAZY_FETCH"] = "1";
 
             // Force using this app as SSH askpass program
             start.Environment.Add("SSH_ASKPASS", selfExecFile); // Can not use parameter here, because it invoked by SSH with `exec`

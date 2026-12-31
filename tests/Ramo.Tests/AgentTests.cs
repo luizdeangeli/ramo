@@ -32,6 +32,74 @@ namespace Ramo.Tests
             return agent.AskAsync(prompt, TimeSpan.FromSeconds(seconds), token);
         }
 
+        [Fact]
+        public async Task DiagnosticUsesOnlyVersionAndHelp()
+        {
+            using var box = new GitSandbox();
+            var agent = Fake(box, """
+                case "$1" in
+                    --version) echo "fixture 1.0";;
+                    --help) echo "--safe-mode --tools";;
+                    *) exit 51;;
+                esac
+                """);
+            var (version, missing) = await agent.DiagnoseAsync(default);
+            Assert.Equal("fixture 1.0", version);
+            Assert.Equal("--strict-mcp-config", Assert.Single(missing));
+        }
+
+        [Fact]
+        public async Task ConflictSuggestionRequiresApprovalAndChangesOnlyTheEditorUntilUndo()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            var filename = Path.Combine(repo, "file");
+            const string conflict = "before\n<<<<<<< HEAD\nours\n||||||| base\nbase value\n=======\ntheirs\n>>>>>>> work\nafter\n";
+            File.WriteAllText(filename, conflict);
+            var agent = Fake(box, """
+                cat >/dev/null
+                printf '%s\n' '{"replacement":"resolved"}'
+                """);
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var editor = new SourceGit.ViewModels.MergeConflictEditor(repository, null, "file")
+            {
+                SelectedChunk = new SourceGit.Models.ConflictSelectedChunk(0, 0, 0, SourceGit.Models.ConflictPanelType.Result, false),
+            };
+
+            var task = editor.CreateAgentTask(agent, true);
+            Assert.NotNull(task);
+            await task.StartAsync();
+            Assert.Contains("base value", task.ProposedPrompt);
+            Assert.Empty(task.Response);
+            await task.ApproveAsync();
+            Assert.Equal("resolved", task.Response);
+            Assert.True(await task.UseAsync());
+            Assert.Equal(conflict, File.ReadAllText(filename));
+            Assert.Equal(0, editor.UnsolvedCount);
+            Assert.Contains(editor.ResultLines, line => line.Content == "resolved");
+
+            editor.SelectedChunk = new SourceGit.Models.ConflictSelectedChunk(0, 0, 0, SourceGit.Models.ConflictPanelType.Result, true);
+            editor.Resolve(SourceGit.Models.ConflictResolution.None);
+            Assert.Equal(1, editor.UnsolvedCount);
+            Assert.Equal(conflict, File.ReadAllText(filename));
+        }
+
+        [Fact]
+        public async Task RegressionCandidateRangeOnlyReturnsChangesToSelectedPath()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            box.Commit(repo, "target", "before", "base");
+            var before = box.Run(repo, "rev-parse HEAD");
+            box.Commit(repo, "target", "after", "regression candidate");
+            box.Commit(repo, "outside", "unrelated", "other file");
+            var after = box.Run(repo, "rev-parse HEAD");
+
+            var query = QueryCommits.OfPath(repo, $"{before}..{after}", "target", 100);
+            var candidate = Assert.Single(await query.GetResultAsync());
+            Assert.Equal("regression candidate", candidate.Subject);
+        }
+
         [Theory]
         [InlineData(CliAgentType.Claude)]
         [InlineData(CliAgentType.Codex)]

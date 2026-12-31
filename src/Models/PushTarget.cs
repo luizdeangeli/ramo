@@ -9,6 +9,7 @@ namespace SourceGit.Models
     {
         public string Local { get; }
         public string Remote { get; }
+        public string SourceCommit { get; init; }
 
         /// <summary>
         ///     Overwrites the remote branch, but only while it's still at `ExpectedHead`. When there is none, the
@@ -28,7 +29,10 @@ namespace SourceGit.Models
         /// </summary>
         public string ToRefSpec()
         {
-            return $"refs/heads/{Local}:refs/heads/{Remote}";
+            if (SourceCommit != null && !OperationJournal.IsCommitId(SourceCommit))
+                throw new System.ArgumentException(nameof(SourceCommit));
+            var source = SourceCommit ?? $"refs/heads/{Local}";
+            return $"{source}:refs/heads/{Remote}";
         }
 
         /// <summary>

@@ -71,6 +71,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ./build/dist/ramo_*_amd64.deb fuse3 xvfb xauth xdotool imagemagick tesseract-ocr
           dpkg -s ramo | grep -E '^(Status|Version)'
+      - name: Medir abertura e atualização e comparar Histórico e Status
+        if: github.event_name == 'workflow_dispatch'
+        timeout-minutes: 12
+        run: |
+          xvfb-run -a -s "-screen 0 1280x800x24" python3 build/scripts/profile.ramo.py telas/perfil ramo
+          bash build/scripts/compare.ramo.sh telas/perfil
       - name: Abrir o .deb instalado
         run: build/scripts/smoke.ramo.sh telas/deb.png ramo
       - name: Conferir se o teste de abertura reprova um repositório ilegível
@@ -90,6 +96,37 @@ jobs:
           name: pacotes
           path: build/dist/*
           if-no-files-found: error
+
+  install-matrix:
+    name: Instalação no Ubuntu ${{ matrix.ubuntu }}
+    if: github.event_name == 'workflow_dispatch'
+    needs: package
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ['24.04', '26.04']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: pacotes
+          path: dist
+      - name: Instalar e abrir os pacotes em um ambiente limpo
+        run: |
+          mkdir -p telas
+          chmod +x dist/*.AppImage
+          DEB=$(basename dist/ramo_*_amd64.deb)
+          IMAGE=$(basename dist/*.AppImage)
+          docker run --rm \
+            -v "$PWD:/workspace:ro" -v "$PWD/telas:/results" -w /workspace \
+            "ubuntu:${{ matrix.ubuntu }}" \
+            bash build/scripts/check-install.ramo.sh "/workspace/dist/$DEB" "/workspace/dist/$IMAGE" "" /results
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: instalacao-ubuntu-${{ matrix.ubuntu }}
+          path: telas
 
   release:
     name: Publicar a release

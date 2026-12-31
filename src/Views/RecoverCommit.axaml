@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             x:Class="SourceGit.Views.RecoverCommit"
+             x:DataType="vm:RecoverCommit">
+  <StackPanel Margin="8,0" Spacing="12">
+    <Border Classes="popup_title">
+      <TextBlock Text="{DynamicResource Text.RecoverCommit}"/>
+    </Border>
+    <TextBlock Text="{Binding Subject}" TextTrimming="CharacterEllipsis"/>
+    <SelectableTextBlock Text="{Binding SHA}" TextWrapping="Wrap"/>
+    <TextBlock Text="{DynamicResource Text.RecoverCommit.Hint}" TextWrapping="Wrap"/>
+    <v:BranchOrTagNameTextBox Text="{Binding Name, Mode=TwoWay}"
+                              AutomationProperties.Name="{DynamicResource Text.RenameBranch.Name}"
+                              Watermark="{DynamicResource Text.RenameBranch.Name.Placeholder}"/>
+  </StackPanel>
+</UserControl>

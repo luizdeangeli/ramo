@@ -54,7 +54,9 @@ namespace SourceGit.ViewModels
         private async Task<string> DeleteLocalAsync(Models.Branch branch)
         {
             var cmd = new Commands.Branch(_repo.FullPath, branch.Name) { RaiseError = false }.Use(_log);
-            return await cmd.DeleteLocalAsync(_force) ? null : cmd.Error;
+            var deleted = await _repo.Journal.RunAsync(Models.OperationKind.DeleteBranch, cmd,
+                () => cmd.DeleteLocalAsync(_force), branch.FullName);
+            return deleted ? null : cmd.Error;
         }
 
         private async Task<string> DeleteRemoteAsync(Models.Branch branch)

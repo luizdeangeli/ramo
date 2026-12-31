@@ -314,7 +314,16 @@ namespace Ramo.Tests
             var repo = await Open(path);
             GitSandbox.WriteScript(Path.Combine(remote, "hooks", "reference-transaction"), "#!/bin/bash\n[ \"$1\" != committed ] || kill -9 $PPID\n");
 
-            Popup popup = isMany ? new PushBranches(repo, repo.Remotes[0], null) : new SourceGit.ViewModels.Push(repo, repo.Branches.Find(x => x.IsLocal)) { Tracking = true };
+            Task<bool> Confirm(SyncPreview preview)
+            {
+                Assert.Equal(box.Run(path, "rev-parse main"), preview.LocalTip);
+                Assert.Equal(box.Run(remote, "rev-parse main"), preview.RemoteTip);
+                return Task.FromResult(true);
+            }
+
+            Popup popup = isMany ?
+                new PushBranches(repo, repo.Remotes[0], null) { ConfirmPreview = Confirm } :
+                new SourceGit.ViewModels.Push(repo, repo.Branches.Find(x => x.IsLocal)) { Tracking = true, ConfirmPreview = Confirm };
             Assert.True(await popup.Sure(), string.Join('\n', box.Errors));
             Assert.Contains(box.Errors, x => x.Contains("Push.Sent"));
             Assert.Equal(box.Run(path, "rev-parse main"), box.Run(remote, "rev-parse main"));

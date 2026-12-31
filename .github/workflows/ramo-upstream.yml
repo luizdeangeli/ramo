@@ -1,0 +1,50 @@
+name: Acompanhar SourceGit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 11 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Conferir diferenças e ensaiar integração
+        run: |
+          git fetch --no-tags https://github.com/sourcegit-scm/sourcegit.git \
+            refs/heads/master:refs/remotes/sourcegit/master \
+            refs/heads/develop:refs/remotes/sourcegit/develop
+          {
+            echo '# Comparação com o SourceGit'
+            echo
+            echo '## Revisões'
+            echo
+            echo '~~~text'
+            git log -1 --oneline HEAD
+            git log -1 --oneline sourcegit/master
+            git log -1 --oneline sourcegit/develop
+            echo '~~~'
+            for branch in master develop; do
+              echo
+              echo "## $branch"
+              echo
+              echo '~~~text'
+              git log --oneline -30 "HEAD..sourcegit/$branch"
+              result=0
+              git merge-tree --write-tree HEAD "sourcegit/$branch" || result=$?
+              if (( result > 1 )); then exit "$result"; fi
+              printf 'Resultado do ensaio de merge %d\n' "$result"
+              echo '~~~'
+            done
+          } > revisao-sourcegit.md
+          cat revisao-sourcegit.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: comparacao-sourcegit
+          path: revisao-sourcegit.md

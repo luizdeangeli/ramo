@@ -606,6 +606,7 @@ namespace SourceGit.Views
                     menu.Items.Add(patch);
                     menu.Items.Add(assumeUnchanged);
                     menu.AddAgentItem(this, "AIAgent.Explain", x => ViewModels.AgentTask.ExplainLocalChanges(repo, x, changes, false));
+                    menu.AddAgentItem(this, "ReviewAI.Split", x => ViewModels.AgentTask.SplitCommits(repo, x, changes, false));
                     menu.Items.Add(new MenuItem() { Header = "-" });
 
                     var extension = Path.GetExtension(change.Path);
@@ -1536,6 +1537,7 @@ namespace SourceGit.Views
         {
             menu.AddAgentItem(this, "AIAgent.CommitMessage", x => ViewModels.AgentTask.WriteCommitMessage(repo, x, changes));
             menu.AddAgentItem(this, "AIAgent.Review", x => ViewModels.AgentTask.Review(repo, x, changes));
+            menu.AddAgentItem(this, "ReviewAI.Split", x => ViewModels.AgentTask.SplitCommits(repo, x, changes, true));
             return menu.AddAgentItem(this, "AIAgent.Explain", x => ViewModels.AgentTask.ExplainLocalChanges(repo, x, changes, true));
         }
 

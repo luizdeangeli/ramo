@@ -76,9 +76,8 @@ namespace SourceGit.ViewModels
             var log = _repo.CreateLog("Rebase");
             Use(log);
 
-            await new Commands.Rebase(_repo.FullPath, _revision, AutoStash, NoVerify)
-                .Use(log)
-                .ExecAsync();
+            var operation = new Commands.Rebase(_repo.FullPath, _revision, AutoStash, NoVerify).Use(log);
+            await _repo.Journal.RunAsync(Models.OperationKind.Rebase, operation, operation.ExecAsync);
 
             log.Complete();
             return true;

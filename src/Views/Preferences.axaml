@@ -862,6 +862,8 @@
                          HorizontalAlignment="Left"
                          Foreground="{DynamicResource Brush.FG2}"/>
 
+              <Button Margin="0,8,0,0" HorizontalAlignment="Left" Classes="flat"
+                      Content="{DynamicResource Text.ReviewAI.Diagnose}" Click="OnDiagnoseAgent"/>
               <TextBlock Margin="0,12,0,0" Text="{DynamicResource Text.Preferences.AI.CommitRules}"/>
               <TextBox Height="60"
                        Margin="0,4,0,0"

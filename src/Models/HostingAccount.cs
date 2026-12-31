@@ -66,6 +66,8 @@ namespace SourceGit.Models
             }
         }
 
+        public string GetProfileKey() => $"{Service}\n{Host}\n{Username.ToUpperInvariant()}";
+
         public static bool CanKeepTokens => Native.OS.Keychain != null;
 
         public static string GetDefaultHost(HostingService service)

@@ -74,7 +74,10 @@ namespace SourceGit.ViewModels
             Use(log);
 
             if (Options.Rebase)
-                await new Commands.Rebase(_repo.FullPath, Picker.Selected.SHA, false, false).Use(log).ExecAsync();
+            {
+                var operation = new Commands.Rebase(_repo.FullPath, Picker.Selected.SHA, false, false).Use(log);
+                await _repo.Journal.RunAsync(Models.OperationKind.Rebase, operation, operation.ExecAsync);
+            }
             else
                 await Merge.RunAsync(_repo, source, Options, log);
 

@@ -1,0 +1,56 @@
+<v:ChromelessWindow xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                    xmlns:v="using:SourceGit.Views"
+                    mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+                    x:Class="SourceGit.Views.PublishProposal"
+                    x:Name="ThisControl"
+                    Icon="/App.ico" Title="{DynamicResource Text.Publish.Title}"
+                    Width="760" Height="580" MinWidth="580" MinHeight="400"
+                    CanResize="True"
+                    WindowStartupLocation="CenterOwner">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <!-- TitleBar -->
+    <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
+      <Border Background="{DynamicResource Brush.TitleBar}"
+              BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}"
+              PointerPressed="BeginMoveWindow"/>
+
+      <Path Width="14" Height="14"
+            Margin="10,0,0,0"
+            HorizontalAlignment="Left"
+            Data="{StaticResource Icons.Repositories}"
+            IsVisible="{OnPlatform True, macOS=False}"/>
+
+      <TextBlock Text="{DynamicResource Text.Publish.Title}"
+                 Classes="bold"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 IsHitTestVisible="False"/>
+
+      <v:CaptionButtons HorizontalAlignment="Right"
+                        IsCloseButtonOnly="True"
+                        IsVisible="{OnPlatform True, macOS=False}"/>
+    </Grid>
+
+    <StackPanel Grid.Row="1" Margin="14" Spacing="8">
+      <SelectableTextBlock x:Name="ContextText" TextWrapping="Wrap"/>
+      <Grid x:Name="Branches" ColumnDefinitions="*,*" ColumnSpacing="8">
+        <TextBox x:Name="Source" Watermark="{DynamicResource Text.Publish.Source}" AutomationProperties.Name="{DynamicResource Text.Publish.Source}"/>
+        <TextBox Grid.Column="1" x:Name="Destination" Watermark="{DynamicResource Text.Publish.Destination}" AutomationProperties.Name="{DynamicResource Text.Publish.Destination}"/>
+      </Grid>
+      <TextBox x:Name="Subject" Watermark="{DynamicResource Text.Publish.Subject}" AutomationProperties.Name="{DynamicResource Text.Publish.Subject}"/>
+    </StackPanel>
+    <TextBox Grid.Row="2" Margin="14,0" x:Name="Body" AcceptsReturn="True" TextWrapping="Wrap"
+             Watermark="{DynamicResource Text.Publish.Body}" AutomationProperties.Name="{DynamicResource Text.Publish.Body}"/>
+    <StackPanel Grid.Row="3" Margin="14" Spacing="8">
+      <SelectableTextBlock x:Name="Status" TextWrapping="Wrap"/>
+      <WrapPanel Orientation="Horizontal">
+        <Button Margin="0,0,8,0" x:Name="Draft" Classes="flat" Content="{DynamicResource Text.Publish.Draft}" Click="OnDraft"/>
+        <Button Margin="0,0,8,0" x:Name="Prepare" Classes="flat" Content="{DynamicResource Text.Publish.Check}" Click="OnPrepare"/>
+        <Button Margin="0,0,8,0" x:Name="Publish" Classes="flat primary" IsEnabled="False" Content="{DynamicResource Text.Publish.Send}" Click="OnPublish"/>
+        <Button Classes="flat" Content="{DynamicResource Text.PR.Browser}" Click="OnBrowser"/>
+      </WrapPanel>
+    </StackPanel>
+  </Grid>
+</v:ChromelessWindow>

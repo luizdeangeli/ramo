@@ -170,10 +170,14 @@ namespace SourceGit.ViewModels
             SelectedRemoteBranch = fake;
         }
 
+        public override string SureLabel => App.Text("Sync.Preview");
+
         public override bool CanStartDirectly()
         {
             return !string.IsNullOrEmpty(_selectedRemoteBranch?.Head);
         }
+
+        public Func<Commands.SyncPreview, Task<bool>> ConfirmPreview { get; init; }
 
         public override async Task<bool> Sure()
         {
@@ -186,19 +190,26 @@ namespace SourceGit.ViewModels
             _cancellation = new CancellationTokenSource();
             var token = _cancellation.Token;
 
-            var target = new Models.PushTarget(_selectedLocalBranch.Name, _selectedRemoteBranch.Name)
+            var remote = _selectedRemote;
+            var force = ForcePush;
+            var tags = PushAllTags;
+            var track = _isSetTrackOptionVisible && _tracking;
+            var preview = new Commands.SyncPreview(_repo.FullPath, remote, _selectedLocalBranch.Name, _selectedRemoteBranch.Name, null, token);
+            if (!await Views.SyncReview.AskAsync(_repo, preview, remote, force, tags, confirm: ConfirmPreview) || token.IsCancellationRequested)
             {
-                Force = ForcePush,
-                ExpectedHead = _selectedRemoteBranch.Head,
-            };
+                log.Complete();
+                _cancellation = null;
+                return false;
+            }
 
+            var target = preview.Target(force);
             var push = new Commands.Push(
                 _repo.FullPath,
-                _selectedRemote,
+                remote,
                 [target],
-                PushAllTags,
+                tags,
                 _repo.Submodules.Count > 0 && CheckSubmodules,
-                _isSetTrackOptionVisible && _tracking,
+                false,
                 NoVerify);
             var succ = await push.WithCancellation(token).Use(log).ExecAsync();
 
@@ -208,17 +219,17 @@ namespace SourceGit.ViewModels
 
             if (!succ)
             {
-                var targets = new Dictionary<string, string>() { [target.Remote] = $"refs/heads/{target.Local}" };
-                succ = await PushConfirmation.CheckAsync(_repo, _selectedRemote, targets, PushAllTags, push, log);
+                var targets = new Dictionary<string, string>() { [target.Remote] = preview.LocalTip };
+                succ = await PushConfirmation.CheckAsync(_repo, remote, targets, tags, push, log);
+            }
 
-                // Git only does it at the end.
-                if (succ && _isSetTrackOptionVisible && _tracking)
-                {
-                    var config = new Commands.Config(_repo.FullPath);
-                    config.Use(log);
-                    await config.SetAsync($"branch.{target.Local}.remote", _selectedRemote.Name);
-                    await config.SetAsync($"branch.{target.Local}.merge", $"refs/heads/{target.Remote}");
-                }
+            // The source is a pinned commit, so Git cannot infer the local branch for -u.
+            if (succ && track)
+            {
+                var config = new Commands.Config(_repo.FullPath).Use(log);
+                if (!await config.SetAsync($"branch.{target.Local}.remote".Quoted(), remote.Name) ||
+                    !await config.SetAsync($"branch.{target.Local}.merge".Quoted(), $"refs/heads/{target.Remote}"))
+                    _repo.SendNotification(App.Text("Sync.Tracking"), true);
             }
 
             log.Complete();

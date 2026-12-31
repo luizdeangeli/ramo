@@ -154,8 +154,11 @@ namespace SourceGit.Models
 
                     if (!_cancellationTokenSource.IsCancellationRequested)
                     {
-                        var line = await reader.ReadToEndAsync(_cancellationTokenSource.Token);
-                        MessageReceived?.Invoke(line.Trim());
+                        var message = await reader.ReadToEndAsync(_cancellationTokenSource.Token);
+                        if (message.EndsWith(Environment.NewLine, StringComparison.Ordinal))
+                            message = message[..^Environment.NewLine.Length];
+
+                        MessageReceived?.Invoke(message);
                     }
 
                     _server.Disconnect();

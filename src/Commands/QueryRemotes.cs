@@ -11,7 +11,7 @@ namespace SourceGit.Commands
             _repo = repo;
         }
 
-        public async Task<List<Models.Remote>> GetResultAsync()
+        public async Task<List<Models.Remote>> GetResultAsync(System.Threading.CancellationToken token = default)
         {
             var names = new HashSet<string>();
             var urls = new Dictionary<string, string>();
@@ -19,7 +19,7 @@ namespace SourceGit.Commands
             var privateSSHKeys = new Dictionary<string, string>();
             var disableAutoFetchRemotes = new HashSet<string>();
 
-            var config = await new Config(_repo).ReadAllAsync().ConfigureAwait(false);
+            var config = await new Config(_repo) { CancellationToken = token, AllowPrompt = false }.ReadAllAsync().ConfigureAwait(false);
             foreach (var (k, v) in config)
             {
                 if (!k.StartsWith("remote.", StringComparison.Ordinal))

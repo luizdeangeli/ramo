@@ -69,6 +69,26 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _isUpdatingStatus, value);
         }
 
+        public bool FavoritesOnly
+        {
+            get => _favoritesOnly;
+            set
+            {
+                if (SetProperty(ref _favoritesOnly, value))
+                    RefreshRows();
+            }
+        }
+
+        public void ToggleFavorite(RepositoryNode node)
+        {
+            var pref = Preferences.Instance;
+            var favorites = pref.GetActiveWorkspace().FavoriteRepositories;
+            if (!favorites.Remove(node.Id))
+                favorites.Add(node.Id);
+            pref.Save();
+            RefreshRows();
+        }
+
         public string SearchFilter
         {
             get => _searchFilter;
@@ -113,12 +133,9 @@ namespace SourceGit.ViewModels
 
             try
             {
-                // avoid collection was modified while enumerating.
-                var nodes = new List<RepositoryNode>();
-                nodes.AddRange(Preferences.Instance.RepositoryNodes);
-
-                foreach (var node in nodes)
-                    await node.UpdateStatusAsync(force, token);
+                await PanelRefresh.RunAsync(Preferences.Instance.RepositoryNodes, force, token ?? CancellationToken.None);
+                if (!string.IsNullOrWhiteSpace(SearchFilter))
+                    Refresh();
             }
             finally
             {
@@ -359,8 +376,7 @@ namespace SourceGit.ViewModels
             }
             else
             {
-                node.IsVisible = node.Name.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
-                    node.Id.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase);
+                node.IsVisible = node.Matches(_searchFilter);
             }
         }
 
@@ -399,7 +415,13 @@ namespace SourceGit.ViewModels
         {
             var rows = new List<RepositoryNode>();
             CollectVisibleRepositories(rows, _selectedGroup == AllGroup ? Preferences.Instance.RepositoryNodes : _selectedGroup.SubNodes);
-            rows.Sort((l, r) => Models.NumericSort.Compare(l.Name, r.Name));
+            var favorites = new HashSet<string>(Preferences.Instance.GetActiveWorkspace().FavoriteRepositories);
+            foreach (var row in rows)
+                row.IsFavorite = favorites.Contains(row.Id);
+            if (FavoritesOnly)
+                rows.RemoveAll(x => !x.IsFavorite);
+            rows.Sort((l, r) => l.IsFavorite == r.IsFavorite ?
+                Models.NumericSort.Compare(l.Name, r.Name) : r.IsFavorite.CompareTo(l.IsFavorite));
 
             Rows.Clear();
             Rows.AddRange(rows);
@@ -441,6 +463,7 @@ namespace SourceGit.ViewModels
         }
 
         private RepositoryNode _selectedGroup = AllGroup;
+        private bool _favoritesOnly;
         private bool _isRemotePage = false;
         private string _remoteURL = string.Empty;
         private string _searchFilter = string.Empty;
