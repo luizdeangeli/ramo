@@ -54,6 +54,16 @@
   <x:String x:Key="Text.AIAssistant.TooManyRounds" xml:space="preserve">The service asked for files {0} times without writing the message. It was stopped.</x:String>
   <x:String x:Key="Text.AIAssistant.UnsafeServer" xml:space="preserve">The server address must start with https://. Only a server on this computer can use http://.</x:String>
   <x:String x:Key="Text.AIAssistant.Use" xml:space="preserve">Use</x:String>
+  <x:String x:Key="Text.AIChat.Action" xml:space="preserve">Open in Ramo:</x:String>
+  <x:String x:Key="Text.AIChat.Action.Busy" xml:space="preserve">Finish the operation in progress in the main window first.</x:String>
+  <x:String x:Key="Text.AIChat.Action.NotFound" xml:space="preserve">`{0}` was not found in this repository.</x:String>
+  <x:String x:Key="Text.AIChat.Action.Tip" xml:space="preserve">Opens the dialog of this operation in the main window. Nothing runs before you confirm it there.</x:String>
+  <x:String x:Key="Text.AIChat.Ask" xml:space="preserve">Ask AI About This...</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Hidden" xml:space="preserve">Left out: {0} file(s) that may hold secrets.</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Info" xml:space="preserve">Goes with the next question: {0} file(s), {1}. Open it to see the content.</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Local" xml:space="preserve">{0} file(s) with changes that are not staged</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Remove" xml:space="preserve">Remove Attachment</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Staged" xml:space="preserve">{0} staged file(s)</x:String>
   <x:String x:Key="Text.AIChat.Dropped" xml:space="preserve">The conversation got long: the oldest messages were not sent this time.</x:String>
   <x:String x:Key="Text.AIChat.Hint" xml:space="preserve">AI only answers with text and can make mistakes. Check before running a command.</x:String>
   <x:String x:Key="Text.AIChat.IncludeState" xml:space="preserve">Send the state of the repository</x:String>

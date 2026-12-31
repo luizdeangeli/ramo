@@ -946,6 +946,7 @@ namespace SourceGit.Views
                 };
                 menu.Items.Add(compareWithCurrent);
                 menu.AddAgentItem(this, "AIAgent.ExplainBranch", x => ViewModels.AgentTask.ExplainBranch(repo, x, branch, current));
+                menu.AddChatItem(this, repo, $"{current.FriendlyName} → {branch.FriendlyName}", token => Commands.ReadForAI.Range(repo.FullPath, current.Head, branch.Head).ReadAsync(token));
 
                 if (upstream != null)
                 {
@@ -1345,6 +1346,7 @@ namespace SourceGit.Views
                 menu.Items.Add(compareWithHead);
                 menu.Items.Add(compareWith);
                 menu.AddAgentItem(this, "AIAgent.ExplainBranch", x => ViewModels.AgentTask.ExplainBranch(repo, x, branch, current));
+                menu.AddChatItem(this, repo, $"{current.FriendlyName} → {branch.FriendlyName}", token => Commands.ReadForAI.Range(repo.FullPath, current.Head, branch.Head).ReadAsync(token));
             }
 
             menu.Items.Add(new MenuItem() { Header = "-" });

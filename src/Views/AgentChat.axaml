@@ -4,6 +4,7 @@
                     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                     xmlns:v="using:SourceGit.Views"
                     xmlns:vm="using:SourceGit.ViewModels"
+                    xmlns:ai="using:SourceGit.AI"
                     mc:Ignorable="d" d:DesignWidth="720" d:DesignHeight="560"
                     x:Class="SourceGit.Views.AgentChat"
                     x:DataType="vm:AgentChat"
@@ -14,7 +15,7 @@
                     MinWidth="480" MinHeight="360"
                     CanResize="True"
                     WindowStartupLocation="CenterOwner">
-  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto">
+  <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto,Auto,Auto">
     <!-- TitleBar -->
     <Grid Grid.Row="0" Height="28" IsVisible="{Binding !#ThisControl.UseSystemWindowFrame}">
       <Border Background="{DynamicResource Brush.TitleBar}"
@@ -67,6 +68,35 @@
                                        FontFamily="{DynamicResource Fonts.Monospace}"
                                        Foreground="{DynamicResource Brush.FG2}"/>
                 </Expander>
+                <Expander Margin="0,4,0,0" Padding="8"
+                          IsVisible="{Binding HasAttachment}">
+                  <Expander.Header>
+                    <TextBlock Text="{Binding Attachment.Title}" TextTrimming="CharacterEllipsis"/>
+                  </Expander.Header>
+                  <SelectableTextBlock Text="{Binding Attachment.Text}"
+                                       TextWrapping="Wrap"
+                                       FontFamily="{DynamicResource Fonts.Monospace}"
+                                       Foreground="{DynamicResource Brush.FG2}"/>
+                </Expander>
+                <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding Actions}" IsVisible="{Binding HasActions}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="ai:ChatAction">
+                      <Button Classes="flat" Height="26" Margin="0,0,6,4" Padding="10,0"
+                              Click="OnOpenAction"
+                              ToolTip.Tip="{DynamicResource Text.AIChat.Action.Tip}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock Text="{DynamicResource Text.AIChat.Action}"/>
+                          <TextBlock Text="{Binding Label}" FontFamily="{DynamicResource Fonts.Monospace}"/>
+                        </StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
               </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -93,8 +123,40 @@
                          Foreground="{DynamicResource Brush.Conflict}"
                          IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
 
+    <!-- Attachment of the next question -->
+    <Border Grid.Row="5"
+            Margin="8,8,8,0" Padding="8,6"
+            CornerRadius="3"
+            BorderThickness="1"
+            BorderBrush="{DynamicResource Brush.Border2}"
+            IsVisible="{Binding HasAttachment}">
+      <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+        <Expander Grid.Column="0" Padding="8" MaxHeight="220">
+          <Expander.Header>
+            <TextBlock Text="{Binding Attachment.Title}" TextTrimming="CharacterEllipsis"/>
+          </Expander.Header>
+          <ScrollViewer MaxHeight="160">
+            <SelectableTextBlock Text="{Binding Attachment.Text}"
+                                 TextWrapping="Wrap"
+                                 FontFamily="{DynamicResource Fonts.Monospace}"
+                                 Foreground="{DynamicResource Brush.FG2}"/>
+          </ScrollViewer>
+        </Expander>
+        <Button Grid.Column="1" Classes="icon_button" Width="24" Height="24" Margin="8,0,0,0" VerticalAlignment="Top"
+                Click="OnRemoveAttachment"
+                ToolTip.Tip="{DynamicResource Text.AIChat.Attachment.Remove}">
+          <Path Width="10" Height="10" Data="{StaticResource Icons.Close}"/>
+        </Button>
+        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,4,0,0"
+                   Text="{Binding Attachment.Info}"
+                   FontSize="11"
+                   TextWrapping="Wrap"
+                   Foreground="{DynamicResource Brush.FG2}"/>
+      </Grid>
+    </Border>
+
     <!-- Question -->
-    <TextBox Grid.Row="5"
+    <TextBox Grid.Row="6"
              x:Name="Question"
              Margin="8,8,8,0"
              MinHeight="56" MaxHeight="160"
@@ -107,7 +169,7 @@
              Watermark="{DynamicResource Text.AIChat.Placeholder}"/>
 
     <!-- Options -->
-    <Grid Grid.Row="6" Margin="12,8,8,8" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+    <Grid Grid.Row="7" Margin="12,8,8,8" ColumnDefinitions="Auto,*,Auto,Auto,Auto">
       <CheckBox Grid.Column="0"
                 Content="{DynamicResource Text.AIChat.IncludeState}"
                 IsChecked="{Binding IncludeState, Mode=TwoWay}"

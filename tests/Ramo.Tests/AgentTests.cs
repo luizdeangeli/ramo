@@ -303,9 +303,104 @@ namespace Ramo.Tests
             Assert.DoesNotContain("vvvv", prompt);
             Assert.Contains("primeira", prompt);
             Assert.True(prompt.Length <= AgentPrompts.MaxChatChars + 200);
+            Assert.Equal("pergunta", AgentPrompts.ChatQuestion("pergunta", "t", ""));
 
             Assert.Null(AgentPrompts.Chat("x", "", [new ChatTurn(true, new string('p', AgentPrompts.MaxChatChars))]).Prompt);
             Assert.Null(AgentPrompts.Chat("x", "", [new ChatTurn(false, "sem pergunta")]).Prompt);
+        }
+
+        [Theory]
+        [InlineData("Use `git reset --soft HEAD~1` para voltar.", "Reset: HEAD~1")]
+        [InlineData("    git revert abc1234\n", "Revert: abc1234")]
+        [InlineData("git cherry-pick -x 0123abcd", "CherryPick: 0123abcd")]
+        [InlineData("git rebase origin/main", "Rebase: origin/main")]
+        [InlineData("git merge --no-ff feature/login", "Merge: feature/login")]
+        [InlineData("git stash", "Stash")]
+        [InlineData("git stash push -m wip", "Stash")]
+        [InlineData("git switch -c correcao", "Branch: correcao")]
+        [InlineData("git checkout -b correcao origin/main", "Branch: correcao")]
+        [InlineData("git pull --rebase", "Pull")]
+        [InlineData("git push --force-with-lease", "Push")]
+        [InlineData("git fetch --all", "Fetch")]
+        public void AsOperacoesDaRespostaViramAtalhosParaOsDialogos(string answer, string expected)
+        {
+            Assert.Equal(expected, Assert.Single(ChatActions.Find(answer)).Label);
+        }
+
+        [Theory]
+        [InlineData("git reset --hard <commit>")]
+        [InlineData("git reset --hard $(cat x)")]
+        [InlineData("git rebase --continue")]
+        [InlineData("git rebase -i HEAD~3")]
+        [InlineData("git merge --abort")]
+        [InlineData("git stash pop")]
+        [InlineData("git checkout main")]
+        [InlineData("git branch -D velha")]
+        [InlineData("git revert a..b")]
+        [InlineData("git status e git log")]
+        [InlineData("o comando legit reset não existe")]
+        public void OQueNaoTemDialogoOuAlvoClaroNaoViraAtalho(string answer)
+        {
+            Assert.Empty(ChatActions.Find(answer));
+        }
+
+        [Fact]
+        public void OsAtalhosNaoSeRepetemETemLimite()
+        {
+            Assert.Equal(2, ChatActions.Find("git pull\ngit pull\ngit push").Count);
+            Assert.Equal(ChatActions.MaxActions, ChatActions.Find("git pull; git push; git fetch; git stash; git revert abc; git reset abc").Count);
+        }
+
+        [Fact]
+        public async Task OAnexoDaConversaEMostradoAntesEDeixaOsSegredosDeFora()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            File.WriteAllText(Path.Combine(repo, ".env"), "SENHA=segredo123\n");
+            File.WriteAllText(Path.Combine(repo, "a.txt"), "conteudo-comum\n");
+            box.Run(repo, "add -A");
+            box.Run(repo, "commit -m Arquivos");
+            var sha = box.Run(repo, "rev-parse HEAD");
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var agent = Fake(box, $"cat > '{box.Root}/pedido'; echo resposta");
+
+            var chat = SourceGit.ViewModels.AgentChat.About(repository, agent, "commit de teste", token => ReadForAI.Commit(repo, sha, null).ReadAsync(token));
+            Assert.False(chat.HasAttachment);
+            await chat.LoadAttachmentAsync();
+            Assert.True(chat.HasAttachment);
+            Assert.Contains("conteudo-comum", chat.Attachment.Text);
+            Assert.DoesNotContain("segredo123", chat.Attachment.Text);
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+
+            chat.Input = "o que mudou?";
+            await chat.SendAsync();
+            var sent = File.ReadAllText(Path.Combine(box.Root, "pedido"));
+            Assert.Contains("The user attached: commit de teste", sent);
+            Assert.Contains("conteudo-comum", sent);
+            Assert.DoesNotContain("segredo123", sent);
+            Assert.False(chat.HasAttachment);
+            Assert.True(chat.Messages[0].HasAttachment);
+
+            // O anexo continua na conversa, mas não é pedido de novo.
+            chat.Input = "e depois?";
+            await chat.SendAsync();
+            sent = File.ReadAllText(Path.Combine(box.Root, "pedido"));
+            Assert.Equal(1, sent.Split("The user attached:").Length - 1);
+            Assert.Contains("conteudo-comum", sent);
+
+            // Removido antes do envio, não vai.
+            chat = SourceGit.ViewModels.AgentChat.About(repository, agent, "outro", token => ReadForAI.Commit(repo, sha, null).ReadAsync(token));
+            await chat.LoadAttachmentAsync();
+            chat.RemoveAttachment();
+            chat.Input = "pergunta";
+            await chat.SendAsync();
+            Assert.DoesNotContain("conteudo-comum", File.ReadAllText(Path.Combine(box.Root, "pedido")));
+
+            // Só com arquivos sensíveis, não há o que anexar.
+            chat = SourceGit.ViewModels.AgentChat.About(repository, agent, "env", token => ReadForAI.Commit(repo, sha, [".env"]).ReadAsync(token));
+            await chat.LoadAttachmentAsync();
+            Assert.False(chat.HasAttachment);
+            Assert.NotEmpty(chat.Error);
         }
 
         [Fact]

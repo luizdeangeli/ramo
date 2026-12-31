@@ -27,6 +27,28 @@ namespace SourceGit.Views
             return true;
         }
 
+        /// <summary>
+        ///     Adds an item that opens the chat with changes attached. Nothing is added when no agent was chosen in the preferences.
+        /// </summary>
+        public static bool AddChatItem(this ItemsControl menu, Control owner, ViewModels.Repository repo, string title, Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<string>> read)
+        {
+            if (ViewModels.Preferences.Instance.AIAgent == AI.CliAgentType.None)
+                return false;
+
+            var item = new MenuItem();
+            item.Header = App.Text("AIChat.Ask");
+            item.Icon = owner.CreateMenuIcon("Icons.AIAssist");
+            item.Click += (_, e) =>
+            {
+                if (FindAgent() is { } agent)
+                    owner.ShowWindow(ViewModels.AgentChat.About(repo, agent, title, read));
+                e.Handled = true;
+            };
+
+            menu.Items.Add(item);
+            return true;
+        }
+
         /// <param name="light">For a short text, which can use the light model of the preferences.</param>
         public static void RunAgent(this Control owner, Func<AI.CliAgent, ViewModels.AgentTask> create, bool light = false)
         {

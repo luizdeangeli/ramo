@@ -606,6 +606,7 @@ namespace SourceGit.Views
                     menu.Items.Add(patch);
                     menu.Items.Add(assumeUnchanged);
                     menu.AddAgentItem(this, "AIAgent.Explain", x => ViewModels.AgentTask.ExplainLocalChanges(repo, x, changes, false));
+                    menu.AddChatItem(this, repo, App.Text("AIChat.Attachment.Local", changes.Count), token => ViewModels.AgentTask.ReadUnstagedAsync(repo, changes, token));
                     menu.AddAgentItem(this, "ReviewAI.Split", x => ViewModels.AgentTask.SplitCommits(repo, x, changes, false));
                     menu.Items.Add(new MenuItem() { Header = "-" });
 
@@ -1002,6 +1003,7 @@ namespace SourceGit.Views
                 menu.Items.Add(stash);
                 menu.Items.Add(patch);
                 menu.AddAgentItem(this, "AIAgent.Explain", x => ViewModels.AgentTask.ExplainLocalChanges(repo, x, changes, false));
+                menu.AddChatItem(this, repo, App.Text("AIChat.Attachment.Local", changes.Count), token => ViewModels.AgentTask.ReadUnstagedAsync(repo, changes, token));
 
                 if (selection.IsSingleFolder)
                 {
@@ -1538,7 +1540,8 @@ namespace SourceGit.Views
             menu.AddAgentItem(this, "AIAgent.CommitMessage", x => ViewModels.AgentTask.WriteCommitMessage(repo, x, changes), true);
             menu.AddAgentItem(this, "AIAgent.Review", x => ViewModels.AgentTask.Review(repo, x, changes));
             menu.AddAgentItem(this, "ReviewAI.Split", x => ViewModels.AgentTask.SplitCommits(repo, x, changes, true));
-            return menu.AddAgentItem(this, "AIAgent.Explain", x => ViewModels.AgentTask.ExplainLocalChanges(repo, x, changes, true));
+            menu.AddAgentItem(this, "AIAgent.Explain", x => ViewModels.AgentTask.ExplainLocalChanges(repo, x, changes, true));
+            return menu.AddChatItem(this, repo, App.Text("AIChat.Attachment.Staged", changes.Count), token => ViewModels.AgentTask.ReadStagedAsync(repo, changes, token));
         }
 
         private void DoOpenAIAssistant(ViewModels.Repository repo, AI.Service serivce, List<Models.Change> changes)

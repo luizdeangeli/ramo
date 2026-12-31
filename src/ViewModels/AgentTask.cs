@@ -388,13 +388,13 @@ namespace SourceGit.ViewModels
                 IsRunning = false;
         }
 
-        private static async Task<string> ReadStagedAsync(Repository repo, List<Models.Change> changes, CancellationToken token)
+        internal static async Task<string> ReadStagedAsync(Repository repo, List<Models.Change> changes, CancellationToken token)
         {
             var amend = changes.Count > 0 ? changes[0].DataForAmend?.ParentSHA : null;
             return await Commands.ReadForAI.Staged(repo.FullPath, amend, GetPaths(changes)).ReadAsync(token);
         }
 
-        private static async Task<string> ReadUnstagedAsync(Repository repo, List<Models.Change> changes, CancellationToken token)
+        internal static async Task<string> ReadUnstagedAsync(Repository repo, List<Models.Change> changes, CancellationToken token)
         {
             var untracked = changes.FindAll(x => x.WorkTree == Models.ChangeState.Untracked);
             var tracked = changes.FindAll(x => x.WorkTree != Models.ChangeState.Untracked);
@@ -413,7 +413,7 @@ namespace SourceGit.ViewModels
             return string.Join('\n', parts);
         }
 
-        private static List<string> GetPaths(List<Models.Change> changes)
+        internal static List<string> GetPaths(List<Models.Change> changes)
         {
             var paths = new List<string>();
             foreach (var change in changes)

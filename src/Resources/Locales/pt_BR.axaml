@@ -58,6 +58,16 @@
   <x:String x:Key="Text.AIAssistant.TooManyRounds" xml:space="preserve">O serviço pediu arquivos {0} vezes sem escrever a mensagem e foi interrompido.</x:String>
   <x:String x:Key="Text.AIAssistant.UnsafeServer" xml:space="preserve">O endereço do servidor precisa começar com https://. Só um servidor neste computador pode usar http://.</x:String>
   <x:String x:Key="Text.AIAssistant.Use" xml:space="preserve">Usar</x:String>
+  <x:String x:Key="Text.AIChat.Action" xml:space="preserve">Abrir no Ramo:</x:String>
+  <x:String x:Key="Text.AIChat.Action.Busy" xml:space="preserve">Termine antes a operação em andamento na janela principal.</x:String>
+  <x:String x:Key="Text.AIChat.Action.NotFound" xml:space="preserve">`{0}` não foi encontrado neste repositório.</x:String>
+  <x:String x:Key="Text.AIChat.Action.Tip" xml:space="preserve">Abre o diálogo desta operação na janela principal. Nada é executado antes de você confirmar lá.</x:String>
+  <x:String x:Key="Text.AIChat.Ask" xml:space="preserve">Perguntar à IA sobre isto...</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Hidden" xml:space="preserve">Ficaram de fora {0} arquivo(s) que podem conter segredos.</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Info" xml:space="preserve">Vai com a próxima pergunta: {0} arquivo(s), {1}. Abra para ver o conteúdo.</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Local" xml:space="preserve">{0} arquivo(s) com alterações fora do stage</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Remove" xml:space="preserve">Remover anexo</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Staged" xml:space="preserve">{0} arquivo(s) do stage</x:String>
   <x:String x:Key="Text.AIChat.Dropped" xml:space="preserve">A conversa ficou longa: as mensagens mais antigas não foram enviadas desta vez.</x:String>
   <x:String x:Key="Text.AIChat.Hint" xml:space="preserve">A IA só responde com texto e pode errar. Confira antes de rodar um comando.</x:String>
   <x:String x:Key="Text.AIChat.IncludeState" xml:space="preserve">Enviar o estado do repositório</x:String>

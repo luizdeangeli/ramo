@@ -19,6 +19,29 @@ namespace SourceGit.ViewModels
         ///     The summary of the repository that went with this question. Empty when nothing went.
         /// </summary>
         public string State { get; init; } = string.Empty;
+
+        /// <summary>
+        ///     The changes that went with this question. Null when nothing went.
+        /// </summary>
+        public AgentChatAttachment Attachment { get; init; }
+
+        /// <summary>
+        ///     The operations of an answer that have a dialog in Ramo.
+        /// </summary>
+        public List<AI.ChatAction> Actions { get; init; } = [];
+
+        public bool HasAttachment => Attachment != null;
+        public bool HasActions => Actions.Count > 0;
+    }
+
+    /// <summary>
+    ///     Changes chosen by the user to go with the next question: a commit, files or what a branch has.
+    /// </summary>
+    public class AgentChatAttachment
+    {
+        public string Title { get; init; }
+        public string Text { get; init; }
+        public string Info { get; init; }
     }
 
     /// <summary>
@@ -54,6 +77,22 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _isRunning, value);
         }
 
+        /// <summary>
+        ///     Goes with the next question, and is shown before that.
+        /// </summary>
+        public AgentChatAttachment Attachment
+        {
+            get => _attachment;
+            private set
+            {
+                if (SetProperty(ref _attachment, value))
+                    OnPropertyChanged(nameof(HasAttachment));
+            }
+        }
+
+        public bool HasAttachment => _attachment != null;
+        public Repository Repository => _repo;
+
         public string Status
         {
             get => _status;
@@ -70,6 +109,124 @@ namespace SourceGit.ViewModels
         {
             _repo = repo;
             _agent = agent;
+        }
+
+        /// <summary>
+        ///     A chat that starts with changes attached. They are read when the window opens, with <see cref="LoadAttachmentAsync"/>.
+        /// </summary>
+        public static AgentChat About(Repository repo, AI.CliAgent agent, string title, Func<CancellationToken, Task<string>> read)
+        {
+            return new AgentChat(repo, agent) { _pendingTitle = title, _pendingRead = read };
+        }
+
+        public async Task LoadAttachmentAsync()
+        {
+            if (_pendingRead == null || IsRunning)
+                return;
+
+            var read = _pendingRead;
+            _pendingRead = null;
+            _cancel = new CancellationTokenSource();
+            var token = _cancel.Token;
+            IsRunning = true;
+            Error = string.Empty;
+            Status = App.Text("AIAgent.Reading");
+
+            try
+            {
+                var package = AI.DiffPackage.Parse(await read(token));
+                token.ThrowIfCancellationRequested();
+                if (package.Files.Count == 0)
+                    throw new InvalidOperationException(App.Text("AIAgent.NoChanges"));
+
+                // The files that may hold secrets never go with a chat: there is no question to ask here.
+                var (text, count, isCut) = package.Build(false);
+                if (count == 0)
+                    throw new InvalidOperationException(App.Text("AIAgent.NothingLeft"));
+
+                if (text.Length > AI.AgentPrompts.MaxChatAttachmentChars)
+                {
+                    text = $"{text[..AI.AgentPrompts.MaxChatAttachmentChars]}\n[the rest was cut]";
+                    isCut = true;
+                }
+
+                var info = App.Text("AIChat.Attachment.Info", count, $"{Math.Max(1, text.Length / 1024)} KB");
+                var hidden = package.SensitiveFiles.Count;
+                if (hidden > 0)
+                    info += $" {App.Text("AIChat.Attachment.Hidden", hidden)}";
+                if (isCut)
+                    info += $" {App.Text("AIAgent.Cut")}";
+
+                Attachment = new AgentChatAttachment() { Title = _pendingTitle, Text = text, Info = info };
+                Status = string.Empty;
+            }
+            catch (Exception e)
+            {
+                Status = string.Empty;
+                if (!token.IsCancellationRequested)
+                    Error = e.Message;
+            }
+            finally
+            {
+                IsRunning = false;
+            }
+        }
+
+        public void RemoveAttachment()
+        {
+            if (!IsRunning)
+                Attachment = null;
+        }
+
+        /// <summary>
+        ///     Finds what an operation of an answer refers to, so that its dialog can be opened. Returns null, with the reason in
+        ///     <see cref="Error"/>, when the target doesn't exist in this repository.
+        /// </summary>
+        public async Task<Popup> CreatePopupAsync(AI.ChatAction action)
+        {
+            Error = string.Empty;
+            var current = _repo?.CurrentBranch;
+            if (_repo == null || current == null || !_repo.CanCreatePopup())
+            {
+                Error = App.Text("AIChat.Action.Busy");
+                return null;
+            }
+
+            switch (action.Kind)
+            {
+                case AI.ChatActionKind.Stash:
+                    return new StashChanges(_repo, null);
+                case AI.ChatActionKind.Pull:
+                    return new Pull(_repo, null);
+                case AI.ChatActionKind.Push:
+                    return new Push(_repo, null);
+                case AI.ChatActionKind.Fetch:
+                    return new Fetch(_repo);
+                case AI.ChatActionKind.Branch:
+                    return new CreateBranch(_repo, current) { Name = action.Target };
+            }
+
+            var branch = _repo.Branches.Find(x => x.FriendlyName.Equals(action.Target, StringComparison.Ordinal));
+            if (branch != null && action.Kind == AI.ChatActionKind.Merge)
+                return new Merge(_repo, branch, current.Name, false);
+            if (branch != null && action.Kind == AI.ChatActionKind.Rebase)
+                return new Rebase(_repo, current, branch);
+
+            var commit = await new Commands.QuerySingleCommit(_repo.FullPath, action.Target) { RaiseError = false }.GetResultAsync();
+            if (commit == null)
+            {
+                Error = App.Text("AIChat.Action.NotFound", action.Target);
+                return null;
+            }
+
+            return action.Kind switch
+            {
+                AI.ChatActionKind.Reset => new Reset(_repo, current, commit),
+                AI.ChatActionKind.Revert => new Revert(_repo, commit),
+                AI.ChatActionKind.CherryPick => new CherryPick(_repo, [commit]),
+                AI.ChatActionKind.Rebase => new Rebase(_repo, current, commit),
+                _ => new Merge(_repo, commit, current.Name),
+            };
         }
 
         public async Task SendAsync()
@@ -89,10 +246,11 @@ namespace SourceGit.ViewModels
             }
 
             var state = _includeState ? DescribeState(_repo) : string.Empty;
+            var attachment = _attachment;
             var turns = new List<AI.ChatTurn>();
             foreach (var message in Messages)
-                turns.Add(new AI.ChatTurn(message.FromUser, message.Text));
-            turns.Add(new AI.ChatTurn(true, question));
+                turns.Add(new AI.ChatTurn(message.FromUser, AI.AgentPrompts.ChatQuestion(message.Text, message.Attachment?.Title, message.Attachment?.Text)));
+            turns.Add(new AI.ChatTurn(true, AI.AgentPrompts.ChatQuestion(question, attachment?.Title, attachment?.Text)));
 
             var (prompt, dropped) = AI.AgentPrompts.Chat(Language, state, turns);
             if (prompt == null)
@@ -101,9 +259,10 @@ namespace SourceGit.ViewModels
                 return;
             }
 
-            var asked = new AgentChatMessage() { FromUser = true, Author = App.Text("AIChat.You"), Text = question, State = state };
+            var asked = new AgentChatMessage() { FromUser = true, Author = App.Text("AIChat.You"), Text = question, State = state, Attachment = attachment };
             Messages.Add(asked);
             Input = string.Empty;
+            Attachment = null;
 
             _cancel = new CancellationTokenSource();
             var token = _cancel.Token;
@@ -114,7 +273,8 @@ namespace SourceGit.ViewModels
             {
                 var answer = await _agent.AskAsync(prompt, AI.CliAgent.DefaultTimeout, token);
                 token.ThrowIfCancellationRequested();
-                Messages.Add(new AgentChatMessage() { Author = _agent.Name, Text = answer.ReplaceLineEndings("\n").Trim() });
+                var text = answer.ReplaceLineEndings("\n").Trim();
+                Messages.Add(new AgentChatMessage() { Author = _agent.Name, Text = text, Actions = _repo == null ? [] : AI.ChatActions.Find(text) });
                 Status = dropped > 0 ? App.Text("AIChat.Dropped") : string.Empty;
             }
             catch (Exception e)
@@ -123,6 +283,7 @@ namespace SourceGit.ViewModels
                 Messages.Remove(asked);
                 if (string.IsNullOrEmpty(_input))
                     Input = question;
+                Attachment ??= attachment;
 
                 var cancelled = token.IsCancellationRequested;
                 Status = cancelled ? App.Text("AIAgent.Cancelled") : string.Empty;
@@ -143,6 +304,7 @@ namespace SourceGit.ViewModels
         {
             Cancel();
             Messages.Clear();
+            Attachment = null;
             Error = string.Empty;
             Status = string.Empty;
         }
@@ -225,6 +387,9 @@ namespace SourceGit.ViewModels
         private CancellationTokenSource _cancel = null;
         private string _input = string.Empty;
         private bool _includeState = false;
+        private AgentChatAttachment _attachment = null;
+        private string _pendingTitle = null;
+        private Func<CancellationToken, Task<string>> _pendingRead = null;
         private bool _isRunning = false;
         private string _status = string.Empty;
         private string _error = string.Empty;

@@ -15,13 +15,39 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
-        protected override void OnOpened(EventArgs e)
+        protected override async void OnOpened(EventArgs e)
         {
             base.OnOpened(e);
 
-            if (DataContext is ViewModels.AgentChat vm)
-                vm.Messages.CollectionChanged += OnMessagesChanged;
             Question.Focus();
+            if (DataContext is ViewModels.AgentChat vm)
+            {
+                vm.Messages.CollectionChanged += OnMessagesChanged;
+                await vm.LoadAttachmentAsync();
+            }
+        }
+
+        private void OnRemoveAttachment(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            (DataContext as ViewModels.AgentChat)?.RemoveAttachment();
+        }
+
+        /// <summary>
+        ///     Opens, in the main window, the dialog of an operation that the answer talks about. The user confirms it there.
+        /// </summary>
+        private async void OnOpenAction(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (sender is not Button { DataContext: AI.ChatAction action } || DataContext is not ViewModels.AgentChat vm)
+                return;
+
+            var popup = await vm.CreatePopupAsync(action);
+            if (popup == null || !vm.Repository.CanCreatePopup())
+                return;
+
+            vm.Repository.ShowPopup(popup);
+            (Owner as Window)?.Activate();
         }
 
         protected override void OnClosing(WindowClosingEventArgs e)
