@@ -532,7 +532,7 @@
           <TextBlock Classes="tab_header" Text="{DynamicResource Text.Configure.OpenAI}"/>
         </TabItem.Header>
 
-        <Grid Margin="16,4,16,8" RowDefinitions="32,Auto" ColumnDefinitions="Auto,*">
+        <Grid Margin="16,4,16,8" RowDefinitions="32,Auto,Auto,Auto" ColumnDefinitions="Auto,*">
           <TextBlock Grid.Row="0" Grid.Column="0"
                      HorizontalAlignment="Right" VerticalAlignment="Center"
                      Margin="0,0,8,0"
@@ -557,6 +557,14 @@
                      Text="{DynamicResource Text.Configure.OpenAI.Preferred.Tip}"
                      TextWrapping="Wrap"
                      Foreground="{DynamicResource Brush.FG2}"/>
+          <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,12,8,0"
+                     VerticalAlignment="Center" Text="{DynamicResource Text.Publish.RulesPath}"/>
+          <TextBox Grid.Row="2" Grid.Column="1" Margin="0,12,0,0"
+                   Text="{Binding PullRequestRulesPath, Mode=TwoWay}"
+                   AutomationProperties.Name="{DynamicResource Text.Publish.RulesPath}"/>
+          <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,6,0,0"
+                     Text="{DynamicResource Text.Publish.RulesPathTip}"
+                     TextWrapping="Wrap" Foreground="{DynamicResource Brush.FG2}"/>
         </Grid>
       </TabItem>
     </TabControl>

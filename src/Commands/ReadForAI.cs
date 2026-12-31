@@ -54,6 +54,12 @@ namespace SourceGit.Commands
             return new ReadForAI(repo, $"diff {DIFF_OPTIONS} {from}...{target} --");
         }
 
+        public static ReadForAI FileAtCommit(string repo, string commit, string path, bool optional)
+        {
+            var objectName = $"{commit}:{path}";
+            return new ReadForAI(repo, $"cat-file blob {objectName.Quoted()}") { _ignoreFailure = optional };
+        }
+
         public static ReadForAI Subjects(string repo, string from, string target)
         {
             return new ReadForAI(repo, $"log --format=%s -n 100 {from}..{target} --");

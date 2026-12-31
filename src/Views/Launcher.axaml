@@ -269,6 +269,11 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.CreatePR}"/>
               </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Publish.CreateWithAI}" Click="OnMainMenuClicked" CommandParameter="repo.createprai">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.AIAssist}"/>
+              </MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="-"/>
             <MenuItem Header="{DynamicResource Text.GitFlow}" Click="OnMainMenuClicked" CommandParameter="repo.gitflow" Tag="Alt+Shift+F">
               <MenuItem.Icon>

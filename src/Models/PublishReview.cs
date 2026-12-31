@@ -30,7 +30,7 @@ namespace SourceGit.Models
             return new ReviewBranch(branch, commit);
         }
 
-        public async Task<int> CreateReviewAsync(ReviewProject project, ReviewBranch source, ReviewBranch destination, string title, string body, CancellationToken token)
+        public async Task<int> CreateReviewAsync(ReviewProject project, ReviewBranch source, ReviewBranch destination, string title, string body, CancellationToken token, bool draft = false)
         {
             if (source.Name == destination.Name || string.IsNullOrWhiteSpace(title))
                 throw new ArgumentException(nameof(title));
@@ -41,6 +41,11 @@ namespace SourceGit.Models
 
             if (project.IsGitLab)
             {
+                if (draft && !title.StartsWith("Draft:", StringComparison.OrdinalIgnoreCase) &&
+                    !title.StartsWith("[Draft]", StringComparison.OrdinalIgnoreCase) &&
+                    !title.StartsWith("(Draft)", StringComparison.OrdinalIgnoreCase))
+                    title = $"Draft: {title}";
+
                 return await PostReviewAsync(project, "merge_requests",
                     [("source_branch", source.Name), ("target_branch", destination.Name), ("title", title), ("description", body)],
                     "iid", token).ConfigureAwait(false);
@@ -49,7 +54,7 @@ namespace SourceGit.Models
             {
                 return await PostReviewAsync(project, "pulls",
                     [("head", source.Name), ("base", destination.Name), ("title", title), ("body", body)],
-                    "number", token).ConfigureAwait(false);
+                    "number", token, draft).ConfigureAwait(false);
             }
         }
 
@@ -117,7 +122,7 @@ namespace SourceGit.Models
             }
         }
 
-        private async Task<int> PostReviewAsync(ReviewProject project, string suffix, (string Key, string Value)[] data, string id, CancellationToken token)
+        private async Task<int> PostReviewAsync(ReviewProject project, string suffix, (string Key, string Value)[] data, string id, CancellationToken token, bool draft = false)
         {
             using var bytes = new MemoryStream();
             using (var writer = new Utf8JsonWriter(bytes))
@@ -125,6 +130,8 @@ namespace SourceGit.Models
                 writer.WriteStartObject();
                 foreach (var (key, value) in data)
                     writer.WriteString(key, value ?? string.Empty);
+                if (draft)
+                    writer.WriteBoolean("draft", true);
                 writer.WriteEndObject();
             }
 

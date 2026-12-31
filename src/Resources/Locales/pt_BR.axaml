@@ -811,6 +811,7 @@
   <x:String x:Key="Text.Merge.Edit" xml:space="preserve">Personalizar mensagem do merge</x:String>
   <x:String x:Key="Text.Merge.Into" xml:space="preserve">Em:</x:String>
   <x:String x:Key="Text.Merge.Mode" xml:space="preserve">Opção de merge:</x:String>
+  <x:String x:Key="Text.Merge.SwitchQuestion" xml:space="preserve">Trocar para a branch '{1}' e fazer merge de '{0}' nela?</x:String>
   <x:String x:Key="Text.Merge.Question" xml:space="preserve">Fazer merge de '{0}' na branch atual '{1}'?</x:String>
   <x:String x:Key="Text.Merge.Source" xml:space="preserve">Origem:</x:String>
   <x:String x:Key="Text.Merge.Test" xml:space="preserve">Testando o merge...</x:String>
@@ -1088,7 +1089,8 @@
   <x:String x:Key="Text.RenameBranch.Name.Placeholder" xml:space="preserve">Nome único para esta branch</x:String>
   <x:String x:Key="Text.RenameBranch.Target" xml:space="preserve">Branch:</x:String>
   <x:String x:Key="Text.Repository.Abort" xml:space="preserve">ABORTAR</x:String>
-  <x:String x:Key="Text.Repository.AutoFetching" xml:space="preserve">Fazendo fetch automático dos remotos...</x:String>
+  <x:String x:Key="Text.Repository.RefreshFetchFailed" xml:space="preserve">Não foi possível verificar atualizações nestes remotos: {0}.</x:String>
+  <x:String x:Key="Text.Repository.AutoFetching" xml:space="preserve">Buscando alterações nos remotos...</x:String>
   <x:String x:Key="Text.Repository.BranchSort" xml:space="preserve">Ordenar</x:String>
   <x:String x:Key="Text.Repository.BranchSort.ByCommitterDate" xml:space="preserve">Por data do commit</x:String>
   <x:String x:Key="Text.Repository.BranchSort.ByName" xml:space="preserve">Por nome</x:String>
@@ -1504,6 +1506,12 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.CI.Empty" xml:space="preserve">Nenhuma execução deste commit nesta página.</x:String>
   <x:String x:Key="Text.CI.EmptyJobs" xml:space="preserve">Nenhuma tarefa nesta página.</x:String>
   <x:String x:Key="Text.Publish.Title" xml:space="preserve">Publicar proposta ou revisão</x:String>
+  <x:String x:Key="Text.Publish.AsDraft" xml:space="preserve">Publicar como rascunho</x:String>
+  <x:String x:Key="Text.Publish.CreateWithAI" xml:space="preserve">Criar PR com IA…</x:String>
+  <x:String x:Key="Text.Publish.AIChooseBranches" xml:space="preserve">Escolha as branches de origem e destino e gere o rascunho. Você pode registrar os resultados dos testes na descrição antes de gerar.</x:String>
+  <x:String x:Key="Text.Publish.RulesPath" xml:space="preserve">Regras de PR para a IA</x:String>
+  <x:String x:Key="Text.Publish.RulesPathTip" xml:space="preserve">Caminho opcional relativo à raiz do repositório. A IA lê esse arquivo no commit de destino.</x:String>
+  <x:String x:Key="Text.Publish.InvalidDraft" xml:space="preserve">O agente não retornou um título e uma descrição. Tente gerar o rascunho novamente.</x:String>
   <x:String x:Key="Text.Publish.Actions" xml:space="preserve">Publicar…</x:String>
   <x:String x:Key="Text.Publish.New" xml:space="preserve">Criar proposta…</x:String>
   <x:String x:Key="Text.Publish.Comment" xml:space="preserve">Publicar comentário…</x:String>
@@ -1513,7 +1521,7 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Publish.Destination" xml:space="preserve">Branch de destino no remoto</x:String>
   <x:String x:Key="Text.Publish.Subject" xml:space="preserve">Título da proposta</x:String>
   <x:String x:Key="Text.Publish.Body" xml:space="preserve">Descrição, comentário ou parecer</x:String>
-  <x:String x:Key="Text.Publish.Draft" xml:space="preserve">Rascunhar descrição com IA</x:String>
+  <x:String x:Key="Text.Publish.Draft" xml:space="preserve">Gerar título e descrição com IA</x:String>
   <x:String x:Key="Text.Publish.UseDraft" xml:space="preserve">Usar rascunho</x:String>
   <x:String x:Key="Text.Publish.Check" xml:space="preserve">Conferir revisões</x:String>
   <x:String x:Key="Text.Publish.Send" xml:space="preserve">Confirmar publicação</x:String>

@@ -40,6 +40,7 @@
         <TextBox Grid.Column="1" x:Name="Destination" Watermark="{DynamicResource Text.Publish.Destination}" AutomationProperties.Name="{DynamicResource Text.Publish.Destination}"/>
       </Grid>
       <TextBox x:Name="Subject" Watermark="{DynamicResource Text.Publish.Subject}" AutomationProperties.Name="{DynamicResource Text.Publish.Subject}"/>
+      <CheckBox x:Name="PublishAsDraft" Content="{DynamicResource Text.Publish.AsDraft}"/>
     </StackPanel>
     <TextBox Grid.Row="2" Margin="14,0" x:Name="Body" AcceptsReturn="True" TextWrapping="Wrap"
              Watermark="{DynamicResource Text.Publish.Body}" AutomationProperties.Name="{DynamicResource Text.Publish.Body}"/>

@@ -22,7 +22,7 @@ namespace SourceGit.Views
             CloseOnESC = true;
         }
 
-        public void SetRepository(ViewModels.Repository repo)
+        public void SetRepository(ViewModels.Repository repo, bool createWithAI = false)
         {
             _repository = repo;
             var accounts = ViewModels.Preferences.Instance.HostingAccounts.Where(x => x.Service is HostingService.GitHub or HostingService.GitLab).ToList();
@@ -30,15 +30,22 @@ namespace SourceGit.Views
             var hosts = accounts.Select(x => (x.Host, x.Service))
                 .Append((Host: "https://github.com", Service: HostingService.GitHub))
                 .Append((Host: "https://gitlab.com", Service: HostingService.GitLab)).Distinct();
-            Projects.ItemsSource = repo.Remotes
+            var projects = repo.Remotes
                 .SelectMany(remote => hosts.Select(host => (Remote: remote.Name, Project: ReviewProject.Match(remote.URL, host.Host, host.Service))))
                 .Where(x => x.Project != null)
                 .Select(x => new Target(x.Project, x.Remote)).Distinct().ToList();
             _defaultAccount = ViewModels.Preferences.Instance.GetActiveWorkspace().HostingAccountKey;
-            Projects.SelectedIndex = 0;
+            var upstream = repo.Branches.Find(b => b.FullName == repo.CurrentBranch?.Upstream);
+            Projects.ItemsSource = projects;
+            Projects.SelectedItem = projects.Find(x => x.Remote == upstream?.Remote) ?? projects.FirstOrDefault();
             SelectAccount();
+            _createWithAI = createWithAI;
+            if (createWithAI)
+                PublishActions.Content = App.Text("Publish.CreateWithAI");
             if (Projects.SelectedItem == null)
                 Status.Text = App.Text("PR.NoProject");
+            else if (createWithAI && Accounts.SelectedItem == null)
+                Status.Text = App.Text("PR.NoAccount");
         }
 
         private void SelectAccount()
@@ -254,7 +261,15 @@ namespace SourceGit.Views
         private async void OnDetailPrevious(object sender, RoutedEventArgs e) => await DetailAsync(_detailPage - 1);
         private async void OnDetailNext(object sender, RoutedEventArgs e) => await DetailAsync(_detailPage + 1);
 
-        private void OnPublishMenu(object sender, RoutedEventArgs e)
+        protected override async void OnOpened(EventArgs e)
+        {
+            base.OnOpened(e);
+            if (_createWithAI && Projects.SelectedItem is Target target &&
+                Accounts.SelectedItem is HostingAccount account && Matches(account, target))
+                await OpenProposalAsync(target, account, null, null);
+        }
+
+        private async void OnPublishMenu(object sender, RoutedEventArgs e)
         {
             if (sender is not Button button || Projects.SelectedItem is not Target target ||
                 Accounts.SelectedItem is not HostingAccount account || !Matches(account, target))
@@ -263,18 +278,17 @@ namespace SourceGit.Views
                 return;
             }
 
+            if (_createWithAI)
+            {
+                await OpenProposalAsync(target, account, null, null);
+                return;
+            }
+
             var menu = new ContextMenu();
             void Add(string label, ReviewRequest request, ReviewAction? action)
             {
                 var item = new MenuItem { Header = App.Text(label) };
-                item.Click += async (_, _) =>
-                {
-                    var dialog = new PublishProposal();
-                    dialog.SetContext(_repository, target.Project, account, request, action, _reviewedHead);
-                    await dialog.ShowDialog(this);
-                    if (dialog.Published)
-                        await ListAsync(1);
-                };
+                item.Click += async (_, _) => await OpenProposalAsync(target, account, request, action);
                 menu.Items.Add(item);
             }
 
@@ -287,6 +301,15 @@ namespace SourceGit.Views
                     Add("Publish.RequestChanges", request, ReviewAction.RequestChanges);
             }
             menu.Open(button);
+        }
+
+        private async Task OpenProposalAsync(Target target, HostingAccount account, ReviewRequest request, ReviewAction? action)
+        {
+            var dialog = new PublishProposal();
+            dialog.SetContext(_repository, target.Project, account, request, action, _reviewedHead, target.Remote, _createWithAI);
+            await dialog.ShowDialog(this);
+            if (dialog.Published)
+                await ListAsync(1);
         }
 
         private async void OnShowPipelines(object sender, RoutedEventArgs e)
@@ -363,6 +386,7 @@ namespace SourceGit.Views
         private static string FileHeader(ReviewFile file) =>
             file.Additions.HasValue ? $"{file.Path}  +{file.Additions} / −{file.Deletions}" : file.Path;
 
+        private bool _createWithAI;
         private ViewModels.Repository _repository;
         private CancellationTokenSource _fetch;
         private string _reviewedHead;

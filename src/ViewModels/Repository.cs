@@ -917,6 +917,48 @@ namespace SourceGit.ViewModels
             });
         }
 
+        public async Task RefreshFromRemotesAsync()
+        {
+            if (!CanCreatePopup())
+            {
+                if (!IsAutoFetching)
+                    RefreshAll();
+                return;
+            }
+
+            IsAutoFetching = true;
+            CommandLog log = null;
+            try
+            {
+                var remotes = await new Commands.QueryRemotes(FullPath).GetResultAsync();
+                if (remotes.Count == 0)
+                    return;
+
+                log = CreateLog("Fetch");
+                var failed = new List<string>();
+                var anySucceeded = false;
+                foreach (var remote in remotes)
+                {
+                    if (await new Commands.Fetch(FullPath, remote) { AllowPrompt = false }.Use(log).ExecAsync())
+                        anySucceeded = true;
+                    else
+                        failed.Add(remote.Name);
+                }
+
+                if (anySucceeded)
+                    MarkFetched();
+                if (failed.Count > 0)
+                    SendNotification(App.Text("Repository.RefreshFetchFailed", string.Join(", ", failed)), true);
+            }
+            finally
+            {
+                log?.Complete();
+                IsAutoFetching = false;
+                if (GetOwnerPage() != null)
+                    RefreshAll();
+            }
+        }
+
         public async Task FetchAsync(bool autoStart)
         {
             if (!CanCreatePopup())

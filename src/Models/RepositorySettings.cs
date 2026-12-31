@@ -47,6 +47,8 @@ namespace SourceGit.Models
             set;
         } = "---";
 
+        public string PullRequestRulesPath { get; set; } = string.Empty;
+
         public AvaloniaList<CommitTemplate> CommitTemplates
         {
             get;

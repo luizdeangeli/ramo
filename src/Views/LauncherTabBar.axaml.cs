@@ -248,10 +248,10 @@ namespace SourceGit.Views
                     refresh.Header = App.Text("PageTabBar.Tab.Refresh");
                     refresh.Icon = this.CreateMenuIcon("Icons.Loading");
                     refresh.Tag = "F5";
-                    refresh.Click += (_, ev) =>
+                    refresh.Click += async (_, ev) =>
                     {
-                        repo.RefreshAll();
                         ev.Handled = true;
+                        await repo.RefreshFromRemotesAsync();
                     };
                     menu.Items.Add(refresh);
 

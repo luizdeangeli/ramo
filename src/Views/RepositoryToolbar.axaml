@@ -125,7 +125,7 @@
           <TextBlock Classes="tb_label" Text="{DynamicResource Text.Shell.Fetch}"/>
         </StackPanel>
       </Button>
-      <Button Classes="tb" Command="{Binding RefreshAll}" ToolTip.Tip="F5"
+      <Button Classes="tb" Command="{Binding RefreshFromRemotesAsync}" ToolTip.Tip="F5"
               AutomationProperties.Name="{DynamicResource Text.PageTabBar.Tab.Refresh}">
         <StackPanel>
           <Grid Width="40" Height="26">

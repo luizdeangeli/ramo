@@ -35,6 +35,12 @@ namespace SourceGit.Commands
             return await ExecAsync().ConfigureAwait(false);
         }
 
+        public Task<bool> SwitchExistingBranchAsync(string branch)
+        {
+            Args = $"switch --no-guess -- {branch.Quoted()}";
+            return ExecAsync();
+        }
+
         public async Task<bool> CommitAsync(string commitId)
         {
             Args = $"checkout --detach --progress {commitId}";
