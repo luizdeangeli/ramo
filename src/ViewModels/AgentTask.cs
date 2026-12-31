@@ -58,7 +58,8 @@ namespace SourceGit.ViewModels
         public AI.CommitSuggestion SelectedGroup { get; set; }
         private List<AI.CommitSuggestion> _groups = [];
         private Func<AI.CommitSuggestion, bool> _selectGroup;
-        public string UseLabel => App.Text(_selectGroup != null ? "ReviewAI.SelectGroup" : IsCommitMessage ? "AIAgent.Use" : "Publish.UseDraft");
+        public string UseLabel => App.Text(_useLabel ?? (_selectGroup != null ? "ReviewAI.SelectGroup" : IsCommitMessage ? "AIAgent.Use" : "Publish.UseDraft"));
+        private string _useLabel;
         private Action<string> _acceptResponse;
         private Func<string, string, string> _transformAnswer;
         private bool _requireApproval;
@@ -123,6 +124,81 @@ namespace SourceGit.ViewModels
                 _transformAnswer = resolve ? (_, answer) => AI.ReviewSuggestions.ParseReplacement(answer) : null,
                 _acceptResponse = resolve ? apply : null,
             };
+        }
+
+        /// <summary>
+        ///     Everything that is not committed: what is staged and what is not.
+        /// </summary>
+        private static async Task<string> ReadLocalAsync(Repository repo, CancellationToken token)
+        {
+            var staged = await Commands.ReadForAI.Staged(repo.FullPath, null, null).ReadAsync(token);
+            var unstaged = repo.WorkingCopy?.Unstaged ?? [];
+            return unstaged.Count == 0 ? staged : $"{staged}\n{await ReadUnstagedAsync(repo, unstaged, token)}";
+        }
+
+        public static AgentTask SuggestBranchName(Repository repo, AI.CliAgent agent, Action<string> accept)
+        {
+            return new AgentTask(repo, agent, App.Text("AIAgent.BranchName"),
+                token => ReadLocalAsync(repo, token), null,
+                (diff, _) => AI.AgentPrompts.BranchName(Language, diff))
+            {
+                _transformAnswer = (_, answer) => AI.AgentPrompts.CleanBranchName(answer),
+                _acceptResponse = accept,
+                _useLabel = "AIAgent.UseText",
+            };
+        }
+
+        /// <param name="changes">The files chosen to be stashed, or null for everything that is not committed.</param>
+        public static AgentTask SuggestStashMessage(Repository repo, AI.CliAgent agent, List<Models.Change> changes, Action<string> accept)
+        {
+            return new AgentTask(repo, agent, App.Text("AIAgent.StashMessage"),
+                async token =>
+                {
+                    if (changes == null)
+                        return await ReadLocalAsync(repo, token);
+
+                    // A file can have a part staged and another not.
+                    var paths = GetPaths(changes);
+                    var staged = await Commands.ReadForAI.Staged(repo.FullPath, null, paths).ReadAsync(token);
+                    var unstaged = changes.FindAll(x => x.WorkTree != Models.ChangeState.None);
+                    return unstaged.Count == 0 ? staged : $"{staged}\n{await ReadUnstagedAsync(repo, unstaged, token)}";
+                }, null,
+                (diff, _) => AI.AgentPrompts.StashMessage(Language, diff))
+            {
+                _transformAnswer = (_, answer) => AI.AgentPrompts.CleanAnswer(answer).Split('\n')[0].Trim(),
+                _acceptResponse = accept,
+                _useLabel = "AIAgent.UseText",
+            };
+        }
+
+        /// <summary>
+        ///     Notes of what a tag has since the tag before it. Only the messages of the commits are sent, after they are shown.
+        /// </summary>
+        public static AgentTask ReleaseNotes(Repository repo, AI.CliAgent agent, Models.Tag tag)
+        {
+            var from = string.Empty;
+            return new AgentTask(repo, agent, App.Text("AIAgent.ReleaseNotesTitle", tag.Name),
+                async token =>
+                {
+                    from = (await Commands.ReadForAI.PreviousTag(repo.FullPath, tag.SHA).ReadAsync(token)).Trim();
+                    if (from.Length == 0)
+                        throw new InvalidOperationException(App.Text("AIAgent.ReleaseNotes.NoPrevious"));
+
+                    var log = await Commands.ReadForAI.Log(repo.FullPath, $"refs/tags/{from}", tag.SHA).ReadAsync(token);
+                    return string.IsNullOrWhiteSpace(log) ? string.Empty : AI.DiffPackage.FromText("commits.txt", log);
+                }, null,
+                (diff, _) => AI.AgentPrompts.ReleaseNotes(Language, from, tag.Name, diff))
+            { _requireApproval = true };
+        }
+
+        /// <param name="commits">One line for each commit, from the newest to the oldest: short id and subject.</param>
+        public static AgentTask RebasePlan(Repository repo, AI.CliAgent agent, string commits)
+        {
+            var input = AI.DiffPackage.FromText("commits.txt", commits);
+            return new AgentTask(repo, agent, App.Text("AIAgent.RebasePlan"),
+                _ => Task.FromResult(input), null,
+                (diff, _) => AI.AgentPrompts.RebasePlan(Language, diff))
+            { _requireApproval = true };
         }
 
         /// <summary>

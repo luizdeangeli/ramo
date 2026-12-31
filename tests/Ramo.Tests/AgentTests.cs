@@ -403,6 +403,78 @@ namespace Ramo.Tests
             Assert.NotEmpty(chat.Error);
         }
 
+        [Theory]
+        [InlineData("feature/login-page", "feature/login-page")]
+        [InlineData("`Fix/Corrige Ação`\nexplicação", "fix/corrige-a-o")]
+        [InlineData("```\nfix/x\n```", "fix/x")]
+        [InlineData("--force", "force")]
+        [InlineData("a..b//c", "a.b/c")]
+        [InlineData("ramo com espaço; rm -rf /", "ramo-com-espa-o-rm-rf")]
+        public void ONomeDeBranchSugeridoEValido(string answer, string expected)
+        {
+            Assert.Equal(expected, AgentPrompts.CleanBranchName(answer));
+        }
+
+        [Fact]
+        public async Task OsTextosCurtosVoltamProntosParaOCampo()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            box.Commit(repo, "a.txt", "um\n", "Início");
+            File.WriteAllText(Path.Combine(repo, "a.txt"), "dois\n");
+            File.WriteAllText(Path.Combine(repo, "novo.txt"), "novo\n");
+            box.Run(repo, "add novo.txt");
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var agent = Fake(box, $"cat > '{box.Root}/pedido'; echo '\"Fix/Ajusta Texto\"'; echo 'porque sim'");
+
+            string accepted = null;
+            var task = SourceGit.ViewModels.AgentTask.SuggestBranchName(repository, agent, x => accepted = x);
+            await task.StartAsync();
+            Assert.Equal("fix/ajusta-texto", task.Response);
+            Assert.Contains("novo.txt", File.ReadAllText(Path.Combine(box.Root, "pedido")));
+            Assert.True(await task.UseAsync());
+            Assert.Equal("fix/ajusta-texto", accepted);
+
+            var changes = new List<SourceGit.Models.Change>() { new() { Path = "a.txt", WorkTree = SourceGit.Models.ChangeState.Modified } };
+            task = SourceGit.ViewModels.AgentTask.SuggestStashMessage(repository, agent, changes, x => accepted = x);
+            await task.StartAsync();
+            Assert.Equal("\"Fix/Ajusta Texto\"", task.Response);
+            var sent = File.ReadAllText(Path.Combine(box.Root, "pedido"));
+            Assert.Contains("+dois", sent);
+            Assert.DoesNotContain("novo.txt", sent);
+        }
+
+        [Fact]
+        public async Task AsNotasDeVersaoSoLevamAsMensagensDesdeATagAnterior()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            box.Commit(repo, "a.txt", "conteudo-antigo\n", "Commit antigo");
+            box.Run(repo, "tag v1");
+            box.Commit(repo, "a.txt", "conteudo-novo\n", "Corrige o login");
+            box.Commit(repo, "b.txt", "outro\n", "Adiciona relatório");
+            box.Run(repo, "tag v2");
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var agent = Fake(box, $"cat > '{box.Root}/pedido'; echo notas");
+
+            var task = SourceGit.ViewModels.AgentTask.ReleaseNotes(repository, agent, new SourceGit.Models.Tag() { Name = "v2", SHA = box.Run(repo, "rev-parse v2") });
+            await task.StartAsync();
+            Assert.Contains("Corrige o login", task.ProposedPrompt);
+            Assert.Contains("Adiciona relatório", task.ProposedPrompt);
+            Assert.Contains("since v1", task.ProposedPrompt);
+            Assert.DoesNotContain("Commit antigo", task.ProposedPrompt);
+            Assert.DoesNotContain("conteudo-novo", task.ProposedPrompt);
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+            await task.ApproveAsync();
+            Assert.Equal("notas", task.Response);
+
+            // Sem tag anterior, nada é enviado.
+            task = SourceGit.ViewModels.AgentTask.ReleaseNotes(repository, agent, new SourceGit.Models.Tag() { Name = "v1", SHA = box.Run(repo, "rev-parse v1") });
+            await task.StartAsync();
+            Assert.NotEmpty(task.Error);
+            Assert.Empty(task.ProposedPrompt);
+        }
+
         [Fact]
         public void OEstadoDoRepositorioSoTemNomes()
         {

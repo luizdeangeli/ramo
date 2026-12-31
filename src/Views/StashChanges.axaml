@@ -23,12 +23,20 @@
                TextWrapping="Wrap"
                IsVisible="{Binding HasSelectedFiles}"/>
 
-    <TextBox Height="28"
-             Margin="0,10,0,4"
-             CornerRadius="3"
-             VerticalContentAlignment="Center"
-             Text="{Binding Message, Mode=TwoWay}"
-             Watermark="{DynamicResource Text.Stash.Message.Placeholder}"/>
+    <Grid Margin="0,10,0,4" ColumnDefinitions="*,Auto">
+      <TextBox Grid.Column="0"
+               Height="28"
+               CornerRadius="3"
+               VerticalContentAlignment="Center"
+               Text="{Binding Message, Mode=TwoWay}"
+               Watermark="{DynamicResource Text.Stash.Message.Placeholder}"/>
+      <Button Grid.Column="1" Classes="icon_button" Width="28" Height="28" Margin="4,0,0,0"
+              Click="OnSuggestMessage"
+              ToolTip.Tip="{DynamicResource Text.AIAgent.StashMessage}"
+              IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=IsAIAgentChosen}">
+        <Path Width="14" Height="14" Data="{StaticResource Icons.AIAssist}"/>
+      </Button>
+    </Grid>
 
     <CheckBox MinHeight="0" Height="28"
               Content="{DynamicResource Text.StashDialog.KeepStaged}"

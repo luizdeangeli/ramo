@@ -8,9 +8,12 @@ namespace SourceGit.ViewModels
     {
         public string Message
         {
-            get;
-            set;
+            get => _message;
+            set => SetProperty(ref _message, value);
         }
+
+        public Repository Repository => _repo;
+        public List<Models.Change> SelectedChanges => _changes;
 
         public bool HasSelectedFiles
         {
@@ -213,6 +216,7 @@ namespace SourceGit.ViewModels
 
         private readonly Repository _repo = null;
         private readonly List<Models.Change> _changes = null;
+        private string _message = null;
         private int _pushed = 1;
     }
 }

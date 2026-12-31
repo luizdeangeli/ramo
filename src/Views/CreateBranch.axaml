@@ -25,12 +25,20 @@
                  HorizontalAlignment="Right" VerticalAlignment="Center"
                  Margin="0,0,8,0"
                  Text="{DynamicResource Text.BranchDialog.NewBranch}"/>
-      <v:BranchOrTagNameTextBox Grid.Row="1" Grid.Column="1"
-                                Height="26"
-                                VerticalAlignment="Center"
-                                CornerRadius="3"
-                                Text="{Binding Name, Mode=TwoWay}"
-                                Watermark="{DynamicResource Text.CreateBranch.Name.Placeholder}"/>
+      <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto">
+        <v:BranchOrTagNameTextBox Grid.Column="0"
+                                  Height="26"
+                                  VerticalAlignment="Center"
+                                  CornerRadius="3"
+                                  Text="{Binding Name, Mode=TwoWay}"
+                                  Watermark="{DynamicResource Text.CreateBranch.Name.Placeholder}"/>
+        <Button Grid.Column="1" Classes="icon_button" Width="26" Height="26" Margin="4,0,0,0"
+                Click="OnSuggestName"
+                ToolTip.Tip="{DynamicResource Text.AIAgent.BranchName}"
+                IsVisible="{Binding Source={x:Static vm:Preferences.Instance}, Path=IsAIAgentChosen}">
+          <Path Width="14" Height="14" Data="{StaticResource Icons.AIAssist}"/>
+        </Button>
+      </Grid>
     </Grid>
 
     <v:RevisionSelector DataContext="{Binding Target}"/>

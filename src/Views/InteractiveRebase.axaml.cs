@@ -435,6 +435,18 @@ namespace SourceGit.Views
             e.Handled = true;
         }
 
+        private void OnSuggestPlan(object sender, RoutedEventArgs e)
+        {
+            e.Handled = true;
+            if (DataContext is not ViewModels.InteractiveRebase vm || vm.Items.Count == 0)
+                return;
+
+            var commits = new StringBuilder();
+            foreach (var item in vm.Items)
+                commits.Append(item.Commit.SHA.AsSpan(0, 10)).Append(' ').AppendLine(item.Subject);
+            this.RunAgent(agent => ViewModels.AgentTask.RebasePlan(null, agent, commits.ToString()));
+        }
+
         private async void OnStartJobs(object _1, RoutedEventArgs _2)
         {
             if (DataContext is not ViewModels.InteractiveRebase vm)

@@ -21,6 +21,7 @@
   <x:String x:Key="Text.AddWorktree.Name.Placeholder" xml:space="preserve">Opcional. O padrão é o nome da pasta de destino.</x:String>
   <x:String x:Key="Text.AdvancedOptions" xml:space="preserve">Opções avançadas</x:String>
   <x:String x:Key="Text.AIAgent.Again" xml:space="preserve">Perguntar de novo</x:String>
+  <x:String x:Key="Text.AIAgent.BranchName" xml:space="preserve">Sugerir nome com IA, pelas alterações locais</x:String>
   <x:String x:Key="Text.AIAgent.Cancelled" xml:space="preserve">Cancelado.</x:String>
   <x:String x:Key="Text.AIAgent.CommitMessage" xml:space="preserve">Escrever mensagem de commit com IA</x:String>
   <x:String x:Key="Text.AIAgent.Cut" xml:space="preserve">As alterações eram grandes demais e foram cortadas.</x:String>
@@ -39,16 +40,22 @@
   <x:String x:Key="Text.AIAgent.NothingLeft" xml:space="preserve">Nada foi enviado: todos os arquivos podem conter segredos.</x:String>
   <x:String x:Key="Text.AIAgent.NotInstalled" xml:space="preserve">O agente de IA escolhido não foi encontrado neste computador. Instale a ferramenta de linha de comando dele ou escolha outro em Preferências &gt; IA.</x:String>
   <x:String x:Key="Text.AIAgent.Reading" xml:space="preserve">Lendo as alterações...</x:String>
+  <x:String x:Key="Text.AIAgent.RebasePlan" xml:space="preserve">Sugerir plano com IA</x:String>
+  <x:String x:Key="Text.AIAgent.ReleaseNotes" xml:space="preserve">Escrever notas de versão com IA</x:String>
+  <x:String x:Key="Text.AIAgent.ReleaseNotes.NoPrevious" xml:space="preserve">Não há tag anterior a esta para comparar.</x:String>
+  <x:String x:Key="Text.AIAgent.ReleaseNotesTitle" xml:space="preserve">Notas de versão: {0}</x:String>
   <x:String x:Key="Text.AIAgent.Review" xml:space="preserve">Revisar alterações do stage com IA</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive" xml:space="preserve">Estes arquivos podem conter senhas, chaves ou tokens. Nada foi enviado ainda. O que você quer fazer?</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Destination" xml:space="preserve">Destino: {0} ({1})</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Messages" xml:space="preserve">(mensagens de commit)</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.SendAll" xml:space="preserve">Enviar tudo</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Skip" xml:space="preserve">Enviar sem estes arquivos</x:String>
+  <x:String x:Key="Text.AIAgent.StashMessage" xml:space="preserve">Sugerir mensagem com IA</x:String>
   <x:String x:Key="Text.AIAgent.Terminal" xml:space="preserve">Abrir agente de IA no terminal</x:String>
   <x:String x:Key="Text.AIAgent.Timeout" xml:space="preserve">O {0} não respondeu em {1} minutos.</x:String>
   <x:String x:Key="Text.AIAgent.TooLarge" xml:space="preserve">Nada foi enviado: há alterações demais. Escolha menos arquivos.</x:String>
   <x:String x:Key="Text.AIAgent.Use" xml:space="preserve">Usar mensagem</x:String>
+  <x:String x:Key="Text.AIAgent.UseText" xml:space="preserve">Usar</x:String>
   <x:String x:Key="Text.AIAgent.Waiting" xml:space="preserve">Aguardando o {0}... Enviado à {1}: {2} arquivo(s), {3}.</x:String>
   <x:String x:Key="Text.AIAssistant" xml:space="preserve">Assistente de IA</x:String>
   <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">MODELO</x:String>

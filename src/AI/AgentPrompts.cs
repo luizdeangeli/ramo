@@ -112,6 +112,64 @@ namespace SourceGit.AI
             return (head.ToString(), first);
         }
 
+        public static string BranchName(string language, string diff)
+        {
+            var builder = Start(language)
+                .AppendLine("Suggest the name of a git branch for the work in the changes below.")
+                .AppendLine("- Reply only with the name, in one line: no quotes, no explanation.")
+                .AppendLine("- Lowercase ASCII letters, digits and hyphens, at most 40 characters, in English unless the changes use another language for names.")
+                .AppendLine("- Start with `feature/`, `fix/`, `docs/` or `chore/`, according to the changes.");
+            return End(builder, diff);
+        }
+
+        public static string StashMessage(string language, string diff)
+        {
+            var builder = Start(language)
+                .AppendLine("Write a short description for a git stash with the changes below, so that its author can recognize it later.")
+                .AppendLine("- Reply only with the description, in one line of at most 72 characters: no quotes, no period at the end.");
+            return End(builder, diff);
+        }
+
+        public static string ReleaseNotes(string language, string from, string to, string log)
+        {
+            var builder = Start(language)
+                .Append("Write the release notes of ").Append(to).Append(", from the commits since ").Append(from).AppendLine(".")
+                .AppendLine("- Group by: new features, fixes, other changes. Leave a group out when it's empty.")
+                .AppendLine("- One short line for each change, written for who uses the product. Join commits about the same thing.")
+                .AppendLine("- Use only what is in the commits. Don't invent version numbers, dates, links nor authors.");
+            return End(builder, log);
+        }
+
+        public static string RebasePlan(string language, string commits)
+        {
+            var builder = Start(language)
+                .AppendLine("These commits, from the newest to the oldest, are about to be edited in an interactive rebase.")
+                .AppendLine("Suggest how to clean this history up before it's shared.")
+                .AppendLine("- For each commit that should change: its short id, the action (squash or fixup into which commit, reword, drop, reorder) and the reason in one line.")
+                .AppendLine("- For a reword, suggest the new message.")
+                .AppendLine("- You only see the messages, not the changes. Say when a suggestion depends on the content. If the history is already clean, say so.");
+            return End(builder, commits);
+        }
+
+        /// <summary>
+        ///     Only what a name of branch accepts, from the first line of the answer.
+        /// </summary>
+        public static string CleanBranchName(string answer)
+        {
+            var line = CleanAnswer(answer).Split('\n')[0].Trim().Trim('`', '"', '\'').ToLowerInvariant();
+            var builder = new StringBuilder();
+            foreach (var c in line)
+            {
+                if (char.IsAsciiLetterOrDigit(c) || (c is '/' or '.' or '_' && builder.Length > 0 && builder[^1] is not ('/' or '.')))
+                    builder.Append(c);
+                else if (builder.Length > 0 && builder[^1] is not ('-' or '/' or '.'))
+                    builder.Append('-');
+            }
+
+            var name = builder.ToString().Trim('-', '/', '.');
+            return name.Length > 60 ? name[..60].TrimEnd('-', '/', '.') : name;
+        }
+
         /// <summary>
         ///     The text of a turn of the user that carries changes chosen by the user.
         /// </summary>
