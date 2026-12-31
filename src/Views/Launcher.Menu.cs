@@ -151,6 +151,9 @@ namespace SourceGit.Views
                 case "fetch":
                     await repo.FetchAsync(false);
                     break;
+                case "undo":
+                    await repo.UndoLastOperationAsync();
+                    break;
                 case "stash":
                     await repo.StashAllAsync(false);
                     break;

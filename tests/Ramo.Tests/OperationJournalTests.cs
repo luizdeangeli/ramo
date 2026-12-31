@@ -38,6 +38,114 @@ namespace Ramo.Tests
             Assert.Equal(reflog, box.Run(repo, "reflog --all"));
         }
 
+        private static SourceGit.Models.ICommandLog Log() => new SourceGit.ViewModels.CommandLog("test");
+
+        [Fact]
+        public async Task CommitIsUndoneToTheStageAndRedone()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            box.Commit(repo, "file", "one\n", "first");
+            var first = box.Run(repo, "rev-parse HEAD");
+            File.WriteAllText(Path.Combine(repo, "file"), "two\n");
+            File.WriteAllText(Path.Combine(repo, "untracked"), "keep\n");
+            box.Run(repo, "add file");
+            var journal = Open(repo);
+            Assert.Null(await journal.FindUndoAsync());
+
+            var commit = new Git.Commit(repo, "second", false, true, false, false);
+            Assert.True(await journal.RunAsync(OperationKind.Commit, commit, commit.RunAsync));
+            var second = box.Run(repo, "rev-parse HEAD");
+
+            var step = await journal.FindUndoAsync();
+            Assert.Equal(UndoAction.MoveBranch, step.Action);
+            Assert.Equal(first, step.Target);
+            Assert.False(step.IsRedo);
+            Assert.True(await journal.UndoAsync(step, Log()));
+            Assert.Equal(first, box.Run(repo, "rev-parse HEAD"));
+            Assert.Equal("M  file\n?? untracked", box.Run(repo, "status --porcelain"));
+            Assert.Equal("two\n", File.ReadAllText(Path.Combine(repo, "file")));
+
+            // The undo is a record too: taking it back is the redo.
+            var redo = await Open(repo).FindUndoAsync();
+            Assert.True(redo.IsRedo);
+            Assert.Equal(second, redo.Target);
+            Assert.True(await journal.UndoAsync(redo, Log()));
+            Assert.Equal(second, box.Run(repo, "rev-parse HEAD"));
+            Assert.Equal("?? untracked", box.Run(repo, "status --porcelain"));
+            Assert.False((await journal.FindUndoAsync()).IsRedo);
+        }
+
+        [Fact]
+        public async Task UndoIsRefusedWhenTheBranchMovedOrIsAnother()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            box.Commit(repo, "file", "one\n", "first");
+            box.Commit(repo, "file", "two\n", "second");
+            var journal = Open(repo);
+            var reset = new Git.Reset(repo, "HEAD~1", "--hard");
+            Assert.True(await journal.RunAsync(OperationKind.Reset, reset, reset.ExecAsync));
+            var step = await journal.FindUndoAsync();
+            Assert.NotNull(step);
+
+            // A step found before something else happened is not applied.
+            box.Commit(repo, "file", "three\n", "third");
+            var head = box.Run(repo, "rev-parse HEAD");
+            Assert.Null(await journal.FindUndoAsync());
+            Assert.False(await journal.UndoAsync(step, Log()));
+            Assert.Equal(head, box.Run(repo, "rev-parse HEAD"));
+
+            // Another branch at the same commit is not the one that was reset.
+            box.Run(repo, "reset --hard HEAD~1");
+            box.Run(repo, "switch -c other");
+            Assert.Null(await journal.FindUndoAsync());
+
+            // Back on it, a local change in the way stops the undo and is kept.
+            box.Run(repo, "switch main");
+            step = await journal.FindUndoAsync();
+            Assert.Equal(UndoAction.MoveBranch, step.Action);
+            File.WriteAllText(Path.Combine(repo, "file"), "local work\n");
+            Assert.False(await journal.UndoAsync(step, Log()));
+            Assert.Equal("local work\n", File.ReadAllText(Path.Combine(repo, "file")));
+
+            // During a merge, HEAD is not touched.
+            box.Run(repo, "checkout -- file");
+            File.WriteAllText(Path.Combine(repo, ".git", "MERGE_HEAD"), box.Run(repo, "rev-parse HEAD") + "\n");
+            Assert.Null(await journal.FindUndoAsync());
+        }
+
+        [Fact]
+        public async Task DeletedBranchIsRestoredAndDeletedAgainOnlyAtTheSameCommit()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            box.Commit(repo, "file", "one", "initial");
+            box.Run(repo, "branch work");
+            var sha = box.Run(repo, "rev-parse work");
+            var journal = Open(repo);
+            var delete = new Git.Branch(repo, "work");
+            Assert.True(await journal.RunAsync(OperationKind.DeleteBranch, delete, () => delete.DeleteLocalAsync(true), "refs/heads/work"));
+
+            var step = await journal.FindUndoAsync();
+            Assert.Equal(UndoAction.RestoreBranch, step.Action);
+            Assert.True(await journal.UndoAsync(step, Log()));
+            Assert.Equal(sha, box.Run(repo, "rev-parse work"));
+
+            var redo = await journal.FindUndoAsync();
+            Assert.Equal(UndoAction.DeleteBranch, redo.Action);
+            Assert.True(redo.IsRedo);
+
+            // The branch got a commit meanwhile: deleting it again would lose it.
+            box.Run(repo, "switch work");
+            Assert.Null(await journal.FindUndoAsync());
+            box.Commit(repo, "file", "two", "more");
+            box.Run(repo, "switch main");
+            Assert.Null(await journal.FindUndoAsync());
+            Assert.False(await journal.UndoAsync(redo, Log()));
+            Assert.NotEqual(sha, box.Run(repo, "rev-parse work"));
+        }
+
         [Fact]
         public async Task ResetTracksBothTipsAndDistinguishesCancellationAndFailure()
         {

@@ -1536,6 +1536,9 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.CI.Empty" xml:space="preserve">Nenhuma execução deste commit nesta página.</x:String>
   <x:String x:Key="Text.CI.EmptyJobs" xml:space="preserve">Nenhuma tarefa nesta página.</x:String>
   <x:String x:Key="Text.CI.ExplainLog" xml:space="preserve">Explicar log com IA</x:String>
+  <x:String x:Key="Text.Journal.Commit" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.Journal.Redo" xml:space="preserve">Refazer</x:String>
+  <x:String x:Key="Text.Journal.Undo" xml:space="preserve">Desfazer</x:String>
   <x:String x:Key="Text.Publish.Title" xml:space="preserve">Publicar proposta ou revisão</x:String>
   <x:String x:Key="Text.Publish.Actions" xml:space="preserve">Publicar…</x:String>
   <x:String x:Key="Text.Publish.New" xml:space="preserve">Criar proposta…</x:String>
@@ -1643,6 +1646,15 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.Preferences.AI.Agent.WeakNotice" xml:space="preserve">Este agente não tem opção para desligar todas as ferramentas: o Ramo o executa em uma pasta vazia, onde ele não pode aprovar nenhuma ação.</x:String>
   <x:String x:Key="Text.StatusBar.UpstreamConflicts" xml:space="preserve">o pull vai conflitar em {0} arquivo(s)</x:String>
   <x:String x:Key="Text.StatusBar.UpstreamConflicts.Tip" xml:space="preserve">Este branch e {0} mudaram os mesmos trechos. Nada foi alterado. Conferido com os commits que já estão neste computador.</x:String>
+  <x:String x:Key="Text.Undo.Delete" xml:space="preserve">O branch {0}, que está em {1}, é excluído de novo.</x:String>
+  <x:String x:Key="Text.Undo.Failed" xml:space="preserve">A operação não foi desfeita: o repositório mudou, ou alterações locais seriam perdidas. Nada foi descartado.</x:String>
+  <x:String x:Key="Text.Undo.Menu" xml:space="preserve">Desfazer última operação do Git...</x:String>
+  <x:String x:Key="Text.Undo.MoveKeep" xml:space="preserve">O branch {0} vai de {1} para {2}. As alterações locais são mantidas: se alguma atrapalhar, nada muda.</x:String>
+  <x:String x:Key="Text.Undo.MoveSoft" xml:space="preserve">O branch {0} vai de {1} para {2}. O que o commit alterou fica no stage, e nenhum arquivo é tocado.</x:String>
+  <x:String x:Key="Text.Undo.Nothing" xml:space="preserve">Não há o que desfazer. Só dá para desfazer o último commit, amend, reset, rebase ou exclusão de branch feito no Ramo, enquanto o branch estiver onde a operação o deixou. Veja Ações &gt; Ver logs &gt; Recuperação.</x:String>
+  <x:String x:Key="Text.Undo.Restore" xml:space="preserve">O branch {0} é recriado em {1}.</x:String>
+  <x:String x:Key="Text.Undo.Title" xml:space="preserve">Desfazer: {0}, de {1}?</x:String>
+  <x:String x:Key="Text.Undo.TitleRedo" xml:space="preserve">Refazer o que foi desfeito ({0}, de {1})?</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Pesquisar projetos, pastas, caminhos ou branches atuais…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Verificar o status dos repositórios ao abrir a página inicial</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Adicionar</x:String>

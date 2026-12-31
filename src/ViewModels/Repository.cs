@@ -1032,6 +1032,52 @@ namespace SourceGit.ViewModels
                 ShowPopup(push); // `branch.<name>.pushRemote` points to something that is not a configured remote.
         }
 
+        /// <summary>
+        ///     Takes back the last operation of the recovery history, after showing what will change.
+        /// </summary>
+        public async Task UndoLastOperationAsync()
+        {
+            if (!CanCreatePopup())
+                return;
+
+            var step = await Journal.FindUndoAsync();
+            if (step == null)
+            {
+                SendNotification(App.Text("Undo.Nothing"), false);
+                return;
+            }
+
+            if (!await App.AskConfirmAsync(DescribeUndo(step)))
+                return;
+
+            bool done;
+            using (LockWatcher())
+            {
+                var log = CreateLog("Undo");
+                done = await Journal.UndoAsync(step, log);
+                log.Complete();
+            }
+
+            if (!done)
+                SendNotification(App.Text("Undo.Failed"), true);
+            RefreshAll();
+        }
+
+        public static string DescribeUndo(Models.UndoStep step)
+        {
+            var entry = step.Entry;
+            var kind = App.Text(entry.Kind == Models.OperationKind.Undo && entry.Redo ? "Journal.Redo" : $"Journal.{entry.Kind}");
+            var title = App.Text(step.IsRedo ? "Undo.TitleRedo" : "Undo.Title", kind, entry.Time.ToLocalTime().ToString("g"));
+            var target = step.Target.Substring(0, 10);
+            var detail = step.Action switch
+            {
+                Models.UndoAction.RestoreBranch => App.Text("Undo.Restore", step.Branch, target),
+                Models.UndoAction.DeleteBranch => App.Text("Undo.Delete", step.Branch, target),
+                _ => App.Text(entry.Soft ? "Undo.MoveSoft" : "Undo.MoveKeep", step.Branch, entry.After.Substring(0, 10), target),
+            };
+            return $"{title}\n\n{detail}";
+        }
+
         public void ApplyPatch()
         {
             if (CanCreatePopup())

@@ -205,6 +205,11 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Push}"/>
               </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Undo.Menu}" Click="OnMainMenuClicked" CommandParameter="repo.undo">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Undo}"/>
+              </MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="{DynamicResource Text.Shell.Fetch}" Click="OnMainMenuClicked" CommandParameter="repo.fetch" Tag="Ctrl+Shift+F">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Fetch}"/>
