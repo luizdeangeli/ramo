@@ -211,6 +211,11 @@
                     <TextBlock Text="{DynamicResource Text.Shell.History}"/>
                   </Grid>
                 </Button>
+                <Button Classes="nav" Classes.selected="{Binding IsBoardVisible, Mode=OneWay}" Click="OnOpenPage" CommandParameter="{x:Static vm:RepositoryPage.Board}" ToolTip.Tip="{DynamicResource Text.Board.Tip}">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{DynamicResource Text.Board}"/>
+                  </Grid>
+                </Button>
                 <Button Classes="nav" Classes.selected="{Binding IsSearchPageActive, Mode=OneWay}" Click="OnOpenPage" CommandParameter="{x:Static vm:RepositoryPage.Search}">
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Text="{DynamicResource Text.Shell.Search}"/>
@@ -822,6 +827,11 @@
               <!-- Stashes Page -->
               <Border IsVisible="{Binding IsStashesVisible, Mode=OneWay}" PropertyChanged="OnRightPagePropertyChanged">
                 <v:StashesPage DataContext="{Binding StashesPage, Mode=OneWay}"/>
+              </Border>
+
+              <!-- Board Page -->
+              <Border IsVisible="{Binding IsBoardVisible, Mode=OneWay}">
+                <v:Board DataContext="{Binding Board, Mode=OneWay}"/>
               </Border>
 
               <!-- Auto-Fetch Notification -->

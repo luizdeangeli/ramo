@@ -194,7 +194,7 @@ Preservar geração de mensagens, revisão do stage e explicações existentes. 
 
 ### Comparação com outros clientes
 
-Os itens 43 a 52 vêm da comparação com GitKraken, Tower, Fork, Sublime Merge, SmartGit, GitHub Desktop e GitButler, feita de memória em dezembro de 2026: conferir cada produto antes de citar a comparação. Valem as mesmas regras: a IA só sugere, e o que sai do computador é mostrado antes. Nenhum agente real foi chamado nos ensaios: a execução usou agentes simulados, e os provedores, um servidor simulado. As telas dos dez itens foram conferidas assim, em tela virtual e com repositório descartável.
+Os itens 43 a 53 vêm da comparação com GitKraken, Tower, Fork, Sublime Merge, SmartGit, GitHub Desktop e GitButler, feita de memória em dezembro de 2026: conferir cada produto antes de citar a comparação. Valem as mesmas regras: a IA só sugere, e o que sai do computador é mostrado antes. Nenhum agente real foi chamado nos ensaios: a execução usou agentes simulados, e os provedores, um servidor simulado. As telas dos dez itens foram conferidas assim, em tela virtual e com repositório descartável.
 
 - [x] **43. Conversa com leitura consentida (M, após 42).** **Perguntar à IA sobre isto…** no menu de um commit, de um branch e das alterações locais abre a conversa com esse conteúdo anexado. O anexo passa pela mesma conferência de arquivos sensíveis e só vai junto com a pergunta, que mostra o que foi enviado. Pode ser removido antes do envio.
   *Aceite:* o anexo com arquivo sensível fica de fora até a pessoa decidir, e a pergunta sem anexo não leva conteúdo.
@@ -224,5 +224,8 @@ Os itens 43 a 52 vêm da comparação com GitKraken, Tower, Fork, Sublime Merge,
 - [x] **52. Aviso antecipado de conflito (M, após 25).** Quando o branch atual e o upstream se afastaram, a barra de status mostra em quantos arquivos o pull vai conflitar, com a lista na dica. Usa `git merge-tree` e não altera nada.
   *Aceite:* conferido na tela com um repositório divergente.
   *Limite:* vale para os commits já baixados e para o merge: não considera edições locais nem o rebase, e não compara com outros branches.
+- [x] **53. Quadro de branches (M).** A página **Quadro** (Ctrl+5) mostra as branches locais e remotas em cartões, com uma linha por autor do último commit e as colunas Em andamento, Paradas (sem commit há mais de 14 dias) e Integradas (tudo já na base, por 30 dias). Compara com a branch padrão do remoto, ou `main`, ou `master`. Um clique leva ao commit no histórico, e o menu faz o checkout. Só lê: usa `git for-each-ref` com `ahead-behind`.
+  *Aceite:* a branch remota que uma local segue não vira um segundo cartão, e a base não aparece. Conferido na tela com um repositório de três autores: filtro **Só as minhas**, menu do cartão, clique e atualização depois de uma branch criada por fora.
+  *Limite:* o Git não guarda o dono da branch: vale o autor do último commit, então commits feitos por um agente aparecem na linha do agente. Sem o provedor não há colunas de revisão nem de aprovação, e uma branch integrada por squash continua em Em andamento. Mostra as 500 branches mais recentes e precisa do Git 2.41.
 
 **Decisões antes da distribuição:** o dono define a infraestrutura e a custódia das chaves do item 40. A promoção de cada versão estável continua manual.

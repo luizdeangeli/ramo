@@ -254,6 +254,10 @@ namespace SourceGit.Views
                             repo.OpenPage(ViewModels.RepositoryPage.Stashes);
                             e.Handled = true;
                             return;
+                        case Key.D5 or Key.NumPad5:
+                            repo.OpenPage(ViewModels.RepositoryPage.Board);
+                            e.Handled = true;
+                            return;
                         case Key.E:
                             Native.OS.OpenInFileManager(repo.FullPath);
                             e.Handled = true;

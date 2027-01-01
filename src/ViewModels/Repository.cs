@@ -97,6 +97,7 @@ namespace SourceGit.ViewModels
                     OnPropertyChanged(nameof(IsDashboardVisible));
                     OnPropertyChanged(nameof(IsWorkingCopyVisible));
                     OnPropertyChanged(nameof(IsStashesVisible));
+                    OnPropertyChanged(nameof(IsBoardVisible));
                     NotifyActivePageChanged();
                     NotifySelectedStashChanged();
                 }
@@ -125,7 +126,12 @@ namespace SourceGit.ViewModels
                     if (!IsBare)
                         SelectedViewIndex = 2;
                     break;
+                case RepositoryPage.Board:
+                    SelectedViewIndex = 3;
+                    _board.Open();
+                    break;
                 case RepositoryPage.Search:
+                    SelectedViewIndex = 0;
                     _histories.IsSearchingCommits = true;
                     _histories.SearchCommitContext.RequestFocus();
                     break;
@@ -181,6 +187,16 @@ namespace SourceGit.ViewModels
             get => _stashesPage;
         }
 
+        public Board Board
+        {
+            get => _board;
+        }
+
+        public bool IsBoardVisible
+        {
+            get => SelectedViewIndex == 3;
+        }
+
         public bool IsDashboardVisible
         {
             get => SelectedViewIndex == 0;
@@ -229,7 +245,11 @@ namespace SourceGit.ViewModels
         public List<Models.Branch> Branches
         {
             get => _branches;
-            private set => SetProperty(ref _branches, value);
+            private set
+            {
+                if (SetProperty(ref _branches, value))
+                    _board?.MarkDirty();
+            }
         }
 
         public Models.Branch CurrentBranch
@@ -749,6 +769,7 @@ namespace SourceGit.ViewModels
             _histories = new Histories(this);
             _workingCopy = new WorkingCopy(this) { CommitMessage = _uiStates.LastCommitMessage };
             _stashesPage = new StashesPage(this);
+            _board = new Board(this);
             _selectedViewIndex = Preferences.Instance.ShowLocalChangesByDefault ? 1 : 0;
             _lastFetchTime = DateTime.Now;
             _autoFetchTimer = new Timer(AutoFetchByTimer, null, 5000, 5000);
@@ -2508,6 +2529,7 @@ namespace SourceGit.ViewModels
         private Histories _histories = null;
         private WorkingCopy _workingCopy = null;
         private StashesPage _stashesPage = null;
+        private Board _board = null;
         private int _selectedViewIndex = 0;
 
         private int _localBranchesCount = 0;

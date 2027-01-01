@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:m="using:SourceGit.Models"
+             xmlns:vm="using:SourceGit.ViewModels"
+             xmlns:v="using:SourceGit.Views"
+             mc:Ignorable="d" d:DesignWidth="900" d:DesignHeight="450"
+             x:Class="SourceGit.Views.Board"
+             x:DataType="vm:Board">
+  <UserControl.Resources>
+    <DataTemplate x:Key="BoardCards" x:DataType="m:BoardCard">
+      <Border Margin="0,0,0,6" Padding="8,6" CornerRadius="4"
+              Background="{DynamicResource Brush.Contents}"
+              BorderThickness="1" BorderBrush="{DynamicResource Brush.Border1}"
+              Cursor="Hand"
+              ToolTip.Tip="{DynamicResource Text.Board.Card.Tip}"
+              Tapped="OnCardTapped"
+              ContextRequested="OnCardContextRequested">
+        <StackPanel>
+          <TextBlock FontFamily="{DynamicResource Fonts.Monospace}" FontWeight="Bold" TextTrimming="CharacterEllipsis" Text="{Binding Name}"/>
+          <TextBlock Margin="0,2,0,0" Foreground="{DynamicResource Brush.FG2}" TextTrimming="CharacterEllipsis" Text="{Binding Subject}"/>
+          <WrapPanel Margin="0,4,0,0" Orientation="Horizontal">
+            <Border Classes="board_chip" IsVisible="{Binding IsCurrent}" Background="{DynamicResource Brush.Accent}">
+              <TextBlock Foreground="White" Text="{DynamicResource Text.Board.Current}"/>
+            </Border>
+            <Border Classes="board_chip" IsVisible="{Binding HasDistance}" ToolTip.Tip="{DynamicResource Text.Board.Distance.Tip}">
+              <TextBlock Text="{Binding Distance}"/>
+            </Border>
+            <Border Classes="board_chip" IsVisible="{Binding IsLocalOnly}" ToolTip.Tip="{DynamicResource Text.Board.LocalOnly.Tip}">
+              <TextBlock Text="{DynamicResource Text.Board.LocalOnly}"/>
+            </Border>
+            <v:CommitTimeTextBlock Margin="0,2,0,0" FontSize="11" Foreground="{DynamicResource Brush.FG2}" VerticalAlignment="Center"
+                                   Timestamp="{Binding Time}" ShowAsDateTime="False"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Border.board_chip">
+      <Setter Property="Margin" Value="0,2,6,0"/>
+      <Setter Property="Padding" Value="6,1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+      <Setter Property="Background" Value="{DynamicResource Brush.Badge}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Border.board_chip TextBlock">
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Foreground" Value="{DynamicResource Brush.BadgeFG}"/>
+    </Style>
+    <Style Selector="TextBlock.board_head">
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Margin" Value="8,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="TextBlock.board_count">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.FG2}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,Auto,*" Background="{DynamicResource Brush.SubPanel}">
+    <!-- Toolbar -->
+    <Border Grid.Row="0" Padding="8,6" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <CheckBox Grid.Column="0"
+                  x:Name="BoardOnlyMine"
+                  Content="{DynamicResource Text.Board.OnlyMine}"
+                  ToolTip.Tip="{DynamicResource Text.Board.OnlyMine.Tip}"
+                  IsChecked="{Binding OnlyMine, Mode=TwoWay}"/>
+        <TextBlock Grid.Column="1" Margin="12,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                   Foreground="{DynamicResource Brush.FG2}" TextTrimming="CharacterEllipsis"
+                   Text="{Binding Summary}"/>
+        <Button Grid.Column="2"
+                x:Name="BoardRefresh"
+                Classes="flat"
+                Content="{DynamicResource Text.Board.Refresh}"
+                ToolTip.Tip="{DynamicResource Text.Board.Refresh.Tip}"
+                Click="OnRefresh"/>
+      </Grid>
+    </Border>
+
+    <!-- Column headers -->
+    <Border Grid.Row="1" Height="28" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
+      <Grid ColumnDefinitions="180,*,*,*" Margin="0,0,16,0">
+        <TextBlock Grid.Column="0" Classes="board_head" Text="{DynamicResource Text.Board.Person}"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Active.Tip}">
+          <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Active}"/>
+          <TextBlock Classes="board_count" Text="{Binding ActiveCount}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Stale.Tip}">
+          <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Stale}"/>
+          <TextBlock Classes="board_count" Text="{Binding StaleCount}"/>
+        </StackPanel>
+        <StackPanel Grid.Column="3" Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Merged.Tip}">
+          <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Merged}"/>
+          <TextBlock Classes="board_count" Text="{Binding MergedCount}"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Lanes -->
+    <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+      <ItemsControl ItemsSource="{Binding Lanes}" Margin="0,0,16,0">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="m:BoardLane">
+            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
+              <Grid ColumnDefinitions="180,*,*,*">
+                <StackPanel Grid.Column="0" Margin="8">
+                  <v:Avatar Width="32" Height="32" HorizontalAlignment="Left" User="{Binding Person}"/>
+                  <TextBlock Margin="0,6,0,0" FontWeight="Bold" TextTrimming="CharacterEllipsis" Text="{Binding Person.Name}" ToolTip.Tip="{Binding Person.Email}"/>
+                  <TextBlock Foreground="{DynamicResource Brush.FG2}" Text="{DynamicResource Text.Board.Me}" IsVisible="{Binding IsMe}"/>
+                </StackPanel>
+                <ItemsControl Grid.Column="1" Margin="6,8,6,2" ItemsSource="{Binding Active}" ItemTemplate="{StaticResource BoardCards}"/>
+                <ItemsControl Grid.Column="2" Margin="6,8,6,2" ItemsSource="{Binding Stale}" ItemTemplate="{StaticResource BoardCards}"/>
+                <ItemsControl Grid.Column="3" Margin="6,8,6,2" Opacity="0.75" ItemsSource="{Binding Merged}" ItemTemplate="{StaticResource BoardCards}"/>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <TextBlock Grid.Row="2" Margin="24" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center"
+               TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Brush.FG2}"
+               Text="{Binding Message}">
+      <TextBlock.IsVisible>
+        <MultiBinding Converter="{x:Static BoolConverters.And}">
+          <Binding Path="Message" Converter="{x:Static StringConverters.IsNotNullOrEmpty}"/>
+          <Binding Path="!IsLoading"/>
+        </MultiBinding>
+      </TextBlock.IsVisible>
+    </TextBlock>
+
+    <v:LoadingIcon Grid.Row="2" Width="48" Height="48" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsLoading}"/>
+  </Grid>
+</UserControl>
