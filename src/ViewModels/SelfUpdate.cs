@@ -4,6 +4,12 @@ namespace SourceGit.ViewModels
 {
     public class SelfUpdate : ObservableObject
     {
+        public string DownloadStatus
+        {
+            get => _downloadStatus;
+            set => SetProperty(ref _downloadStatus, value);
+        }
+
         public object Data
         {
             get => _data;
@@ -11,5 +17,6 @@ namespace SourceGit.ViewModels
         }
 
         private object _data = null;
+        private string _downloadStatus = string.Empty;
     }
 }

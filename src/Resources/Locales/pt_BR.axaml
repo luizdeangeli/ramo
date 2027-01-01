@@ -1227,7 +1227,9 @@ Adicionar manualmente um filtro de branch/tag ao histórico desativa este recurs
   <x:String x:Key="Text.SelfUpdate.Available" xml:space="preserve">Nova versão disponível: </x:String>
   <x:String x:Key="Text.SelfUpdate.CurrentVersion" xml:space="preserve">Versão atual: </x:String>
   <x:String x:Key="Text.SelfUpdate.Error" xml:space="preserve">Falha ao verificar atualizações!</x:String>
-  <x:String x:Key="Text.SelfUpdate.GotoDownload" xml:space="preserve">Baixar</x:String>
+  <x:String x:Key="Text.SelfUpdate.OpenDownloadPage" xml:space="preserve">Abrir página de downloads</x:String>
+  <x:String x:Key="Text.SelfUpdate.Checking" xml:space="preserve">Verificando atualizações…</x:String>
+  <x:String x:Key="Text.SelfUpdate.OpeningDownloadPage" xml:space="preserve">Abrindo a página da versão no navegador…</x:String>
   <x:String x:Key="Text.SelfUpdate.IgnoreThisVersion" xml:space="preserve">Ignorar esta versão</x:String>
   <x:String x:Key="Text.SelfUpdate.ReleaseDate" xml:space="preserve">Data de lançamento da nova versão: </x:String>
   <x:String x:Key="Text.SelfUpdate.Title" xml:space="preserve">Atualização de software</x:String>

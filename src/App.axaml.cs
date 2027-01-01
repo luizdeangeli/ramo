@@ -568,6 +568,13 @@ namespace SourceGit
         #region Check for Updates
         private void Check4Update(bool manually = false)
         {
+            Views.SelfUpdate dialog = null;
+            if (manually && Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } owner })
+            {
+                dialog = new Views.SelfUpdate() { DataContext = new ViewModels.SelfUpdate { Data = new Models.UpdateChecking() } };
+                _ = dialog.ShowDialog(owner);
+            }
+
             if (_launcher != null)
                 _launcher.NewVersion = null;
 
@@ -588,10 +595,7 @@ namespace SourceGit
 
                     if (manually)
                     {
-                        if (ver.IsNewVersion)
-                            ShowSelfUpdateResult(ver);
-                        else
-                            ShowSelfUpdateResult(new Models.AlreadyUpToDate());
+                        UpdateSelfUpdateDialog(dialog, ver.IsNewVersion ? ver : new Models.AlreadyUpToDate());
                     }
                     else if (_launcher != null)
                     {
@@ -604,8 +608,19 @@ namespace SourceGit
                 catch (Exception e)
                 {
                     if (manually)
-                        ShowSelfUpdateResult(new Models.SelfUpdateFailed(e));
+                        UpdateSelfUpdateDialog(dialog, new Models.UpdateCheckFailed(e));
                 }
+            });
+        }
+
+        private void UpdateSelfUpdateDialog(Views.SelfUpdate dialog, object data)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (dialog?.DataContext is ViewModels.SelfUpdate context)
+                    context.Data = data;
+                else
+                    ShowSelfUpdateResult(data);
             });
         }
 

@@ -77,6 +77,8 @@ namespace SourceGit.Views
 
         private void GotoDownload(object _, RoutedEventArgs e)
         {
+            if (DataContext is ViewModels.SelfUpdate context)
+                context.DownloadStatus = App.Text("SelfUpdate.OpeningDownloadPage");
             Native.OS.OpenBrowser(Brand.ReleasesUrl);
             e.Handled = true;
         }

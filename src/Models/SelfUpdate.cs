@@ -94,6 +94,18 @@ namespace SourceGit.Models
         public string ReleaseDateStr => DateTimeFormat.Format(PublishedAt, true);
     }
 
+    public class UpdateChecking;
+
+    public class UpdateCheckFailed
+    {
+        public string Reason { get; }
+
+        public UpdateCheckFailed(Exception error)
+        {
+            Reason = error.InnerException?.Message ?? error.Message;
+        }
+    }
+
     public class AlreadyUpToDate;
 
     public class SelfUpdateFailed
