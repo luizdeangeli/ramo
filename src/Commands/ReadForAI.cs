@@ -65,6 +65,22 @@ namespace SourceGit.Commands
             return new ReadForAI(repo, $"log --format=%s -n 100 {from}..{target} --");
         }
 
+        /// <summary>
+        ///     The messages of what `target` has since `from`, without the changes.
+        /// </summary>
+        public static ReadForAI Log(string repo, string from, string target)
+        {
+            return new ReadForAI(repo, $"log --no-show-signature --no-merges --format=%h%x20%s%n%b -n 300 {from}..{target} --");
+        }
+
+        /// <summary>
+        ///     The closest tag before a revision. It fails, with an empty result, when there is none.
+        /// </summary>
+        public static ReadForAI PreviousTag(string repo, string revision)
+        {
+            return new ReadForAI(repo, $"describe --tags --abbrev=0 {revision}^") { _ignoreFailure = true };
+        }
+
         public static ReadForAI Message(string repo, string sha)
         {
             return new ReadForAI(repo, $"show --no-show-signature --format=%B -s {sha}");

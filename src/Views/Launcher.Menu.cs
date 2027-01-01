@@ -102,6 +102,11 @@ namespace SourceGit.Views
                 case "app.cachedir":
                     App.OpenAppDataDirCommand.Execute(null);
                     break;
+                case "app.pending":
+                    var pending = new PendingWork();
+                    pending.SetContext(vm.ActivePage.Data as ViewModels.Repository);
+                    await this.ShowDialogAsync(pending);
+                    break;
                 case "app.preferences":
                     App.OpenPreferencesCommand.Execute(null);
                     break;
@@ -151,6 +156,9 @@ namespace SourceGit.Views
                 case "fetch":
                     await repo.FetchAsync(false);
                     break;
+                case "undo":
+                    await repo.UndoLastOperationAsync();
+                    break;
                 case "stash":
                     await repo.StashAllAsync(false);
                     break;
@@ -186,6 +194,10 @@ namespace SourceGit.Views
                     break;
                 case "ai.review":
                     this.RunAgent(x => ViewModels.AgentTask.Review(repo, x, repo.WorkingCopy.Staged));
+                    break;
+                case "ai.chat":
+                    if (AgentMenu.FindAgent() is { } chatAgent)
+                        this.ShowWindow(new ViewModels.AgentChat(repo, chatAgent));
                     break;
                 case "ai.terminal":
                     if (AgentMenu.FindAgent() is { } agent)
@@ -227,7 +239,8 @@ namespace SourceGit.Views
                 "repo.stash" or "repo.discard" => repo.LocalChangesCount > 0,
                 "repo.merge" => repo.CurrentBranch != null,
                 "repo.ai.review" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None && repo.WorkingCopy?.Staged is { Count: > 0 },
-                "repo.ai.terminal" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None,
+                "repo.ai.chat" => ViewModels.Preferences.Instance.AIAgent != AI.CliAgentType.None,
+                "repo.ai.terminal" => ViewModels.Preferences.Instance.HasAIAgentOptions,
                 _ => true,
             };
         }

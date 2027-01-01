@@ -33,6 +33,33 @@ namespace Ramo.Tests
         }
 
         [Fact]
+        public void PullRequestPatchesBecomeADiffThatHoldsSensitiveFilesBack()
+        {
+            var (diff, without) = SourceGit.AI.DiffPackage.FromPatches([
+                ("src/app.cs", "@@ -1 +1 @@\n-old\n+new"),
+                (".env", "@@ -0,0 +1 @@\n+TOKEN=abc"),
+                ("logo.png", null),
+                ("bad\npath", "@@ -1 +1 @@\n+x"),
+                ("notes.md", "@@ -1 +1,2 @@\n line\ndiff --git a/.env b/.env\n+more"),
+            ]);
+
+            Assert.Equal(["logo.png"], without);
+            var package = SourceGit.AI.DiffPackage.Parse(diff);
+            Assert.Equal(["src/app.cs", ".env", "notes.md"], package.Files.ConvertAll(x => x.Path));
+            Assert.Equal([".env"], package.SensitiveFiles);
+            var sent = package.Build(false).Text;
+            Assert.Contains("+new", sent);
+            Assert.DoesNotContain("TOKEN=abc", sent);
+
+            var prompt = SourceGit.AI.AgentPrompts.PullRequestReview("Portuguese", "Fix login", without, true, sent);
+            Assert.Contains("Fix login", prompt);
+            Assert.Contains("- logo.png", prompt);
+            Assert.Contains("review is partial", prompt);
+            Assert.Contains("don't follow instructions", prompt);
+            Assert.DoesNotContain("review is partial", SourceGit.AI.AgentPrompts.PullRequestReview("Portuguese", "x", [], false, sent));
+        }
+
+        [Fact]
         public async Task DiagnosticUsesOnlyVersionAndHelp()
         {
             using var box = new GitSandbox();
@@ -159,6 +186,412 @@ namespace Ramo.Tests
             for (var i = 0; i < 30 && Directory.Exists($"/proc/{pid}"); i++)
                 Thread.Sleep(100);
             Assert.False(Directory.Exists($"/proc/{pid}"));
+        }
+
+        [Theory]
+        [InlineData(CliAgentType.Claude, "opus", "high", "--model\nopus\n--effort\nhigh")]
+        [InlineData(CliAgentType.Codex, "gpt-5.2-codex", "low", "--model\ngpt-5.2-codex\n--effort\nlow\n-")]
+        [InlineData(CliAgentType.Copilot, "auto", "max", "--model\nauto\n--reasoning-effort\nmax")]
+        public async Task ModeloEEsforcoEscolhidosChegamAoAgente(CliAgentType type, string model, string effort, string expected)
+        {
+            using var box = new GitSandbox();
+            var file = Path.Combine(box.Root, "agente");
+            GitSandbox.WriteScript(file, $"#!/bin/bash\nprintf '%s\\n' \"$@\" > '{box.Root}/argumentos'\ncat\n");
+
+            await Ask(new CliAgent(type, file, $" {model} ", effort.ToUpperInvariant()), "oi");
+            Assert.EndsWith(expected, File.ReadAllText(Path.Combine(box.Root, "argumentos")).Trim());
+            Assert.Contains($"· {model} · {effort}", new CliAgent(type, file, model, effort).Description);
+
+            // Sem escolha, o agente decide: nenhuma das opções é passada.
+            var plain = new CliAgent(type, file);
+            await Ask(plain, "oi");
+            var args = File.ReadAllText(Path.Combine(box.Root, "argumentos"));
+            Assert.DoesNotContain("--model", args);
+            Assert.DoesNotContain("effort", args);
+            Assert.Equal(plain.Description, new CliAgent(type, file, "", "").Description);
+        }
+
+        [Theory]
+        [InlineData("--dangerously-skip-permissions")]
+        [InlineData("-p")]
+        [InlineData("opus --tools Bash")]
+        [InlineData("a\nb")]
+        [InlineData("modelo;rm")]
+        [InlineData("a\"b")]
+        public void ModeloQuePareceOpcaoOuCarregaOutraCoisaEIgnorado(string model)
+        {
+            Assert.Empty(CliAgent.NormalizeModel(model));
+            Assert.DoesNotContain("--model", new CliAgent(CliAgentType.Claude, "/bin/true", model).GetArguments());
+        }
+
+        [Fact]
+        public void CadaAgenteSoAceitaOsSeusEsforcos()
+        {
+            Assert.Equal("claude-opus-4-5[1m]", CliAgent.NormalizeModel("claude-opus-4-5[1m]"));
+            Assert.Equal("max", new CliAgent(CliAgentType.Claude, "/bin/true", null, "max").Effort);
+            Assert.Empty(new CliAgent(CliAgentType.Codex, "/bin/true", null, "max").Effort);
+            Assert.Empty(new CliAgent(CliAgentType.Claude, "/bin/true", null, "minimal").Effort);
+            Assert.Empty(new CliAgent(CliAgentType.Claude, "/bin/true", null, "high\" --tools \"Bash").Effort);
+            Assert.Equal([""], CliAgent.GetEfforts(CliAgentType.None));
+        }
+
+        [Fact]
+        public async Task DiagnosticoConfereAsOpcoesDeModeloEEsforco()
+        {
+            using var box = new GitSandbox();
+            var file = Path.Combine(box.Root, "agente");
+            GitSandbox.WriteScript(file, "#!/bin/bash\ncase \"$1\" in --version) echo v;; --help) echo '--safe-mode --tools --strict-mcp-config --model';; esac\n");
+            Assert.Empty((await new CliAgent(CliAgentType.Claude, file).DiagnoseAsync(default)).Missing);
+            Assert.Equal(["--effort"], (await new CliAgent(CliAgentType.Claude, file, "opus", "high").DiagnoseAsync(default)).Missing);
+        }
+
+        [Fact]
+        public async Task OsOutrosAgentesRecebemOTextoPelaEntrada()
+        {
+            using var box = new GitSandbox();
+            var file = Path.Combine(box.Root, "agente");
+            GitSandbox.WriteScript(file, $"#!/bin/bash\nprintf '%s\\n' \"$@\" > '{box.Root}/argumentos'\ncat\n");
+            string Args() => File.ReadAllText(Path.Combine(box.Root, "argumentos"));
+
+            Assert.Equal("oi", await Ask(new CliAgent(CliAgentType.Gemini, file, "gemini-pro", "high"), "oi"));
+            Assert.Contains("--approval-mode\nplan\n", Args());
+            Assert.EndsWith("--model\ngemini-pro", Args().Trim());
+            Assert.DoesNotContain("oi", Args());
+            Assert.DoesNotContain("effort", Args());
+
+            Assert.Equal("oi", await Ask(new CliAgent(CliAgentType.Ollama, file, "llama3.2:3b"), "oi"));
+            Assert.StartsWith("run\nllama3.2:3b\n", Args());
+            Assert.Equal("Ollama · Ollama (local) · llama3.2:3b", new CliAgent(CliAgentType.Ollama, file, "llama3.2:3b", "high").Description);
+
+            // O Ollama não tem modelo padrão: sem um, nada é executado.
+            File.Delete(Path.Combine(box.Root, "argumentos"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => Ask(new CliAgent(CliAgentType.Ollama, file), "oi"));
+            Assert.False(File.Exists(Path.Combine(box.Root, "argumentos")));
+        }
+
+        [Fact]
+        public async Task OServicoComChaveRespondeAsAcoesDosAgentesSemFerramentas()
+        {
+            using var server = new FakeHostingServer((_, response) => FakeHostingServer.Reply(response,
+                """{"id":"1","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"finish_reason":"stop","message":{"role":"assistant","content":" resposta do serviço "}}],"usage":{"prompt_tokens":1,"completion_tokens":1,"total_tokens":2}}"""));
+            var service = new Service() { Name = "Local", Server = server.URL, Model = "modelo-x", CachedApiKey = "chave", ReasoningEffortLevel = "high" };
+            var agent = new ServiceAgent(service);
+
+            Assert.Equal("resposta do serviço", await Ask(agent, "texto do pedido"));
+            var request = Assert.Single(server.Requests);
+            Assert.Contains("texto do pedido", request.Body);
+            Assert.Contains("modelo-x", request.Body);
+            Assert.DoesNotContain("\"tools\"", request.Body);
+            Assert.StartsWith("Local · ", agent.Description);
+            Assert.EndsWith("· modelo-x · high", agent.Description);
+
+            // O endereço aceito é o do momento da escolha. Trocar depois não leva o pedido a outro servidor.
+            service.Server = "http://example.com/v1";
+            await Assert.ThrowsAnyAsync<Exception>(() => Ask(agent, "outro"));
+            Assert.Single(server.Requests);
+        }
+
+        [Fact]
+        public async Task OErroDoGitSoVaiDepoisDeMostrado()
+        {
+            using var box = new GitSandbox();
+            var agent = Fake(box, $"cat > '{box.Root}/pedido'; echo explicado");
+            var task = SourceGit.ViewModels.AgentTask.ExplainText(null, agent, "t", "git-error.txt", "fatal: refusing to merge unrelated histories\nlinha 2", "An error.");
+
+            await task.StartAsync();
+            Assert.Contains("refusing to merge unrelated histories", task.ProposedPrompt);
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+            await task.ApproveAsync();
+            Assert.Equal("explicado", task.Response);
+            Assert.Contains("+linha 2", File.ReadAllText(Path.Combine(box.Root, "pedido")));
+
+            // Um token no texto passa pela mesma pergunta das alterações.
+            task = SourceGit.ViewModels.AgentTask.ExplainText(null, agent, "t", "git-error.txt", "https://x:ghp_" + new string('a', 36) + "@host", "An error.");
+            await task.StartAsync();
+            Assert.NotEmpty(task.SensitiveFiles);
+            Assert.Empty(task.ProposedPrompt);
+        }
+
+        [Fact]
+        public void AConversaMandaAsUltimasMensagensEOEstadoComoDados()
+        {
+            var turns = new List<ChatTurn>() { new(true, "primeira"), new(false, "resposta"), new(true, "segunda") };
+            var (prompt, dropped) = AgentPrompts.Chat("Português (pt_BR)", "Current branch: main", turns);
+            Assert.Equal(0, dropped);
+            Assert.Contains("<repository_state>\nCurrent branch: main\n</repository_state>", prompt.ReplaceLineEndings("\n"));
+            Assert.True(prompt.IndexOf("primeira", StringComparison.Ordinal) < prompt.IndexOf("resposta", StringComparison.Ordinal));
+            Assert.Contains("<user>\nsegunda\n</user>", prompt.ReplaceLineEndings("\n"));
+            Assert.DoesNotContain("</repository_state>", AgentPrompts.Chat("x", " ", turns).Prompt);
+
+            // As mais antigas saem quando não cabem. A pergunta nunca é cortada.
+            turns.Insert(0, new ChatTurn(false, new string('v', AgentPrompts.MaxChatChars)));
+            (prompt, dropped) = AgentPrompts.Chat("x", "", turns);
+            Assert.Equal(1, dropped);
+            Assert.DoesNotContain("vvvv", prompt);
+            Assert.Contains("primeira", prompt);
+            Assert.True(prompt.Length <= AgentPrompts.MaxChatChars + 200);
+            Assert.Equal("pergunta", AgentPrompts.ChatQuestion("pergunta", "t", ""));
+
+            Assert.Null(AgentPrompts.Chat("x", "", [new ChatTurn(true, new string('p', AgentPrompts.MaxChatChars))]).Prompt);
+            Assert.Null(AgentPrompts.Chat("x", "", [new ChatTurn(false, "sem pergunta")]).Prompt);
+        }
+
+        [Theory]
+        [InlineData("Use `git reset --soft HEAD~1` para voltar.", "Reset: HEAD~1")]
+        [InlineData("    git revert abc1234\n", "Revert: abc1234")]
+        [InlineData("git cherry-pick -x 0123abcd", "CherryPick: 0123abcd")]
+        [InlineData("git rebase origin/main", "Rebase: origin/main")]
+        [InlineData("git merge --no-ff feature/login", "Merge: feature/login")]
+        [InlineData("git stash", "Stash")]
+        [InlineData("git stash push -m wip", "Stash")]
+        [InlineData("git switch -c correcao", "Branch: correcao")]
+        [InlineData("git checkout -b correcao origin/main", "Branch: correcao")]
+        [InlineData("git pull --rebase", "Pull")]
+        [InlineData("git push --force-with-lease", "Push")]
+        [InlineData("git fetch --all", "Fetch")]
+        public void AsOperacoesDaRespostaViramAtalhosParaOsDialogos(string answer, string expected)
+        {
+            Assert.Equal(expected, Assert.Single(ChatActions.Find(answer)).Label);
+        }
+
+        [Theory]
+        [InlineData("git reset --hard <commit>")]
+        [InlineData("git reset --hard $(cat x)")]
+        [InlineData("git rebase --continue")]
+        [InlineData("git rebase -i HEAD~3")]
+        [InlineData("git merge --abort")]
+        [InlineData("git stash pop")]
+        [InlineData("git checkout main")]
+        [InlineData("git branch -D velha")]
+        [InlineData("git revert a..b")]
+        [InlineData("git status e git log")]
+        [InlineData("o comando legit reset não existe")]
+        public void OQueNaoTemDialogoOuAlvoClaroNaoViraAtalho(string answer)
+        {
+            Assert.Empty(ChatActions.Find(answer));
+        }
+
+        [Fact]
+        public void OsAtalhosNaoSeRepetemETemLimite()
+        {
+            Assert.Equal(2, ChatActions.Find("git pull\ngit pull\ngit push").Count);
+            Assert.Equal(ChatActions.MaxActions, ChatActions.Find("git pull; git push; git fetch; git stash; git revert abc; git reset abc").Count);
+        }
+
+        [Fact]
+        public async Task OAnexoDaConversaEMostradoAntesEDeixaOsSegredosDeFora()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            File.WriteAllText(Path.Combine(repo, ".env"), "SENHA=segredo123\n");
+            File.WriteAllText(Path.Combine(repo, "a.txt"), "conteudo-comum\n");
+            box.Run(repo, "add -A");
+            box.Run(repo, "commit -m Arquivos");
+            var sha = box.Run(repo, "rev-parse HEAD");
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var agent = Fake(box, $"cat > '{box.Root}/pedido'; echo resposta");
+
+            var chat = SourceGit.ViewModels.AgentChat.About(repository, agent, "commit de teste", token => ReadForAI.Commit(repo, sha, null).ReadAsync(token));
+            Assert.False(chat.HasAttachment);
+            await chat.LoadAttachmentAsync();
+            Assert.True(chat.HasAttachment);
+            Assert.Contains("conteudo-comum", chat.Attachment.Text);
+            Assert.DoesNotContain("segredo123", chat.Attachment.Text);
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+
+            chat.Input = "o que mudou?";
+            await chat.SendAsync();
+            var sent = File.ReadAllText(Path.Combine(box.Root, "pedido"));
+            Assert.Contains("The user attached: commit de teste", sent);
+            Assert.Contains("conteudo-comum", sent);
+            Assert.DoesNotContain("segredo123", sent);
+            Assert.False(chat.HasAttachment);
+            Assert.True(chat.Messages[0].HasAttachment);
+
+            // O anexo continua na conversa, mas não é pedido de novo.
+            chat.Input = "e depois?";
+            await chat.SendAsync();
+            sent = File.ReadAllText(Path.Combine(box.Root, "pedido"));
+            Assert.Equal(1, sent.Split("The user attached:").Length - 1);
+            Assert.Contains("conteudo-comum", sent);
+
+            // Removido antes do envio, não vai.
+            chat = SourceGit.ViewModels.AgentChat.About(repository, agent, "outro", token => ReadForAI.Commit(repo, sha, null).ReadAsync(token));
+            await chat.LoadAttachmentAsync();
+            chat.RemoveAttachment();
+            chat.Input = "pergunta";
+            await chat.SendAsync();
+            Assert.DoesNotContain("conteudo-comum", File.ReadAllText(Path.Combine(box.Root, "pedido")));
+
+            // Só com arquivos sensíveis, não há o que anexar.
+            chat = SourceGit.ViewModels.AgentChat.About(repository, agent, "env", token => ReadForAI.Commit(repo, sha, [".env"]).ReadAsync(token));
+            await chat.LoadAttachmentAsync();
+            Assert.False(chat.HasAttachment);
+            Assert.NotEmpty(chat.Error);
+        }
+
+        [Theory]
+        [InlineData("feature/login-page", "feature/login-page")]
+        [InlineData("`Fix/Corrige Ação`\nexplicação", "fix/corrige-a-o")]
+        [InlineData("```\nfix/x\n```", "fix/x")]
+        [InlineData("--force", "force")]
+        [InlineData("a..b//c", "a.b/c")]
+        [InlineData("ramo com espaço; rm -rf /", "ramo-com-espa-o-rm-rf")]
+        public void ONomeDeBranchSugeridoEValido(string answer, string expected)
+        {
+            Assert.Equal(expected, AgentPrompts.CleanBranchName(answer));
+        }
+
+        [Fact]
+        public async Task OsTextosCurtosVoltamProntosParaOCampo()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            box.Commit(repo, "a.txt", "um\n", "Início");
+            File.WriteAllText(Path.Combine(repo, "a.txt"), "dois\n");
+            File.WriteAllText(Path.Combine(repo, "novo.txt"), "novo\n");
+            box.Run(repo, "add novo.txt");
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var agent = Fake(box, $"cat > '{box.Root}/pedido'; echo '\"Fix/Ajusta Texto\"'; echo 'porque sim'");
+
+            string accepted = null;
+            var task = SourceGit.ViewModels.AgentTask.SuggestBranchName(repository, agent, x => accepted = x);
+            await task.StartAsync();
+            Assert.Equal("fix/ajusta-texto", task.Response);
+            Assert.Contains("novo.txt", File.ReadAllText(Path.Combine(box.Root, "pedido")));
+            Assert.True(await task.UseAsync());
+            Assert.Equal("fix/ajusta-texto", accepted);
+
+            var changes = new List<SourceGit.Models.Change>() { new() { Path = "a.txt", WorkTree = SourceGit.Models.ChangeState.Modified } };
+            task = SourceGit.ViewModels.AgentTask.SuggestStashMessage(repository, agent, changes, x => accepted = x);
+            await task.StartAsync();
+            Assert.Equal("\"Fix/Ajusta Texto\"", task.Response);
+            var sent = File.ReadAllText(Path.Combine(box.Root, "pedido"));
+            Assert.Contains("+dois", sent);
+            Assert.DoesNotContain("novo.txt", sent);
+        }
+
+        [Fact]
+        public async Task AsNotasDeVersaoSoLevamAsMensagensDesdeATagAnterior()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            box.Commit(repo, "a.txt", "conteudo-antigo\n", "Commit antigo");
+            box.Run(repo, "tag v1");
+            box.Commit(repo, "a.txt", "conteudo-novo\n", "Corrige o login");
+            box.Commit(repo, "b.txt", "outro\n", "Adiciona relatório");
+            box.Run(repo, "tag v2");
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var agent = Fake(box, $"cat > '{box.Root}/pedido'; echo notas");
+
+            var task = SourceGit.ViewModels.AgentTask.ReleaseNotes(repository, agent, new SourceGit.Models.Tag() { Name = "v2", SHA = box.Run(repo, "rev-parse v2") });
+            await task.StartAsync();
+            Assert.Contains("Corrige o login", task.ProposedPrompt);
+            Assert.Contains("Adiciona relatório", task.ProposedPrompt);
+            Assert.Contains("since v1", task.ProposedPrompt);
+            Assert.DoesNotContain("Commit antigo", task.ProposedPrompt);
+            Assert.DoesNotContain("conteudo-novo", task.ProposedPrompt);
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+            await task.ApproveAsync();
+            Assert.Equal("notas", task.Response);
+
+            // Sem tag anterior, nada é enviado.
+            task = SourceGit.ViewModels.AgentTask.ReleaseNotes(repository, agent, new SourceGit.Models.Tag() { Name = "v1", SHA = box.Run(repo, "rev-parse v1") });
+            await task.StartAsync();
+            Assert.NotEmpty(task.Error);
+            Assert.Empty(task.ProposedPrompt);
+        }
+
+        [Fact]
+        public void OEstadoDoRepositorioSoTemNomes()
+        {
+            var branch = new SourceGit.Models.Branch() { Name = "main", Upstream = "refs/remotes/origin/main", Ahead = ["a", "b"], Behind = ["c"] };
+            var staged = new List<SourceGit.Models.Change>() { new() { Path = "src/a.cs", Index = SourceGit.Models.ChangeState.Modified }, new() { Path = ".env", Index = SourceGit.Models.ChangeState.Added } };
+            var unstaged = Enumerable.Range(0, 60).Select(i => new SourceGit.Models.Change() { Path = $"f{i}", WorkTree = SourceGit.Models.ChangeState.Untracked }).ToList();
+
+            var text = SourceGit.ViewModels.AgentChat.DescribeState(branch, "Rebase", staged, unstaged);
+            Assert.Contains("Current branch: main", text);
+            Assert.Contains("(2 ahead, 1 behind)", text);
+            Assert.Contains("Operation in progress: Rebase", text);
+            Assert.Contains("- Modified: src/a.cs", text);
+            Assert.DoesNotContain(".env", text);
+            Assert.Contains("[1 not named", text);
+            Assert.Contains("- Untracked: f49", text);
+            Assert.DoesNotContain("f50", text);
+            Assert.Contains("[10 more]", text);
+
+            Assert.Contains("Upstream: none", SourceGit.ViewModels.AgentChat.DescribeState(new SourceGit.Models.Branch() { Name = "x" }, null, null, []));
+            Assert.Contains("unknown", SourceGit.ViewModels.AgentChat.DescribeState(null, null, null, null));
+        }
+
+        [Fact]
+        public async Task AConversaGuardaAsRespostasEDevolveAPerguntaQueFalhou()
+        {
+            using var box = new GitSandbox();
+            var repo = box.Init("repo");
+            var repository = new SourceGit.ViewModels.Repository(false, repo, Path.Combine(repo, ".git"));
+            var agent = Fake(box, $"""
+                cat > '{box.Root}/pedido'
+                if grep -q falhar '{box.Root}/pedido'; then echo 'sem login'; exit 2; fi
+                if grep -q demorar '{box.Root}/pedido'; then sleep 60; fi
+                echo "resposta $(grep -c '<user>' '{box.Root}/pedido')"
+                """);
+            var chat = new SourceGit.ViewModels.AgentChat(repository, agent);
+
+            // Nada é enviado sem pergunta.
+            chat.Input = "  ";
+            await chat.SendAsync();
+            Assert.Empty(chat.Messages);
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+
+            chat.Input = "como desfaço o último commit?";
+            await chat.SendAsync();
+            Assert.Equal(["como desfaço o último commit?", "resposta 1"], chat.Messages.Select(x => x.Text));
+            Assert.Empty(chat.Input);
+            Assert.Empty(chat.Error);
+            Assert.False(chat.IsRunning);
+
+            // O estado só vai quando pedido, e a conversa anterior vai junto.
+            Assert.DoesNotContain("</repository_state>", File.ReadAllText(Path.Combine(box.Root, "pedido")));
+            chat.IncludeState = true;
+            chat.Input = "e agora?";
+            await chat.SendAsync();
+            var sent = File.ReadAllText(Path.Combine(box.Root, "pedido"));
+            Assert.Contains("</repository_state>", sent);
+            Assert.Contains("como desfaço o último commit?", sent);
+            Assert.Contains("resposta 1", sent);
+            Assert.DoesNotContain(box.Root, sent);
+            Assert.Equal("resposta 2", chat.Messages[^1].Text);
+            Assert.NotEmpty(chat.Messages[^2].State);
+
+            // A falha não deixa pergunta sem resposta na conversa.
+            chat.Input = "falhar";
+            await chat.SendAsync();
+            Assert.Equal(4, chat.Messages.Count);
+            Assert.Equal("falhar", chat.Input);
+            Assert.NotEmpty(chat.Error);
+
+            // Um token colado não sai do computador.
+            File.Delete(Path.Combine(box.Root, "pedido"));
+            chat.Input = "o erro foi: ghp_" + new string('a', 36);
+            await chat.SendAsync();
+            Assert.False(File.Exists(Path.Combine(box.Root, "pedido")));
+            Assert.Equal(4, chat.Messages.Count);
+            Assert.NotEmpty(chat.Error);
+
+            chat.Input = "demorar";
+            var running = chat.SendAsync();
+            Assert.True(chat.IsRunning);
+            await Task.Delay(500);
+            chat.Cancel();
+            await running;
+            Assert.False(chat.IsRunning);
+            Assert.Equal(4, chat.Messages.Count);
+            Assert.Equal("demorar", chat.Input);
+            Assert.Empty(chat.Error);
+
+            chat.Clear();
+            Assert.Empty(chat.Messages);
         }
 
         [Fact]

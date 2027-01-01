@@ -17,6 +17,7 @@
   <x:String x:Key="Text.AddWorktree.Name.Placeholder" xml:space="preserve">Optional. Default is the destination folder name.</x:String>
   <x:String x:Key="Text.AdvancedOptions" xml:space="preserve">Advanced Options</x:String>
   <x:String x:Key="Text.AIAgent.Again" xml:space="preserve">Ask Again</x:String>
+  <x:String x:Key="Text.AIAgent.BranchName" xml:space="preserve">Suggest Name with AI, from Local Changes</x:String>
   <x:String x:Key="Text.AIAgent.Cancelled" xml:space="preserve">Cancelled.</x:String>
   <x:String x:Key="Text.AIAgent.CommitMessage" xml:space="preserve">Write Commit Message with AI</x:String>
   <x:String x:Key="Text.AIAgent.Cut" xml:space="preserve">The changes were too large and were cut.</x:String>
@@ -25,24 +26,32 @@
   <x:String x:Key="Text.AIAgent.Explain" xml:space="preserve">Explain Changes with AI</x:String>
   <x:String x:Key="Text.AIAgent.ExplainBranch" xml:space="preserve">Explain Difference to Current Branch with AI</x:String>
   <x:String x:Key="Text.AIAgent.ExplainCommit" xml:space="preserve">Explain Commit with AI</x:String>
+  <x:String x:Key="Text.AIAgent.ExplainError" xml:space="preserve">Explain Error with AI</x:String>
   <x:String x:Key="Text.AIAgent.ExplainTitle" xml:space="preserve">Explanation: {0}</x:String>
   <x:String x:Key="Text.AIAgent.Failed" xml:space="preserve">{0} ended with an error. If you have not signed in yet, open the agent in the terminal once and sign in.&#10;&#10;{1}</x:String>
   <x:String x:Key="Text.AIAgent.Hint" xml:space="preserve">AI can make mistakes. Check the answer.</x:String>
+  <x:String x:Key="Text.AIAgent.ModelRequired" xml:space="preserve">Choose a model in Preferences &gt; AI: Ollama has no default one.</x:String>
   <x:String x:Key="Text.AIAgent.NoChanges" xml:space="preserve">There are no changes to send.</x:String>
   <x:String x:Key="Text.AIAgent.NotChosen" xml:space="preserve">No AI agent was chosen. Choose one in Preferences &gt; AI.</x:String>
   <x:String x:Key="Text.AIAgent.NothingLeft" xml:space="preserve">Nothing was sent: all files may hold secrets.</x:String>
   <x:String x:Key="Text.AIAgent.NotInstalled" xml:space="preserve">The chosen AI agent was not found on this computer. Install its command line tool or choose another one in Preferences &gt; AI.</x:String>
   <x:String x:Key="Text.AIAgent.Reading" xml:space="preserve">Reading the changes...</x:String>
+  <x:String x:Key="Text.AIAgent.RebasePlan" xml:space="preserve">Suggest Plan with AI</x:String>
+  <x:String x:Key="Text.AIAgent.ReleaseNotes" xml:space="preserve">Write Release Notes with AI</x:String>
+  <x:String x:Key="Text.AIAgent.ReleaseNotes.NoPrevious" xml:space="preserve">There is no tag before this one to compare with.</x:String>
+  <x:String x:Key="Text.AIAgent.ReleaseNotesTitle" xml:space="preserve">Release Notes: {0}</x:String>
   <x:String x:Key="Text.AIAgent.Review" xml:space="preserve">Review Staged Changes with AI</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive" xml:space="preserve">These files may hold passwords, keys or tokens. Nothing was sent yet. What do you want to do?</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Destination" xml:space="preserve">Destination: {0} ({1})</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Messages" xml:space="preserve">(commit messages)</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.SendAll" xml:space="preserve">Send Everything</x:String>
   <x:String x:Key="Text.AIAgent.Sensitive.Skip" xml:space="preserve">Send without These Files</x:String>
+  <x:String x:Key="Text.AIAgent.StashMessage" xml:space="preserve">Suggest Message with AI</x:String>
   <x:String x:Key="Text.AIAgent.Terminal" xml:space="preserve">Open AI Agent in Terminal</x:String>
   <x:String x:Key="Text.AIAgent.Timeout" xml:space="preserve">{0} did not answer in {1} minutes.</x:String>
   <x:String x:Key="Text.AIAgent.TooLarge" xml:space="preserve">Nothing was sent: there are too many changes. Choose fewer files.</x:String>
   <x:String x:Key="Text.AIAgent.Use" xml:space="preserve">Use Message</x:String>
+  <x:String x:Key="Text.AIAgent.UseText" xml:space="preserve">Use</x:String>
   <x:String x:Key="Text.AIAgent.Waiting" xml:space="preserve">Waiting for {0}... Sent to {1}: {2} file(s), {3}.</x:String>
   <x:String x:Key="Text.AIAssistant" xml:space="preserve">AI Assistant</x:String>
   <x:String x:Key="Text.AIAssistant.Model" xml:space="preserve">MODEL</x:String>
@@ -52,6 +61,29 @@
   <x:String x:Key="Text.AIAssistant.TooManyRounds" xml:space="preserve">The service asked for files {0} times without writing the message. It was stopped.</x:String>
   <x:String x:Key="Text.AIAssistant.UnsafeServer" xml:space="preserve">The server address must start with https://. Only a server on this computer can use http://.</x:String>
   <x:String x:Key="Text.AIAssistant.Use" xml:space="preserve">Use</x:String>
+  <x:String x:Key="Text.AIChat.Action" xml:space="preserve">Open in Ramo:</x:String>
+  <x:String x:Key="Text.AIChat.Action.Busy" xml:space="preserve">Finish the operation in progress in the main window first.</x:String>
+  <x:String x:Key="Text.AIChat.Action.NotFound" xml:space="preserve">`{0}` was not found in this repository.</x:String>
+  <x:String x:Key="Text.AIChat.Action.Tip" xml:space="preserve">Opens the dialog of this operation in the main window. Nothing runs before you confirm it there.</x:String>
+  <x:String x:Key="Text.AIChat.Ask" xml:space="preserve">Ask AI About This...</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Hidden" xml:space="preserve">Left out: {0} file(s) that may hold secrets.</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Info" xml:space="preserve">Goes with the next question: {0} file(s), {1}. Open it to see the content.</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Local" xml:space="preserve">{0} file(s) with changes that are not staged</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Remove" xml:space="preserve">Remove Attachment</x:String>
+  <x:String x:Key="Text.AIChat.Attachment.Staged" xml:space="preserve">{0} staged file(s)</x:String>
+  <x:String x:Key="Text.AIChat.Dropped" xml:space="preserve">The conversation got long: the oldest messages were not sent this time.</x:String>
+  <x:String x:Key="Text.AIChat.Hint" xml:space="preserve">AI only answers with text and can make mistakes. Check before running a command.</x:String>
+  <x:String x:Key="Text.AIChat.IncludeState" xml:space="preserve">Send the state of the repository</x:String>
+  <x:String x:Key="Text.AIChat.IncludeState.Tip" xml:space="preserve">Sends, with each question, the current branch, its upstream and distance, the operation in progress and the paths of the changed files. The content of the files is never sent.</x:String>
+  <x:String x:Key="Text.AIChat.New" xml:space="preserve">New Chat</x:String>
+  <x:String x:Key="Text.AIChat.Placeholder" xml:space="preserve">Ask about git or about this repository. Ctrl+Enter sends.</x:String>
+  <x:String x:Key="Text.AIChat.Secret" xml:space="preserve">Nothing was sent: the question seems to hold a password or token. Remove it and send again.</x:String>
+  <x:String x:Key="Text.AIChat.Send" xml:space="preserve">Send</x:String>
+  <x:String x:Key="Text.AIChat.StateSent" xml:space="preserve">State of the repository sent with this question</x:String>
+  <x:String x:Key="Text.AIChat.Title" xml:space="preserve">Chat with AI</x:String>
+  <x:String x:Key="Text.AIChat.TooLong" xml:space="preserve">Nothing was sent: the question is too long.</x:String>
+  <x:String x:Key="Text.AIChat.Waiting" xml:space="preserve">Waiting for {0}...</x:String>
+  <x:String x:Key="Text.AIChat.You" xml:space="preserve">You</x:String>
   <x:String x:Key="Text.App.Hide" xml:space="preserve">Hide SourceGit</x:String>
   <x:String x:Key="Text.App.HideOthers" xml:space="preserve">Hide Others</x:String>
   <x:String x:Key="Text.App.ShowAll" xml:space="preserve">Show All</x:String>
@@ -912,7 +944,7 @@
   <x:String x:Key="Text.Preferences.AI.ReasoningEffortLevel" xml:space="preserve">Reasoning Effort Level</x:String>
   <x:String x:Key="Text.Preferences.AI.SendRecentMessages" xml:space="preserve">Without rules, also send the last commit messages so that the style is followed</x:String>
   <x:String x:Key="Text.Preferences.AI.Server" xml:space="preserve">Server</x:String>
-  <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVICES WITH AN API KEY (commit message only)</x:String>
+  <x:String x:Key="Text.Preferences.AI.Services" xml:space="preserve">SERVICES WITH AN API KEY</x:String>
   <x:String x:Key="Text.Preferences.Appearance" xml:space="preserve">APPEARANCE</x:String>
   <x:String x:Key="Text.Preferences.Appearance.DefaultFont" xml:space="preserve">Default Font</x:String>
   <x:String x:Key="Text.Preferences.Appearance.EditorTabWidth" xml:space="preserve">Editor Tab Width</x:String>
@@ -1501,6 +1533,10 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.CI.LogExcerpt" xml:space="preserve">Showing the last 64 KiB of the log.</x:String>
   <x:String x:Key="Text.CI.Empty" xml:space="preserve">No runs for this commit on this page.</x:String>
   <x:String x:Key="Text.CI.EmptyJobs" xml:space="preserve">No jobs to show on this page.</x:String>
+  <x:String x:Key="Text.CI.ExplainLog" xml:space="preserve">Explain Log with AI</x:String>
+  <x:String x:Key="Text.Journal.Commit" xml:space="preserve">Commit</x:String>
+  <x:String x:Key="Text.Journal.Redo" xml:space="preserve">Redo</x:String>
+  <x:String x:Key="Text.Journal.Undo" xml:space="preserve">Undo</x:String>
   <x:String x:Key="Text.Publish.Title" xml:space="preserve">Publish a proposal or review</x:String>
   <x:String x:Key="Text.Publish.AsDraft" xml:space="preserve">Publish as draft</x:String>
   <x:String x:Key="Text.Publish.CreateWithAI" xml:space="preserve">Create Pull Request with AI…</x:String>
@@ -1602,6 +1638,42 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Panel.Favorites" xml:space="preserve">Favorites only</x:String>
   <x:String x:Key="Text.Panel.Fetch" xml:space="preserve">Fetch favorites on the local page</x:String>
   <x:String x:Key="Text.Panel.Interval" xml:space="preserve">minutes between fetches</x:String>
+  <x:String x:Key="Text.Pending.AssignedIssue" xml:space="preserve">Issue assigned to me</x:String>
+  <x:String x:Key="Text.Pending.Authored" xml:space="preserve">Opened by me</x:String>
+  <x:String x:Key="Text.Pending.CreateBranch" xml:space="preserve">Create branch from issue</x:String>
+  <x:String x:Key="Text.Pending.Empty" xml:space="preserve">Nothing is waiting for you in this account.</x:String>
+  <x:String x:Key="Text.Pending.Failed" xml:space="preserve">The list could not be read.</x:String>
+  <x:String x:Key="Text.Pending.Menu" xml:space="preserve">My Pending Work...</x:String>
+  <x:String x:Key="Text.Pending.NoAccount" xml:space="preserve">Add a GitHub or GitLab account in Preferences &gt; Integration to see what is waiting for you.</x:String>
+  <x:String x:Key="Text.Pending.OtherProject" xml:space="preserve">Open the repository of this project to create the branch.</x:String>
+  <x:String x:Key="Text.Pending.ReviewRequested" xml:space="preserve">Waiting for my review</x:String>
+  <x:String x:Key="Text.Pending.Title" xml:space="preserve">My Pending Work</x:String>
+  <x:String x:Key="Text.Pending.Truncated" xml:space="preserve">Only the 50 most recent of each kind are shown.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Default" xml:space="preserve">Default of the agent</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Effort" xml:space="preserve">Effort</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LightModel" xml:space="preserve">Short texts</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LightModel.Placeholder" xml:space="preserve">Same model</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.LocalNotice" xml:space="preserve">The model runs on this computer: the content of the changes is not sent to anyone. Program: {0}</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.ModelHint" xml:space="preserve">Model: the name or alias that the agent accepts, such as `opus` or `sonnet` in Claude Code. Leave it empty to use the default of your account. Higher efforts take longer and use more of your plan. Both apply to every AI action and to the chat. Ollama requires a model.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.NoService" xml:space="preserve">No service with an API key was added. Add one below, in Preferences &gt; AI.</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.Service" xml:space="preserve">Service with an API key</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.ServiceNotice" xml:space="preserve">AI actions send the content of the changes to the first service of the list below, with its model and key: {0}</x:String>
+  <x:String x:Key="Text.Preferences.AI.Agent.WeakNotice" xml:space="preserve">This agent has no option to turn every tool off: Ramo runs it in an empty folder, where it can't approve any action.</x:String>
+  <x:String x:Key="Text.Publish.DraftReview" xml:space="preserve">Draft review with AI</x:String>
+  <x:String x:Key="Text.Publish.NoPatches" xml:space="preserve">The service gave no text changes for this request, so there is nothing to draft from.</x:String>
+  <x:String x:Key="Text.Rebase.Stack" xml:space="preserve">This branch was built on:</x:String>
+  <x:String x:Key="Text.Rebase.UpdateStack" xml:space="preserve">Move the stacked branches along</x:String>
+  <x:String x:Key="Text.StatusBar.UpstreamConflicts" xml:space="preserve">a pull will conflict in {0} file(s)</x:String>
+  <x:String x:Key="Text.StatusBar.UpstreamConflicts.Tip" xml:space="preserve">This branch and {0} changed the same parts. Nothing was changed. Checked with the commits that are already on this computer.</x:String>
+  <x:String x:Key="Text.Undo.Delete" xml:space="preserve">The branch {0}, which is at {1}, is deleted again.</x:String>
+  <x:String x:Key="Text.Undo.Failed" xml:space="preserve">The operation was not undone: the repository changed, or local changes would be lost. Nothing was discarded.</x:String>
+  <x:String x:Key="Text.Undo.Menu" xml:space="preserve">Undo Last Git Operation...</x:String>
+  <x:String x:Key="Text.Undo.MoveKeep" xml:space="preserve">The branch {0} goes from {1} to {2}. Local changes are kept: if one of them is in the way, nothing changes.</x:String>
+  <x:String x:Key="Text.Undo.MoveSoft" xml:space="preserve">The branch {0} goes from {1} to {2}. What the commit changed stays in the stage, and no file is touched.</x:String>
+  <x:String x:Key="Text.Undo.Nothing" xml:space="preserve">There is nothing to undo. Only the last commit, amend, reset, rebase or branch deletion made in Ramo can be undone, while the branch is still where that operation left it. See Actions &gt; View Logs &gt; Recovery.</x:String>
+  <x:String x:Key="Text.Undo.Restore" xml:space="preserve">The branch {0} is created again at {1}.</x:String>
+  <x:String x:Key="Text.Undo.Title" xml:space="preserve">Undo: {0}, at {1}?</x:String>
+  <x:String x:Key="Text.Undo.TitleRedo" xml:space="preserve">Redo what was undone ({0}, at {1})?</x:String>
   <x:String x:Key="Text.Welcome.Search" xml:space="preserve">Search projects, folders, paths or current branches…</x:String>
   <x:String x:Key="Text.Welcome.ToggleStatusCheck" xml:space="preserve">Check status of repositories when opening the Welcome page</x:String>
   <x:String x:Key="Text.Welcome.Toolbar.Add" xml:space="preserve">Add</x:String>

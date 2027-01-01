@@ -283,6 +283,54 @@ namespace SourceGit.ViewModels
         }
 
         /// <summary>
+        ///     Says, before any pull, that what the current branch has conflicts with what its upstream has. Empty when it doesn't,
+        ///     or when it's not known.
+        /// </summary>
+        public string UpstreamConflictsDescription
+        {
+            get => _upstreamConflictsDescription;
+            private set => SetProperty(ref _upstreamConflictsDescription, value);
+        }
+
+        public string UpstreamConflictsTip
+        {
+            get => _upstreamConflictsTip;
+            private set => SetProperty(ref _upstreamConflictsTip, value);
+        }
+
+        /// <summary>
+        ///     Only branches that went apart can conflict. The answer is kept for the same pair of commits.
+        /// </summary>
+        private async Task CheckUpstreamConflictsAsync(List<Models.Branch> branches, CancellationToken token)
+        {
+            var current = branches.Find(x => x.IsCurrent);
+            var upstream = current == null || current.IsDetachedHead || string.IsNullOrEmpty(current.Upstream) ? null : branches.Find(x => x.FullName.Equals(current.Upstream, StringComparison.Ordinal));
+            var key = upstream == null || current.Ahead.Count == 0 || current.Behind.Count == 0 ? string.Empty : $"{current.Head} {upstream.Head}";
+            if (key == _upstreamConflictsKey)
+                return;
+
+            var files = key.Length == 0 ? null : await new Commands.QueryMergeConflicts(FullPath, current.Head, upstream.Head).GetResultAsync().ConfigureAwait(false);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (token.IsCancellationRequested)
+                    return;
+
+                _upstreamConflictsKey = key;
+                if (files is { Count: > 0 })
+                {
+                    var shown = files.Count > 20 ? files.GetRange(0, 20) : files;
+                    UpstreamConflictsDescription = App.Text("StatusBar.UpstreamConflicts", files.Count);
+                    UpstreamConflictsTip = App.Text("StatusBar.UpstreamConflicts.Tip", upstream.FriendlyName) + "\n\n" + string.Join('\n', shown) + (files.Count > shown.Count ? "\n…" : string.Empty);
+                }
+                else
+                {
+                    UpstreamConflictsDescription = string.Empty;
+                    UpstreamConflictsTip = string.Empty;
+                }
+            });
+        }
+
+        /// <summary>
         ///     Git writes this file on every fetch. It's left empty when the fetch fails.
         /// </summary>
         public string LastFetchDescription
@@ -1026,6 +1074,52 @@ namespace SourceGit.ViewModels
                 ShowPopup(push); // `branch.<name>.pushRemote` points to something that is not a configured remote.
         }
 
+        /// <summary>
+        ///     Takes back the last operation of the recovery history, after showing what will change.
+        /// </summary>
+        public async Task UndoLastOperationAsync()
+        {
+            if (!CanCreatePopup())
+                return;
+
+            var step = await Journal.FindUndoAsync();
+            if (step == null)
+            {
+                SendNotification(App.Text("Undo.Nothing"), false);
+                return;
+            }
+
+            if (!await App.AskConfirmAsync(DescribeUndo(step)))
+                return;
+
+            bool done;
+            using (LockWatcher())
+            {
+                var log = CreateLog("Undo");
+                done = await Journal.UndoAsync(step, log);
+                log.Complete();
+            }
+
+            if (!done)
+                SendNotification(App.Text("Undo.Failed"), true);
+            RefreshAll();
+        }
+
+        public static string DescribeUndo(Models.UndoStep step)
+        {
+            var entry = step.Entry;
+            var kind = App.Text(entry.Kind == Models.OperationKind.Undo && entry.Redo ? "Journal.Redo" : $"Journal.{entry.Kind}");
+            var title = App.Text(step.IsRedo ? "Undo.TitleRedo" : "Undo.Title", kind, entry.Time.ToLocalTime().ToString("g"));
+            var target = step.Target.Substring(0, 10);
+            var detail = step.Action switch
+            {
+                Models.UndoAction.RestoreBranch => App.Text("Undo.Restore", step.Branch, target),
+                Models.UndoAction.DeleteBranch => App.Text("Undo.Delete", step.Branch, target),
+                _ => App.Text(entry.Soft ? "Undo.MoveSoft" : "Undo.MoveKeep", step.Branch, entry.After.Substring(0, 10), target),
+            };
+            return $"{title}\n\n{detail}";
+        }
+
         public void ApplyPatch()
         {
             if (CanCreatePopup())
@@ -1489,6 +1583,7 @@ namespace SourceGit.ViewModels
                 var branches = await new Commands.QueryBranches(FullPath).GetResultAsync().ConfigureAwait(false);
                 var remotes = await new Commands.QueryRemotes(FullPath).GetResultAsync().ConfigureAwait(false);
                 var builder = BuildBranchTree(branches, remotes);
+                _ = CheckUpstreamConflictsAsync(branches, token);
 
                 Dispatcher.UIThread.Post(() =>
                 {
@@ -2425,6 +2520,9 @@ namespace SourceGit.ViewModels
         private List<Models.Remote> _remotes = [];
         private List<Models.Branch> _branches = [];
         private Models.Branch _currentBranch = null;
+        private string _upstreamConflictsDescription = string.Empty;
+        private string _upstreamConflictsTip = string.Empty;
+        private string _upstreamConflictsKey = string.Empty;
         private List<BranchTreeNode> _localBranchTrees = [];
         private List<BranchTreeNode> _pinnedBranchTrees = [];
         private bool _hasPinnedBranches = false;

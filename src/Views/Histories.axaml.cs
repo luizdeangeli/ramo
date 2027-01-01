@@ -1454,6 +1454,7 @@ namespace SourceGit.Views
             };
             menu.Items.Add(saveToPatch);
             menu.AddAgentItem(this, "AIAgent.ExplainCommit", x => ViewModels.AgentTask.ExplainCommit(repo, x, commit));
+            menu.AddChatItem(this, repo, $"commit {commit.SHA.Substring(0, 10)}: {commit.Subject}", token => Commands.ReadForAI.Commit(repo.FullPath, commit.SHA, null).ReadAsync(token));
 
             var archive = new MenuItem();
             archive.Icon = this.CreateMenuIcon("Icons.Archive");

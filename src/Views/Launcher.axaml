@@ -205,6 +205,11 @@
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Push}"/>
               </MenuItem.Icon>
             </MenuItem>
+            <MenuItem Header="{DynamicResource Text.Undo.Menu}" Click="OnMainMenuClicked" CommandParameter="repo.undo">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.Undo}"/>
+              </MenuItem.Icon>
+            </MenuItem>
             <MenuItem Header="{DynamicResource Text.Shell.Fetch}" Click="OnMainMenuClicked" CommandParameter="repo.fetch" Tag="Ctrl+Shift+F">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.Fetch}"/>
@@ -264,6 +269,7 @@
               </MenuItem.Icon>
             </MenuItem>
             <MenuItem Header="{DynamicResource Text.PR.Title}" Click="OnMainMenuClicked" CommandParameter="repo.pullrequests"/>
+            <MenuItem Header="{DynamicResource Text.Pending.Menu}" Click="OnMainMenuClicked" CommandParameter="app.pending"/>
             <MenuItem Header="{DynamicResource Text.Shell.Menu.CreatePR}" Click="OnMainMenuClicked" CommandParameter="repo.createpr" Tag="Alt+Shift+P">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.CreatePR}"/>
@@ -390,6 +396,11 @@
             </MenuItem>
             <MenuItem Header="-"/>
             <MenuItem Header="{DynamicResource Text.AIAgent.Review}" Click="OnMainMenuClicked" CommandParameter="repo.ai.review">
+              <MenuItem.Icon>
+                <Path Width="14" Height="14" Data="{StaticResource Icons.AIAssist}"/>
+              </MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="{DynamicResource Text.AIChat.Title}" Click="OnMainMenuClicked" CommandParameter="repo.ai.chat">
               <MenuItem.Icon>
                 <Path Width="14" Height="14" Data="{StaticResource Icons.AIAssist}"/>
               </MenuItem.Icon>

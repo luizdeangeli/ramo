@@ -16,6 +16,8 @@ namespace SourceGit.ViewModels
 
         public override string SureLabel => App.Text("BranchDialog.New.Sure");
 
+        public Repository Repository => _repo;
+
         public string CurrentBranch => _repo.CurrentBranch?.FriendlyName ?? string.Empty;
 
         public RevisionSelector Target

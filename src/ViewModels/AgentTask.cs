@@ -58,7 +58,8 @@ namespace SourceGit.ViewModels
         public AI.CommitSuggestion SelectedGroup { get; set; }
         private List<AI.CommitSuggestion> _groups = [];
         private Func<AI.CommitSuggestion, bool> _selectGroup;
-        public string UseLabel => App.Text(_selectGroup != null ? "ReviewAI.SelectGroup" : IsCommitMessage ? "AIAgent.Use" : "Publish.UseDraft");
+        public string UseLabel => App.Text(_useLabel ?? (_selectGroup != null ? "ReviewAI.SelectGroup" : IsCommitMessage ? "AIAgent.Use" : "Publish.UseDraft"));
+        private string _useLabel;
         private Action<string> _acceptResponse;
         private Func<string, string, string> _transformAnswer;
         private bool _requireApproval;
@@ -72,7 +73,7 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _proposedPrompt, value);
         }
 
-        public string Destination => $"{_agent.Name} · {_agent.Vendor}";
+        public string Destination => _agent.Description;
 
         public async Task ApproveAsync()
         {
@@ -123,6 +124,104 @@ namespace SourceGit.ViewModels
                 _transformAnswer = resolve ? (_, answer) => AI.ReviewSuggestions.ParseReplacement(answer) : null,
                 _acceptResponse = resolve ? apply : null,
             };
+        }
+
+        /// <summary>
+        ///     Everything that is not committed: what is staged and what is not.
+        /// </summary>
+        private static async Task<string> ReadLocalAsync(Repository repo, CancellationToken token)
+        {
+            var staged = await Commands.ReadForAI.Staged(repo.FullPath, null, null).ReadAsync(token);
+            var unstaged = repo.WorkingCopy?.Unstaged ?? [];
+            return unstaged.Count == 0 ? staged : $"{staged}\n{await ReadUnstagedAsync(repo, unstaged, token)}";
+        }
+
+        public static AgentTask SuggestBranchName(Repository repo, AI.CliAgent agent, Action<string> accept)
+        {
+            return new AgentTask(repo, agent, App.Text("AIAgent.BranchName"),
+                token => ReadLocalAsync(repo, token), null,
+                (diff, _) => AI.AgentPrompts.BranchName(Language, diff))
+            {
+                _transformAnswer = (_, answer) => AI.AgentPrompts.CleanBranchName(answer),
+                _acceptResponse = accept,
+                _useLabel = "AIAgent.UseText",
+            };
+        }
+
+        /// <param name="changes">The files chosen to be stashed, or null for everything that is not committed.</param>
+        public static AgentTask SuggestStashMessage(Repository repo, AI.CliAgent agent, List<Models.Change> changes, Action<string> accept)
+        {
+            return new AgentTask(repo, agent, App.Text("AIAgent.StashMessage"),
+                async token =>
+                {
+                    if (changes == null)
+                        return await ReadLocalAsync(repo, token);
+
+                    // A file can have a part staged and another not.
+                    var paths = GetPaths(changes);
+                    var staged = await Commands.ReadForAI.Staged(repo.FullPath, null, paths).ReadAsync(token);
+                    var unstaged = changes.FindAll(x => x.WorkTree != Models.ChangeState.None);
+                    return unstaged.Count == 0 ? staged : $"{staged}\n{await ReadUnstagedAsync(repo, unstaged, token)}";
+                }, null,
+                (diff, _) => AI.AgentPrompts.StashMessage(Language, diff))
+            {
+                _transformAnswer = (_, answer) => AI.AgentPrompts.CleanAnswer(answer).Split('\n')[0].Trim(),
+                _acceptResponse = accept,
+                _useLabel = "AIAgent.UseText",
+            };
+        }
+
+        /// <summary>
+        ///     Notes of what a tag has since the tag before it. Only the messages of the commits are sent, after they are shown.
+        /// </summary>
+        public static AgentTask ReleaseNotes(Repository repo, AI.CliAgent agent, Models.Tag tag)
+        {
+            var from = string.Empty;
+            return new AgentTask(repo, agent, App.Text("AIAgent.ReleaseNotesTitle", tag.Name),
+                async token =>
+                {
+                    from = (await Commands.ReadForAI.PreviousTag(repo.FullPath, tag.SHA).ReadAsync(token)).Trim();
+                    if (from.Length == 0)
+                        throw new InvalidOperationException(App.Text("AIAgent.ReleaseNotes.NoPrevious"));
+
+                    var log = await Commands.ReadForAI.Log(repo.FullPath, $"refs/tags/{from}", tag.SHA).ReadAsync(token);
+                    return string.IsNullOrWhiteSpace(log) ? string.Empty : AI.DiffPackage.FromText("commits.txt", log);
+                }, null,
+                (diff, _) => AI.AgentPrompts.ReleaseNotes(Language, from, tag.Name, diff))
+            { _requireApproval = true };
+        }
+
+        /// <param name="commits">One line for each commit, from the newest to the oldest: short id and subject.</param>
+        public static AgentTask RebasePlan(Repository repo, AI.CliAgent agent, string commits)
+        {
+            var input = AI.DiffPackage.FromText("commits.txt", commits);
+            return new AgentTask(repo, agent, App.Text("AIAgent.RebasePlan"),
+                _ => Task.FromResult(input), null,
+                (diff, _) => AI.AgentPrompts.RebasePlan(Language, diff))
+            { _requireApproval = true };
+        }
+
+        /// <summary>
+        ///     Explains a text that is not a diff, such as an error of git or the log of a pipeline. The text is shown before it's sent.
+        /// </summary>
+        public static AgentTask ExplainText(Repository repo, AI.CliAgent agent, string title, string name, string text, string instruction)
+        {
+            var input = AI.DiffPackage.FromText(name, text);
+            return new AgentTask(repo, agent, title,
+                _ => Task.FromResult(input), null,
+                (diff, _) => AI.AgentPrompts.Explain(Language, instruction, diff))
+            { _requireApproval = true };
+        }
+
+        /// <summary>
+        ///     Drafts a review of a pull request from what the hosting service says it changes. Nothing is published here.
+        /// </summary>
+        public static AgentTask DraftPullRequestReview(Repository repo, AI.CliAgent agent, string title, string diff, List<string> withoutPatch, bool isPartial, Action<string> accept)
+        {
+            return new AgentTask(repo, agent, App.Text("Publish.DraftReview"),
+                _ => Task.FromResult(diff), null,
+                (text, _) => AI.AgentPrompts.PullRequestReview(Language, title, withoutPatch, isPartial, text))
+            { _acceptResponse = accept, _requireApproval = true };
         }
 
         public static AgentTask InvestigateCommit(Repository repo, AI.CliAgent agent, Models.Commit commit, string path)
@@ -436,13 +535,13 @@ namespace SourceGit.ViewModels
                 IsRunning = false;
         }
 
-        private static async Task<string> ReadStagedAsync(Repository repo, List<Models.Change> changes, CancellationToken token)
+        internal static async Task<string> ReadStagedAsync(Repository repo, List<Models.Change> changes, CancellationToken token)
         {
             var amend = changes.Count > 0 ? changes[0].DataForAmend?.ParentSHA : null;
             return await Commands.ReadForAI.Staged(repo.FullPath, amend, GetPaths(changes)).ReadAsync(token);
         }
 
-        private static async Task<string> ReadUnstagedAsync(Repository repo, List<Models.Change> changes, CancellationToken token)
+        internal static async Task<string> ReadUnstagedAsync(Repository repo, List<Models.Change> changes, CancellationToken token)
         {
             var untracked = changes.FindAll(x => x.WorkTree == Models.ChangeState.Untracked);
             var tracked = changes.FindAll(x => x.WorkTree != Models.ChangeState.Untracked);
@@ -461,7 +560,7 @@ namespace SourceGit.ViewModels
             return string.Join('\n', parts);
         }
 
-        private static List<string> GetPaths(List<Models.Change> changes)
+        internal static List<string> GetPaths(List<Models.Change> changes)
         {
             var paths = new List<string>();
             foreach (var change in changes)

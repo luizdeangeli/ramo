@@ -17,6 +17,7 @@ Cada entrega vai em um PR próprio, com testes em repositório descartável. Esf
 | **E. Pacotes e publicação** | 13 e 14 | M | Implementada, falta promover uma pré-release |
 | **F. Evolução** | 15 a 20 | P/M | Diagnóstico, integração Linux e traduções conferidos. Ensaios com contas reais, uso cotidiano e atualização do SourceGit seguem abertos |
 | **G a K. Novos recursos** | 21 a 40 | Por PR | Implementação local na revisão 11. Validação externa e ativação do canal APT seguem abertas |
+| **L. Agentes e conversa** | 41 a 52 | Por PR | 41 e 42 implementados. 43 a 52 são candidatos, ainda sem decisão do dono |
 
 ## A. Proteger o trabalho local
 
@@ -181,5 +182,47 @@ Preservar geração de mensagens, revisão do stage e explicações existentes. 
   *Aceite:* testar espaços, acentos, aspas, subpasta, pasta sem Git e aplicativo já aberto. Remover a integração ao desinstalar.
 - [ ] **40. Atualização automática opcional (G, após 38).** Manter o aviso atual. Primeiro definir hospedagem e custódia da chave. O ensaio com chave descartável confirmou a rejeição de assinatura alterada, a preservação da instalação quando o pacote ficou indisponível e a atualização e reversão em um canal APT local. O preparo do índice e a rotação de chave estão no [guia de distribuição](INSTALACAO-LINUX.md). Depois oferecer canal APT assinado para versões estáveis do .deb e instalação automática optativa pelo gerenciador do sistema. Para AppImage, manter aviso e download manual até haver verificação de assinatura e substituição reversível.
   *Aceite:* em máquina descartável, atualizar preservando dados, rejeitar assinatura inválida e pré-release, simular interrupção e retornar à versão anterior. O aplicativo não solicita senha administrativa nem instala por conta própria.
+
+## L. Agentes e conversa
+
+- [x] **41. Modelo e esforço do agente (P).** Preferências → IA tem os campos Modelo e Esforço para o agente escolhido. Vazio usa o padrão do agente. Os valores viram as opções `--model` e `--effort` do Claude Code e do Codex. Um nome de modelo que pareça uma opção ou tenha espaço, aspas ou outro caractere fora do esperado é ignorado. A janela de cada pedido mostra agente, modelo e esforço.
+  *Aceite:* um agente simulado recebe as opções escolhidas e nenhuma quando os campos estão vazios. A verificação do agente local acusa a falta dessas opções.
+  *Limite:* o ensaio usou o Claude Code 2.1 para conferir as opções e um agente simulado para a execução. As opções do Codex não foram conferidas com o Codex real.
+- [x] **42. Conversa com a IA (M).** Ações → Conversar com a IA abre uma janela de perguntas e respostas com o agente escolhido. O agente continua sem ferramentas e fora do repositório. O estado do repositório (nomes, nunca conteúdo) só vai com a opção marcada, e cada pergunta mostra o que foi junto. Arquivos que costumam ter segredos são contados, mas não nomeados. Uma pergunta com formato de token conhecido não é enviada. Limite de 60 mil caracteres por pedido: as mensagens mais antigas ficam de fora, com aviso.
+  *Aceite:* falha e cancelamento devolvem a pergunta ao campo e não deixam pergunta sem resposta na conversa.
+  *Limite:* a resposta chega inteira, sem transmissão aos poucos, e é mostrada como texto simples. A conversa não é guardada.
+
+### Comparação com outros clientes
+
+Os itens 43 a 52 vêm da comparação com GitKraken, Tower, Fork, Sublime Merge, SmartGit, GitHub Desktop e GitButler, feita de memória em dezembro de 2026: conferir cada produto antes de citar a comparação. Valem as mesmas regras: a IA só sugere, e o que sai do computador é mostrado antes. Nenhum agente real foi chamado nos ensaios: a execução usou agentes simulados, e os provedores, um servidor simulado. As telas dos dez itens foram conferidas assim, em tela virtual e com repositório descartável.
+
+- [x] **43. Conversa com leitura consentida (M, após 42).** **Perguntar à IA sobre isto…** no menu de um commit, de um branch e das alterações locais abre a conversa com esse conteúdo anexado. O anexo passa pela mesma conferência de arquivos sensíveis e só vai junto com a pergunta, que mostra o que foi enviado. Pode ser removido antes do envio.
+  *Aceite:* o anexo com arquivo sensível fica de fora até a pessoa decidir, e a pergunta sem anexo não leva conteúdo.
+  *Limite:* até 150 mil caracteres de anexo e 200 mil por pedido.
+- [x] **44. Explicar erro do Git e log de pipeline (P).** Botão de IA no aviso de erro e na janela de pipelines, com o texto exibido como entrada, mostrado antes do envio.
+  *Aceite:* conferido na tela com um fetch que falha e com o log de uma tarefa que falhou.
+- [x] **45. Do texto à tela (M, após 42).** Quando a resposta cita `git reset`, `revert`, `cherry-pick`, `rebase`, `merge`, `stash`, `switch -c`, `pull`, `push` ou `fetch` a conversa oferece **Abrir no Ramo**, que abre o diálogo correspondente se o alvo existir no repositório. Nada roda sem a confirmação do próprio diálogo.
+  *Aceite:* comandos com `--continue`, `--abort`, alvos de exemplo e caminhos com `..` não viram botão. No máximo quatro por resposta.
+  *Limite:* o diálogo abre com o alvo, não com todas as opções que o texto sugerir: um `reset --soft` abre o diálogo de reset no modo padrão.
+- [x] **46. Mais textos gerados (P).** Nome de branch e mensagem de stash nos próprios diálogos, notas de versão no menu da tag (da tag anterior até ela) e plano de squash e reword no rebase interativo.
+  *Limite:* o plano do rebase é texto: a pessoa aplica as ações na lista.
+- [x] **47. Revisão de PR com IA (M, após 33).** Ao comentar, aprovar ou pedir mudanças, **Rascunhar revisão com IA** lê os patches que o provedor informa, mostra o que seria enviado e põe o rascunho na caixa de comentário. Arquivos sensíveis ficam de fora, e o título e os patches são tratados como dado.
+  *Aceite:* um patch com uma linha em forma de cabeçalho de arquivo não troca o arquivo em análise.
+  *Limite:* é um comentário único, não comentários por linha. Lê até 8 páginas de arquivos (200) e avisa quando a revisão é parcial. Não foi conferido em um provedor real.
+- [x] **48. Mais agentes e modelo por ação (M, após 41).** Gemini CLI, Copilot CLI, Ollama e **Serviço com chave de API**, que leva todas as ações de IA ao primeiro serviço cadastrado, em uma única chamada sem ferramentas. O campo **Textos curtos** escolhe outro modelo para mensagem de commit, nome de branch e mensagem de stash. O esforço do Codex passou a usar `--effort`.
+  *Aceite:* cada agente simulado recebe as opções do seu tipo. O Ollama sem modelo não é chamado.
+  *Limite:* Codex 0.180, Gemini CLI 0.74 e Copilot CLI 1.0 aceitaram as opções até o ponto do login. O Gemini e o Copilot não têm um modo sem ferramentas como o do Claude Code: rodam em pasta vazia com as opções mais restritas que oferecem, e o Gemini avisou que ignora o modo de aprovação em pasta não confiável. O Ollama não foi instalado nem conferido.
+- [x] **49. Desfazer e refazer (M, após 22).** **Repositório → Desfazer última operação do Git** leva de volta o último commit, amend, reset, rebase ou exclusão de branch feito no Ramo. O commit comum passou a entrar no histórico de operações. O desfazer é registrado, então desfazê-lo refaz. Commit e amend voltam com `reset --soft`; reset e rebase, com `reset --keep`, que não passa por cima de alteração local.
+  *Aceite:* nada é desfeito se o branch saiu de onde a operação o deixou, se o branch atual é outro, durante merge, rebase ou cherry-pick, ou se a operação não terminou bem. Um branch recriado só é excluído de novo se continuar no mesmo commit. Conferido na tela com commit, desfazer e refazer.
+  *Limite:* só a última operação, e sem atalho: Ctrl+Z continua sendo o desfazer de texto. Não cobre stash, merge, descarte de alterações nem o rebase que levou branches empilhadas.
+- [x] **50. Branches empilhadas (M).** O diálogo de rebase mostra as branches locais sobre as quais o branch atual foi feito e, por padrão, as leva junto com `git rebase --update-refs`. Sem a opção, o Ramo passa `--no-update-refs`.
+  *Aceite:* a pilha vem da base para cima e ignora branches fora dela.
+  *Limite:* não há visão de pilha na lista de branches, e o rebase interativo e o pull com rebase não mudaram.
+- [x] **51. Painel de pendências (M, após 30).** **Repositório → Minhas pendências** lista, para uma conta do GitHub ou do GitLab, as revisões pedidas à pessoa, as solicitações que ela abriu e as issues atribuídas a ela, em todos os projetos. Abre no navegador e, no repositório do projeto, **Criar branch a partir da issue** abre o diálogo de branch com um nome sugerido.
+  *Aceite:* links para outro servidor são descartados, e a conta de um servidor não é consultada em outro.
+  *Limite:* uma conta por vez, as 50 mais recentes de cada tipo, sem Bitbucket. Conferido só com servidor simulado.
+- [x] **52. Aviso antecipado de conflito (M, após 25).** Quando o branch atual e o upstream se afastaram, a barra de status mostra em quantos arquivos o pull vai conflitar, com a lista na dica. Usa `git merge-tree` e não altera nada.
+  *Aceite:* conferido na tela com um repositório divergente.
+  *Limite:* vale para os commits já baixados e para o merge: não considera edições locais nem o rebase, e não compara com outros branches.
 
 **Decisões antes da distribuição:** o dono define a infraestrutura e a custódia das chaves do item 40. A promoção de cada versão estável continua manual.

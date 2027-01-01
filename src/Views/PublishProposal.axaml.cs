@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Interactivity;
@@ -46,8 +48,12 @@ namespace SourceGit.Views
                 _ => "Publish.Comment",
             };
             ContextText.Text += $"\n{App.Text(label)} · {request.Label}\n{head}";
-            Branches.IsVisible = Subject.IsVisible = Draft.IsVisible = PublishAsDraft.IsVisible = false;
+            Branches.IsVisible = Subject.IsVisible = PublishAsDraft.IsVisible = false;
             Body.IsVisible = !(project.IsGitLab && action == ReviewAction.Approve);
+
+            // For a review, the draft is about what the request changes, as the service tells it.
+            Draft.IsVisible = Body.IsVisible;
+            Draft.Content = App.Text("Publish.DraftReview");
         }
 
         protected override void OnClosed(EventArgs args)
@@ -197,9 +203,67 @@ namespace SourceGit.Views
 
         private bool PreparedBranches => _source?.Name == Source.Text?.Trim() && _destination?.Name == Destination.Text?.Trim();
 
+        /// <summary>
+        ///     Reads the files of the request up to a limit, and shows what would be sent before anything goes to the agent.
+        /// </summary>
+        private async Task DraftReviewAsync()
+        {
+            if (AgentMenu.FindAgent() is not { } agent)
+                return;
+
+            const int maxPages = 8;
+            var files = new List<(string Path, string Patch)>();
+            var partial = false;
+            var loaded = false;
+            await RunAsync(async (api, token) =>
+            {
+                for (var page = 1; ; page++)
+                {
+                    var result = await api.GetPullRequestFilesAsync(_project, _request.Number, page, token);
+                    files.AddRange(result.Items.Select(x => (x.Path, x.Patch)));
+                    if (!result.HasNext)
+                        break;
+
+                    if (page == maxPages)
+                    {
+                        partial = true;
+                        break;
+                    }
+                }
+
+                loaded = true;
+                Status.Text = string.Empty;
+            });
+
+            if (!loaded)
+                return;
+
+            var (diff, without) = AI.DiffPackage.FromPatches(files);
+            if (diff.Length == 0)
+            {
+                Status.Text = App.Text("Publish.NoPatches");
+                return;
+            }
+
+            var window = new AgentTask
+            {
+                DataContext = ViewModels.AgentTask.DraftPullRequestReview(_repository, agent, _request.Label, diff, without, partial, text => Body.Text = text),
+            };
+            await window.ShowDialog(this);
+        }
+
         private async void OnDraft(object sender, RoutedEventArgs e)
         {
-            if (_active != null || Published || _request != null || AgentMenu.FindAgent() is not { } agent)
+            if (_active != null || Published)
+                return;
+
+            if (_request != null)
+            {
+                await DraftReviewAsync();
+                return;
+            }
+
+            if (AgentMenu.FindAgent() is not { } agent)
                 return;
 
             if (!_prepared || !PreparedBranches)

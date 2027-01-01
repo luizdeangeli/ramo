@@ -242,6 +242,7 @@ namespace SourceGit.Views
                     ev.Handled = true;
                 };
                 menu.Items.Add(createBranch);
+                menu.AddAgentItem(this, "AIAgent.ReleaseNotes", x => ViewModels.AgentTask.ReleaseNotes(repo, x, tag));
 
                 if (repo.CurrentBranch != null && !tag.SHA.Equals(repo.CurrentBranch.Head, StringComparison.Ordinal))
                 {
