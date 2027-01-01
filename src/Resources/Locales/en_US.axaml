@@ -135,11 +135,18 @@
   <x:String x:Key="Text.Board" xml:space="preserve">Board</x:String>
   <x:String x:Key="Text.Board.Active" xml:space="preserve">In progress</x:String>
   <x:String x:Key="Text.Board.Active.Tip" xml:space="preserve">Has commits that the base branch lacks, the last one in the past 14 days</x:String>
+  <x:String x:Key="Text.Board.Approved" xml:space="preserve">approved</x:String>
   <x:String x:Key="Text.Board.Base" xml:space="preserve">Compared with {0}. The person is the author of the last commit.</x:String>
   <x:String x:Key="Text.Board.BaseTruncated" xml:space="preserve">Compared with {0}. The person is the author of the last commit. Only the 500 most recent branches are shown.</x:String>
   <x:String x:Key="Text.Board.Card.Tip" xml:space="preserve">Click to see it in the history. Right-click for more</x:String>
+  <x:String x:Key="Text.Board.ChangesRequested" xml:space="preserve">changes requested</x:String>
+  <x:String x:Key="Text.Board.ChecksFailed" xml:space="preserve">checks failed</x:String>
+  <x:String x:Key="Text.Board.ChecksPassed" xml:space="preserve">checks passed</x:String>
+  <x:String x:Key="Text.Board.ChecksRunning" xml:space="preserve">checks running</x:String>
+  <x:String x:Key="Text.Board.Conflict" xml:space="preserve">conflict</x:String>
   <x:String x:Key="Text.Board.Current" xml:space="preserve">current</x:String>
   <x:String x:Key="Text.Board.Distance.Tip" xml:space="preserve">Commits that the base branch lacks (↑) and commits of the base that this branch lacks (↓)</x:String>
+  <x:String x:Key="Text.Board.Draft" xml:space="preserve">draft</x:String>
   <x:String x:Key="Text.Board.Empty" xml:space="preserve">No branch besides {0} has work in progress or was integrated in the past 30 days.</x:String>
   <x:String x:Key="Text.Board.Failed" xml:space="preserve">The board could not be read. It needs git 2.41 or newer and a repository with at least one commit.</x:String>
   <x:String x:Key="Text.Board.LocalOnly" xml:space="preserve">only here</x:String>
@@ -147,15 +154,25 @@
   <x:String x:Key="Text.Board.Me" xml:space="preserve">you</x:String>
   <x:String x:Key="Text.Board.Merged" xml:space="preserve">Integrated</x:String>
   <x:String x:Key="Text.Board.Merged.Tip" xml:space="preserve">Everything is in the base branch already. Shown for 30 days after the last commit</x:String>
+  <x:String x:Key="Text.Board.NoAccount" xml:space="preserve">No {0} account registered: without the columns of review.</x:String>
   <x:String x:Key="Text.Board.NoMine" xml:space="preserve">No branch has its last commit with your e-mail.</x:String>
   <x:String x:Key="Text.Board.OnlyMine" xml:space="preserve">Only mine</x:String>
   <x:String x:Key="Text.Board.OnlyMine.Tip" xml:space="preserve">Shows only the branches whose last commit has the e-mail that git uses here</x:String>
+  <x:String x:Key="Text.Board.OpenRequest" xml:space="preserve">Open {0} in the browser</x:String>
   <x:String x:Key="Text.Board.Person" xml:space="preserve">Person</x:String>
+  <x:String x:Key="Text.Board.Provider" xml:space="preserve">Requests of {0}.</x:String>
+  <x:String x:Key="Text.Board.ProviderFailed" xml:space="preserve">The requests could not be read: {0}</x:String>
+  <x:String x:Key="Text.Board.ProviderTruncated" xml:space="preserve">Requests of {0}. Only the 20 most recent open ones have checks and review.</x:String>
+  <x:String x:Key="Text.Board.Ready" xml:space="preserve">Ready to merge</x:String>
+  <x:String x:Key="Text.Board.Ready.Tip" xml:space="preserve">The provider says that the request can be merged now, by the rules of the project</x:String>
   <x:String x:Key="Text.Board.Refresh" xml:space="preserve">Refresh</x:String>
-  <x:String x:Key="Text.Board.Refresh.Tip" xml:space="preserve">Reads the branches again. Fetches nothing from the remote</x:String>
+  <x:String x:Key="Text.Board.Refresh.Tip" xml:space="preserve">Reads the branches again and, with an account of the provider, its requests. Fetches nothing from the remote</x:String>
+  <x:String x:Key="Text.Board.Review" xml:space="preserve">In review</x:String>
+  <x:String x:Key="Text.Board.Review.Tip" xml:space="preserve">Has an open pull request or merge request</x:String>
   <x:String x:Key="Text.Board.ShowInHistory" xml:space="preserve">Show in history</x:String>
   <x:String x:Key="Text.Board.Stale" xml:space="preserve">Stopped</x:String>
   <x:String x:Key="Text.Board.Stale.Tip" xml:space="preserve">Has commits that the base branch lacks, and none in the past 14 days</x:String>
+  <x:String x:Key="Text.Board.StaleChip" xml:space="preserve">stopped</x:String>
   <x:String x:Key="Text.Board.Tip" xml:space="preserve">Branches by person and by state</x:String>
   <x:String x:Key="Text.BranchCM.Checkout" xml:space="preserve">Checkout ${0}$...</x:String>
   <x:String x:Key="Text.BranchCM.CheckoutAsWorktree" xml:space="preserve">Checkout ${0}$ as worktree...</x:String>

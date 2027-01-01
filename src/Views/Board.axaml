@@ -27,6 +27,33 @@
             <Border Classes="board_chip" IsVisible="{Binding HasDistance}" ToolTip.Tip="{DynamicResource Text.Board.Distance.Tip}">
               <TextBlock Text="{Binding Distance}"/>
             </Border>
+            <Border Classes="board_chip" IsVisible="{Binding HasRequest}" ToolTip.Tip="{Binding RequestTip}">
+              <TextBlock Text="{Binding Request.Label}"/>
+            </Border>
+            <Border Classes="board_chip" IsVisible="{Binding IsDraft}">
+              <TextBlock Text="{DynamicResource Text.Board.Draft}"/>
+            </Border>
+            <Border Classes="board_chip good" IsVisible="{Binding ChecksPassed}">
+              <TextBlock Text="{DynamicResource Text.Board.ChecksPassed}"/>
+            </Border>
+            <Border Classes="board_chip bad" IsVisible="{Binding ChecksFailed}">
+              <TextBlock Text="{DynamicResource Text.Board.ChecksFailed}"/>
+            </Border>
+            <Border Classes="board_chip" IsVisible="{Binding ChecksRunning}">
+              <TextBlock Text="{DynamicResource Text.Board.ChecksRunning}"/>
+            </Border>
+            <Border Classes="board_chip good" IsVisible="{Binding IsApproved}">
+              <TextBlock Text="{DynamicResource Text.Board.Approved}"/>
+            </Border>
+            <Border Classes="board_chip bad" IsVisible="{Binding ChangesRequested}">
+              <TextBlock Text="{DynamicResource Text.Board.ChangesRequested}"/>
+            </Border>
+            <Border Classes="board_chip bad" IsVisible="{Binding HasConflict}">
+              <TextBlock Text="{DynamicResource Text.Board.Conflict}"/>
+            </Border>
+            <Border Classes="board_chip" IsVisible="{Binding IsStale}" ToolTip.Tip="{DynamicResource Text.Board.Stale.Tip}">
+              <TextBlock Text="{DynamicResource Text.Board.StaleChip}"/>
+            </Border>
             <Border Classes="board_chip" IsVisible="{Binding IsLocalOnly}" ToolTip.Tip="{DynamicResource Text.Board.LocalOnly.Tip}">
               <TextBlock Text="{DynamicResource Text.Board.LocalOnly}"/>
             </Border>
@@ -49,6 +76,15 @@
     <Style Selector="Border.board_chip TextBlock">
       <Setter Property="FontSize" Value="11"/>
       <Setter Property="Foreground" Value="{DynamicResource Brush.BadgeFG}"/>
+    </Style>
+    <Style Selector="Border.board_chip.good">
+      <Setter Property="Background" Value="#2E8B57"/>
+    </Style>
+    <Style Selector="Border.board_chip.bad">
+      <Setter Property="Background" Value="#C0392B"/>
+    </Style>
+    <Style Selector="Border.board_chip.good TextBlock, Border.board_chip.bad TextBlock">
+      <Setter Property="Foreground" Value="White"/>
     </Style>
     <Style Selector="TextBlock.board_head">
       <Setter Property="FontWeight" Value="Bold"/>
@@ -84,20 +120,30 @@
 
     <!-- Column headers -->
     <Border Grid.Row="1" Height="28" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
-      <Grid ColumnDefinitions="180,*,*,*" Margin="0,0,16,0">
+      <Grid ColumnDefinitions="180,*" Margin="0,0,16,0">
         <TextBlock Grid.Column="0" Classes="board_head" Text="{DynamicResource Text.Board.Person}"/>
-        <StackPanel Grid.Column="1" Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Active.Tip}">
-          <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Active}"/>
-          <TextBlock Classes="board_count" Text="{Binding ActiveCount}"/>
-        </StackPanel>
-        <StackPanel Grid.Column="2" Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Stale.Tip}">
-          <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Stale}"/>
-          <TextBlock Classes="board_count" Text="{Binding StaleCount}"/>
-        </StackPanel>
-        <StackPanel Grid.Column="3" Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Merged.Tip}">
-          <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Merged}"/>
-          <TextBlock Classes="board_count" Text="{Binding MergedCount}"/>
-        </StackPanel>
+        <UniformGrid Grid.Column="1" Rows="1">
+          <StackPanel Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Active.Tip}">
+            <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Active}"/>
+            <TextBlock Classes="board_count" Text="{Binding ActiveCount}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Stale.Tip}" IsVisible="{Binding !HasProvider}">
+            <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Stale}"/>
+            <TextBlock Classes="board_count" Text="{Binding StaleCount}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Review.Tip}" IsVisible="{Binding HasProvider}">
+            <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Review}"/>
+            <TextBlock Classes="board_count" Text="{Binding ReviewCount}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Ready.Tip}" IsVisible="{Binding HasProvider}">
+            <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Ready}"/>
+            <TextBlock Classes="board_count" Text="{Binding ReadyCount}"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" ToolTip.Tip="{DynamicResource Text.Board.Merged.Tip}">
+            <TextBlock Classes="board_head" Text="{DynamicResource Text.Board.Merged}"/>
+            <TextBlock Classes="board_count" Text="{Binding MergedCount}"/>
+          </StackPanel>
+        </UniformGrid>
       </Grid>
     </Border>
 
@@ -107,15 +153,19 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="m:BoardLane">
             <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Brush.Border0}">
-              <Grid ColumnDefinitions="180,*,*,*">
+              <Grid ColumnDefinitions="180,*">
                 <StackPanel Grid.Column="0" Margin="8">
                   <v:Avatar Width="32" Height="32" HorizontalAlignment="Left" User="{Binding Person}"/>
                   <TextBlock Margin="0,6,0,0" FontWeight="Bold" TextTrimming="CharacterEllipsis" Text="{Binding Person.Name}" ToolTip.Tip="{Binding Person.Email}"/>
                   <TextBlock Foreground="{DynamicResource Brush.FG2}" Text="{DynamicResource Text.Board.Me}" IsVisible="{Binding IsMe}"/>
                 </StackPanel>
-                <ItemsControl Grid.Column="1" Margin="6,8,6,2" ItemsSource="{Binding Active}" ItemTemplate="{StaticResource BoardCards}"/>
-                <ItemsControl Grid.Column="2" Margin="6,8,6,2" ItemsSource="{Binding Stale}" ItemTemplate="{StaticResource BoardCards}"/>
-                <ItemsControl Grid.Column="3" Margin="6,8,6,2" Opacity="0.75" ItemsSource="{Binding Merged}" ItemTemplate="{StaticResource BoardCards}"/>
+                <UniformGrid Grid.Column="1" Rows="1">
+                  <ItemsControl Margin="6,8,6,2" ItemsSource="{Binding Active}" ItemTemplate="{StaticResource BoardCards}"/>
+                  <ItemsControl Margin="6,8,6,2" ItemsSource="{Binding Stale}" ItemTemplate="{StaticResource BoardCards}" IsVisible="{Binding !HasProvider}"/>
+                  <ItemsControl Margin="6,8,6,2" ItemsSource="{Binding Review}" ItemTemplate="{StaticResource BoardCards}" IsVisible="{Binding HasProvider}"/>
+                  <ItemsControl Margin="6,8,6,2" ItemsSource="{Binding Ready}" ItemTemplate="{StaticResource BoardCards}" IsVisible="{Binding HasProvider}"/>
+                  <ItemsControl Margin="6,8,6,2" Opacity="0.75" ItemsSource="{Binding Merged}" ItemTemplate="{StaticResource BoardCards}"/>
+                </UniformGrid>
               </Grid>
             </Border>
           </DataTemplate>
