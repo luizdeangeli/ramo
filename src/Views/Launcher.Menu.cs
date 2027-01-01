@@ -204,8 +204,9 @@ namespace SourceGit.Views
                         Native.OS.OpenTerminal(repo.FullPath, agent.ExecFile);
                     break;
                 case "pullrequests":
+                case "createprai":
                     var pullRequests = new PullRequests();
-                    pullRequests.SetRepository(repo);
+                    pullRequests.SetRepository(repo, cmd == "createprai");
                     await this.ShowDialogAsync(pullRequests);
                     break;
                 case "createpr":
@@ -223,7 +224,7 @@ namespace SourceGit.Views
         private static async System.Threading.Tasks.Task RefreshActivePageAsync(ViewModels.Launcher vm)
         {
             if (vm.ActivePage.Data is ViewModels.Repository repo)
-                repo.RefreshAll();
+                await repo.RefreshFromRemotesAsync();
             else if (vm.ActivePage.Data is ViewModels.Welcome welcome)
                 await welcome.UpdateStatusAsync(true, null);
         }

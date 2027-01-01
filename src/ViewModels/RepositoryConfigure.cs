@@ -141,6 +141,12 @@ namespace SourceGit.ViewModels
             set => _repo.Settings.PreferredOpenAIService = value;
         }
 
+        public string PullRequestRulesPath
+        {
+            get => _repo.Settings.PullRequestRulesPath;
+            set => _repo.Settings.PullRequestRulesPath = value?.Trim() ?? string.Empty;
+        }
+
         public AvaloniaList<Models.CustomAction> CustomActions
         {
             get => _repo.Settings.CustomActions;

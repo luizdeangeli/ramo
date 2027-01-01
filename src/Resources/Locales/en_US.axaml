@@ -839,6 +839,7 @@
   <x:String x:Key="Text.Merge.Edit" xml:space="preserve">Customize merge message</x:String>
   <x:String x:Key="Text.Merge.Into" xml:space="preserve">Into:</x:String>
   <x:String x:Key="Text.Merge.Mode" xml:space="preserve">Merge Option:</x:String>
+  <x:String x:Key="Text.Merge.SwitchQuestion" xml:space="preserve">Switch to branch '{1}' and merge '{0}' into it?</x:String>
   <x:String x:Key="Text.Merge.Question" xml:space="preserve">Are you sure you want to merge '{0}' into your current branch '{1}'?</x:String>
   <x:String x:Key="Text.Merge.Source" xml:space="preserve">Source:</x:String>
   <x:String x:Key="Text.Merge.Test" xml:space="preserve">Testing for merge...</x:String>
@@ -1116,7 +1117,8 @@
   <x:String x:Key="Text.RenameBranch.Name.Placeholder" xml:space="preserve">Unique name for this branch</x:String>
   <x:String x:Key="Text.RenameBranch.Target" xml:space="preserve">Branch:</x:String>
   <x:String x:Key="Text.Repository.Abort" xml:space="preserve">ABORT</x:String>
-  <x:String x:Key="Text.Repository.AutoFetching" xml:space="preserve">Auto fetching changes from remotes...</x:String>
+  <x:String x:Key="Text.Repository.RefreshFetchFailed" xml:space="preserve">Could not check these remotes for updates: {0}.</x:String>
+  <x:String x:Key="Text.Repository.AutoFetching" xml:space="preserve">Fetching changes from remotes...</x:String>
   <x:String x:Key="Text.Repository.BranchSort" xml:space="preserve">Sort</x:String>
   <x:String x:Key="Text.Repository.BranchSort.ByCommitterDate" xml:space="preserve">By Committer Date</x:String>
   <x:String x:Key="Text.Repository.BranchSort.ByName" xml:space="preserve">By Name</x:String>
@@ -1536,6 +1538,12 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Journal.Redo" xml:space="preserve">Redo</x:String>
   <x:String x:Key="Text.Journal.Undo" xml:space="preserve">Undo</x:String>
   <x:String x:Key="Text.Publish.Title" xml:space="preserve">Publish a proposal or review</x:String>
+  <x:String x:Key="Text.Publish.AsDraft" xml:space="preserve">Publish as draft</x:String>
+  <x:String x:Key="Text.Publish.CreateWithAI" xml:space="preserve">Create Pull Request with AI…</x:String>
+  <x:String x:Key="Text.Publish.AIChooseBranches" xml:space="preserve">Choose the source and destination branches, then generate a draft. You can add test results to the description first.</x:String>
+  <x:String x:Key="Text.Publish.RulesPath" xml:space="preserve">AI pull request rules</x:String>
+  <x:String x:Key="Text.Publish.RulesPathTip" xml:space="preserve">Optional path relative to the repository root. The AI reads this file from the destination commit.</x:String>
+  <x:String x:Key="Text.Publish.InvalidDraft" xml:space="preserve">The agent did not return a title and a description. Try generating the draft again.</x:String>
   <x:String x:Key="Text.Publish.Actions" xml:space="preserve">Publish…</x:String>
   <x:String x:Key="Text.Publish.New" xml:space="preserve">Create a proposal…</x:String>
   <x:String x:Key="Text.Publish.Comment" xml:space="preserve">Post a comment…</x:String>
@@ -1545,7 +1553,7 @@ Manually add a branch/tag history filter will disable this feature automatically
   <x:String x:Key="Text.Publish.Destination" xml:space="preserve">Target branch on the remote</x:String>
   <x:String x:Key="Text.Publish.Subject" xml:space="preserve">Proposal title</x:String>
   <x:String x:Key="Text.Publish.Body" xml:space="preserve">Description, comment or review</x:String>
-  <x:String x:Key="Text.Publish.Draft" xml:space="preserve">Draft description with AI</x:String>
+  <x:String x:Key="Text.Publish.Draft" xml:space="preserve">Generate title and description with AI</x:String>
   <x:String x:Key="Text.Publish.UseDraft" xml:space="preserve">Use draft</x:String>
   <x:String x:Key="Text.Publish.Check" xml:space="preserve">Check revisions</x:String>
   <x:String x:Key="Text.Publish.Send" xml:space="preserve">Confirm publication</x:String>

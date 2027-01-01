@@ -418,6 +418,7 @@ namespace SourceGit.Views
 
         private void OnNodePointerPressed(object sender, PointerPressedEventArgs e)
         {
+            _branchPress = null;
             var ctrl = OperatingSystem.IsMacOS() ? KeyModifiers.Meta : KeyModifiers.Control;
             if (e.KeyModifiers.HasFlag(ctrl) || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
                 return;
@@ -435,7 +436,88 @@ namespace SourceGit.Views
             if (node.Backend is not Models.Branch branch)
                 return;
 
+            if (!repo.IsBare && !branch.IsDetachedHead && e.Pointer.Type == PointerType.Mouse)
+            {
+                _branchPress = e;
+                _branchPressPosition = p.Position;
+                _pressedBranchRef = branch.FullName;
+            }
+
             repo.NavigateToCommit(branch.Head);
+        }
+
+        private void OnBranchPointerReleased(object sender, PointerReleasedEventArgs e)
+        {
+            _branchPress = null;
+        }
+
+        private async void OnBranchPointerMoved(object sender, PointerEventArgs e)
+        {
+            if (_branchPress == null || _branchPress.Pointer != e.Pointer || _branchDragRepository != null)
+                return;
+
+            var point = e.GetCurrentPoint(this);
+            if (!point.Properties.IsLeftButtonPressed || DataContext is not ViewModels.Repository repo)
+            {
+                _branchPress = null;
+                return;
+            }
+
+            var delta = point.Position - _branchPressPosition;
+            if (delta.X * delta.X + delta.Y * delta.Y < 64)
+                return;
+
+            var press = _branchPress;
+            _branchPress = null;
+            var data = new DataTransfer();
+            data.Add(DataTransferItem.Create(BranchDragFormat, _pressedBranchRef));
+            _branchDragRepository = repo;
+            try
+            {
+                await DragDrop.DoDragDropAsync(press, data, DragDropEffects.Link);
+            }
+            finally
+            {
+                _branchDragRepository = null;
+            }
+        }
+
+        private void OnBranchDragOver(object sender, DragEventArgs e)
+        {
+            e.DragEffects = TryGetMergeDrop(sender, e, out _, out _, out _) ? DragDropEffects.Link : DragDropEffects.None;
+            e.Handled = true;
+        }
+
+        private void OnBranchDrop(object sender, DragEventArgs e)
+        {
+            e.Handled = true;
+            e.DragEffects = DragDropEffects.None;
+            if (!TryGetMergeDrop(sender, e, out var repo, out var source, out var target) ||
+                repo.IsMergeOrRebaseInProgress())
+                return;
+
+            e.DragEffects = DragDropEffects.Link;
+            repo.ShowPopup(new ViewModels.Merge(repo, source, target.Name, false, switchToTarget: true));
+        }
+
+        private bool TryGetMergeDrop(object sender, DragEventArgs e, out ViewModels.Repository repo,
+            out Models.Branch source, out Models.Branch target)
+        {
+            repo = DataContext as ViewModels.Repository;
+            source = null;
+            target = null;
+            if (repo == null || repo != _branchDragRepository || !repo.CanCreatePopup() ||
+                repo.CurrentBranch is not { IsDetachedHead: false } ||
+                sender is not Border { DataContext: ViewModels.BranchTreeNode { Backend: Models.Branch { IsLocal: true, IsDetachedHead: false, HasWorktree: false } branch } })
+                return false;
+
+            var sourceRef = e.DataTransfer.TryGetValue(BranchDragFormat);
+            if (string.IsNullOrEmpty(sourceRef) || sourceRef == branch.FullName)
+                return false;
+
+            target = branch;
+            source = repo.Branches.Find(b => b.FullName == sourceRef && !b.IsDetachedHead);
+            return source != null;
         }
 
         private void OnNodesSelectionChanged(object _, SelectionChangedEventArgs e)
@@ -1502,6 +1584,11 @@ namespace SourceGit.Views
             menu.Items.Add(new MenuItem() { Header = "-" });
         }
 
+        private static readonly DataFormat<string> BranchDragFormat = DataFormat.CreateStringApplicationFormat("sourcegit-branch-merge");
+        private static ViewModels.Repository _branchDragRepository;
+        private PointerPressedEventArgs _branchPress;
+        private Point _branchPressPosition;
+        private string _pressedBranchRef;
         private List<ViewModels.BranchTreeNode> _nodes = null;
         private bool _disableSelectionChangingEvent = false;
     }

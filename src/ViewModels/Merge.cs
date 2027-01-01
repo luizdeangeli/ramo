@@ -43,7 +43,7 @@ namespace SourceGit.ViewModels
             private set => SetProperty(ref _testingState, value);
         }
 
-        public Merge(Repository repo, Models.Branch source, string into, bool forceFastForward)
+        public Merge(Repository repo, Models.Branch source, string into, bool forceFastForward, bool switchToTarget = false)
         {
             _repo = repo;
             _sourceName = source.FriendlyName;
@@ -51,7 +51,8 @@ namespace SourceGit.ViewModels
             Source = source;
             Into = into;
             Options = forceFastForward ? new Models.MergeOptions() { FastForwardOnly = true } : GetDefaultOptions(repo, into);
-            Question = App.Text("Merge.Question", _sourceName, into);
+            _switchToTarget = switchToTarget;
+            Question = App.Text(switchToTarget && repo.CurrentBranch?.Name != into ? "Merge.SwitchQuestion" : "Merge.Question", _sourceName, into);
 
             if (!forceFastForward)
                 Test();
@@ -86,13 +87,25 @@ namespace SourceGit.ViewModels
         public override async Task<bool> Sure()
         {
             using var lockWatcher = _repo.LockWatcher();
-            _repo.ClearCommitMessage();
             ProgressDescription = $"Merging '{_sourceName}' into '{Into}' ...";
 
             var log = _repo.CreateLog($"Merging '{_sourceName}' into '{Into}'");
             Use(log);
 
-            await RunAsync(_repo, _sourceName, Options, log);
+            if (_switchToTarget)
+            {
+                var checkout = new Commands.Checkout(_repo.FullPath);
+                checkout.Use(log);
+                if (!await checkout.SwitchExistingBranchAsync(Into))
+                {
+                    log.Complete();
+                    return true;
+                }
+            }
+
+            _repo.ClearCommitMessage();
+            var source = _switchToTarget && Source is Models.Branch branch ? branch.FullName.Quoted() : _sourceName;
+            await RunAsync(_repo, source, Options, log);
             log.Complete();
             return true;
         }
@@ -156,7 +169,9 @@ namespace SourceGit.ViewModels
 
             Task.Run(async () =>
             {
-                var exitCode = await new Commands.MergeTree(_repo.FullPath, _sourceName, Into)
+                var source = _switchToTarget && Source is Models.Branch branch ? branch.FullName.Quoted() : _sourceName;
+                var target = _switchToTarget ? $"refs/heads/{Into}".Quoted() : Into;
+                var exitCode = await new Commands.MergeTree(_repo.FullPath, source, target)
                     .GetExitCodeAsync()
                     .ConfigureAwait(false);
 
@@ -171,6 +186,7 @@ namespace SourceGit.ViewModels
 
         private readonly Repository _repo = null;
         private readonly string _sourceName;
+        private readonly bool _switchToTarget;
         private MergeTestingState _testingState = MergeTestingState.Disabled;
     }
 }

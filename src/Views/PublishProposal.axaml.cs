@@ -19,7 +19,7 @@ namespace SourceGit.Views
         public bool Published { get; private set; }
 
         public void SetContext(ViewModels.Repository repository, ReviewProject project, HostingAccount account,
-            ReviewRequest request, ReviewAction? action, string head)
+            ReviewRequest request, ReviewAction? action, string head, string remote, bool createWithAI)
         {
             _repository = repository;
             _project = project;
@@ -30,7 +30,14 @@ namespace SourceGit.Views
             ContextText.Text = $"{account.Username} · {project.Service} · {project.WebURL}";
             if (request == null)
             {
-                Source.Text = repository.CurrentBranch?.Name;
+                var current = repository.CurrentBranch;
+                var upstream = repository.Branches.Find(b => b.FullName == current?.Upstream && b.Remote == remote);
+                Source.Text = upstream?.Name ?? (current is { IsDetachedHead: false } ? current.Name : string.Empty);
+                if (createWithAI)
+                {
+                    PublishAsDraft.IsChecked = true;
+                    Status.Text = App.Text("Publish.AIChooseBranches");
+                }
                 return;
             }
 
@@ -41,7 +48,7 @@ namespace SourceGit.Views
                 _ => "Publish.Comment",
             };
             ContextText.Text += $"\n{App.Text(label)} · {request.Label}\n{head}";
-            Branches.IsVisible = Subject.IsVisible = false;
+            Branches.IsVisible = Subject.IsVisible = PublishAsDraft.IsVisible = false;
             Body.IsVisible = !(project.IsGitLab && action == ReviewAction.Approve);
 
             // For a review, the draft is about what the request changes, as the service tells it.
@@ -113,7 +120,9 @@ namespace SourceGit.Views
             }
         }
 
-        private async void OnPrepare(object sender, RoutedEventArgs e)
+        private async void OnPrepare(object sender, RoutedEventArgs e) => await PrepareAsync();
+
+        private async Task PrepareAsync()
         {
             await RunAsync(async (api, token) =>
             {
@@ -160,6 +169,7 @@ namespace SourceGit.Views
                 return;
             var body = Body.Text?.Trim() ?? string.Empty;
             var title = Subject.Text?.Trim();
+            var asDraft = PublishAsDraft.IsChecked == true;
             if ((_request == null && (!PreparedBranches || string.IsNullOrWhiteSpace(title))) ||
                 (_request != null && _action != ReviewAction.Approve && body.Length == 0))
             {
@@ -179,7 +189,7 @@ namespace SourceGit.Views
                         _prepared = false;
                         return;
                     }
-                    _publishedNumber = await api.CreateReviewAsync(_project, _source, _destination, title, body, token);
+                    _publishedNumber = await api.CreateReviewAsync(_project, _source, _destination, title, body, token, draft: asDraft);
                 }
                 else
                 {
@@ -244,23 +254,32 @@ namespace SourceGit.Views
 
         private async void OnDraft(object sender, RoutedEventArgs e)
         {
+            if (_active != null || Published)
+                return;
+
             if (_request != null)
             {
                 await DraftReviewAsync();
                 return;
             }
 
-            if (!_prepared || !PreparedBranches)
-            {
-                Status.Text = App.Text("Publish.CheckFirst");
-                return;
-            }
             if (AgentMenu.FindAgent() is not { } agent)
+                return;
+
+            if (!_prepared || !PreparedBranches)
+                await PrepareAsync();
+            if (!_prepared || !PreparedBranches)
                 return;
 
             var window = new AgentTask
             {
-                DataContext = ViewModels.AgentTask.DraftReview(_repository, agent, _source.Sha, _destination.Sha, text => Body.Text = text),
+                DataContext = ViewModels.AgentTask.DraftReview(_repository, agent, _source, _destination, _project.IsGitLab,
+                    Body.Text, text =>
+                    {
+                        var separator = text.IndexOf('\n');
+                        Subject.Text = text[..separator].Trim();
+                        Body.Text = text[(separator + 1)..].Trim();
+                    }),
             };
             await window.ShowDialog(this);
         }

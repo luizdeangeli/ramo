@@ -99,7 +99,7 @@
       <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap"/>
       <Button Grid.Column="1" x:Name="ShowPipelines" Classes="flat" IsEnabled="False"
               Content="{DynamicResource Text.CI.Title}" Click="OnShowPipelines"/>
-      <Button Grid.Column="2" Classes="flat" Content="{DynamicResource Text.Publish.Actions}" Click="OnPublishMenu"/>
+      <Button Grid.Column="2" x:Name="PublishActions" Classes="flat" Content="{DynamicResource Text.Publish.Actions}" Click="OnPublishMenu"/>
       <Button Grid.Column="3" Classes="flat" Content="{DynamicResource Text.PR.Browser}" Click="OnBrowser"/>
     </Grid>
   </Grid>
