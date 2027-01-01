@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Specialized;
 
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 
@@ -47,7 +49,14 @@ namespace SourceGit.Views
                 return;
 
             vm.Repository.ShowPopup(popup);
-            (Owner as Window)?.Activate();
+
+            // The dialog is in the main window, which this one has no tie to: without bringing it forward, the dialog would open unseen.
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime { MainWindow: { } main })
+            {
+                if (main.WindowState == WindowState.Minimized)
+                    main.WindowState = WindowState.Normal;
+                main.Activate();
+            }
         }
 
         protected override void OnClosing(WindowClosingEventArgs e)

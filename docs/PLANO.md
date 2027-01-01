@@ -194,21 +194,21 @@ Preservar geração de mensagens, revisão do stage e explicações existentes. 
 
 ### Comparação com outros clientes
 
-Os itens 43 a 52 vêm da comparação com GitKraken, Tower, Fork, Sublime Merge, SmartGit, GitHub Desktop e GitButler, feita de memória em dezembro de 2026: conferir cada produto antes de citar a comparação. Valem as mesmas regras: a IA só sugere, e o que sai do computador é mostrado antes. Nenhum agente real foi chamado nos ensaios: a execução usou agentes simulados, e os provedores, um servidor simulado.
+Os itens 43 a 52 vêm da comparação com GitKraken, Tower, Fork, Sublime Merge, SmartGit, GitHub Desktop e GitButler, feita de memória em dezembro de 2026: conferir cada produto antes de citar a comparação. Valem as mesmas regras: a IA só sugere, e o que sai do computador é mostrado antes. Nenhum agente real foi chamado nos ensaios: a execução usou agentes simulados, e os provedores, um servidor simulado. As telas dos dez itens foram conferidas assim, em tela virtual e com repositório descartável.
 
 - [x] **43. Conversa com leitura consentida (M, após 42).** **Perguntar à IA sobre isto…** no menu de um commit, de um branch e das alterações locais abre a conversa com esse conteúdo anexado. O anexo passa pela mesma conferência de arquivos sensíveis e só vai junto com a pergunta, que mostra o que foi enviado. Pode ser removido antes do envio.
   *Aceite:* o anexo com arquivo sensível fica de fora até a pessoa decidir, e a pergunta sem anexo não leva conteúdo.
-  *Limite:* até 150 mil caracteres de anexo e 200 mil por pedido. As janelas não foram conferidas na tela.
+  *Limite:* até 150 mil caracteres de anexo e 200 mil por pedido.
 - [x] **44. Explicar erro do Git e log de pipeline (P).** Botão de IA no aviso de erro e na janela de pipelines, com o texto exibido como entrada, mostrado antes do envio.
-  *Limite:* os botões não foram conferidos na tela.
+  *Aceite:* conferido na tela com um fetch que falha e com o log de uma tarefa que falhou.
 - [x] **45. Do texto à tela (M, após 42).** Quando a resposta cita `git reset`, `revert`, `cherry-pick`, `rebase`, `merge`, `stash`, `switch -c`, `pull`, `push` ou `fetch` a conversa oferece **Abrir no Ramo**, que abre o diálogo correspondente se o alvo existir no repositório. Nada roda sem a confirmação do próprio diálogo.
   *Aceite:* comandos com `--continue`, `--abort`, alvos de exemplo e caminhos com `..` não viram botão. No máximo quatro por resposta.
-  *Limite:* o diálogo abre com o alvo, não com todas as opções que o texto sugerir.
+  *Limite:* o diálogo abre com o alvo, não com todas as opções que o texto sugerir: um `reset --soft` abre o diálogo de reset no modo padrão.
 - [x] **46. Mais textos gerados (P).** Nome de branch e mensagem de stash nos próprios diálogos, notas de versão no menu da tag (da tag anterior até ela) e plano de squash e reword no rebase interativo.
-  *Limite:* o plano do rebase é texto: a pessoa aplica as ações na lista. Só os botões de branch e de stash foram conferidos na tela.
+  *Limite:* o plano do rebase é texto: a pessoa aplica as ações na lista.
 - [x] **47. Revisão de PR com IA (M, após 33).** Ao comentar, aprovar ou pedir mudanças, **Rascunhar revisão com IA** lê os patches que o provedor informa, mostra o que seria enviado e põe o rascunho na caixa de comentário. Arquivos sensíveis ficam de fora, e o título e os patches são tratados como dado.
   *Aceite:* um patch com uma linha em forma de cabeçalho de arquivo não troca o arquivo em análise.
-  *Limite:* é um comentário único, não comentários por linha. Lê até 8 páginas de arquivos (200) e avisa quando a revisão é parcial. Não foi conferido na tela nem em um provedor real.
+  *Limite:* é um comentário único, não comentários por linha. Lê até 8 páginas de arquivos (200) e avisa quando a revisão é parcial. Não foi conferido em um provedor real.
 - [x] **48. Mais agentes e modelo por ação (M, após 41).** Gemini CLI, Copilot CLI, Ollama e **Serviço com chave de API**, que leva todas as ações de IA ao primeiro serviço cadastrado, em uma única chamada sem ferramentas. O campo **Textos curtos** escolhe outro modelo para mensagem de commit, nome de branch e mensagem de stash. O esforço do Codex passou a usar `--effort`.
   *Aceite:* cada agente simulado recebe as opções do seu tipo. O Ollama sem modelo não é chamado.
   *Limite:* Codex 0.180, Gemini CLI 0.74 e Copilot CLI 1.0 aceitaram as opções até o ponto do login. O Gemini e o Copilot não têm um modo sem ferramentas como o do Claude Code: rodam em pasta vazia com as opções mais restritas que oferecem, e o Gemini avisou que ignora o modo de aprovação em pasta não confiável. O Ollama não foi instalado nem conferido.
@@ -217,10 +217,10 @@ Os itens 43 a 52 vêm da comparação com GitKraken, Tower, Fork, Sublime Merge,
   *Limite:* só a última operação, e sem atalho: Ctrl+Z continua sendo o desfazer de texto. Não cobre stash, merge, descarte de alterações nem o rebase que levou branches empilhadas.
 - [x] **50. Branches empilhadas (M).** O diálogo de rebase mostra as branches locais sobre as quais o branch atual foi feito e, por padrão, as leva junto com `git rebase --update-refs`. Sem a opção, o Ramo passa `--no-update-refs`.
   *Aceite:* a pilha vem da base para cima e ignora branches fora dela.
-  *Limite:* não há visão de pilha na lista de branches, e o rebase interativo e o pull com rebase não mudaram. Não foi conferido na tela.
+  *Limite:* não há visão de pilha na lista de branches, e o rebase interativo e o pull com rebase não mudaram.
 - [x] **51. Painel de pendências (M, após 30).** **Repositório → Minhas pendências** lista, para uma conta do GitHub ou do GitLab, as revisões pedidas à pessoa, as solicitações que ela abriu e as issues atribuídas a ela, em todos os projetos. Abre no navegador e, no repositório do projeto, **Criar branch a partir da issue** abre o diálogo de branch com um nome sugerido.
   *Aceite:* links para outro servidor são descartados, e a conta de um servidor não é consultada em outro.
-  *Limite:* uma conta por vez, as 50 mais recentes de cada tipo, sem Bitbucket. Conferido só com servidor simulado; na tela, só a janela sem conta.
+  *Limite:* uma conta por vez, as 50 mais recentes de cada tipo, sem Bitbucket. Conferido só com servidor simulado.
 - [x] **52. Aviso antecipado de conflito (M, após 25).** Quando o branch atual e o upstream se afastaram, a barra de status mostra em quantos arquivos o pull vai conflitar, com a lista na dica. Usa `git merge-tree` e não altera nada.
   *Aceite:* conferido na tela com um repositório divergente.
   *Limite:* vale para os commits já baixados e para o merge: não considera edições locais nem o rebase, e não compara com outros branches.
