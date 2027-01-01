@@ -124,6 +124,16 @@ Em **Workspaces**, configure o nome e o e-mail Git do espaço. Você também pod
 
 Na página **Local**, use **Aplicar perfil de trabalho…** no menu do projeto. Confira a identidade efetiva atual, as mudanças da configuração Git e a chave do remoto antes de confirmar. A aplicação é feita um projeto por vez. Trocar de espaço apenas seleciona o perfil. A configuração local do Git é compartilhada pelas worktrees vinculadas ao mesmo repositório. Variáveis de ambiente e configurações específicas de worktree podem prevalecer sobre a identidade registrada no perfil. A conta do provedor seleciona a listagem na página **Remoto**. O Git continua usando sua própria configuração de autenticação.
 
+### Quadro de branches
+
+**Quadro**, na barra lateral ou com Ctrl+5, mostra as branches em cartões: uma linha por pessoa e uma coluna por estado. Nada é arrastado: o cartão muda de coluna quando a branch muda.
+
+- **Em andamento:** tem commits que a branch base não tem, o último nos últimos 14 dias.
+- **Paradas:** o mesmo, sem commit há mais de 14 dias.
+- **Integradas:** tudo já está na base. Aparecem por 30 dias depois do último commit.
+
+A base é a branch padrão do remoto ou, sem remoto, `main` ou `master`. A pessoa é o autor do último commit da branch, porque o Git não guarda quem criou a branch. Cada cartão mostra a distância até a base (↑ à frente, ↓ atrás) e **só aqui** quando a branch não segue nenhuma remota. Um clique mostra o commit no histórico, e o botão direito faz o checkout ou copia o nome. O quadro lê só o que já está no computador: faça um fetch antes para ver o trabalho mais recente dos outros. Precisa do Git 2.41 ou mais novo.
+
 ## Conferir um push ou pull
 
 Escolha as branches em **Push** ou **Pull** e clique em **Ver prévia…**. Os atalhos diretos também abrem a prévia. Confira o endereço, as duas revisões, os commits exclusivos de cada lado e as diferenças entre as pontas. A lista exibe até 20 commits por lado e 40 arquivos, com totais completos. Renomeações contam como remoção e adição. Em branches divergentes, a diferença entre as pontas pode ser diferente do resultado final do merge.

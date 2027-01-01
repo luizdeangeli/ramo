@@ -9,5 +9,6 @@ namespace SourceGit.ViewModels
         History,
         Search,
         Stashes,
+        Board,
     }
 }

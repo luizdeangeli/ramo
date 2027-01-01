@@ -147,6 +147,9 @@ namespace SourceGit.Views
                 case "stashes":
                     repo.OpenPage(ViewModels.RepositoryPage.Stashes);
                     break;
+                case "board":
+                    repo.OpenPage(ViewModels.RepositoryPage.Board);
+                    break;
                 case "pull":
                     await repo.PullAsync(false);
                     break;
