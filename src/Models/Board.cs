@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace SourceGit.Models
 {
-    public enum BoardColumn { Active, Stale, Merged }
+    public enum BoardColumn { Active, Stale, Review, Ready, Merged }
 
     /// <summary>
     ///     A branch as `git for-each-ref` tells it, with its distance to the base of the board.
@@ -28,16 +28,37 @@ namespace SourceGit.Models
         /// </summary>
         public bool IsLocalOnly { get; init; }
 
+        /// <summary>The pull request or merge request of this branch, when the provider was asked and has one.</summary>
+        public BoardRequest Request { get; init; }
+
+        /// <summary>Stopped, on a board that has no column for it.</summary>
+        public bool IsStale { get; init; }
+
         public string Distance => $"↑{Ahead} ↓{Behind}";
         public bool HasDistance => Column != BoardColumn.Merged;
+        public bool HasRequest => Request != null;
+        public bool IsOpenRequest => Request is { IsMerged: false };
+        public bool IsDraft => Request is { IsMerged: false, IsDraft: true };
+        public bool HasConflict => Request is { IsMerged: false, HasConflict: true };
+        public bool ChecksPassed => Request is { IsMerged: false, Checks: BoardChecks.Passed };
+        public bool ChecksFailed => Request is { IsMerged: false, Checks: BoardChecks.Failed };
+        public bool ChecksRunning => Request is { IsMerged: false, Checks: BoardChecks.Running };
+        public bool IsApproved => Request is { IsMerged: false, Review: BoardReview.Approved };
+        public bool ChangesRequested => Request is { IsMerged: false, Review: BoardReview.ChangesRequested };
+        public string RequestTip => Request == null ? null : $"{Request.Label}  {Request.Title}\n{Request.Author}";
     }
 
     public class BoardLane
     {
         public User Person { get; init; }
         public bool IsMe { get; init; }
+
+        /// <summary>With the requests of the provider, the board has the columns of review in place of the one of stopped branches.</summary>
+        public bool HasProvider { get; init; }
         public List<BoardCard> Active { get; } = [];
         public List<BoardCard> Stale { get; } = [];
+        public List<BoardCard> Review { get; } = [];
+        public List<BoardCard> Ready { get; } = [];
         public List<BoardCard> Merged { get; } = [];
         public ulong LastTime { get; set; }
     }
@@ -108,9 +129,38 @@ namespace SourceGit.Models
             return slash < 0 ? name : name.Substring(slash + 1);
         }
 
-        /// <param name="myEmail">The e-mail that git uses for the commits of this computer, to put that person first.</param>
-        public static List<BoardLane> Build(List<BoardRef> refs, string baseRef, string myEmail, DateTimeOffset now)
+        /// <summary>
+        ///     What the provider knows, to add the columns of review.
+        /// </summary>
+        /// <param name="Remote">The remote of this repository that is the project of the requests.</param>
+        /// <param name="Login">The name of the account in the provider. Its requests go to the row of who uses this computer.</param>
+        public record Provider(List<BoardRequest> Requests, string Remote, string Login);
+
+        /// <summary>
+        ///     The name that a request would call this branch by: the one it has in the remote of the project.
+        /// </summary>
+        public static string SourceName(BoardRef one, string remote)
         {
+            var prefix = $"{Remotes}{remote}/";
+            if (one.Name.StartsWith(prefix, StringComparison.Ordinal))
+                return one.Name.Substring(prefix.Length);
+            return one.Name.StartsWith(Heads, StringComparison.Ordinal) && one.Upstream.StartsWith(prefix, StringComparison.Ordinal) ? one.Upstream.Substring(prefix.Length) : null;
+        }
+
+        /// <param name="myEmail">The e-mail that git uses for the commits of this computer, to put that person first.</param>
+        public static List<BoardLane> Build(List<BoardRef> refs, string baseRef, string myEmail, DateTimeOffset now, Provider provider = null, string myName = null)
+        {
+            var open = new Dictionary<string, BoardRequest>(StringComparer.Ordinal);
+            var merged = new Dictionary<string, BoardRequest>(StringComparer.Ordinal);
+            foreach (var request in provider?.Requests ?? [])
+            {
+                // The provider lists the most recently updated first, and that one wins.
+                if (request.IsMerged)
+                    merged.TryAdd($"{request.Source}\n{request.Head}", request);
+                else
+                    open.TryAdd(request.Source, request);
+            }
+
             var baseName = BranchName(baseRef);
             var followed = new HashSet<string>(StringComparer.Ordinal);
             foreach (var one in refs)
@@ -133,25 +183,37 @@ namespace SourceGit.Models
                     continue;
 
                 var age = time > one.Time ? (time - one.Time) / 86400 : 0;
+                var source = provider == null ? null : SourceName(one, provider.Remote);
+                BoardRequest found = null;
                 BoardColumn column;
-                if (one.Ahead == 0)
+                if (source != null && open.TryGetValue(source, out found))
                 {
+                    column = found.IsReady ? BoardColumn.Ready : BoardColumn.Review;
+                }
+                else if ((source != null && merged.TryGetValue($"{source}\n{one.Head}", out found)) || one.Ahead == 0)
+                {
+                    // A request merged by squash leaves the commits of the branch out of the base: the provider is who knows.
                     if (age > MergedDays)
                         continue;
                     column = BoardColumn.Merged;
                 }
                 else
                 {
-                    column = age > StaleDays ? BoardColumn.Stale : BoardColumn.Active;
+                    column = age > StaleDays && provider == null ? BoardColumn.Stale : BoardColumn.Active;
                 }
 
-                var key = string.IsNullOrWhiteSpace(one.Email) ? one.Author ?? string.Empty : one.Email;
+                // Who asked for the merge is who answers for the branch, whoever wrote its last commit.
+                var mine = found != null && !string.IsNullOrWhiteSpace(myEmail) && !string.IsNullOrEmpty(provider.Login) && provider.Login.Equals(found.Author, StringComparison.OrdinalIgnoreCase);
+                var author = mine && !string.IsNullOrWhiteSpace(myName) ? myName : one.Author;
+                var email = mine ? myEmail : one.Email;
+                var key = string.IsNullOrWhiteSpace(email) ? author ?? string.Empty : email;
                 if (!lanes.TryGetValue(key, out var lane))
                 {
                     lane = new BoardLane
                     {
-                        Person = User.FindOrAdd($"{one.Author}±{one.Email}"),
-                        IsMe = !string.IsNullOrWhiteSpace(myEmail) && myEmail.Equals(one.Email, StringComparison.OrdinalIgnoreCase),
+                        Person = User.FindOrAdd($"{author}±{email}"),
+                        IsMe = !string.IsNullOrWhiteSpace(myEmail) && myEmail.Equals(email, StringComparison.OrdinalIgnoreCase),
+                        HasProvider = provider != null,
                     };
                     lanes.Add(key, lane);
                     order.Add(lane);
@@ -170,9 +232,18 @@ namespace SourceGit.Models
                     IsCurrent = one.IsHead,
                     IsLocalOnly = isLocal && string.IsNullOrEmpty(one.Upstream),
                     Column = column,
+                    Request = found,
+                    IsStale = column == BoardColumn.Active && age > StaleDays,
                 };
 
-                (column switch { BoardColumn.Active => lane.Active, BoardColumn.Stale => lane.Stale, _ => lane.Merged }).Add(card);
+                (column switch
+                {
+                    BoardColumn.Active => lane.Active,
+                    BoardColumn.Stale => lane.Stale,
+                    BoardColumn.Review => lane.Review,
+                    BoardColumn.Ready => lane.Ready,
+                    _ => lane.Merged,
+                }).Add(card);
                 lane.LastTime = Math.Max(lane.LastTime, one.Time);
             }
 
@@ -180,6 +251,8 @@ namespace SourceGit.Models
             {
                 lane.Active.Sort(Newest);
                 lane.Stale.Sort(Newest);
+                lane.Review.Sort(Newest);
+                lane.Ready.Sort(Newest);
                 lane.Merged.Sort(Newest);
             }
 

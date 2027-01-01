@@ -134,6 +134,13 @@ Na página **Local**, use **Aplicar perfil de trabalho…** no menu do projeto. 
 
 A base é a branch padrão do remoto ou, sem remoto, `main` ou `master`. A pessoa é o autor do último commit da branch, porque o Git não guarda quem criou a branch. Cada cartão mostra a distância até a base (↑ à frente, ↓ atrás) e **só aqui** quando a branch não segue nenhuma remota. Um clique mostra o commit no histórico, e o botão direito faz o checkout ou copia o nome. O quadro lê só o que já está no computador: faça um fetch antes para ver o trabalho mais recente dos outros. Precisa do Git 2.41 ou mais novo.
 
+Com uma conta do GitHub ou do GitLab cadastrada para o servidor do repositório, o quadro troca **Paradas** por duas colunas, e a branch parada ganha a marca **parada** em **Em andamento**:
+
+- **Em revisão:** a branch tem uma solicitação aberta (Pull Request ou Merge Request).
+- **Prontas para integrar:** o provedor diz que a solicitação já pode ser integrada, pelas regras do projeto.
+
+O cartão mostra o número da solicitação, o estado das verificações, a revisão (aprovada ou com mudanças pedidas), rascunho e conflito, e o botão direito abre a solicitação no navegador. A solicitação aberta pela sua conta aparece na sua linha, mesmo que o último commit seja de outra pessoa ou de um agente. Uma solicitação integrada por squash leva a branch para **Integradas**. As solicitações são lidas quando o quadro abre pela primeira vez e em **Atualizar**; só as 20 abertas mais recentes têm verificações e revisão.
+
 ## Conferir um push ou pull
 
 Escolha as branches em **Push** ou **Pull** e clique em **Ver prévia…**. Os atalhos diretos também abrem a prévia. Confira o endereço, as duas revisões, os commits exclusivos de cada lado e as diferenças entre as pontas. A lista exibe até 20 commits por lado e 40 arquivos, com totais completos. Renomeações contam como remoção e adição. Em branches divergentes, a diferença entre as pontas pode ser diferente do resultado final do merge.

@@ -139,11 +139,18 @@
   <x:String x:Key="Text.Board" xml:space="preserve">Quadro</x:String>
   <x:String x:Key="Text.Board.Active" xml:space="preserve">Em andamento</x:String>
   <x:String x:Key="Text.Board.Active.Tip" xml:space="preserve">Tem commits que a branch base não tem, o último nos últimos 14 dias</x:String>
+  <x:String x:Key="Text.Board.Approved" xml:space="preserve">aprovada</x:String>
   <x:String x:Key="Text.Board.Base" xml:space="preserve">Comparadas com {0}. A pessoa é o autor do último commit.</x:String>
   <x:String x:Key="Text.Board.BaseTruncated" xml:space="preserve">Comparadas com {0}. A pessoa é o autor do último commit. Só as 500 branches mais recentes aparecem.</x:String>
   <x:String x:Key="Text.Board.Card.Tip" xml:space="preserve">Clique para ver no histórico. Botão direito para mais</x:String>
+  <x:String x:Key="Text.Board.ChangesRequested" xml:space="preserve">mudanças pedidas</x:String>
+  <x:String x:Key="Text.Board.ChecksFailed" xml:space="preserve">verificação falhou</x:String>
+  <x:String x:Key="Text.Board.ChecksPassed" xml:space="preserve">verificações ok</x:String>
+  <x:String x:Key="Text.Board.ChecksRunning" xml:space="preserve">verificações rodando</x:String>
+  <x:String x:Key="Text.Board.Conflict" xml:space="preserve">conflito</x:String>
   <x:String x:Key="Text.Board.Current" xml:space="preserve">atual</x:String>
   <x:String x:Key="Text.Board.Distance.Tip" xml:space="preserve">Commits que a branch base não tem (↑) e commits da base que esta branch não tem (↓)</x:String>
+  <x:String x:Key="Text.Board.Draft" xml:space="preserve">rascunho</x:String>
   <x:String x:Key="Text.Board.Empty" xml:space="preserve">Nenhuma branch além de {0} tem trabalho em andamento ou foi integrada nos últimos 30 dias.</x:String>
   <x:String x:Key="Text.Board.Failed" xml:space="preserve">Não foi possível ler o quadro. Ele precisa do git 2.41 ou mais novo e de um repositório com pelo menos um commit.</x:String>
   <x:String x:Key="Text.Board.LocalOnly" xml:space="preserve">só aqui</x:String>
@@ -151,15 +158,25 @@
   <x:String x:Key="Text.Board.Me" xml:space="preserve">você</x:String>
   <x:String x:Key="Text.Board.Merged" xml:space="preserve">Integradas</x:String>
   <x:String x:Key="Text.Board.Merged.Tip" xml:space="preserve">Tudo já está na branch base. Aparece por 30 dias depois do último commit</x:String>
+  <x:String x:Key="Text.Board.NoAccount" xml:space="preserve">Sem conta do {0} cadastrada: sem as colunas de revisão.</x:String>
   <x:String x:Key="Text.Board.NoMine" xml:space="preserve">Nenhuma branch tem o último commit com o seu e-mail.</x:String>
   <x:String x:Key="Text.Board.OnlyMine" xml:space="preserve">Só as minhas</x:String>
   <x:String x:Key="Text.Board.OnlyMine.Tip" xml:space="preserve">Mostra só as branches cujo último commit tem o e-mail que o git usa aqui</x:String>
+  <x:String x:Key="Text.Board.OpenRequest" xml:space="preserve">Abrir {0} no navegador</x:String>
   <x:String x:Key="Text.Board.Person" xml:space="preserve">Pessoa</x:String>
+  <x:String x:Key="Text.Board.Provider" xml:space="preserve">Solicitações de {0}.</x:String>
+  <x:String x:Key="Text.Board.ProviderFailed" xml:space="preserve">Não foi possível ler as solicitações: {0}</x:String>
+  <x:String x:Key="Text.Board.ProviderTruncated" xml:space="preserve">Solicitações de {0}. Só as 20 abertas mais recentes têm verificações e revisão.</x:String>
+  <x:String x:Key="Text.Board.Ready" xml:space="preserve">Prontas para integrar</x:String>
+  <x:String x:Key="Text.Board.Ready.Tip" xml:space="preserve">O provedor diz que a solicitação já pode ser integrada, pelas regras do projeto</x:String>
   <x:String x:Key="Text.Board.Refresh" xml:space="preserve">Atualizar</x:String>
-  <x:String x:Key="Text.Board.Refresh.Tip" xml:space="preserve">Lê as branches de novo. Não busca nada no remoto</x:String>
+  <x:String x:Key="Text.Board.Refresh.Tip" xml:space="preserve">Lê as branches de novo e, com uma conta do provedor, as solicitações. Não faz fetch</x:String>
+  <x:String x:Key="Text.Board.Review" xml:space="preserve">Em revisão</x:String>
+  <x:String x:Key="Text.Board.Review.Tip" xml:space="preserve">Tem uma solicitação aberta no provedor</x:String>
   <x:String x:Key="Text.Board.ShowInHistory" xml:space="preserve">Mostrar no histórico</x:String>
   <x:String x:Key="Text.Board.Stale" xml:space="preserve">Paradas</x:String>
   <x:String x:Key="Text.Board.Stale.Tip" xml:space="preserve">Tem commits que a branch base não tem, e nenhum nos últimos 14 dias</x:String>
+  <x:String x:Key="Text.Board.StaleChip" xml:space="preserve">parada</x:String>
   <x:String x:Key="Text.Board.Tip" xml:space="preserve">Branches por pessoa e por estado</x:String>
   <x:String x:Key="Text.BranchCM.Checkout" xml:space="preserve">Checkout de ${0}$...</x:String>
   <x:String x:Key="Text.BranchCM.CheckoutAsWorktree" xml:space="preserve">Checkout de ${0}$ como worktree...</x:String>

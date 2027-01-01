@@ -13,7 +13,7 @@ namespace SourceGit.Views
 
         private void OnRefresh(object sender, RoutedEventArgs e)
         {
-            (DataContext as ViewModels.Board)?.Refresh();
+            (DataContext as ViewModels.Board)?.Refresh(true);
             e.Handled = true;
         }
 
@@ -52,6 +52,17 @@ namespace SourceGit.Views
             };
 
             var menu = new ContextMenu();
+            if (card.Request != null)
+            {
+                var browser = new MenuItem() { Header = App.Text("Board.OpenRequest", card.Request.Label) };
+                browser.Click += (_, ev) =>
+                {
+                    board.OpenRequest(card);
+                    ev.Handled = true;
+                };
+                menu.Items.Add(browser);
+            }
+
             menu.Items.Add(history);
             menu.Items.Add(checkout);
             menu.Items.Add(new MenuItem() { Header = "-" });

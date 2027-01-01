@@ -13,7 +13,7 @@ namespace SourceGit.Commands
         /// <summary>More branches than this are left out, the ones without recent commits first.</summary>
         public const int MaxRefs = 500;
 
-        public record Result(string Base, List<Models.BoardRef> Refs, string MyEmail, bool IsTruncated);
+        public record Result(string Base, List<Models.BoardRef> Refs, string MyEmail, string MyName, bool IsTruncated);
 
         public QueryBoard(string repo)
         {
@@ -73,7 +73,9 @@ namespace SourceGit.Commands
 
             Args = "config user.email";
             var email = await ReadToEndAsync().ConfigureAwait(false);
-            return new Result(baseRef, refs, email.IsSuccess ? email.StdOut.Trim() : string.Empty, truncated);
+            Args = "config user.name";
+            var name = await ReadToEndAsync().ConfigureAwait(false);
+            return new Result(baseRef, refs, email.IsSuccess ? email.StdOut.Trim() : string.Empty, name.IsSuccess ? name.StdOut.Trim() : string.Empty, truncated);
         }
     }
 }

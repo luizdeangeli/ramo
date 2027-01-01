@@ -788,6 +788,7 @@ namespace SourceGit.ViewModels
 
             _uiStates.LastCommitMessage = commitMessage;
             _uiStates.Save();
+            _board?.Close();
 
             if (_cancellationRefreshBranches is { IsCancellationRequested: false })
                 _cancellationRefreshBranches.Cancel();
