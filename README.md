@@ -25,26 +25,35 @@ Os pacotes prontos ficam na página de [Releases](https://github.com/luizdeangel
 
 ### Instalar em um comando
 
-Use em Ubuntu `amd64` com `curl` e `python3` disponíveis.
+Use em Ubuntu `amd64`. O comando usa o `wget` e o `python3`, que já vêm no Ubuntu.
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/luizdeangeli/ramo/main/install.sh -o ramo-install.sh && bash ramo-install.sh
+wget -qO ramo-install.sh https://raw.githubusercontent.com/luizdeangeli/ramo/main/install.sh && bash ramo-install.sh
 ```
 
-O script baixa o `.deb` da última release estável, confere o SHA-256 publicado no GitHub e usa o APT para instalar o pacote e suas dependências. Abra o **Ramo** pelo menu de aplicativos ou execute `ramo` no terminal. [Ver o código do instalador](install.sh)
+O script baixa o `.deb` da última release estável, confere o SHA-256 publicado no GitHub e usa o APT para instalar o pacote e suas dependências. Ele usa o `curl` se estiver instalado e o `wget` se não estiver. Abra o **Ramo** pelo menu de aplicativos ou execute `ramo` no terminal. [Ver o código do instalador](install.sh)
+
+O arquivo `ramo-install.sh` fica na pasta em que você rodou o comando. Pode apagá-lo depois, ou guardá-lo para atualizar.
 
 ### Instalação manual pelo .deb
 
-1. Na página de [Releases](https://github.com/luizdeangeli/ramo/releases/latest), baixe o arquivo que termina em `_amd64.deb`.
-2. Abra o terminal na pasta do download e instale:
+1. Na página de [Releases](https://github.com/luizdeangeli/ramo/releases/latest), baixe o arquivo que termina em `_amd64.deb`. Para conferir o download, baixe também o `SHA256SUMS`.
+2. Abra o terminal na pasta do download e, se quiser, confira o arquivo:
 
    ```sh
    cd ~/Downloads        # ou a pasta em que o arquivo foi salvo
+   sha256sum -c --ignore-missing SHA256SUMS
+   ```
+
+   A resposta esperada é o nome do arquivo seguido de `OK` (ou `SUCESSO`). Se não for, baixe de novo.
+3. Instale:
+
+   ```sh
    sudo apt install ./ramo_*_amd64.deb
    ```
 
-   O `./` antes do nome é necessário: sem ele, o `apt` procura o pacote na internet. As dependências, como o Git, são instaladas junto.
-3. Abra o **Ramo** pelo menu de aplicativos ou pelo terminal:
+   O `./` antes do nome é necessário: sem ele, o `apt` procura o pacote na internet. As dependências, como o Git, são instaladas junto. Se houver mais de uma versão do Ramo na pasta, apague as antigas ou escreva o nome completo do arquivo.
+4. Abra o **Ramo** pelo menu de aplicativos ou pelo terminal:
 
    ```sh
    ramo                      # abre o aplicativo
@@ -70,6 +79,19 @@ Para remover:
 ```sh
 sudo apt remove ramo
 ```
+
+As preferências e a lista de repositórios continuam no computador, nas pastas listadas em [Dados do usuário](#dados-do-usuário). Os repositórios não são tocados.
+
+### Abrir pelo gerenciador de arquivos (opcional)
+
+Com o `.deb` instalado, este comando acrescenta **Abrir no Ramo** ao menu de pastas do Arquivos (Nautilus):
+
+```sh
+sudo apt install python3-nautilus
+ramo-nautilus --enable
+```
+
+Reinicie o Arquivos para o item aparecer. `ramo-nautilus --disable` desfaz.
 
 ### AppImage (sem instalar)
 
